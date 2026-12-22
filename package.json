@@ -23,6 +23,7 @@
     "golden": "tsx tests/unit/plansGolden.ts",
     "bank:audit": "tsx tools/phonics/audit.ts",
     "variety": "tsx tests/variety/simulate.ts",
+    "variety:save": "tsx tests/variety/fromSave.ts",
     "test": "node --import tsx tests/fastLane.ts",
     "test:browser": "playwright test --grep-invert @slow --global-timeout=360000",
     "test:slow": "playwright test --grep @slow",

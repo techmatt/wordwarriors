@@ -92,7 +92,7 @@ export const ODDBALLS: CharacterSpec[] = [
         ab('card_throw', 'Card Throw', 'bolt', 2.0, 0xf4a261, 1, { count: 4, glyph: '🃏', words: ['zip', 'top'] }),
         ab('decoys', 'Copycats', 'clones', 10, 0x2d6a4f, 2, { count: 3, words: ['pop', 'fog'] }),
         ab('trick_trap', 'Card Trick', 'trap', 8, 0xf4a261, 2, { count: 3, words: ['net', 'web'] }),
-        ab('ta_da', 'Vanishing Trick', 'teleport', 5, 0x95d5b2, 2, { words: ['hop', 'run'] }),
+        ab('ta_da', 'Vanishing Trick', 'teleport', 5, 0x95d5b2, 2, { words: ['vanish', 'hop', 'run'] }),
       ],
       ultimate: ult('grand_finale', 'Grand Finale', 'rain',0xf4a261, 3, { count: 30, glyph: '🃏', color2: 0x95d5b2 }),
       taunts: [

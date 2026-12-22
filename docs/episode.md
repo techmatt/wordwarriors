@@ -197,11 +197,14 @@ Matt's ruling: **no automatic difficulty**. Every help ramp records her level (`
 `bridgeLevels`, `shifterLevels`, `rhymeLevels`, frames' and words' first tries; Charge has
 none) for the grown-ups page, but the game gives at most **`DIFFICULTY`** (`src/config.ts`):
 
-- **1, base (default):** every ramp at its most helpful start; solid frames still play the
+- **1, base:** every ramp at its most helpful start; solid frames still play the
   listening pass; firm words' distractors start with other letters.
-- **2:** recorded levels up to 2; solid frames skip listening; firm words get a
+- **2 (now; Matt, 2026-12-22):** recorded levels up to 2; solid frames skip listening; firm words get a
   sound-alike distractor (CAT beside HAT).
 - **3:** the ramps go all the way.
+
+A miss (or a hint, where a room counts one) steps a word down from the level she was given,
+so the help is back the next time it comes up; the next try after a miss gets no sound-alike.
 
 Changing it changes nothing saved; `?difficulty=` sets it per session. A new ramp goes
 through `helpLevel` or `rampsAdvance` (`src/rules/difficulty.ts`) and is listed here; its
@@ -225,6 +228,9 @@ frames count as one), and the attic never repeats last episode's frame (`repeats
 `recent.last_games`). So door a alternates Charge and the Bridge, and the Shape-Shifter is
 never behind door b twice running. A game of her last two episodes weighs
 `VARIETY.gameWeight`; her latest right-first-time reads (`VARIETY.words`) weigh
-`VARIETY.wordWeight` in every word draw (a missed word keeps full weight). The cast is
+`VARIETY.wordWeight` in every word draw (a missed word keeps full weight). **New words
+lead** (`NEW_FIRST`, item 198): a word she has never or barely read weighs more in every
+draw, one she has read a lot and reads right weighs less and mostly sits out a bag's new
+round, and one she still misses never steps back. The cast is
 remembered as she walks into the bedroom, rooms and games once the plan is made; a fixed
 cast, an override, a `?scene=` jump or URL-forced games are not.

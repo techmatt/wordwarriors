@@ -45,11 +45,16 @@ test('runes: every rune is a sound with its own line, a gesture and a battle mov
 });
 
 test('runes: no gesture shows a bank word\'s picture or says a bank word (kept for a teaching mode that may voice them)', () => {
-  const glyphs = new Map(BANK.filter((w) => w.glyph).map((w) => [w.glyph!, w.word]));
+  const glyphs = new Map(BANK.filter((w) => w.glyph && !['snake', 'tiger', 'dinosaur'].includes(w.word)).map((w) => [w.glyph!, w.word]));
   // Except Matt's /e/ gesture (item 071, M11: "Tap the egg, crack it open"). Unvoiced since item 058,
   // its words no longer count as said (item 156, Matt): a teaching mode voicing it would need them to again.
-  const allowed = new Set(['tap', 'egg']);
-  for (const w of allowed) assert.ok(!GESTURE_WORDS.includes(w), `${w} counts as said`);
+  const unvoiced = ['tap', 'egg'];
+  for (const w of unvoiced) assert.ok(!GESTURE_WORDS.includes(w), `${w} counts as said`);
+  // Item 198 (Matt's words): the S, R and D gestures show SNAKE, TIGER and DINOSAUR. What a gesture shows
+  // counts (`gestureWords`), so no visit plays one before she reads its word.
+  const shown = { s: 'snake', r: 'tiger', d: 'dinosaur' };
+  for (const [r, w] of Object.entries(shown)) assert.ok(gestureWords([r]).includes(w), `${r} shows ${w}`);
+  const allowed = new Set([...unvoiced, ...Object.values(shown)]);
   const bank = new Set(BANK.map((w) => w.word).filter((w) => !allowed.has(w)));
   const words = (s: string) => s.toLowerCase().split(/[^a-z]+/).filter(Boolean);
   for (const r of RUNES) assert.ok(!glyphs.has(r.gesture.glyph), `${r.sound}'s ${r.gesture.glyph} is ${glyphs.get(r.gesture.glyph)}'s picture`);

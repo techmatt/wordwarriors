@@ -36,3 +36,24 @@ test('M81: the Crushing Coil is one drawn serpent, body and head, under the figh
   await expect.poll(() => page.evaluate(() => (window as unknown as WW).__ww.named('coil_body').filter((o) => o.visible).length), { timeout: 10_000 }).toBe(0);
   expectNoErrors(errors);
 });
+
+// Item 198: SHRINK is the one effect with a status of its own (`tiny`).
+test('SHRINK: the villain goes small for a moment, then is his own size again', async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors = collectErrors(page);
+  await boot(page, '?scene=battle&part=1&battle=short&nojourney=1&villain=jormungandr&fight=brawl', 1);
+  const s = await until(page, (st) => st.battle?.phase === 'fight' && st.battle.villains.some((v) => v.onStage && !v.status), 30_000, 'the fight');
+  const tall = (box: number[]) => box[3]! - box[1]!;
+  const before = tall(s.battle!.villains[0]!.box);
+  // One cast is enough: part 1's villain shrugs off half the other statuses, never this one.
+  expect(await page.evaluate(() => (window as unknown as WW).__ww.cast('shrink'))).not.toBeNull();
+  const small = await until(page, (st) => st.battle?.villains[0]?.status === 'tiny', 5_000, 'shrunk');
+  await shotIn('198')(page, 'shrink');
+  expect(tall(small.battle!.villains[0]!.box)).toBeLessThan(before * 0.6);
+  // The height itself, not the status's end: a hit's squash or the frame the status ends on can read low once.
+  await until(page, (st) => {
+    const v = st.battle?.villains[0];
+    return Boolean(v) && v!.status !== 'tiny' && tall(v!.box) > before * 0.8;
+  }, 20_000, 'grown back');
+  expectNoErrors(errors);
+});

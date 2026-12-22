@@ -74,6 +74,12 @@ share is steadier than a raw count.
 | tar -x -C node_modules/.ww-before`, then run `npx tsx tests/variety/simulate.ts` inside it
 (it finds the worktree's `node_modules` above it).
 
+**From her own save: `npm run variety:save -- --save=<copy>`** (`tests/variety/fromSave.ts`;
+under a minute) plays many short runs on from a **copy** of her `progress.json` (never the
+live file) and prints how often words she has never read, barely read, reads right and still
+misses come up, by game, and the episode each unread word is first read. `--new-first='{"unread":8}'`
+tries other `NEW_FIRST` knobs; the before run above works for it too (copy the script in).
+
 **The Shape-Shifter's words:** a word's share follows the word graph (`SHIFT_WORDS`, a link a
 one-letter change between non-look-alikes), not draw weights. Before adding words, measure
 the graph's components, longest chains and which words the best four-link chains hold; a

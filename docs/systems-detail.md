@@ -161,7 +161,8 @@ SHUTDOWN); DOM `#dad-buttons`, lit by `setDadAsking(true)`; tests `__ww.dad('yes
 ## Words and moves
 
 - **Word bank:** `tag()` gives `units`, `level`, `vowel`, `onset`, `rime`. `wordWeight` =
-  shakiness × coverage (least-met vowels, onsets, levels) × recency; every word is in play.
+  shakiness × coverage (least-met vowels, onsets, levels) × recency × `need` (new words first,
+  `NEW_FIRST`); every word is in play. `refill` starts a bag's new round without most well-read words.
   `distractorsFor`: other first letters while new, a shared onset or rime once `isFirm`.
   `COVERAGE` measured by `coverageRows`; `tests/unit/coverage.test.ts` fails on a gap.
 - **Moves:** `drawGift`: an action word, the helper's own moves weighted double, not spent.

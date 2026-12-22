@@ -233,6 +233,31 @@ const THING_EFFECTS: WordEffect[] = [
   { word: 'rocket', look: 'toy rockets that whoosh across the arena and pop on the villain, boom', ability: use('rocket', 'bolt', 0xb48cff, { ...pic('rocket'), count: 3, homing: true, power: 3 }) },
   { word: 'ball', look: 'bouncy balls that boing all over the villain', ability: use('ball', 'bolt', 0xe63946, { ...pic('ball'), count: 6, homing: true }) },
   { word: 'unicorn', look: 'a sparkly unicorn that gallops through the villain on a rainbow trail', ability: use('unicorn', 'dash', 0xc8a0ff, { power: 3, color2: 0xffd23f }) },
+  // Item 198.
+  { word: 'spider', look: 'tickly spiders drop down on the villain from the ceiling, eek', ability: use('spider', 'rain', 0x7a4fd0, { ...pic('spider'), count: 9, color2: 0xffffff }) },
+  { word: 'tiger', look: 'a big stripy tiger that pounces straight through the villain with a ROAR', ability: use('tiger', 'dash', 0xff8c1a, { power: 3, shout: true, color2: 0x2a1a0a }) },
+  { word: 'shark', look: 'a wave rolls across the arena with three grinning sharks surfing on it', ability: use('shark', 'wave', 0x3a86c8, { glyph: '🦈', riders: true, power: 3, color2: 0xffffff }) },
+  { word: 'snake', look: 'a long friendly snake that loops round and round the villain: all wrapped up', ability: use('snake', 'coil', 0xffb52e, { duration: 3, color2: 0xe63946 }) },
+  { word: 'penguin', look: 'a crew of penguins that march in and belly-slide into the villain', ability: use('penguin', 'summon', 0xbfe8ff, { minion: 'penguin', count: 3 }) },
+  { word: 'dolphin', look: 'a dolphin blows giant bubbles: the villain floats off inside one, then pop', ability: use('dolphin', 'bolt', 0x7ad9ff, { art: 'fx_bubble', upright: true, count: 3, homing: true, status: 'bubble', duration: 2.5, color2: 0xffffff }) },
+  { word: 'rabbit', look: 'a whole family of bunny rabbits that hop hop hop onto the villain', ability: use('rabbit', 'bolt', 0xffffff, { ...pic('rabbit'), count: 6, homing: true }) },
+  { word: 'dinosaur', look: 'a dinosaur-sized stomp: the ground shakes and the villain sees stars', ability: use('dinosaur', 'slam', 0x3a9ad9, { power: 3, shout: true, status: 'stun', duration: 2, color2: 0xffd23f }) },
+  { word: 'witch', look: 'a witch waves her fingers and turns the villain into a pig for a moment, oink', ability: use('witch', 'polymorph', 0x9b5de5, { status: 'pig', duration: 2.5, color2: 0x6ad66a }) },
+  { word: 'ghost', look: 'friendly ghosts float round her in a ring, then swoosh at the villain, BOO', ability: use('ghost', 'orbit', 0xe8f0ff, { ...pic('ghost'), count: 4, duration: 1.6 }) },
+  { word: 'giant', look: 'she grows as big as a giant for a while', ability: use('giant', 'grow', 0xffb347, { duration: 6, power: 3 }) },
+  { word: 'pirate', look: 'a pirate ship fires a row of cannonballs at the villain, boom boom boom', ability: use('pirate', 'bolt', 0x4a4a5a, { glyph: '💣', count: 5, homing: true, power: 3 }) },
+  { word: 'mermaid', look: 'a mermaid sings a sea song: sparkly water makes the whole team strong again', ability: use('mermaid', 'heal', 0x4fd0e0, { color2: 0xc8a0ff }) },
+  { word: 'monster', look: 'a big furry monster roars a huge silly roar that blows the villain back', ability: use('monster', 'cone', 0x9b5de5, { power: 3, shout: true, color2: 0xff9ad5 }) },
+  { word: 'ninja', look: 'a ninja trick: suddenly there are lots of her, all at once', ability: use('ninja', 'clones', 0x3a3a5a, { count: 4 }) },
+  { word: 'wand', look: 'a magic wand shoots a sparkly rainbow beam at the villain, ting', ability: use('wand', 'beam', 0xff7ad9, { color2: 0xffe066, power: 3 }) },
+  { word: 'volcano', look: 'a volcano erupts: glowing hot rocks rain down on the villain', ability: use('volcano', 'rain', 0xff5a1f, { glyph: '🔥', count: 16, power: 3, color2: 0xffd23f }) },
+  { word: 'tornado', look: 'she whirls like a tornado through every baddie, whoosh', ability: use('tornado', 'spin', 0x9ab0c8, { count: 4, power: 3, color2: 0xffffff }) },
+  { word: 'planet', look: 'planets circle round her like a tiny space, then zoom at the villain', ability: use('planet', 'orbit', 0xffb86a, { ...pic('planet'), count: 5, duration: 1.6 }) },
+  { word: 'magnet', look: 'giant magnets clunk down round the villain and stick it to the spot', ability: use('magnet', 'trap', 0xe63946, { glyph: '🧲', count: 3 }) },
+  { word: 'pumpkin', look: 'big orange pumpkins that thud down on the villain, splat', ability: use('pumpkin', 'rain', 0xff8c1a, { ...pic('pumpkin'), count: 9, power: 3 }) },
+  { word: 'trumpet', look: 'a TOOT so loud that the sound rings roll right across the arena and make the villain dizzy', ability: use('trumpet', 'wave', 0xffd23f, { color2: 0xffffff, status: 'stun', duration: 2 }) },
+  { word: 'cactus', look: 'prickly cactuses pop up all round the villain, ouch ouch ouch', ability: use('cactus', 'trap', 0x3ab06a, { glyph: '🌵', count: 4 }) },
+  { word: 'treasure', look: 'a shower of sparkling jewels rains down on the villain', ability: use('treasure', 'rain', 0xffd23f, { glyph: '💎', count: 16, color2: 0x7ad9ff }) },
 ];
 
 /**
@@ -301,6 +326,12 @@ const ACTION_EFFECTS: WordEffect[] = [
   { word: 'splash', look: 'a big splash of water that soaks the villain: it shakes itself dry, dizzy', ability: act('splash', 'wave', 0x3a86ff, { color2: 0xffffff, status: 'stun', duration: 1.5 }) },
   // Item 056: Q's move word.
   { word: 'quest', look: 'a quest! a glowing map path leads her straight through the villain', ability: act('quest', 'dash', 0xffd23f, { power: 3, color2: 0xffffff }) },
+  // Item 198.
+  { word: 'freeze', look: 'the villain freezes solid in a big block of ice, brr', ability: act('freeze', 'freeze', 0x7cc7ff, { duration: 3, power: 3, color2: 0xffffff }) },
+  { word: 'vanish', look: 'she vanishes in a puff of smoke, then pops up right behind the villain, surprise', ability: act('vanish', 'teleport', 0xb48cff, { power: 3 }) },
+  { word: 'shrink', look: 'the villain shrinks as small as a teddy for a moment, squeak', ability: act('shrink', 'polymorph', 0x3ae0a0, { status: 'tiny', duration: 3, color2: 0xffffff }) },
+  { word: 'crunch', look: 'crunchy carrots pelt the villain, crunch crunch crunch', ability: act('crunch', 'bolt', 0xff8c1a, { glyph: '🥕', count: 7, homing: true, power: 3 }) },
+  { word: 'zigzag', look: 'zigzag bolts crackle down on the villain, left, right, left', ability: act('zigzag', 'lightning', 0xc77dff, { count: 5, color2: 0xffd23f }) },
 ];
 
 export const EFFECTS: WordEffect[] = [...THING_EFFECTS, ...ACTION_EFFECTS];

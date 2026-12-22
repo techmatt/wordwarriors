@@ -67,7 +67,7 @@ plays again). Selection is walking everywhere; yellow says it again or hints.
 
 **[`docs/episode.md`](docs/episode.md)** walks through every step, the cast draw
 (`EPISODE_DEFAULTS`), choice mode, dad lock and Dad's buttons, the side rooms, dev keys and
-`?scene=` URLs, and difficulty and variety (`DIFFICULTY`, `VARIETY`).
+`?scene=` URLs, and difficulty and variety (`DIFFICULTY`, `VARIETY`, `NEW_FIRST`).
 
 ## Tests
 

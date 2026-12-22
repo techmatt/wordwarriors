@@ -128,6 +128,8 @@ test('drawGift: a bank action word, never one to avoid, leaning to the helper\'s
   const avoid = ['big', 'zap'];
   const ellie = new Set(teamMoveWords([ALLY]).keys());
   const counts = new Map<string, number>();
+  // The first draw begins the bag's round (item 198).
+  drawGift(store, { helper: ALLY, avoid }, rand);
   const before = store.bag('moves');
   for (let i = 0; i < 2000; i++) {
     const w = drawGift(store, { helper: ALLY, avoid }, rand);
@@ -228,7 +230,8 @@ test('spread: across episodes the pads cover many words, vowels and first sounds
   }
   const words = [...met];
   assert.ok(words.length >= 20, `only ${words.join(', ')}`);
-  const vowels = new Set(words.map((w) => ACTIONS.find((a) => a.word === w)!.vowel));
+  // The five short vowels: a long-vowel word (FREEZE, item 198) has no vowel tag.
+  const vowels = new Set(words.map((w) => ACTIONS.find((a) => a.word === w)!.vowel).filter(Boolean));
   assert.equal(vowels.size, 5, `vowels: ${[...vowels].join('')}`);
   assert.ok(new Set(words.map((w) => w.charAt(0))).size >= 10, 'first letters');
 });

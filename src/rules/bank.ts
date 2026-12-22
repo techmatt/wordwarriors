@@ -5,14 +5,20 @@
  * Every draw (the rooms' key words and the counter, the move pads, the ally's
  * gift word, the warm-up's word, the word machine's words) weighs a word by
  *
- *   shakiness × coverage × recency
+ *   shakiness × coverage × recency × need
  *
  * - shakiness: how often she has missed it (ProgressStore, as before 037);
  * - coverage: favours the vowels, first sounds and levels she has met least,
  *   so the draws spread across the phonics rather than circle the same few;
  * - recency (item 067): a word among her latest right-first-time reads
  *   (VARIETY.words in src/config.ts) weighs VARIETY.wordWeight, so last
- *   episode's words rarely come straight back.
+ *   episode's words rarely come straight back (not one she missed among her last
+ *   few tries: it keeps its full weight, item 198);
+ * - need (item 198, NEW_FIRST): a word she has never or barely read leads, one she
+ *   has read a lot and reads right steps back, one she still misses never does.
+ *
+ * A bag's new round (`refill`) leaves most of the well-read words out too: a weight
+ * alone only reorders a round drawn without replacement.
  *
  * Every familiar word is in play (item 067, Matt's ruling: no level gate,
  * OCTOPUS included). A game where she sounds a word out unit by unit keeps to
@@ -30,7 +36,7 @@
 import { BANK, BANK_BY_WORD, LEVELS, LIVE, THINGS, VOWEL_LIST, type BankWord } from '../../content/phonics/bank';
 import { onsetOf, rimeOf } from '../../content/phonics/families';
 import { heardAs } from '../../content/phonics/letters';
-import { BANK_DRAW, VARIETY } from '../config';
+import { BANK_DRAW, NEW_FIRST, VARIETY } from '../config';
 import type { BagKind, ProgressStore } from '../state/ProgressStore';
 import { rampsAdvance } from './difficulty';
 import { pickWeighted, type Rand } from './random';
@@ -87,21 +93,38 @@ export function recentWords(store: ProgressStore): Set<string> {
  * wherever a game can use them (the bag still spends a word once read).
  */
 let favoured = new Set<string>();
-/** The words items 121, 126, 157, 178, 184 and 188 added (familiar things she knows: the farm, dragons, Dad's bedtime stories, home and school; COW, MOM, DAD; the Shape-Shifter's PUP CUB COT KID; 178's FROST to WIZARD; ROBOT; 188's UNICORN TEDDY ROCKET, live since item 189, and BALL once its art is promoted): `?words=new`, and NEW on the grown-ups page. */
+/** The words items 121, 126, 157, 178, 184, 188 and 198 added (familiar things she knows: the farm, dragons, Dad's bedtime stories, home and school; COW, MOM, DAD; the Shape-Shifter's PUP CUB COT KID; 178's FROST to WIZARD; ROBOT; 188's UNICORN TEDDY ROCKET, live since item 189, and BALL; 198's SPIDER to ZIGZAG, each once its picture is promoted): `?words=new`, and NEW on the grown-ups page. */
 // Not a stored one (hunt 9: `npm run variety` listed SACK DASH SWISH GATE as new words that never came up).
-const NEW_SINCE = new Set(['121', '126', '157', '178', '184', '188']);
+const NEW_SINCE = new Set(['121', '126', '157', '178', '184', '188', '198']);
 export const NEW_WORDS: string[] = BANK.filter((w) => w.since && NEW_SINCE.has(w.since) && !w.stored).map((w) => w.word);
 export const FAVOURED_WEIGHT = 40;
 export function favourWords(words: Iterable<string>): void {
   favoured = new Set(words);
 }
 
-/** A word's weight in any draw: shakiness × coverage × recency. Words outside the bank (names) weigh shakiness only. */
+/** Has she missed it lately: a miss among her last few first tries (ProgressStore `recent`)? */
+const missedLately = (store: ProgressStore, word: string): boolean => store.stat('words', word).recent.includes(false);
+
+/** Read more than NEW_FIRST.barelyReads times, and right every time lately: the words that step back (item 198). */
+export function wellRead(store: ProgressStore, word: string): boolean {
+  return store.stat('words', word).seen > NEW_FIRST.barelyReads && !missedLately(store, word);
+}
+
+/** How much a word is due by how often she has read it (item 198, NEW_FIRST): new words lead, well-read ones step back, missed ones never do. */
+export function need(store: ProgressStore, word: string): number {
+  const { seen } = store.stat('words', word);
+  if (!seen) return NEW_FIRST.unread;
+  const missed = missedLately(store, word) ? NEW_FIRST.missed : 0;
+  if (seen <= NEW_FIRST.barelyReads) return Math.max(missed, NEW_FIRST.barely);
+  return missed || Math.max(NEW_FIRST.least, NEW_FIRST.barelyReads / seen);
+}
+
+/** A word's weight in any draw: shakiness × coverage × recency × need. Words outside the bank (names) weigh shakiness only. */
 export function wordWeight(store: ProgressStore, word: string, m: Met = met(store), recent: Set<string> = recentWords(store)): number {
   const w = BANK_BY_WORD[word];
   const shaky = store.shakiness('words', word);
   if (!w) return shaky;
-  return shaky * coverage(store, word, m) * (recent.has(word) ? VARIETY.wordWeight : 1) * (favoured.has(word) ? FAVOURED_WEIGHT : 1);
+  return shaky * coverage(store, word, m) * need(store, word) * (recent.has(word) && !missedLately(store, word) ? VARIETY.wordWeight : 1) * (favoured.has(word) ? FAVOURED_WEIGHT : 1);
 }
 
 /**
@@ -173,11 +196,46 @@ export const LEGACY_BAG_WORDS: string[] = [
 ];
 
 /**
- * Draw one key word from the bag: an `eligible` word still in it, weighted
- * by `wordWeight` (shakiness x coverage x recency) times `boost`. When no
- * eligible word is left, the bag
- * refills (a new round) with every bag word except `keepOut` (this episode's
- * words so far, so they do not open the new round too). It falls back to
+ * A new round for bag `which` (item 198): every word of `catalogue`, but of those she reads well
+ * (`wellRead`) only NEW_FIRST.refill of them, the ones she has gone longest without. Words still
+ * in the bag stay in it.
+ */
+export function refill(store: ProgressStore, catalogue: string[], which: BagKind = 'keys'): void {
+  const inBag = new Set(store.bag(which).left);
+  const steady = catalogue.filter((w) => wellRead(store, w) && !favoured.has(w) && !inBag.has(w));
+  const last = (w: string) => store.stat('words', w).last;
+  const back = Math.ceil(steady.length * NEW_FIRST.refill);
+  const out = new Set([...steady].sort((a, b) => last(a) - last(b)).slice(back));
+  store.refillBag(catalogue.filter((w) => !out.has(w)), which);
+}
+
+/** The `eligible` words a draw may take now: those still in bag `which`, and any she missed lately, in it or not (item 198), but `keepOut`. */
+export function inReach(store: ProgressStore, which: BagKind, eligible: string[], keepOut: string[] = []): string[] {
+  const left = new Set(store.bag(which).left);
+  return eligible.filter((w) => left.has(w) || (missedLately(store, w) && !keepOut.includes(w)));
+}
+
+/**
+ * `inReach`, after a new round (`refill`) if it is time for one: nothing is in reach, or (item 198) the
+ * bag's eligible words are all well read while one she has barely read waits outside it. Her newest words
+ * are drawn first, so without that a round ended on a tail of the words she knows best.
+ */
+export function bagPool(store: ProgressStore, which: BagKind, catalogue: string[], eligible: string[], keepOut: string[] = []): string[] {
+  const left = new Set(store.bag(which).left);
+  const fresh = (w: string) => !wellRead(store, w) && !missedLately(store, w);
+  const stale = !eligible.some((w) => left.has(w) && fresh(w)) && eligible.some((w) => !left.has(w) && !keepOut.includes(w) && fresh(w));
+  const pool = inReach(store, which, eligible, keepOut);
+  if (pool.length && !stale) return pool;
+  // This episode's words are in the new round, only not drawn now (item 069: kept out of
+  // the refill, they were lost for the whole round when the episode was left before reading them).
+  refill(store, catalogue, which);
+  return inReach(store, which, eligible, keepOut).filter((w) => !keepOut.includes(w));
+}
+
+/**
+ * Draw one key word from the bag: an `eligible` word in reach (`bagPool`: still
+ * in it, or missed lately), weighted by `wordWeight` times `boost`, this
+ * episode's words so far (`keepOut`) not drawn from a new round. It falls back to
  * any eligible word only if even a full bag has none.
  *
  * Drawing does not spend the word: it leaves the bag only when she reads it
@@ -197,10 +255,10 @@ export function drawKey(
 }
 
 /**
- * Draw one word from bag `which`: an `eligible` word still in it, by
- * `wordWeight` × `boost`. When none is left the bag refills with `catalogue`
- * and draws from it but `keepOut` (this episode's words so far); failing
- * that, any eligible word. Drawing never spends the word. The caller tops the bag up first
+ * Draw one word from bag `which`: an `eligible` word in reach (`bagPool`, which
+ * refills the bag from `catalogue` when its round is over), by `wordWeight` ×
+ * `boost`, but none of `keepOut` (this episode's words so far) from a new round;
+ * failing that, any eligible word. Drawing never spends the word. The caller tops the bag up first
  * (`topUpBag`, `topUpMoves`).
  */
 export function drawFromBag(
@@ -212,14 +270,7 @@ export function drawFromBag(
   keepOut: string[],
   boost?: (w: string) => number,
 ): string {
-  const ok = new Set(eligible);
-  let pool = store.bag(which).left.filter((w) => ok.has(w));
-  if (!pool.length) {
-    // The new round holds every word; this episode's are only not drawn now (item 069: kept out of
-    // the refill, they were lost for the whole round when the episode was left before reading them).
-    store.refillBag(catalogue, which);
-    pool = store.bag(which).left.filter((w) => ok.has(w) && !keepOut.includes(w));
-  }
+  let pool = bagPool(store, which, catalogue, eligible, keepOut);
   if (!pool.length) pool = [...eligible];
   return drawWords(store, pool, 1, rand, boost)[0]!;
 }
@@ -234,13 +285,13 @@ export function drawWords(store: ProgressStore, pool: string[], n: number, rand:
 /**
  * Is a word firm enough for distractors that share its sound (BANK_DRAW.firm)?
  * Never at base difficulty (item 067: no ramp steps up by itself; DIFFICULTY
- * 2 lets it). `kind` is the record to judge by: her reads (`words`), or the
+ * 2 lets it), nor right after a miss (item 198: a miss brings the help back). `kind` is the record to judge by: her reads (`words`), or the
  * warm-up's grabs for the hall's word (a grab is exposure, kept apart from reads).
  */
 export function isFirm(store: ProgressStore, word: string, kind: 'words' | 'grabs' = 'words'): boolean {
   if (!rampsAdvance()) return false;
   const s = store.stat(kind, word);
-  return s.recent.length >= 2 && store.shakiness(kind, word) <= BANK_DRAW.firm;
+  return s.recent.length >= 2 && s.recent[s.recent.length - 1]! && store.shakiness(kind, word) <= BANK_DRAW.firm;
 }
 
 /** A word's first sound, as far as two letters can share one: a hard C and K are one (CH is its own). */

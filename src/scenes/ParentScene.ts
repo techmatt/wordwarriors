@@ -115,13 +115,13 @@ export class ParentScene extends Phaser.Scene {
       // she had read showed, so the grid grew across the week), plus any other word she has met; not a stored or
       // dropped word (page 3; hunt 11: an old read of YAK showed here as a word that comes up again).
       const words = [...new Set([...WORDS.map((w) => w.word), ...ACTIONS.map((w) => w.word), ...Object.keys(snap.words)])].filter((w) => ![...STORED, ...DROPPED].some((s) => s.word === w));
-      // 24 rows of 24 px (item 144): with the action words, 22 rows made seven narrow columns.
-      const perCol = 24;
+      // 26 rows of 22 px (item 198): 24 rows made eleven columns of 259 words, too narrow for a long one's counts.
+      const perCol = 26;
       // The number in a word's dot is its Stretchy Bridge help level (item 054), once she has crossed it.
       const bridged = (id: string) => (snap.bridgeLevels?.[id] !== undefined ? String(recordedBridgeLevel(progress, id)) : null);
-      // Item 121: the newest words carry NEW (`?words=new` puts them in play).
-      this.grid('Words', 'words', words, 30, 90, perCol, (GAME_WIDTH - 60) / Math.max(5, Math.ceil(words.length / perCol)), 24, bridged, (id) => (NEW_WORDS.includes(id) ? ' NEW' : ''));
-      fitText(this.add.text(200, 94, `NEW: just added (?words=new shows them in play). Number in the dot: Stretchy Bridge level reached (1 stones sound + pictures shown, 2 silent stones, 3 says it to Dad first)${difficulty() === 1 ? '; at difficulty 1 every word gets 1' : `; the room gives up to ${difficulty()}`}`, { fontFamily: 'Segoe UI, sans-serif', fontSize: '14px', color: '#555' }), GAME_WIDTH - 200 - 30, 22);
+      // Item 121: the newest words are marked (`?words=new` puts them in play), in blue since item 198: ' NEW' took a long word's room.
+      this.grid('Words', 'words', words, 30, 90, perCol, (GAME_WIDTH - 60) / Math.max(5, Math.ceil(words.length / perCol)), 22, bridged, (id) => NEW_WORDS.includes(id));
+      fitText(this.add.text(200, 94, `Blue: just added (?words=new shows them in play). Number in the dot: Stretchy Bridge level reached (1 stones sound + pictures shown, 2 silent stones, 3 says it to Dad first)${difficulty() === 1 ? '; at difficulty 1 every word gets 1' : `; the room gives up to ${difficulty()}`}`, { fontFamily: 'Segoe UI, sans-serif', fontSize: '14px', color: '#555' }), GAME_WIDTH - 200 - 30, 22);
       return;
     }
 
@@ -187,7 +187,8 @@ export class ParentScene extends Phaser.Scene {
     const shaky = BAG_WORDS.filter((w) => progress.stat('words', w).seen > 0 && progress.shakiness('words', w) >= 0.5)
       .sort((a, b) => progress.shakiness('words', b) - progress.shakiness('words', a));
     fitText(this.add.text(x, y, [
-      `Word bag, round ${bag.round}: ${bag.round ? BAG_WORDS.length - left.length : 0} seen, ${bag.round ? left.length : BAG_WORDS.length} left`,
+      // Not how many she has read of it: since item 198 a round leaves most well-read words out.
+      `Word bag, round ${bag.round}: ${bag.round ? left.length : BAG_WORDS.length} left`,
       `Shaky: ${shaky.slice(0, 8).join(' ') || 'none yet'}`,
       // The word machine (item 026): per family, tries and first-try right (recent).
       // The word machine's families and the rhyme room's, which share the record (hunt 11: -IG, -OP and -OT, the
@@ -290,7 +291,8 @@ export class ParentScene extends Phaser.Scene {
   }
 
   /** A column grid of items; `badge` puts a short mark (a help level) in an item's dot, `tag` a word after its name. */
-  private grid(title: string, kind: ItemKind, ids: string[], x0: number, y0: number, perCol: number, colW: number, rowH = 30, badge?: (id: string) => string | null, tag?: (id: string) => string): void {
+  private grid(title: string, kind: ItemKind, ids: string[], x0: number, y0: number, perCol: number, colW: number, rowH = 30, badge?: (id: string) => string | null, isNew?: (id: string) => boolean): void {
+    const dot = kind === 'words' ? '·' : ' · ';
     this.add.text(x0, y0, title, { fontFamily: 'Segoe UI, sans-serif', fontSize: '20px', color: '#333', fontStyle: 'bold' });
     ids.forEach((id, i) => {
       const col = Math.floor(i / perCol);
@@ -314,7 +316,7 @@ export class ParentScene extends Phaser.Scene {
       // One row each, shrunk to fit (item 080): with the row's height, two wrapped rows fitted and a frame's last count fell under it.
       // At most 20 px tall, down to 8 px (hunt 10): 22 px held two 10 px lines, and item 121's CANNOT_GET_PAST_THE
       // wrapped its last count onto a second.
-      fitText(this.add.text(x + 22, y, `${id}${tag?.(id) ?? ''}  ${s.seen} · ${recent} · ${today.seen}${s.modelled ? ` +${s.modelled}` : ''}`, { fontFamily: 'Consolas, monospace', fontSize: '16px', color: '#222' }), colW - 30, Math.min(rowH - 2, 20), 8);
+      fitText(this.add.text(x + 22, y, `${id}  ${s.seen}${dot}${recent}${dot}${today.seen}${s.modelled ? ` +${s.modelled}` : ''}`, { fontFamily: 'Consolas, monospace', fontSize: '16px', color: isNew?.(id) ? '#1565c0' : '#222' }), colW - 30, Math.min(rowH - 2, 20), 8);
     });
   }
 

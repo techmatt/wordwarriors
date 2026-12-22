@@ -206,11 +206,16 @@ function forcedBridge(plan: RoomPlan[]): RoomPlan[] {
  */
 const VILLAIN_OWN: Record<string, string[]> = {
   tiamat: ['dragon', 'crown'],
-  smaug: ['dragon'],
+  smaug: ['dragon', 'treasure'],
+  // Item 198's words: her dark star wand, a sea snake, the witch queen, his penguins, the titan.
+  julia: ['wand'],
+  jormungandr: ['snake'],
+  bavmorda: ['witch'],
+  kronos: ['giant'],
   elsa: ['frost', 'ice', 'crown'],
   anna: ['sword', 'shield', 'frost', 'ice'],
   jasmine: ['sand'],
-  ozymandias: ['ice', 'crown'],
+  ozymandias: ['ice', 'crown', 'penguin'],
   meryl: ['fox', 'bow'],
 };
 

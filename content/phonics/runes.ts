@@ -130,7 +130,7 @@ export const RUNES: RuneSound[] = [
  * Each taught rune's picture letter. The rune's own gesture is the thing where it
  * draws well (S's snake, F's fire, D's dinosaur, J's jelly as a jellyfish); short
  * vowels take a short-vowel word (Ant, not Apron). A bank word here (ANT, NEST,
- * IGLOO, OCTOPUS, UMBRELLA, VASE) is kept out of reading as a gesture word is.
+ * IGLOO, OCTOPUS, UMBRELLA, VASE, SNAKE, SHARK, DINOSAUR) is kept out of reading as a gesture word is.
  * Item 146 (hunt 11's art calls, M67): N a NEST, not a NOODLE (noodles on a fork
  * read as SPAGHETTI), A one ANT, not an ALLIGATOR (often a CROCODILE).
  */

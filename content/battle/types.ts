@@ -60,8 +60,8 @@ export const ABILITY_KINDS = [
 ] as const;
 export type AbilityKind = (typeof ABILITY_KINDS)[number];
 
-/** `bubble`: caught in a giant bubble that floats up and away, then pops and drops it. */
-export type Status = 'freeze' | 'pig' | 'stun' | 'burn' | 'bubble';
+/** `bubble`: caught in a giant bubble that floats up and away, then pops and drops it. `tiny`: shrunk small, then back (item 198, SHRINK). */
+export type Status = 'freeze' | 'pig' | 'stun' | 'burn' | 'bubble' | 'tiny';
 
 export interface AbilitySpec {
   id: string;

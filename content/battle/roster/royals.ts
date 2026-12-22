@@ -15,7 +15,7 @@ export const ROYALS: CharacterSpec[] = [
       palette: [0x7cc7ff, 0xe8f6ff], glyph: '❄️', style: 'hover', speed: 160, size: 1, hp: 100,
       abilities: [
         ab('ice_shard', 'Ice Shards', 'bolt', 2.2, 0xaee6ff, 1, { count: 4, glyph: '❄️', words: ['ice', 'zap'] }),
-        ab('deep_freeze', 'Deep Freeze', 'freeze', 8, 0x7cc7ff, 2, { status: 'freeze', duration: 3, words: ['zip', 'fog'] }),
+        ab('deep_freeze', 'Deep Freeze', 'freeze', 8, 0x7cc7ff, 2, { status: 'freeze', duration: 3, words: ['freeze', 'zip', 'fog'] }),
         ab('snow_buddies', 'Snow Buddies', 'summon', 12, 0xe8f6ff, 2, { minion: 'snow_golem', count: 2, words: ['big', 'hug'] }),
         ab('crystal_spire', 'Crystal Tower', 'slam', 6, 0xaee6ff, 2, { words: ['bam'] }),
       ],
@@ -66,7 +66,7 @@ export const ROYALS: CharacterSpec[] = [
       how: 'restore', word: 'cup',
     },
     house: {
-      threat: 'she wants to freeze the whole house',
+      threat: 'she wants to turn the whole house into winter',
       // Item 115: she freezes the house white (a strong white tint, and frost
       // creeping in from every edge), where Evil Ozymandias's frost is pale blue.
       tint: 0xf4fbff,

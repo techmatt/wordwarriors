@@ -124,7 +124,7 @@ test('a returning player with everything maxed: the grown-ups page fits all thre
     if (p === 1) expect((await texts(page)).some((t) => t.text.includes('Rhyme room levels'))).toBe(true);
     if (p === 1) await page.screenshot({ path: 'tests/screenshots/142_parent_maxed.png' });
     // Item 127: the stored words are listed apart, on page 3 with their reasons, never in page 2's grid.
-    if (p === 2) expect((await texts(page)).filter((t) => STORED.some((w) => new RegExp(`^${w.word}( NEW)?  `).test(t.text))).map((t) => t.text)).toEqual([]);
+    if (p === 2) expect((await texts(page)).filter((t) => STORED.some((w) => new RegExp(`^${w.word}  `).test(t.text))).map((t) => t.text)).toEqual([]);
     if (p === 3) for (const w of STORED) expect((await texts(page)).some((t) => t.text.startsWith(`${w.word.toUpperCase()} (`) && t.text.endsWith(w.stored!)), w.word).toBe(true);
     const bad = layoutIssues(await qaLayout(page), 'Parent', new Set()).filter((i) => i.kind === 'text-offscreen' || i.kind === 'text-overlap');
     expect(bad.map((i) => i.detail), `page ${p}`).toEqual([]);

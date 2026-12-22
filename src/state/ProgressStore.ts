@@ -107,7 +107,7 @@ export interface ProgressData {
 /**
  * Key words still to come this round. A word leaves the bag when she reads
  * it right first time; when no word the episode can use is left, the bag
- * refills with every key word and `round` counts up. A word she missed stays
+ * refills and `round` counts up (`refill`, src/rules/bank.ts: every key word but most she reads well). A word she missed stays
  * in, or goes back in if a refill dropped it (`returnToBag`).
  */
 export interface WordBag {

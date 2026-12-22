@@ -322,7 +322,7 @@ export class EntryScene extends RoomScene {
     const firstTry = this.misses === 0;
     // Exposure, not a read: the warm-up's own record and the ramp, never `words` or the word bag.
     progress.record('grabs', this.word, firstTry, this.misses);
-    // The ramp moves on her recorded level, whatever the hall gave (item 067: DIFFICULTY caps only what she gets):
+    // The ramp moves on her recorded level, whatever the hall gave (item 067: DIFFICULTY caps only what she gets; a miss steps down from what she got):
     // right first time is one level harder, a first-try miss one easier.
     progress.setRampLevel('grab', this.word, stepLevel(recordedGrabLevel(progress, this.word), firstTry));
     if (!episode.fetched.includes(this.word)) episode.fetched.push(this.word);

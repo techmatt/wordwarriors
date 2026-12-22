@@ -205,7 +205,8 @@ export class BattleSim {
       const words = ['POW!', 'BAM!', 'ZAP!', 'BOOM!', 'WHAM!'].filter((w) => !b.textGivesAway(w));
       floatText(scene, target.cx, target.top, pick(words, Math.random), hex(color), 34, HIT_FLOAT);
     }
-    if (status && !(target.isMain && target.team === 'villain' && b.part === 1 && Math.random() < 0.5)) target.setStatus(status.kind, status.duration, b.now);
+    // Part 1's villain shrugs off half of them, but never SHRINK (`tiny`): the change of size is all that word shows (item 198).
+    if (status && !(status.kind !== 'tiny' && target.isMain && target.team === 'villain' && b.part === 1 && Math.random() < 0.5)) target.setStatus(status.kind, status.duration, b.now);
     b.show.onHit(target, power);
     if (!target.isMain && target.hp <= 0) this.kill(target);
   }

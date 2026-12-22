@@ -22,16 +22,17 @@ npm run test:unit          # every derived voice id exists, roster completeness
 | --- | --- |
 | "add a character / ability / taunt" | a group file in `content/battle/roster/`, the three commands |
 | "add words" / "add a move word" | a `BANK` entry in `content/phonics/bank.ts` (role `thing`, `action` or `both`), its brief in `PICTURES` (`content/art/prompts.ts`), its effect in `content/phonics/effects.ts` (words, "A word"), the three commands |
-| "show me the new words" / "is X in the game?" | `?words=new` (`NEW_WORDS`, `src/rules/bank.ts`) or `?words=x,y` leans every draw to them; the grown-ups page's page 2 marks the newest NEW. Whether everything comes round: `npm run variety` (README, *Not tests*) |
+| "show me the new words" / "is X in the game?" | `?words=new` (`NEW_WORDS`, `src/rules/bank.ts`) or `?words=x,y` leans every draw to them; the grown-ups page's page 2 shows the newest in blue. Whether everything comes round: `npm run variety` (README, *Not tests*) |
 | "Julia knows X" / "she doesn't know what X is" | remove / add `odd: true` on X's `BANK` entry (an odd word is never a picture to match) |
 | "store X" / "X frustrates her" / "bring back X" | add / delete X's line, with its reason, in `STORED_WHY` (`content/phonics/bank.ts`): a stored word is never drawn, kept with its art and voice. Then `npm run bank:audit` (raise any target lowered for it), `npm test`, `npm run variety` (README, *Stored words*) |
 | "more wake-up lines" / "another sorry for X" | `WAKE_LINES` in `content/voice/script.ts` (`up_<n>`, `good_<n>`, `door_<n>`, `WAKE_VARIANTS`); `reformed.sorry` / `.ending` on X in the roster; then `voice:lines`, `voice:build` |
 | "add a sentence / frame" / "what X does in battle" | `FRAMES` in `content/phonics/sentences.ts`; X's effect in `content/phonics/effects.ts`; the three commands |
 | "add a hub scene / quest line" | `HUB_SCENES` in `content/house/scenes.ts`; a quest's `lines` in `content/house/quests.ts` (reference, "A hub scene", "A quest"), the three commands |
 | "X casts spells" / "X's gift should sound like a spell" | `CASTERS` in `content/house/scenes.ts`; `spell` on `BANK` entries marks spell-sounding words |
-| "make it harder / easier" / "let the help fade" / "back to base" | `DIFFICULTY` in `src/config.ts` (1 base: every help ramp held at its start; 2; 3 all the way); shown on the grown-ups page |
+| "make it harder / easier" / "let the help fade" / "back to base" | `DIFFICULTY` in `src/config.ts` (1: every help ramp held at its start; 2, now: up to level 2; 3 all the way); shown on the grown-ups page |
 | "longer / shorter words in X" (warm-up, bridge, word machine, charge) | `GRAB.maxUnits`, `BRIDGE.maxUnits`, `WORD_MACHINE.maxUnits`, `CHARGE.units` in `src/config.ts` (sound units: SH is one). No level gate otherwise |
 | "she sees X too often" / "repeats too soon" | `VARIETY` in `src/config.ts` (`rotations`, `words`, `wordWeight`, `gameWeight`; `docs/episode.md`, *Variety across episodes*) |
+| "more / fewer new words" / "she keeps getting words she knows" / "bring the easy words back" | `NEW_FIRST` in `src/config.ts` (`unread`, `barely`: how far new words lead; `least`, `refill`: how rare a well-read word gets; `missed`: the ones she still misses). Judge it on a copy of her save: `npm run variety:save` (`docs/tools.md`) |
 | "add a bedroom / side room / villain mood" | `content/house/house.ts` or the villain's `house` in the roster, the three commands |
 | "turn the pick screens back on" / "always the same cast" | `EPISODE_DEFAULTS` in `src/config.ts` (`pickScreens`, `randomCast: false`) |
 | "Matt should wake her more / less often" | `CAST_ODDS` in `src/config.ts` |

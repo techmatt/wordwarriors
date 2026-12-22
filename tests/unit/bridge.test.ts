@@ -203,7 +203,7 @@ test('bridge help (item 067): held at level 1 at base whatever she has reached; 
   const store = new ProgressStore(memory());
   store.setRampLevel('bridge', 'map', 3);
   assert.equal(recordedBridgeLevel(store, 'map'), 3);
-  assert.equal(bridgeLevel(store, 'map'), 1);
+  withDifficulty(1, () => assert.equal(bridgeLevel(store, 'map'), 1));
   withDifficulty(2, () => assert.equal(bridgeLevel(store, 'map'), 2));
   withDifficulty(3, () => assert.equal(bridgeLevel(store, 'map'), 3));
 });

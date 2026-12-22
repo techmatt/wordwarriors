@@ -25,6 +25,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { installProbe } from './qa/probe';
 import { walkObjects } from './displayList';
 import { cast as castAbility, type BattleWorld } from './battle/abilities';
+import { EFFECT_BY_WORD } from '../content/phonics/effects';
 import type { Fighter } from './battle/Fighter';
 import { keyOf, type SceneKey } from './scenes/keys';
 import { hookState, type BattleInfo, type EndingInfo, type RecapCard, type RoomInfo, type TheEndInfo, type WaitShown } from './hookState';
@@ -167,14 +168,16 @@ function makeHooks(game: Phaser.Game) {
     },
     /**
      * Fire a standing fighter's ability now, by its id (hunt 12, M81: the Crushing Coil's look is tested without
-     * waiting on the AI's draw). The fighters' depths, or null when no running scene has a fighter holding it.
+     * waiting on the AI's draw), or any word's effect by its word, from her hero (item 198: a word still waiting
+     * for its picture included). The fighters' depths, or null when no running scene has a fighter holding it.
      */
     cast: (id: string): number[] | null => {
       for (const s of game.scene.getScenes(true)) {
         const fighters = (s as unknown as { fighters?: Fighter[] }).fighters;
-        const f = fighters?.find((x) => x.alive && x.init.abilities.some((a) => a.id === id));
+        const word = EFFECT_BY_WORD[id]?.ability;
+        const f = fighters?.find((x) => x.alive && (word ? x.team === 'hero' : x.init.abilities.some((a) => a.id === id)));
         if (!fighters || !f) continue;
-        castAbility(s as unknown as BattleWorld, f, f.init.abilities.find((a) => a.id === id)!, null);
+        castAbility(s as unknown as BattleWorld, f, word ?? f.init.abilities.find((a) => a.id === id)!, null);
         return fighters.map((x) => x.root.depth);
       }
       return null;

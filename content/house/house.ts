@@ -79,7 +79,7 @@ export interface SideRoomSpec {
    * JORMUNGANDR DOES NOT LIKE THE CHEST). As the doors' signs: never the attic's counter word when this
    * is the counter room (`planInput`'s `notCounter`), since the picture is on screen while she reads it.
    * Listed for the counter rooms (the attic and every place's secret room) from their art; hunt 13 re-read
-   * them for item 178's words (a cave, a pond, torches as FLAME, a sword in a stone, castles out of windows).
+   * them for item 178's words (a cave, a pond, torches as FLAME, a sword in a stone, castles out of windows), item 198 for its own (heaps of gold, ringed globes).
    */
   pictures?: string[];
 }
@@ -147,7 +147,7 @@ export type BridgeGap = 'lava' | 'river' | 'chasm';
  * Secret rooms shared by the places drawn after the first eight (art budget,
  * item 025): any place may use it as its secret room.
  */
-const HIDEOUT = room('secret_hideout', 'Secret Hideout', '💎', [0x2a2a4a, 0x9ad8ff], 'A secret hideout: a cosy hidden cave with glowing blue and pink crystals, a little lantern, an old treasure chest, a treasure-hunt feeling', ['chest', 'rock', 'cave', 'pond', 'vase']);
+const HIDEOUT = room('secret_hideout', 'Secret Hideout', '💎', [0x2a2a4a, 0x9ad8ff], 'A secret hideout: a cosy hidden cave with glowing blue and pink crystals, a little lantern, an old treasure chest, a treasure-hunt feeling', ['chest', 'rock', 'cave', 'pond', 'vase', 'treasure']);
 
 export const PLACES: PlaceSpec[] = [
   {
@@ -219,7 +219,7 @@ export const PLACES: PlaceSpec[] = [
       room('potion_room', 'Potion Room', '🧪', [0x2a1a4a, 0xff9ad5], 'The potion room of the purple-moon tower: shelves of glowing bottles, a bubbling cauldron, drying herbs, a big mushroom stool; cosy, not scary'),
       room('imp_nursery', 'Imp Nursery', '😈', [0x4a2a6a, 0xffd23f], 'The imp playroom of the purple-moon tower: tiny hammocks, little toy broomsticks, a heap of cushions, purple bunting, a rocking chair; cosy, not scary'),
     ],
-    secret: room('star_observatory', 'Star Observatory', '🔭', [0x0a0a2a, 0xb04aff], 'The secret observatory at the very top of the tower: a big brass telescope, a domed roof open to the stars, star charts, a treasure-hunt feeling', ['chest', 'castle']),
+    secret: room('star_observatory', 'Star Observatory', '🔭', [0x0a0a2a, 0xb04aff], 'The secret observatory at the very top of the tower: a big brass telescope, a domed roof open to the stars, star charts, a treasure-hunt feeling', ['chest', 'castle', 'planet']),
   },
   {
     id: 'bubble_castle', name: 'Bubble Castle', glyph: '💭', palette: [0xd8f0ff, 0xff9ad5], gap: 'river',
@@ -229,7 +229,7 @@ export const PLACES: PlaceSpec[] = [
       room('bubble_baths', 'Bubble Baths', '🛁', [0xbfefff, 0xff9ad5], 'The bubble baths of the cloud castle: big shell-shaped bathtubs overflowing with rainbow bubbles, yellow rubber ducks, a bubble slide'),
       room('toy_cloud', 'Toy Cloud', '🧸', [0xfff0f8, 0x9ad8ff], 'The toy cloud of the cloud castle: soft clouds piled with giant soft toys, a cloud trampoline, kites in a pastel sky'),
     ],
-    secret: room('rainbow_room', 'Rainbow Room', '🌈', [0x9ad8ff, 0xffd23f], 'The secret rainbow room of the cloud castle: a rainbow arching across, glittering stars, a crystal treasure chest, a treasure-hunt feeling', ['chest', 'castle']),
+    secret: room('rainbow_room', 'Rainbow Room', '🌈', [0x9ad8ff, 0xffd23f], 'The secret rainbow room of the cloud castle: a rainbow arching across, glittering stars, a crystal treasure chest, a treasure-hunt feeling', ['chest', 'castle', 'treasure']),
   },
   {
     id: 'dragon_mountain', name: 'Dragon Mountain', glyph: '🐉', palette: [0xffb15a, 0x6a4a3a], gap: 'lava',

@@ -114,7 +114,8 @@ candidate to promote: it ends with `pick:` in the report's header; promotion (`a
 
 - **No automatic difficulty.** Every help ramp (warm-up, bridge, Shape-Shifter, rhyme room,
   a solid frame's skipped listening pass, sound-alike distractors; Charge the Spell has
-  none) records her level but starts at its most helpful until Matt raises `DIFFICULTY`.
+  none) records her level but starts at its most helpful and goes no further than
+  `DIFFICULTY`, which only Matt raises (2 since 2026-12-22): a word she struggles with keeps its help.
   Each game picks words by length in sound units, never by level: decoding games short,
   recognition roles any. Every rotation (cast, forms, rooms, games, variants, scenes,
   words) remembers across episodes through the store's `recent` (`src/rules/recent.ts`).

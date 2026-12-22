@@ -14,7 +14,7 @@
  *
  * Item 037: the bag is every pictured word of the word bank
  * (content/phonics/bank.ts), and every draw weighs a word through
- * src/rules/bank.ts (shakiness x coverage x recency), so key words spread
+ * src/rules/bank.ts (shakiness x coverage x recency x need), so key words spread
  * over the vowels and first sounds; every word is in play (item 067). The
  * room's other pictures are chosen for reading (`distractors`). No key word
  * is on any of the episode's move pads (`moveWords`): a right answer never

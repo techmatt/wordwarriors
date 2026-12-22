@@ -17,7 +17,7 @@ import { DIFFICULTY, VARIETY } from '../../src/config';
 import { drawCast } from '../../src/rules/cast';
 import { FAVOURED_WEIGHT, NEW_WORDS, favourWords, wordWeight } from '../../src/rules/bank';
 import { seededRand } from '../../src/rules/random';
-import { difficulty, helpLevel, rampsAdvance, setDifficulty } from '../../src/rules/difficulty';
+import { difficulty, helpLevel, rampsAdvance, setDifficulty, stepLevel } from '../../src/rules/difficulty';
 import { pickEnding } from '../../src/rules/endings';
 import { MINIGAMES, drawGames } from '../../src/rules/minigames';
 import { fresh, leastRecent, nextVariant } from '../../src/rules/recent';
@@ -29,8 +29,8 @@ import { memory } from './seeds';
 
 // ---- The difficulty knob ----------------------------------------------------
 
-test('difficulty: base by default; helpLevel holds every ramp at its start at base, up to the knob above it', () => {
-  assert.equal(DIFFICULTY, 1, 'Matt\'s ruling: the default is base');
+test('difficulty: 2 by default; helpLevel holds every ramp at its start at base, up to the knob above it', () => {
+  assert.equal(DIFFICULTY, 2, 'Matt\'s ruling (2026-12-22): 2; only he changes it');
   assert.equal(difficulty(), DIFFICULTY);
   assert.equal(rampsAdvance(1), false);
   assert.equal(rampsAdvance(2), true);
@@ -44,6 +44,15 @@ test('difficulty: base by default; helpLevel holds every ramp at its start at ba
   setDifficulty(7);
   assert.equal(difficulty(), DIFFICULTY, 'anything but 1-3 is ignored');
   withDifficulty(3, () => assert.equal(difficulty(), 3));
+});
+
+test('a miss brings the help back (item 198): at difficulty 2 a word recorded at 3 plays at 2, and a miss there gives level 1', () => {
+  withDifficulty(2, () => {
+    assert.equal(helpLevel(3, 1), 2);
+    assert.equal(helpLevel(stepLevel(3, false), 1), 1);
+    assert.equal(stepLevel(2, true), 3);
+  });
+  withDifficulty(3, () => assert.equal(stepLevel(3, false), 2));
 });
 
 // ---- The helpers -------------------------------------------------------------

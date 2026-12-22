@@ -6,7 +6,7 @@
  * gift word the helper gave her in the hub (`episode.gift`, `drawGift`). The
  * other right words come out of her move bag (ProgressStore `moveBag`, the 015
  * bag logic) by the bank's one weighting (src/rules/bank.ts: shakiness ×
- * coverage × recency; every level, item 067): without replacement across episodes, so fight after
+ * coverage × recency × need; every level, item 067): without replacement across episodes, so fight after
  * fight she meets new ones. A word leaves the bag only when she picks it
  * right first time (BattleScene). The wrong pads are other action words,
  * chosen for reading (`distractorsFor`), fresh ones first: not yet shown this
@@ -31,7 +31,7 @@ import { BANK_BY_WORD } from '../../content/phonics/bank';
 import { wordEffect } from '../../content/phonics/effects';
 import { CASTER_SPELL_BOOST, PAD_SHOWN_WEIGHT } from '../config';
 import type { ProgressStore } from '../state/ProgressStore';
-import { coverage, distractorsFor, drawFromBag, drawWords, isFirm, met } from './bank';
+import { bagPool, coverage, distractorsFor, drawFromBag, drawWords, isFirm, met } from './bank';
 import { pick, shuffle, type Rand } from './random';
 
 /**
@@ -118,8 +118,9 @@ function topUpMoves(store: ProgressStore): void {
 
 /**
  * Draw a right word from the move bag: an `eligible` word still in it, by the
- * bank's weighting. When none is left the bag refills with every move word
- * but `keepOut` (this episode's so far); failing that, any eligible word.
+ * bank's weighting (`drawFromBag`, src/rules/bank.ts: when its round is over the
+ * bag refills, without most of the words she reads well); failing that, any
+ * eligible word. `keepOut`: this episode's so far.
  */
 export function drawMove(store: ProgressStore, eligible: string[], rand: Rand = Math.random, keepOut: string[] = []): string {
   topUpMoves(store);
@@ -139,10 +140,9 @@ export function drawGift(store: ProgressStore, input: { helper: string; avoid?: 
   topUpMoves(store);
   const avoid = new Set(input.avoid ?? []);
   const all = MOVE_WORDS.filter((w) => !avoid.has(w));
-  const inBag = new Set(store.bag('moves').left);
-  const left = all.filter((w) => inBag.has(w));
+  const left = bagPool(store, 'moves', MOVE_WORDS, all);
   const helperWords = new Set((CHARACTER_BY_ID[input.helper]?.good.abilities ?? []).flatMap(abilityWords));
-  // The bag's words; with none left, any (every level is open, item 067).
+  // The words in reach, a new round begun if the bag's is over (item 198); failing that, any.
   const pool = left.length ? left : all.length ? all : MOVE_WORDS;
   const caster = CASTERS.has(input.helper);
   return drawWords(store, pool, 1, rand, (w) => (helperWords.has(w) ? 2 : 1) * (caster && BANK_BY_WORD[w]?.spell ? CASTER_SPELL_BOOST : 1))[0]!;

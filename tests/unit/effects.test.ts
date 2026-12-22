@@ -13,7 +13,7 @@ import { EFFECTS, EFFECT_BY_WORD } from '../../content/phonics/effects';
 
 // Every key of CASTS in src/battle/abilities.ts (a Record over the kinds, so it casts each).
 const KINDS: readonly string[] = ABILITY_KINDS;
-const STATUSES: Status[] = ['freeze', 'pig', 'stun', 'burn', 'bubble'];
+const STATUSES: Status[] = ['freeze', 'pig', 'stun', 'burn', 'bubble', 'tiny'];
 
 test('every bank word has exactly one effect, and every effect is a bank word', () => {
   for (const w of BANK) {

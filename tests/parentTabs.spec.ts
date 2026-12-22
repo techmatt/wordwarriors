@@ -41,7 +41,11 @@ test('the grown-ups page on a fresh store: one VOWEL first-sound row, and the mo
   await until(page, (s) => s.scene === 'Parent', 30_000, 'page 2');
   await page.waitForTimeout(300);
   const two = (await texts(page)).map((t) => t.text);
-  for (const w of ['jump', 'splash', 'zap']) expect(two.some((t) => new RegExp(`^${w}( NEW)?  0 · – · 0`).test(t)), w).toBe(true);
+  for (const w of ['jump', 'splash', 'zap']) expect(two.some((t) => new RegExp(`^${w}  0·–·0`).test(t)), w).toBe(true);
+  // Item 198: the longest words keep their counts on their own line.
+  const rows = (await qaLayout(page)).texts.filter((t) => t.scene === 'Parent' && /^\S+ {2}\d/.test(t.text));
+  expect(rows.length).toBeGreaterThan(200);
+  expect(rows.filter((t) => t.b[3] - t.b[1] > t.size * 1.6).map((t) => t.text)).toEqual([]);
   const bad = layoutIssues(await qaLayout(page), 'Parent', new Set()).filter((i) => i.kind === 'text-offscreen' || i.kind === 'text-overlap');
   expect(bad.map((i) => i.detail)).toEqual([]);
   expectNoErrors(errors);

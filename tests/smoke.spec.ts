@@ -178,7 +178,7 @@ test('sentence room: listen, read along, a wrong object costs nothing, the right
   expectNoErrors(errors);
 });
 
-test('a solid sentence frame skips the listening pass (from ?difficulty=2; at base it keeps it, item 067)', async ({ page }) => {
+test('a solid sentence frame skips the listening pass (from difficulty 2; at ?difficulty=1 it keeps it, item 067)', async ({ page }) => {
   const errors = collectErrors(page);
   await seedSolidFrames(page);
   await boot(page, '?scene=room&slot=a&nojourney=1&difficulty=2');
@@ -193,7 +193,7 @@ test('a solid sentence frame skips the listening pass (from ?difficulty=2; at ba
   // Base difficulty (item 067): the same solid frames keep their listening pass.
   const base = await page.context().newPage();
   await base.bringToFront();
-  await boot(base, '?scene=room&slot=a&nojourney=1');
+  await boot(base, '?scene=room&slot=a&nojourney=1&difficulty=1');
   const b = await until(base, (st) => st.scene === 'SentenceRoom' && Boolean(st.room?.sentence), 30_000, 'sentence room at base');
   expect(b.room!.sentence!.skipped).toBe(false);
   expectNoErrors(errors);

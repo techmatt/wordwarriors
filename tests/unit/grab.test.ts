@@ -36,7 +36,7 @@ test('ramp: a new word starts at GRAB.startLevel (1); right first time is harder
   assert.equal(recordedGrabLevel(store, 'van'), 3);
   assert.equal(grabLevel(new ProgressStore(memory()), 'van'), 1);
   // Item 067: the hall gives the start level at base, whatever she has reached; up to the knob above it.
-  assert.equal(grabLevel(store, 'van'), 1);
+  withDifficulty(1, () => assert.equal(grabLevel(store, 'van'), 1));
   withDifficulty(2, () => assert.equal(grabLevel(store, 'van'), 2));
   withDifficulty(3, () => assert.equal(grabLevel(store, 'van'), 3));
 });

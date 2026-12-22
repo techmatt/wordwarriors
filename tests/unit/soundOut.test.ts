@@ -24,6 +24,8 @@ import { composeLines } from '../../tools/voice/compose';
 
 /** Two letters that are one sound wherever they stand together in a short word. */
 const PAIRS = ['sh', 'ch', 'th', 'ck', 'ng', 'qu', 'ff', 'll', 'ss', 'zz', 'gg'];
+/** But PEN-GUIN (item 198): its N and G are two sounds, as the narrator says them. */
+const SPLIT = new Set(['penguin: ng']);
 
 test('every bank word: its units spell it, and no multi-letter unit is ever split into its letters', () => {
   const split: string[] = [];
@@ -41,7 +43,7 @@ test('every bank word: its units spell it, and no multi-letter unit is ever spli
     // Two one-letter steps side by side never make a digraph or a doubled letter (a split NG of KING).
     for (let i = 1; i < steps.length; i++) {
       const pair = steps[i - 1]!.unit + steps[i]!.unit;
-      if (steps[i - 1]!.span === 1 && steps[i]!.span === 1 && PAIRS.includes(pair)) split.push(`${w.word}: ${pair}`);
+      if (steps[i - 1]!.span === 1 && steps[i]!.span === 1 && PAIRS.includes(pair) && !SPLIT.has(`${w.word}: ${pair}`)) split.push(`${w.word}: ${pair}`);
     }
     // A word the bank does not hand-spell is split the one way, by `unitsOf`.
     if (!w.spelled) assert.deepEqual(w.units, unitsOf(w.word), w.word);

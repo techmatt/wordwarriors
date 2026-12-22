@@ -78,7 +78,7 @@ test('warm-up, a new player: the sounds, never a letter name (item 137) nor the 
   expectNoErrors(errors);
 });
 
-test('warm-up levels (at ?difficulty=3): 2 gives the sounds with the letters shown, 3 the sounds only; never the word; a first-time right at 2 moves up to 3; at base a word recorded at 3 still gets level 1', SLOW, async ({ page }) => {
+test('warm-up levels (at ?difficulty=3): 2 gives the sounds with the letters shown, 3 the sounds only; never the word; a first-time right at 2 moves up to 3; at ?difficulty=1 a word recorded at 3 still gets level 1', SLOW, async ({ page }) => {
   test.setTimeout(150_000);
   const errors = collectErrors(page);
   await seedProgress(page, { grabLevels: allAt(2) });
@@ -110,7 +110,7 @@ test('warm-up levels (at ?difficulty=3): 2 gives the sounds with the letters sho
   const base = await page.context().newPage();
   await base.bringToFront();
   await seedProgress(base, { grabLevels: allAt(3) });
-  await boot(base, '?scene=grab&nojourney=1');
+  await boot(base, '?scene=grab&nojourney=1&difficulty=1');
   const one = await clued(base);
   const w1 = one.room!.grab!.word;
   expect(one.room!.grab!.level).toBe(1);

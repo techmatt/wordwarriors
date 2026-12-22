@@ -111,10 +111,13 @@ A `Frame` in `FRAMES`: `{ id, text, use, numbers?, not? }`.
 
 Every key word (side rooms and attic) comes from her bag (`drawKey`): every pictured
 bank word (`BAG_WORDS`), drawn without replacement and saved with her progress. A word
-leaves only when she reads it right first time (drawing spends nothing); when nothing
-usable is left the bag refills, minus this episode's words. Draws weigh
-**shakiness × coverage × recency** (`src/rules/bank.ts`): missed words stay and come
-back soon; coverage favours the vowels, first sounds and levels met least; recent
+leaves only when she reads it right first time (drawing spends nothing); one with a miss
+among her last six tries is in reach in the bag or not (`inReach`). When nothing usable is
+left, or only words she reads well, the bag refills (`refill`: every word but most of those she has read more than
+`NEW_FIRST.barelyReads` times and reads right; the longest unread of them come back). Draws weigh
+**shakiness × coverage × recency × need** (`src/rules/bank.ts`): missed words stay and come
+back soon; need (`NEW_FIRST`) puts words she has never or barely read first, by her reads
+alone, so a new word leads with nothing to switch on; coverage favours the vowels, first sounds and levels met least; recent
 right-first-time reads weigh `VARIETY.wordWeight`. No level gate; decoding games limit
 length themselves. The same weighting draws move pads, gift, warm-up and word machine
 words. Other pictures in a room (`distractorsFor`) start with other letters while the key
@@ -175,10 +178,11 @@ both letters. No line says a letter's name (`docs/rulings.md`).
 
 A `RUNES` entry is one sound unit she can charge: `rune(sound, tier, glyph, motion, text,
 kind, color, extra)`. `tier` (1 continuous, 2 quick, 3 digraph) is a label only. The
-narrator's sprite bobs while `glyph` (an emoji, never a bank word's picture) does
+narrator's sprite bobs while `glyph` (an emoji, never a bank word's picture but S's SNAKE, R's
+TIGER and D's DINOSAUR, which `gestureWords` counts as shown) does
 `motion`, saying only `letter_<sound>_sound`, which she says back. `text` is the gesture
 in words, unvoiced, kept for a teaching mode (`docs/rulings.md`): it never names the
-letter or spells the sound, and says no bank word but the /e/ rune's TAP and EGG
+letter or spells the sound, and says no bank word but those three and the /e/ rune's TAP and EGG
 (`tests/unit/charge.test.ts`). The rest is the move her hero fires (no `pic_` art). It
 adds no voice line (its sound's line is the letter's). A
 new rune widens `CHARGE_WORDS` (`src/rules/charge.ts`: familiar pictured words of 3–4
@@ -203,7 +207,7 @@ narrator's `bridge_*` (none says a letter or a word).
 ## The home warm-up (`GRAB` in `src/config.ts`, `src/rules/grab.ts`)
 
 Any short pictured bank word (`GRAB.maxUnits`) can be asked for, by shakiness times
-coverage, never one of her last 3 grabs. `GRAB.startLevel` is where a new word starts
+coverage times need, never one of her last 3 grabs. `GRAB.startLevel` is where a new word starts
 and, at base `DIFFICULTY`, stays (1 and 2: sounds with the letters shown; 3: sounds
 only; no level says a letter's name or the word). `GRAB.helpAfter` is misses before the
 slow sound-out with letters; `GRAB.objects` how many pictures stand in the hall

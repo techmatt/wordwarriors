@@ -37,14 +37,14 @@ export function pick<T>(xs: readonly T[], rand: Rand): T {
 
 /**
  * Weighted pick of `n` distinct ids (one `rand()` each): an id is as likely as
- * its `weight` (at least 0.01). The word draws pass a weight that leans toward
+ * its `weight` (at least 0.0005: a well-read word is rare, never gone). The word draws pass a weight that leans toward
  * shaky words. `rand` in [0,1).
  */
 export function pickWeighted(ids: string[], weight: (id: string) => number, n: number, rand: () => number = Math.random): string[] {
   const pool = [...ids];
   const out: string[] = [];
   while (out.length < n && pool.length) {
-    const ws = pool.map((id) => Math.max(0.01, weight(id)));
+    const ws = pool.map((id) => Math.max(0.0005, weight(id)));
     const total = ws.reduce((a, b) => a + b, 0);
     let r = rand() * total;
     let i = 0;

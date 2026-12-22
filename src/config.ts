@@ -142,17 +142,17 @@ export const CAST_ODDS = {
  * level, the Stretchy Bridge's) still records her level as
  * she plays, for the grown-ups page, but the game gives at most this level:
  *
- * - 1, base: every ramp stays at its most helpful start (`startLevel`); a
+ * - 1: every ramp stays at its most helpful start (`startLevel`); a
  *   solid sentence frame still plays its listening pass; distractors never
  *   start to share a firm word's first sound or rime;
  * - 2: the ramps may reach their level 2 (her recorded level, up to 2); solid
  *   frames skip the listening pass; firm words get sound-alike distractors;
  * - 3: the ramps go all the way, as before item 067.
  *
- * Matt raises it himself; the grown-ups page shows it. `?difficulty=` sets it
- * for a session (tests).
+ * Matt raises it himself (2 since item 198, 2026-12-22; it was 1); the grown-ups page shows it.
+ * `?difficulty=` sets it for a session (tests).
  */
-export const DIFFICULTY: 1 | 2 | 3 = 1;
+export const DIFFICULTY: 1 | 2 | 3 = 2;
 
 /**
  * Variety across episodes (item 067): how many past episodes each rotation
@@ -167,6 +167,29 @@ export const DIFFICULTY: 1 | 2 | 3 = 1;
  * (last episode's own sit out while another fits: item 137, `repeatsLast`).
  */
 export const VARIETY = { rotations: 2, words: 24, wordWeight: 0.25, gameWeight: 0.35 };
+
+/**
+ * New words first (item 198, Matt): every word draw (`need`, src/rules/bank.ts:
+ * key words, the counter, pads, the gift, the warm-up, the side games) leans to
+ * words she has hardly read and away from those she has read a lot. By her
+ * recorded reads alone, so a word added later leads by itself.
+ *
+ * - `unread`: how much more a word she has never read weighs. Large, for the few new
+ *   words stand among some two hundred barely read or missed ones: at 10 they led no draw;
+ * - `barely`: the same for one read at most `barelyReads` times;
+ * - past that, a word she reads right weighs `barelyReads / reads`, never less
+ *   than `least`: the more she has read it, the rarer;
+ * - `missed`: a word with a miss among her last six tries weighs this however often
+ *   she has read it, never steps back (nor for `VARIETY.wordWeight`), and never waits
+ *   for a bag's new round. Over 1, so the short look-alikes (CAT, MAT) keep up with
+ *   the words that lead;
+ * - `refill`: a bag's new round holds every word but these: of the words read
+ *   more than `barelyReads` times and not missed lately, only this share comes
+ *   back, those she has gone longest without. 1 brings every word back.
+ *
+ * `{ unread: 1, barely: 1, barelyReads: 2, least: 1, missed: 1, refill: 1 }` turns it off.
+ */
+export const NEW_FIRST = { unread: 40, barely: 2.5, barelyReads: 2, least: 0.5, missed: 2, refill: 0.34 };
 
 /**
  * When a sentence frame counts as solid, so its sentences skip the listening

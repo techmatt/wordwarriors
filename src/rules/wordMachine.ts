@@ -6,9 +6,10 @@
  * A visit is `WORD_MACHINE.rounds` rounds: up to `perFamily` words of one
  * family (CAT, then HAT, then BAT: the rime stays, the first sound changes),
  * then a switch to a second family for the rest. The family is weighted
- * toward shaky rimes (ProgressStore `rimes`), each word by the one word
+ * toward shaky rimes (ProgressStore `rimes`) and the word in it she most needs
+ * (`need`, item 198: a new word leads its family's turn), each word by the one word
  * weighting (`wordWeight`, src/rules/bank.ts: shakiness × coverage ×
- * recency) times how shaky its first sound is (`onsets`). Only words of
+ * recency × need) times how shaky its first sound is (`onsets`). Only words of
  * WORD_MACHINE.maxUnits sound units or fewer (item 067: a decoding game).
  *
  * The words come out of her word bag (item 015) like any key word: a word
@@ -32,7 +33,7 @@ import { BANK_BY_WORD, unitsOf } from '../../content/phonics/bank';
 import { FAMILIES, FAMILY_BY_RIME, onsetOf, rimeOf, sillyWord, type Family } from '../../content/phonics/families';
 import { WORD_MACHINE } from '../config';
 import type { ProgressStore } from '../state/ProgressStore';
-import { BAG_WORDS, LEGACY_BAG_WORDS, met, recentWords, wordWeight as bankWeight } from './bank';
+import { BAG_WORDS, LEGACY_BAG_WORDS, inReach, met, need, recentWords, refill, wordWeight as bankWeight } from './bank';
 import { pickWeighted, shuffle, type Rand } from './random';
 import { unreadFirst } from './recent';
 
@@ -106,9 +107,9 @@ export function planMachine(store: ProgressStore, input: MachineInput, rand: Ran
   // eligible words from outside the bag, without spending the round. Words new
   // to the game join a round under way (`topUpBag`).
   store.topUpBag(BAG_WORDS, LEGACY_BAG_WORDS);
-  let pool = store.bag().left.filter((w) => eligible.includes(w));
+  let pool = inReach(store, 'keys', eligible);
   if (!usable(pool).length && !store.bag().left.length) {
-    store.refillBag(BAG_WORDS);
+    refill(store, BAG_WORDS);
     pool = store.bag().left.filter((w) => eligible.includes(w));
   }
   if (!usable(pool).length) pool = [...eligible];
@@ -118,12 +119,12 @@ export function planMachine(store: ProgressStore, input: MachineInput, rand: Ran
   const m = met(store);
   const recent = recentWords(store);
   const wordWeight = (w: string) => bankWeight(store, w, m, recent) * store.shakiness('onsets', onsetOf(w));
-  const rimeWeight = (r: string) => store.shakiness('rimes', r);
+  const rimeWeight = (from: string[]) => (r: string) => store.shakiness('rimes', r) * Math.max(...inFamily(FAMILY_BY_RIME[r]!, from).map((w) => need(store, w)));
   const words: string[] = [];
 
   const first = usable(pool);
   if (first.length) {
-    const rime = pickWeighted(first.map((f) => f.rime), rimeWeight, 1, rand)[0]!;
+    const rime = pickWeighted(first.map((f) => f.rime), rimeWeight(pool), 1, rand)[0]!;
     words.push(...pickWeighted(inFamily(FAMILY_BY_RIME[rime]!, pool), wordWeight, Math.min(rules.perFamily, rules.rounds), rand));
     // Then a new family for the rest of the visit, from the bag if it can.
     const left = rules.rounds - words.length;
@@ -135,7 +136,7 @@ export function planMachine(store: ProgressStore, input: MachineInput, rand: Ran
       if (next.length) {
         // A family with enough words for the rest comes first.
         const full = next.filter((f) => inFamily(f, from).length >= left);
-        const choice = pickWeighted((full.length ? full : next).map((f) => f.rime), rimeWeight, 1, rand)[0]!;
+        const choice = pickWeighted((full.length ? full : next).map((f) => f.rime), rimeWeight(from), 1, rand)[0]!;
         words.push(...pickWeighted(inFamily(FAMILY_BY_RIME[choice]!, from), wordWeight, left, rand));
       }
     }

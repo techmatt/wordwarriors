@@ -251,15 +251,17 @@ export class TugStage extends BaseStage {
   /** Where `f` holds the rope: a hand in front for the heroes, the mouth or coils for the villain. */
   private gripOf(f: Fighter): Pt {
     const villain = f.team === 'villain';
+    // Shrunk (item 198, SHRINK), he holds it at his own small height; grown for the ultimate, where he always did.
+    const tall = f.height * Math.min(1, f.scaleMul);
     const raw = villain
-      ? { x: f.x - f.height * 0.28, y: f.y - f.lift - Math.min(f.height * 0.5, 130) }
+      ? { x: f.x - tall * 0.28, y: f.y - f.lift - Math.min(tall * 0.5, 130) }
       : { x: f.x + f.height * 0.2, y: f.y - f.lift - f.hop - f.height * 0.42 };
     // Off on a dash or her own walk, the rope stays near its place; a beat's fling
     // carries it all the way, and a floored puller keeps hold where it landed.
     // A stunned villain is not steered back to its place (knocked off it, it keeps hold where it is).
     if (!this.fling && !f.floored && !(villain && f.status?.kind === 'stun')) {
       const i = this.placeOf(f) ?? 0;
-      const sx = this.slot(f, i).x - this.lead * SHIFT + (villain ? -f.height * 0.28 : f.height * 0.2);
+      const sx = this.slot(f, i).x - this.lead * SHIFT + (villain ? -tall * 0.28 : f.height * 0.2);
       raw.x = Phaser.Math.Clamp(raw.x, sx - 140, sx + 140);
     }
     let g = this.grips.get(f.uid);

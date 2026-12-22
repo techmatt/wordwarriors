@@ -225,7 +225,7 @@ export class Fighter {
     return this.sprite.width * this.baseScale * 0.5 * this.scaleMul * 0.9;
   }
   get scaleMul(): number {
-    return this.growUntil > this.now ? 1.6 : 1;
+    return (this.growUntil > this.now ? 1.6 : 1) * (this.status?.kind === 'tiny' ? 0.4 : 1);
   }
   get active(): boolean {
     return this.alive && this.root.active;

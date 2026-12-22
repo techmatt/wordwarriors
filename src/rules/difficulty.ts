@@ -22,9 +22,14 @@ export function clampLevel(l: number): HelpLevel {
   return l <= 1 ? 1 : l >= 3 ? 3 : 2;
 }
 
-/** Every ramp's step: one level up (less help) when `up`, else one down, kept within 1..3. */
+/**
+ * Every ramp's step: one level up (less help) when `up`, else one down from the
+ * level the game gave, kept within 1..3. From the given level, not the recorded
+ * one (item 198): at difficulty 2 a word recorded at 3 plays at 2, so 3 to 2
+ * brought no help back.
+ */
 export function stepLevel(level: HelpLevel, up: boolean): HelpLevel {
-  return Math.max(1, Math.min(3, level + (up ? 1 : -1))) as HelpLevel;
+  return Math.max(1, Math.min(3, up ? level + 1 : Math.min(level, current) - 1)) as HelpLevel;
 }
 
 let current: Difficulty = DIFFICULTY;

@@ -12,7 +12,14 @@ is a ruling too: do not "fix" it.
   word may use sounds the game does not teach yet (`UNTAUGHT_SOUNDS`, `content/phonics/letters.ts`).
 - **The bank has enough variety.** No new words unless Matt asks; a rare or ambiguous word
   is stored (`STORED_WHY`), not deleted. XRAY stays X's first word, live (item 182). MAT stays a
-  bridge word, though it sounds like "Matt". Plural key words may come later.
+  bridge word, though it sounds like "Matt". Plural key words may come later. (He asked for item
+  198's 29, SPIDER to ZIGZAG.)
+- **New words first** (Matt, 2026-12-22, item 198): new words come up more often and words she has
+  seen a lot less often; the easy short words may be crowded out. A word she still misses, the
+  short look-alikes (MAT CAT BAT MAP CAP) above all, keeps its full weight however often she has
+  seen it. `NEW_FIRST` (`src/config.ts`).
+- **Difficulty 2** (Matt, 2026-12-22, item 198), for every ramp `DIFFICULTY` governs. The per-word
+  protection stays: a word she struggles with keeps its help, and a miss brings help back.
 - **A bedroom toy is a live word** (Matt, 2026-11-16, item 184): a toy shown in the bedroom
   never keeps its word out of play. ROBOT, DRUM, WIZARD, LAMP, DUCK and BLOCK are live,
   and UNICORN or any other prop may be a word. This reverses hunt 9 and 10's M40 storing;

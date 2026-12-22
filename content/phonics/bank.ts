@@ -60,8 +60,8 @@ export interface BankEntry {
   role: Role;
   glyph?: string;
   say?: string;
-  /** The item that added it: 037, 040, 054, 056, 058, 059, 121, 126, 157, 178, 184 or 188 (unset for older words). `?words=new` and the grown-ups page's NEW read 121's, 126's, 157's, 178's, 184's and 188's. */
-  since?: '037' | '040' | '054' | '056' | '058' | '059' | '121' | '126' | '157' | '178' | '184' | '188';
+  /** The item that added it: 037, 040, 054, 056, 058, 059, 121, 126, 157, 178, 184, 188 or 198 (unset for older words). `?words=new` and the grown-ups page's NEW read 121's and every later one's. */
+  since?: '037' | '040' | '054' | '056' | '058' | '059' | '121' | '126' | '157' | '178' | '184' | '188' | '198';
   /** It sounds like a spell (ZAP, HEX, POP; not MUD or NAP): a caster's gift leans to it (item 038, `drawGift`). */
   spell?: true;
   /**
@@ -127,6 +127,9 @@ const NEW_178 = { since: '178' as const };
 const NEW_184 = { since: '184' as const };
 /** Item 188 (Matt's): the bedroom's other toys, UNICORN TEDDY ROCKET BALL, each on a picture card of its own. */
 const NEW_188 = { since: '188' as const };
+/** Item 198 (Matt's, 2026-12-22): creatures, story people, things and five battle moves; each live once its picture is promoted. */
+const NEW_198 = { since: '198' as const };
+const LATE_198 = { ...NEW_198, late: true as const };
 /** Item 058: a familiar picture holding a sound she has not been taught (UNTAUGHT_SOUNDS): level 3, with the digraphs. */
 const UNTAUGHT_058 = { since: '058' as const, late: true as const };
 
@@ -289,12 +292,47 @@ const ENTRIES: BankEntry[] = [
   // I short, its OR SWORD's `or`.
   T('ball', '⚽', { ...NEW_188, late: true, spelled: [['b', 'b'], ['all', 'all']] }),
   T('unicorn', '🦄', { ...NEW_188, late: true, spelled: [['u', 'long_u'], ['n', 'n'], ['i', 'i'], ['c', 'c'], ['or', 'or'], ['n', 'n']] }),
+  // Item 198 (Matt, 2026-12-22): 29 longer, more exciting words. Decodable ones first: two short-vowel
+  // syllables spelled out like HELMET (level 2, or 3 with a digraph), tagged by their first vowel.
+  // PENGUIN's U says W; DOLPHIN's PH is F, RABBIT's BB one B, WITCH's TCH is CH.
+  T('penguin', '🐧', { ...NEW_198, spelled: [['p', 'p'], ['e', 'e'], ['n', 'n'], ['g', 'g'], ['u', 'w'], ['i', 'i'], ['n', 'n']] }),
+  T('dolphin', '🐬', { ...NEW_198, spelled: [['d', 'd'], ['o', 'o'], ['l', 'l'], ['ph', 'f'], ['i', 'i'], ['n', 'n']] }),
+  T('rabbit', '🐰', { ...NEW_198, spelled: [['r', 'r'], ['a', 'a'], ['bb', 'b'], ['i', 'i'], ['t', 't']] }),
+  T('witch', '🧹', { ...NEW_198, spelled: [['w', 'w'], ['i', 'i'], ['tch', 'ch']] }),
+  T('planet', '🪐', { ...NEW_198, spelled: [['p', 'p'], ['l', 'l'], ['a', 'a'], ['n', 'n'], ['e', 'e'], ['t', 't']] }),
+  T('magnet', '🧲', { ...NEW_198, spelled: [['m', 'm'], ['a', 'a'], ['g', 'g'], ['n', 'n'], ['e', 'e'], ['t', 't']] }),
+  T('pumpkin', '🎃', { ...NEW_198, spelled: [['p', 'p'], ['u', 'u'], ['m', 'm'], ['p', 'p'], ['k', 'k'], ['i', 'i'], ['n', 'n']] }),
+  T('trumpet', '🎺', { ...NEW_198, spelled: [['t', 't'], ['r', 'r'], ['u', 'u'], ['m', 'm'], ['p', 'p'], ['e', 'e'], ['t', 't']] }),
+  T('cactus', '🌵', { ...NEW_198, spelled: [['c', 'c'], ['a', 'a'], ['c', 'c'], ['t', 't'], ['u', 'u'], ['s', 's']] }),
+  // `late`: long vowels, silent letters and sounds she has not been taught. SHARK's AR (`ar`) and
+  // TREASURE's S (`zh`) are new untaught sounds; TIGER, SPIDER, MONSTER and MERMAID take WIZARD's `er`;
+  // DINOSAUR's AUR is SWORD's `or`; WAND's A says short O, so it takes the long path (`tag`).
+  T('spider', '🕷️', { ...LATE_198, spelled: [['s', 's'], ['p', 'p'], ['i', 'long_i'], ['d', 'd'], ['er', 'er']] }),
+  T('tiger', '🐯', { ...LATE_198, spelled: [['t', 't'], ['i', 'long_i'], ['g', 'g'], ['er', 'er']] }),
+  T('shark', undefined, { ...LATE_198, spelled: [['sh', 'sh'], ['ar', 'ar'], ['k', 'k']] }),
+  T('snake', '🐍', { ...LATE_198, spelled: [['s', 's'], ['n', 'n'], ['a', 'long_a'], ['k', 'k'], ['e', '']] }),
+  T('dinosaur', '🦕', { ...LATE_198, spelled: [['d', 'd'], ['i', 'long_i'], ['n', 'n'], ['o', 'schwa'], ['s', 's'], ['aur', 'or']] }),
+  T('ghost', '👻', { ...LATE_198, spelled: [['gh', 'g'], ['o', 'long_o'], ['s', 's'], ['t', 't']] }),
+  T('giant', undefined, { ...LATE_198, spelled: [['g', 'j'], ['i', 'long_i'], ['a', 'schwa'], ['n', 'n'], ['t', 't']] }),
+  T('pirate', undefined, { ...LATE_198, spelled: [['p', 'p'], ['i', 'long_i'], ['r', 'r'], ['a', 'schwa'], ['t', 't'], ['e', '']] }),
+  T('mermaid', '🧜', { ...LATE_198, spelled: [['m', 'm'], ['er', 'er'], ['m', 'm'], ['ai', 'long_a'], ['d', 'd']] }),
+  T('monster', '👾', { ...LATE_198, spelled: [['m', 'm'], ['o', 'o'], ['n', 'n'], ['s', 's'], ['t', 't'], ['er', 'er']] }),
+  T('ninja', undefined, { ...LATE_198, spelled: [['n', 'n'], ['i', 'i'], ['n', 'n'], ['j', 'j'], ['a', 'schwa']] }),
+  T('wand', undefined, { ...LATE_198, spelled: [['w', 'w'], ['a', 'o'], ['n', 'n'], ['d', 'd']] }),
+  T('volcano', '🌋', { ...LATE_198, spelled: [['v', 'v'], ['o', 'o'], ['l', 'l'], ['c', 'c'], ['a', 'long_a'], ['n', 'n'], ['o', 'long_o']] }),
+  T('tornado', '🌪️', { ...LATE_198, spelled: [['t', 't'], ['or', 'or'], ['n', 'n'], ['a', 'long_a'], ['d', 'd'], ['o', 'long_o']] }),
+  T('treasure', '💎', { ...LATE_198, spelled: [['t', 't'], ['r', 'r'], ['ea', 'e'], ['s', 'zh'], ['ure', 'er']] }),
+  // The battle moves.
+  A('shrink', undefined, { ...NEW_198, ...SPELL }), A('crunch', '🥕', NEW_198),
+  A('zigzag', undefined, { ...NEW_198, ...SPELL, spelled: [['z', 'z'], ['i', 'i'], ['g', 'g'], ['z', 'z'], ['a', 'a'], ['g', 'g']] }),
+  A('vanish', undefined, { ...NEW_198, ...SPELL, spelled: [['v', 'v'], ['a', 'a'], ['n', 'n'], ['i', 'i'], ['sh', 'sh']] }),
+  A('freeze', '🥶', { ...LATE_198, ...SPELL, spelled: [['f', 'f'], ['r', 'r'], ['ee', 'long_e'], ['z', 'z'], ['e', '']] }),
 ];
 
 /** The digraphs that are one sound unit (item 056: NG, and QU, whose sound is Q's "kw"). */
 const DIGRAPHS = ['sh', 'ch', 'th', 'ck', 'ng', 'qu'] as const;
 /** Doubled letters that are one sound (item 056): EGG is E GG, BELL is B E LL; the sound is the single letter's. Not a digraph: BELL stays level 1. */
-const DOUBLED = ['ff', 'll', 'ss', 'zz', 'gg'] as const;
+const DOUBLED = ['ff', 'll', 'ss', 'zz', 'gg', 'bb'] as const;
 const VOWELS = 'aeiou';
 
 /** A word's sound units: SHIP is SH I P, DUCK is D U CK, FROG is F R O G, QUEST is QU E S T, BELL is B E LL. */
@@ -339,11 +377,13 @@ export function tag(e: BankEntry): BankWord {
     // Item 178: two short-vowel syllables (HELMET, GOBLIN) are tagged by the first vowel, level 2 at least.
     const vi = sounds.findIndex(isShort);
     const shorts = sounds.filter(isShort).length;
-    if (shorts > 1 && !sounds.some((s) => !s || s.startsWith('long_') || isUntaught(s))) {
+    // Item 198: nor a short vowel spelled with another letter (WAND's A says O): it would drill the wrong vowel.
+    const plain = !sounds.some((s, i) => !s || s.startsWith('long_') || isUntaught(s) || (isShort(s) && units[i] !== s));
+    if (shorts > 1 && plain) {
       const level = Math.max(2, levelOf(units, vi)) as Level;
       return { ...e, units, sounds, level, vowel: sounds[vi] as Vowel, onset: units.slice(0, vi).join(''), rime: units.slice(vi).join('') };
     }
-    if (shorts === 1 && !sounds.some((s) => !s || s.startsWith('long_') || isUntaught(s))) {
+    if (shorts === 1 && plain) {
       return { ...e, units, sounds, level: levelOf(units, vi), vowel: sounds[vi] as Vowel, onset: units.slice(0, vi).join(''), rime: units.slice(vi).join('') };
     }
     // A long-vowel or untaught-sound word: level 1 (KEY, YOYO), or `late` (item 056) 3, with the digraphs.

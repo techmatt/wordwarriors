@@ -42,7 +42,7 @@ export const NUMBER_WORDS: ReadonlySet<string> = new Set(['six', 'ten', 'three']
 
 /** Bank things that take no "A" (some, not one): never the key word of a "...A {x}" frame (item 069; GUM item 092), nor the Shape-Shifter's first creature ("It starts as a...", hunt 6). */
 // HAY (item 121) since hunt 10: WE NEED A HAY. SAND, SMOKE and FROST (item 178) since hunt 13: WE NEED A SAND.
-export const NO_ARTICLE: ReadonlySet<string> = new Set(['cheese', 'milk', 'jam', 'grass', 'chips', 'gum', 'hay', 'sand', 'smoke', 'frost']);
+export const NO_ARTICLE: ReadonlySet<string> = new Set(['cheese', 'milk', 'jam', 'grass', 'chips', 'gum', 'hay', 'sand', 'smoke', 'frost', 'treasure']);
 
 /**
  * Bank things never the key word of a fetch frame (hunt 9, M41 (b)): SCAR NEEDS A MOM reads as the
@@ -51,9 +51,9 @@ export const NO_ARTICLE: ReadonlySet<string> = new Set(['cheese', 'milk', 'jam',
  * ZOO and HAND (hunt 10, M53 (a)): ELSA NEEDS A ZOO (a place, then flying into the bag as an item) and
  * SERAPHINA NEEDS A HAND (the idiom). They stay in the counter frames and the other games.
  * Places and stuff (hunt 13, M86 (a), Matt 2026-11-18): GO GET THE POND, WE CAN USE THE SMOKE, as ZOO
- * was, HUT, TENT and IGLOO included (Matt, item 194).
+ * was, HUT, TENT and IGLOO included (Matt, item 194). VOLCANO, PLANET and TORNADO (item 198) by the same call.
  */
-export const NOT_FETCHED: ReadonlySet<string> = new Set(['mom', 'dad', 'zoo', 'hand', 'pond', 'cave', 'castle', 'shed', 'smoke', 'sand', 'frost', 'hut', 'tent', 'igloo']);
+export const NOT_FETCHED: ReadonlySet<string> = new Set(['mom', 'dad', 'zoo', 'hand', 'pond', 'cave', 'castle', 'shed', 'smoke', 'sand', 'frost', 'hut', 'tent', 'igloo', 'volcano', 'planet', 'tornado']);
 
 /**
  * Bank things read as any word but never a battle item (hunt 10, M45 (b)): no copy goes to her bag
@@ -239,6 +239,30 @@ export const LOOKALIKES: string[][] = [
   ['rocket', 'jet'],
   ['ball', 'apple'], ['ball', 'dot'], ['ball', 'yoyo'], ['ball', 'plum'],
   ['unicorn', 'zebra'], ['unicorn', 'goat'], ['unicorn', 'cow'],
+  // Item 198's words, in pairs too. WEB's picture holds a spider; FIN's is a shark's.
+  ['spider', 'web'], ['spider', 'bug'], ['spider', 'ant'], ['spider', 'octopus'], ['spider', 'crab'],
+  ['tiger', 'cat'], ['tiger', 'zebra'], ['tiger', 'fox'],
+  ['shark', 'fin'], ['shark', 'fish'], ['shark', 'dolphin'],
+  ['dolphin', 'fish'], ['dolphin', 'fin'],
+  ['snake', 'slug'],
+  ['penguin', 'duck'], ['penguin', 'chick'],
+  ['rabbit', 'kit'], ['rabbit', 'rat'], ['rabbit', 'lamb'],
+  ['dinosaur', 'dragon'], ['dinosaur', 'monster'],
+  ['witch', 'wizard'], ['witch', 'queen'],
+  ['ghost', 'smoke'], ['ghost', 'monster'],
+  ['giant', 'man'], ['giant', 'dad'], ['giant', 'king'],
+  ['pirate', 'man'], ['pirate', 'king'],
+  ['mermaid', 'queen'], ['mermaid', 'fish'],
+  ['monster', 'goblin'], ['monster', 'dragon'],
+  ['ninja', 'kid'], ['ninja', 'mask'],
+  ['wand', 'stick'], ['wand', 'rod'], ['wand', 'twig'],
+  ['volcano', 'flame'], ['volcano', 'cave'],
+  ['tornado', 'smoke'],
+  ['planet', 'ball'], ['planet', 'dot'], ['planet', 'yoyo'],
+  ['pumpkin', 'apple'], ['pumpkin', 'plum'], ['pumpkin', 'ball'],
+  ['trumpet', 'bell'],
+  ['cactus', 'plant'], ['cactus', 'tree'], ['cactus', 'bush'],
+  ['treasure', 'chest'], ['treasure', 'sack'], ['treasure', 'crown'], ['treasure', 'ring'],
 ];
 
 /** The words whose pictures look like `word`'s (not including `word`). */

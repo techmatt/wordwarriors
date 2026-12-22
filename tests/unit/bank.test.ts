@@ -10,9 +10,9 @@ import { test } from 'node:test';
 
 import { ACTIONS, BANK, BANK_BY_WORD, LIVE, THINGS, tag, unitsOf } from '../../content/phonics/bank';
 import { SOUND_BY_UNIT } from '../../content/phonics/letters';
-import { VARIETY } from '../../src/config';
+import { NEW_FIRST, VARIETY } from '../../src/config';
 import { PICTURE_WORDS } from '../../content/phonics/words';
-import { BAG_WORDS, VOWEL_ONSET, coverage, coverageTable, distractorsFor, drawWords, isFirm, recentWords, sharesSound, wordWeight } from '../../src/rules/bank';
+import { BAG_WORDS, VOWEL_ONSET, bagPool, coverage, coverageTable, distractorsFor, drawWords, isFirm, need, recentWords, refill, sharesSound, wordWeight } from '../../src/rules/bank';
 import { BRIDGE_PICTURES, CROSS_WORDS } from '../../src/rules/bridge';
 import { CHARGE_WORDS } from '../../src/rules/charge';
 import { GRAB_WORDS } from '../../src/rules/grab';
@@ -93,7 +93,7 @@ test('recency (item 067): a word read right first time lately weighs VARIETY.wor
   store.record('words', 'cat', true, 0);
   const shakyAfter = store.shakiness('words', 'cat');
   assert.ok(recentWords(store).has('cat'));
-  assert.ok(Math.abs(wordWeight(store, 'cat') - shakyAfter * coverage(store, 'cat') * VARIETY.wordWeight) < 1e-9);
+  assert.ok(Math.abs(wordWeight(store, 'cat') - shakyAfter * coverage(store, 'cat') * NEW_FIRST.barely * VARIETY.wordWeight) < 1e-9);
   assert.ok(wordWeight(store, 'cat') < before);
   store.record('words', 'cat', false, 1);
   assert.ok(!recentWords(store).has('cat'), 'a miss leaves the recent list');
@@ -102,10 +102,74 @@ test('recency (item 067): a word read right first time lately weighs VARIETY.wor
   assert.equal(store.recentOf('words').length, VARIETY.words);
 });
 
+test('need (item 198): unread words lead, well-read right ones step back but never vanish, missed ones never step back', () => {
+  const store = new ProgressStore(memory());
+  const read = (w: string, tries: string) => [...tries].forEach((t) => store.record('words', w, t === '1', t === '1' ? 0 : 1));
+  read('hat', '1');
+  read('van', '111');
+  read('cat', '1111111111');
+  read('bat', '1'.repeat(40));
+  read('mat', '1'.repeat(20) + '011111');
+  assert.equal(need(store, 'dragon'), NEW_FIRST.unread);
+  assert.equal(need(store, 'hat'), NEW_FIRST.barely);
+  assert.equal(need(store, 'mat'), NEW_FIRST.missed, 'one miss in the last six keeps it up, 26 reads or not');
+  assert.ok(need(store, 'van') < 1 && need(store, 'cat') < need(store, 'van'), 'rarer the more she has read it');
+  assert.equal(need(store, 'bat'), NEW_FIRST.least);
+  read('mat', '1');
+  assert.equal(need(store, 'mat'), NEW_FIRST.least, 'six right in a row: read well');
+  assert.ok(wordWeight(store, 'dragon') > wordWeight(store, 'hat') && wordWeight(store, 'hat') > wordWeight(store, 'bat'));
+});
+
+test('refill (item 198): a new round holds every new, barely read and missed word, and a share of the well-read ones, longest unread first', () => {
+  const store = new ProgressStore(memory());
+  const words = THINGS.map((w) => w.word);
+  const steady = words.slice(0, 30);
+  const missed = words.slice(30, 40);
+  for (const w of steady) for (let i = 0; i < 5; i++) store.record('words', w, true, 0);
+  for (const w of missed) for (const ok of [true, true, true, false, true]) store.record('words', w, ok, ok ? 0 : 1);
+  const at = new Map(steady.map((w, i) => [w, i]));
+  const stat = store.stat.bind(store);
+  store.stat = (kind, id, horizon) => ({ ...stat(kind, id, horizon), ...(at.has(id) ? { last: 1000 + at.get(id)! } : {}) });
+  refill(store, words);
+  const left = new Set(store.bag().left);
+  for (const w of words.slice(30)) assert.ok(left.has(w), w);
+  assert.deepEqual(steady.filter((w) => left.has(w)), steady.slice(0, Math.ceil(30 * NEW_FIRST.refill)));
+  assert.equal(store.bag().round, 1);
+});
+
+test('bags (item 198): a word missed lately is in reach out of the bag; a round ends once only well-read words are left in it; the recency lean spares a missed word', () => {
+  const store = new ProgressStore(memory());
+  const read = (w: string, tries: string) => [...tries].forEach((t) => store.record('words', w, t === '1', t === '1' ? 0 : 1));
+  read('mat', '0111');
+  read('pan', '1111');
+  read('sock', '1');
+  store.refillBag(['pan', 'dragon']);
+  assert.deepEqual(bagPool(store, 'keys', BAG_WORDS, ['mat', 'pan', 'sock', 'dragon']), ['mat', 'pan', 'dragon'], 'SOCK, right and out of the bag, waits; MAT does not');
+  assert.equal(store.bag().round, 1);
+  assert.ok(!bagPool(store, 'keys', BAG_WORDS, ['mat', 'pan', 'dragon'], ['mat']).includes('mat'), 'never one this episode has used');
+  store.takeFromBag('dragon');
+  read('dragon', '1');
+  assert.ok(bagPool(store, 'keys', BAG_WORDS, ['mat', 'pan', 'sock']).includes('sock'), 'only PAN was left: a new round');
+  assert.equal(store.bag().round, 2);
+  // MAT and PAN are both among her latest right reads: only PAN leans back.
+  assert.ok(recentWords(store).has('mat') && recentWords(store).has('pan'));
+  const lean = (w: string) => wordWeight(store, w) / (store.shakiness('words', w) * coverage(store, w) * need(store, w));
+  assert.ok(Math.abs(lean('mat') - 1) < 1e-9 && Math.abs(lean('pan') - VARIETY.wordWeight) < 1e-9);
+});
+
+test('isFirm (item 198): never right after a miss, however well read', () => {
+  const store = new ProgressStore(memory());
+  solid(store, 'cat', 6);
+  store.record('words', 'cat', false, 1);
+  withDifficulty(2, () => assert.equal(isFirm(store, 'cat'), false));
+  store.record('words', 'cat', true, 0);
+  withDifficulty(2, () => assert.equal(isFirm(store, 'cat'), true));
+});
+
 test('isFirm (item 067): never at base difficulty, from difficulty 2 as before', () => {
   const store = new ProgressStore(memory());
   solid(store, 'cat');
-  assert.equal(isFirm(store, 'cat'), false);
+  withDifficulty(1, () => assert.equal(isFirm(store, 'cat'), false));
   withDifficulty(2, () => assert.equal(isFirm(store, 'cat'), true));
 });
 
@@ -136,7 +200,9 @@ test('distractorsFor: a new word gets other first letters; a firm word (from dif
   }
   solid(store, 'cat');
   // At base (item 067) a solid CAT still gets other first letters.
-  for (let i = 0; i < 20; i++) for (const w of distractorsFor(store, 'cat', pool, 2, rand, ['hat'])) assert.notEqual(w[0], 'c', `${w} beside CAT at base`);
+  withDifficulty(1, () => {
+    for (let i = 0; i < 20; i++) for (const w of distractorsFor(store, 'cat', pool, 2, rand, ['hat'])) assert.notEqual(w[0], 'c', `${w} beside CAT at base`);
+  });
   withDifficulty(2, () => {
     assert.ok(isFirm(store, 'cat'));
     for (let i = 0; i < 50; i++) {

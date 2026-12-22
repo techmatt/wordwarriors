@@ -14,7 +14,7 @@ import { EPISODE_DEFAULTS } from '../../src/config';
 import { FETCH_ITEMS, FRAMES, FRAME_BY_ID, allFrameTokens, allPrefixes, lookalikesOf, sentence, slotOf, tokenWord } from '../../content/phonics/sentences';
 import { PICTURE_WORDS } from '../../content/phonics/words';
 import { wordLine } from '../../content/voice/ids';
-import { BAG_WORDS, LEGACY_BAG_WORDS, drawKey } from '../../src/rules/bank';
+import { BAG_WORDS, LEGACY_BAG_WORDS, drawKey, favourWords } from '../../src/rules/bank';
 import type { EpisodeInput, SentencePlan } from '../../src/rules/rooms';
 import { distractors, frameIsSolid, saidEarly, skipsListening } from '../../src/rules/sentences';
 import { sentencePlans } from './plans';
@@ -94,8 +94,11 @@ test('episodePlans: rooms a, b and the attic; the right kinds of frame; three di
   }
 });
 
-test('KEY and YOYO can be the counter (item 048)', () => {
+test('KEY and YOYO can be the counter (item 048)', (t) => {
   const seen = new Set<string>();
+  // Favoured (item 198), so the check does not hang on how many words are live: each promoted picture reshuffled the draws.
+  favourWords(['key', 'yoyo']);
+  t.after(() => favourWords([]));
   for (let seed = 1; seed <= 400 && seen.size < 2; seed++) {
     const k = sentencePlans(new ProgressStore(memory()), input(), seeded(spread(seed)))[2].sentence.key;
     if (k === 'key' || k === 'yoyo') seen.add(k);
@@ -314,7 +317,7 @@ test('frameIsSolid: new is not solid; 6 tries with the last 5 right is; one miss
   assert.equal(frameIsSolid(shaky, 'we_need_a'), false);
 
   // Item 067: a solid frame keeps its listening pass at base difficulty; from 2 it skips it.
-  assert.equal(skipsListening(store, 'go_get_the'), false);
+  withDifficulty(1, () => assert.equal(skipsListening(store, 'go_get_the'), false));
   withDifficulty(2, () => {
     assert.equal(skipsListening(store, 'go_get_the'), true);
     assert.equal(skipsListening(shaky, 'we_need_a'), false);
@@ -386,7 +389,9 @@ test('room objects for a firm key word (from difficulty 2, item 067): one shares
   const store = new ProgressStore(memory());
   for (let i = 0; i < 4; i++) store.record('words', 'cat', true, 0);
   // At base the firm CAT still stands among other first letters.
-  for (let seed = 1; seed <= 20; seed++) for (const o of distractors(store, 'cat', seeded(spread(seed)), 2, ['we', 'can', 'use', 'the'])) assert.notEqual(o[0], 'c', `${o} beside CAT at base`);
+  withDifficulty(1, () => {
+    for (let seed = 1; seed <= 20; seed++) for (const o of distractors(store, 'cat', seeded(spread(seed)), 2, ['we', 'can', 'use', 'the'])) assert.notEqual(o[0], 'c', `${o} beside CAT at base`);
+  });
   withDifficulty(2, () => {
     for (let seed = 1; seed <= 40; seed++) {
       const objs = distractors(store, 'cat', seeded(spread(seed)), 2, ['we', 'can', 'use', 'the']);

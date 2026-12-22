@@ -761,7 +761,7 @@ export class BridgeRoom extends HouseSideRoom {
     setDadAsking(false);
     // The slot is done with the last word.
     this.recordRead(r.word, firstTry, this.wrongTries, { last });
-    // The ramp moves on her recorded level, whatever the room gave (item 067: DIFFICULTY caps only what she gets):
+    // The ramp moves on her recorded level, whatever the room gave (item 067: DIFFICULTY caps only what she gets; a miss steps down from what she got):
     // right first time with no help is one level less help; any help or a wrong picture, one more.
     progress.setRampLevel('bridge', r.word, stepLevel(recordedBridgeLevel(progress, r.word), unaided));
     this.forgetMisses(r.word);

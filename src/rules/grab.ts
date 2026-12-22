@@ -31,7 +31,7 @@ import { heardAs } from '../../content/phonics/letters';
 import { NO_BAG_COPY, lookalikesOf } from '../../content/phonics/sentences';
 import { GRAB, RECENT_GRABS } from '../config';
 import type { ProgressStore } from '../state/ProgressStore';
-import { coverage, distractorsFor, isFirm, met } from './bank';
+import { coverage, distractorsFor, isFirm, met, need } from './bank';
 import { pickWeighted, shuffle, type Rand } from './random';
 import { clampLevel, helpLevel, type HelpLevel } from './difficulty';
 import { soundOut } from './soundOut';
@@ -81,8 +81,8 @@ export function grabLevel(store: ProgressStore, word: string): GrabLevel {
  * coverage (src/rules/bank.ts: the vowels and first sounds she has met
  * least), never one in `avoid`, and none of her last RECENT_GRABS grabs while
  * another will do (across episodes: by when each was grabbed). Its shakiness
- * is her grabs', not her reads': a grab is exposure. Every level is in play
- * (item 067). Nor one that says a word in `avoid` (`grabSays`, hunt 10, M57:
+ * is her grabs', not her reads': a grab is exposure. Words she has hardly read
+ * lead here too (`need`, item 198). Every level is in play (item 067). Nor one that says a word in `avoid` (`grabSays`, hunt 10, M57:
  * no CLOCK when LOCK is on a move pad, drawn first).
  */
 export function pickGrab(store: ProgressStore, avoid: Iterable<string> = [], rand: Rand = Math.random): string {
@@ -97,7 +97,7 @@ export function pickGrab(store: ProgressStore, avoid: Iterable<string> = [], ran
   const fresh = all.filter((w) => !recent.has(w));
   const from = fresh.length ? fresh : all;
   const m = met(store);
-  const weight = (w: string) => store.shakiness('grabs', w) * coverage(store, w, m);
+  const weight = (w: string) => store.shakiness('grabs', w) * coverage(store, w, m) * need(store, w);
   return pickWeighted(from, weight, 1, rand)[0]!;
 }
 
