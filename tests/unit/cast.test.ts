@@ -11,8 +11,8 @@ import { HOME, PLACES, PLACE_BY_ID, SIDE_ROOM_BY_ID, hubArt } from '../../conten
 import { HOME_QUEST, QUESTS, questFor, questSetup } from '../../content/house/quests';
 import { ANY_SCENES, CASTERS, HUB_SCENES, hubStory, type GiftSpot } from '../../content/house/scenes';
 import { ART_BY_ID } from '../../content/art/assets';
-import { ACTIVE_CAST, CAST_ODDS, CAST_SCALE_MAX } from '../../src/config';
-import { DADS, drawCast, phonicsFace, wakerOf } from '../../src/rules/cast';
+import { ACTIVE_CAST, CAST_ODDS, CAST_SCALE_MAX, NEVER_VILLAINS } from '../../src/config';
+import { DADS, choiceVillains, drawCast, mayBeVillain, phonicsFace, wakerOf } from '../../src/rules/cast';
 import { seededRand } from '../../src/rules/random';
 import { drawStory } from '../../src/rules/story';
 import { MINIGAMES, drawGames } from '../../src/rules/minigames';
@@ -66,13 +66,33 @@ test('cast: with the whole roster switched on, villains and allies come from all
     if (c.ally) allies.add(c.ally);
     if (c.primary) primaries.add(c.primary);
   }
-  // Every roster character (forms included) can be the villain; every one but the hero can be the ally.
+  // Every roster character but the family (item 199) can be the villain; every one but the hero can be the ally.
   for (const c of ROSTER) {
     if (c.id === 'julia') continue;
-    assert.ok(villains.has(c.id), `villain ${c.id}`);
+    assert.equal(villains.has(c.id), mayBeVillain(c.id), `villain ${c.id}`);
     assert.ok(allies.has(c.id), `ally ${c.id}`);
   }
   for (const d of DADS) for (const f of formsOf(d)) assert.ok(primaries.has(f.id), `primary ${f.id}`);
+});
+
+test('cast (item 199, Matt): no family member is ever a villain, in any form, in the draw or on the cards', () => {
+  const family = ROSTER.filter((c) => NEVER_VILLAINS.includes(personOf(c.id))).map((c) => c.id);
+  assert.equal(family.length, 9, 'Julia, Ellie, four Dada Matts and three Dada Jasons');
+  for (const id of family) assert.ok(!mayBeVillain(id), id);
+  for (const p of NEVER_VILLAINS) assert.ok(!ACTIVE_CAST.villains.includes(p), p);
+  for (const v of ['seraphina', 'scar', 'meryl', 'jasmine', 'anna']) assert.ok(ACTIVE_CAST.villains.includes(v) && mayBeVillain(v), v);
+  assert.ok(!ACTIVE_CAST.villains.includes('rilla'), 'Evil Rilla stays off');
+  // Choice mode's cards: all of the active villains but the ally, and no family.
+  for (const ally of ACTIVE_CAST.allies.flatMap((p) => formsOf(p).map((f) => f.id))) {
+    const cards = choiceVillains('julia', ally);
+    assert.deepEqual([...cards].sort(), ACTIVE_CAST.villains.filter((v) => v !== personOf(ally)).sort(), `cards against ${ally}`);
+  }
+  // However the draw is cornered: a family member listed by mistake, or nobody left on the list.
+  const rand = seededRand(199);
+  for (let i = 0; i < 400; i++) {
+    assert.ok(mayBeVillain(drawCast({ hero: 'julia' }, rand, { allies: ['scar'], villains: ['ellie', 'dada_matt', 'smaug'] }).villain));
+    assert.ok(mayBeVillain(drawCast({ hero: 'julia', overrides: { ally: 'smaug' } }, rand, { allies: ['ellie'], villains: ['smaug'] }).villain));
+  }
 });
 
 test('cast: the active cast (item 028) draws only its allies and villains, every pair of them, dads in every form', () => {
@@ -92,7 +112,7 @@ test('cast: the active cast (item 028) draws only its allies and villains, every
     const [a, v] = p.split('+');
     assert.notEqual(personOf(a!), personOf(v!), `${p}: one person, two roles`);
   }
-  // Every active villain is drawn, the three of item 115 included.
+  // Every active villain is drawn, the five of item 199 included.
   const drawn = new Set([...pairs].map((p) => personOf(p.split('+')[1]!)));
   assert.deepEqual([...drawn].sort(), [...ACTIVE_CAST.villains].sort());
   // Anybody off the list is still a fixed override away.
@@ -100,7 +120,7 @@ test('cast: the active cast (item 028) draws only its allies and villains, every
   // An ally who is the only active villain leaves the rest of the roster.
   const lone = drawCast({ hero: 'julia', overrides: { ally: 'smaug' } }, rand, { allies: ['ellie'], villains: ['smaug'] });
   assert.ok(lone.villain && personOf(lone.villain) !== 'smaug');
-  // A dad as the only active villain, with the other dad as hero, would leave nobody to wake her: the rest of the roster.
+  // A dad as the only active villain is no villain at all (item 199): the rest of the roster.
   const noWaker = drawCast({ hero: 'dada_jason' }, rand, { allies: ['ellie'], villains: ['dada_matt'] });
   assert.ok(noWaker.villain && !DADS.includes(personOf(noWaker.villain) as (typeof DADS)[number]), `villain ${noWaker.villain}`);
 });
@@ -116,7 +136,7 @@ test("cast: never last episode's villain, and none of the last few while others 
     recent.push(p);
     if (recent.length > 4) recent.shift();
   }
-  // Seven active villains (item 115; four since item 028): the last four sit out, so three are left to choose from, not a fixed rotation.
+  // Thirteen active villains (item 199): the last four sit out, so nine are left to choose from, not a fixed rotation.
   const four = seededRand(12);
   const seen: string[] = [];
   const nexts = new Set<string>();

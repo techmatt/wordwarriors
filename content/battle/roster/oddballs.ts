@@ -13,6 +13,8 @@ export const ODDBALLS: CharacterSpec[] = [
     id: 'scar',
     description: 'A tiny, plucky gold robot with an arm blaster, rocket hops, a gold shield and a big core blast.',
     arena: 'factory',
+    // Item 199: as the villain, he switches the factory's lights off.
+    fight: 'lights_out',
     good: {
       displayName: 'Scar', trail: { tint: [0xffc233, 0x3ae0ff], shape: 'square' }, look: 'a tiny, cool little robot, shorter than a four-year-old: a chunky mini mech in shiny gold armour with black joints, a big round gold helmet with two little fins, round gold shoulder pads, a wide glowing cyan visor showing happy curved eyes, with a little scratch across one corner, a round glowing orange power core in the middle of his chest, short sturdy legs with big gold boots, his right arm a small blaster cannon and little rocket jets on his back, standing tall and proud with a brave, cheerful look',
       palette: [0xffc233, 0x3ae0ff], glyph: '🤖', style: 'dodge', speed: 210, size: 0.9, hp: 110,
@@ -310,6 +312,8 @@ export const ODDBALLS: CharacterSpec[] = [
     id: 'meryl',
     description: 'A brave young archer who rides a giant golden fox, firing glowing magic arrows that spell letters over her head.',
     arena: 'meadow',
+    // Item 199: as the villain, an archery contest.
+    fight: 'archery_contest',
     onFoot: 'Meryl, a brave young archer heroine: short coral-orange hair in one big round puff on top of her head, a layered mint and emerald robe with a short cape and white-gold stars along the hem, a curved bow of green living wood drawn, aiming to the right, a quiver of arrows with tips of many colors',
     good: {
       displayName: 'Meryl',

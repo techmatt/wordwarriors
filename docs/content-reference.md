@@ -161,9 +161,10 @@ under 30 s. Then the three commands and `art:alts`. View: `?scene=victory&ending
 ## A fight style (`FIGHTS`, `content/battle/fights.ts`)
 
 - **Data** (`FightSpec`): `{ id, kind, name, arena?, banner, tooStrong, win, lines,
-  props? }`. `kind` picks the staging (`brawl race tug clash cookoff story`,
+  props? }`. `kind` picks the staging (`brawl race tug clash cookoff forts flip story`,
   `src/battle/stages/`), so another race or clash is data only (a race's `scenery`:
-  absent the treasure cave, or `space`). `arena` is an `ARENAS` key, else the villain's.
+  absent the treasure cave, `space` or `desert`; a tug's `pull`: `rope` or `dragons`; a flip's
+  `row`: `targets` or `lamps`). `arena` is an `ARENAS` key, else the villain's.
   `banner` opens each part, `tooStrong` floats over the floored heroes, `win` is the last
   hit's banner. `lines` (`start`, `start2`, `retreat`, `finish`) are voiced per narrator
   (`nar_<narrator>_fight_<id>_<beat>`), else the brawl's. Props are `prop_fight_<id>`.
@@ -172,7 +173,9 @@ under 30 s. Then the three commands and `art:alts`. View: `?scene=victory&ending
   makes a style likelier with that ally (chef Dada Jason: cook-off, 70%). Drawn once per
   episode (`src/rules/fights.ts`); `?fight=<id>` fixes it.
 - **A new kind**: a `BaseStage` subclass in `src/battle/stages/`, registered in
-  `index.ts`, with hooks per beat (contract: `stage.ts`). It never changes the beats,
+  `index.ts`, with hooks per beat (contract: `stage.ts`); a contest with everybody held on a
+  spot extends `SpotStage` (`spots.ts`). A prop in front of the fighters keeps riders over it
+  off their spots (`riderOver`, M91). It never changes the beats,
   their timing or the move choice; its meter is the steered health
   (`host.heroFrac()`, `host.villainFrac()`) plus its swings, so the outcome stays fixed.
 

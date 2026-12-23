@@ -13,15 +13,16 @@ import { BATTLE_SPEED, SLOW, boot, collectErrors, expectFightLength, expectNoErr
 import { qaLayout } from './qa/probe';
 
 /** Each style against a villain it was not written for, so nothing leans on one villain. */
-const AGAINST: Record<string, string> = { brawl: 'tiamat', sky_race: 'smaug', sea_tug: 'jormungandr', spell_clash: 'bavmorda', cook_off: 'tiamat', frost_clash: 'elsa', space_race: 'ozymandias' };
+const AGAINST: Record<string, string> = { brawl: 'tiamat', sky_race: 'smaug', sea_tug: 'jormungandr', spell_clash: 'bavmorda', cook_off: 'tiamat', frost_clash: 'elsa', space_race: 'ozymandias', carpet_race: 'jasmine', dragon_tug: 'seraphina', snowball_fight: 'anna', archery_contest: 'meryl', lights_out: 'scar' };
 
 /**
  * One battle part per style (item 083), the parts alternating across the styles: the race
  * plays part 2 (its finish line), the rope pull 1, the beam clash 2, the cook-off 1. Each
  * part keeps the shape checks; the brawl's both parts are every default episode's. Item
- * 115's contests each play their own villain: the frost clash 1, the space race 1.
+ * 115's contests each play their own villain: the frost clash 1, the space race 1; item 199's
+ * the carpet race, the dragon tug and the archery contest 2, the snowball fight and lights out 1.
  */
-const PART: Record<string, 1 | 2> = { sky_race: 2, sea_tug: 1, spell_clash: 2, cook_off: 1, frost_clash: 1, space_race: 1 };
+const PART: Record<string, 1 | 2> = { sky_race: 2, sea_tug: 1, spell_clash: 2, cook_off: 1, frost_clash: 1, space_race: 1, carpet_race: 2, dragon_tug: 2, snowball_fight: 1, archery_contest: 2, lights_out: 1 };
 
 const shot = shotIn('fights');
 

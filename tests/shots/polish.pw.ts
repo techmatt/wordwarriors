@@ -39,6 +39,19 @@ const CASTS: { name: string; query: string }[] = [
   { name: 'space_ozymandias_anna', query: 'villain=ozymandias&ally=anna&fight=space_race' },
   { name: 'magic_moriarty_rilla', query: 'villain=moriarty&ally=rilla&fight=magic_show' },
   { name: 'story_smaug_jasmine', query: 'ally=jasmine&fight=smaug_story' },
+  // Item 199: the five villains who joined, each in the fight of their own, with a small ally and a big one.
+  { name: 'carpet_jasmine_ellie', query: 'villain=jasmine&ally=ellie' },
+  { name: 'carpet_jasmine_meryl', query: 'villain=jasmine&ally=meryl' },
+  { name: 'dragons_seraphina_scar', query: 'villain=seraphina&ally=scar' },
+  { name: 'dragons_seraphina_smaug', query: 'villain=seraphina&ally=smaug' },
+  { name: 'snow_anna_ellie', query: 'villain=anna&ally=ellie' },
+  { name: 'snow_anna_smaug', query: 'villain=anna&ally=smaug' },
+  { name: 'snow_anna_meryl', query: 'villain=anna&ally=meryl' },
+  { name: 'archery_meryl_scar', query: 'villain=meryl&ally=scar' },
+  { name: 'archery_meryl_jasmine', query: 'villain=meryl&ally=jasmine' },
+  { name: 'archery_meryl_rilla', query: 'villain=meryl&ally=rilla' },
+  { name: 'lights_scar_ellie', query: 'villain=scar&ally=ellie' },
+  { name: 'lights_scar_smaug', query: 'villain=scar&ally=smaug' },
   // Hunt 7, M35: Moriarty as ally, 1.3 tall beside her and Dad.
   { name: 'ally_moriarty_tiamat', query: 'villain=tiamat&ally=moriarty' },
 ];

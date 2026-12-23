@@ -16,6 +16,10 @@
  * and the finish hauls the villain over the line into a giant splash.
  *
  * The word for this contest's own move is never shown: it is the ROPE PULL.
+ *
+ * The dragon tug (item 199, flock.ts) is the same contest with a flock of little
+ * dragons for the rope: it takes the lead, the rhythm and the bar from here
+ * and replaces what is drawn (the `protected` hooks) and the beats.
  */
 
 import Phaser from 'phaser';
@@ -59,16 +63,16 @@ export class TugStage extends BaseStage {
   override readonly anchored: boolean = true;
 
   /** The stage's own simulation clock, seconds. */
-  private t = 0;
+  protected t = 0;
   /** Who is winning, -1 (villain) .. 1 (heroes), eased; `kick` is a beat's push that fades. */
-  private lead = 0;
-  private kick = 0;
+  protected lead = 0;
+  protected kick = 0;
   /** A beat's fixed lead (the ultimate, the counter, the finish) and how fast the knot runs to it. */
-  private lock: number | null = null;
-  private leadRate = 2.5;
+  protected lock: number | null = null;
+  protected leadRate = 2.5;
   private heave = 0;
   /** Extra heave strength for a moment after a super or the combo. */
-  private boost = 0;
+  protected boost = 0;
   /** How high the villain's coils rise (1 normal; the ultimate surges them). */
   private surge = 1;
   private surgeTo = 1;
@@ -81,7 +85,7 @@ export class TugStage extends BaseStage {
   private fling: Fling | null = null;
   /** The rope appears, snapping taut, once the pullers have reached their places. */
   private ropeOn = 0;
-  private slackAt = -1;
+  protected slackAt = -1;
   private slackPts: Pt[] = [];
   private splashedRope = false;
   private pts: Pt[] = [];
@@ -94,7 +98,17 @@ export class TugStage extends BaseStage {
   private knotGlow!: Phaser.GameObjects.Image;
   private sparks!: Phaser.GameObjects.Particles.ParticleEmitter;
 
+  /** How far everybody slides with the lead. */
+  protected get shift(): number {
+    return SHIFT;
+  }
+
   override setup(): void {
+    this.dress();
+  }
+
+  /** What the contest is played with: the pool, the line, the coils, the rope and its knot. */
+  protected dress(): void {
     const s = this.scene;
     // The pool under the darkening (an eclipse dims it), the line over it (it glows on).
     this.floorG = s.add.graphics().setDepth(FLOOR_TOP - 6);
@@ -135,7 +149,7 @@ export class TugStage extends BaseStage {
   private slot(f: Fighter, i: number): Pt {
     if (f.team === 'villain') {
       // A giant stands so all of her stays on screen as the lead swings her about.
-      const x = Math.min(965, ARENA_RIGHT - f.height * 0.45 - SHIFT);
+      const x = Math.min(965, ARENA_RIGHT - f.height * 0.45 - this.shift);
       return { x, y: 565 };
     }
     return { x: 430 - i * 135, y: 548 + i * 42 };
@@ -177,7 +191,7 @@ export class TugStage extends BaseStage {
     const rock = (villain ? 1 : -1) * pull * (10 + this.boost * 16);
     // Her stick sways her a little on her end of the rope.
     const n = this.nudge(f);
-    const tx = Phaser.Math.Clamp(home.x - this.lead * SHIFT + (this.stumble.get(f.uid) ?? 0) + rock + n.x, ARENA_LEFT, ARENA_RIGHT);
+    const tx = Phaser.Math.Clamp(home.x - this.lead * this.shift + (this.stumble.get(f.uid) ?? 0) + rock + n.x, ARENA_LEFT, ARENA_RIGHT);
     const k = ease(5, dt);
     f.x += (tx - f.x) * k;
     f.y += (home.y + n.y - f.y) * k;
@@ -203,7 +217,7 @@ export class TugStage extends BaseStage {
     const pulling = this.ropeOn > 0.9 && this.slackAt < 0;
     if (Math.floor(this.heave / turn) !== before && pulling) {
       for (const f of this.host.team()) if (!f.floored && (!this.host.choosing || f !== heroes[0])) f.squash(0.1 + this.boost * 0.12);
-      this.sparkleRope(Math.round(4 + this.boost * 8));
+      this.strain(Math.round(4 + this.boost * 8));
     }
     if (Math.floor((this.heave + Math.PI) / turn) !== beforeOff && pulling && villain.canAct(villain.now)) villain.squash(0.08);
     // The lead: the steered health, a beat's fading push, or a beat's fixed swing.
@@ -223,15 +237,30 @@ export class TugStage extends BaseStage {
     const h0 = heroes[0];
     if (this.ropeOn === 0 && h0 && villain.active && Math.abs(h0.x - this.slot(h0, 0).x) < 120 && Math.abs(villain.x - this.slot(villain, 0).x) < 150) {
       this.ropeOn = 0.01;
-      sfxWhoosh();
-      this.host.after(120, () => this.sparkleRope(20));
+      this.appear();
     }
     if (this.ropeOn > 0) this.ropeOn = Math.min(1, this.ropeOn + dt * 3);
     // Beaten and turned good, the villain lets go of its end: the rope drops as on a retreat.
-    if (!villain.active && this.ropeOn > 0 && this.slackAt < 0) this.dropRope();
+    if (!villain.active && this.ropeOn > 0 && this.slackAt < 0) this.letGo();
+    this.draw(dt);
+  }
+
+  /** Everything the contest is played with, every frame. */
+  protected draw(_dt: number): void {
     this.drawFloor();
     this.drawCoils();
     this.drawRope();
+  }
+
+  /** Both sides are in place: the rope snaps taut. */
+  protected appear(): void {
+    sfxWhoosh();
+    this.host.after(120, () => this.sparkleRope(20));
+  }
+
+  /** The heroes' beat of the rhythm: `n` sparks of tension along the rope. */
+  protected strain(n: number): void {
+    this.sparkleRope(n);
   }
 
   /** Move the fighters a beat is carrying (the yank, the haul), over their own steering. */
@@ -446,8 +475,13 @@ export class TugStage extends BaseStage {
     // End caps in each side's colour; the winner's glows bigger.
     g.fillStyle(HERO_SIDE, 1).fillCircle(x0 - 14, y + 10, 12 + Math.max(0, this.lead) * 5);
     g.fillStyle(VILLAIN_SIDE, 1).fillCircle(x0 + w + 14, y + 10, 12 + Math.max(0, -this.lead) * 5);
-    this.drawBow(g, mx, y + 10 + Math.sin(this.t * 6) * 2, 1.1, 1);
+    this.drawMarker(g, mx, y + 10 + Math.sin(this.t * 6) * 2);
     return true;
+  }
+
+  /** What rides on the bar at the lead's place: the knot. */
+  protected drawMarker(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
+    this.drawBow(g, x, y, 1.1, 1);
   }
 
   override onHit(target: Fighter, power: number): void {
@@ -574,11 +608,11 @@ export class TugStage extends BaseStage {
 
   override retreat(): void {
     // Let go! The rope goes slack and drops.
-    this.dropRope();
+    this.letGo();
     this.lock = -1;
   }
 
-  private dropRope(): void {
+  protected letGo(): void {
     this.slackAt = this.t;
     this.slackPts = this.pts.map((p) => ({ ...p }));
   }

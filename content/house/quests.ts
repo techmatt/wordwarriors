@@ -199,9 +199,9 @@ export const QUESTS: Record<string, Quest> = {
   meryl: {
     place: 'knight_camp',
     lines: [
-      { text: 'To get ready to fight them, we have to train at the archery field by the knights camp!' },
-      { text: 'Climb up behind me, my golden friend knows the quick way to the knights camp!' },
-      { text: 'My arrows want more practice, so off we go to the straw targets at the knights camp!' },
+      { text: "To get ready to fight them, we have to train at the archery field by the knights' camp!", say: 'To get ready to fight them, we have to train at the archery field by the knights camp!' },
+      { text: "Climb up behind me, my golden friend knows the quick way to the knights' camp!", say: 'Climb up behind me, my golden friend knows the quick way to the knights camp!' },
+      { text: "My arrows want more practice, so off we go to the straw targets at the knights' camp!", say: 'My arrows want more practice, so off we go to the straw targets at the knights camp!' },
     ],
   },
   // Item 195: a giant time-keeper; the robot workshop is the nearest place full of turning gears.

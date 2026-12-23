@@ -279,7 +279,8 @@ function arrowWord(w: BattleWorld): string[] {
 function letterRow(w: BattleWorld, f: Fighter, letters: readonly string[]): (i: number) => void {
   const s = w.stage;
   const left = -((letters.length - 1) * LETTER.step) / 2;
-  const row = s.add.container(0, 0).setDepth(DEPTH.fx + 2).setData('choiceClear', true).setName('arrow_letters');
+  // Above the judges' cards, the big banner and every other prop (M91): she is reading it.
+  const row = s.add.container(0, 0).setDepth(DEPTH.hud + 3).setData('choiceClear', true).setName('arrow_letters');
   f.overhead = row;
   // Off the screen's top bar and edges however tall she stands or how near the edge she rides.
   row.setData('halfWidth', ((letters.length - 1) * LETTER.step + LETTER.box) / 2);

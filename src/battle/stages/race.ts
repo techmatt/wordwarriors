@@ -12,6 +12,9 @@
  * The space race (item 115, Evil Ozymandias's) is the same race with
  * `scenery: 'space'`: stars, ringed planets and comets sweep past over ice
  * floes, with frosty glitter in place of the coins.
+ * The carpet race (item 199, Evil Jasmine's, `scenery: 'desert'`): sandstone
+ * arches and columns sweep past in blowing sand, and whoever does not fly
+ * rides a flying carpet, as wide as they need, instead of the little cloud.
  *
  * Beats: a super is a turbo boost; the combo is a shared rainbow slipstream;
  * part 1's ultimate rockets the villain over the finish line to the trophy
@@ -36,8 +39,10 @@ type Emitter = Phaser.GameObjects.Particles.ParticleEmitter;
 /** One racer's lane, trails and place on the track. */
 interface Racer {
   f: Fighter;
-  /** The little cloud a walker rides (null for flyers and the giant). */
+  /** The little cloud a walker rides (null for flyers and the giant); in the desert, the sand its carpet kicks up. */
   cloud: Emitter | null;
+  /** The desert's flying carpet under a walker, and its scale. */
+  carpet: { img: Phaser.GameObjects.Image; sx: number; sy: number } | null;
   /** The jet trail streaming out behind it. */
   jet: Emitter;
   /** A boost's flame or star trail, while it lasts. */
@@ -55,7 +60,7 @@ interface Racer {
 
 /** One piece of a parallax layer, wrapping round as it scrolls. */
 interface Scroller {
-  g: Phaser.GameObjects.Graphics;
+  g: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
   /** Pixels per second at race speed 1. */
   speed: number;
 }
@@ -72,6 +77,12 @@ const LEAD_PX = 330;
 /** Where the finish banner stands on the floor. */
 const FLAG_X = 980;
 const RAINBOW = [0xff4d4d, 0xffa34d, 0xffe14d, 0x5ee35e, 0x4dc3ff, 0xb26bff];
+/** Each scenery's colours: the wind's streaks, the glitter along the floor, and what spills off a hit villain. */
+const LOOKS = {
+  cave: { wind: [0xffffff, 0xfff1c0, 0xffd23f], glitter: [0xffd23f, 0xffe98a, 0xffffff], spill: [0xffd23f, 0xffe98a, 0xffb703] },
+  space: { wind: [0xffffff, 0xbfe8ff, 0x9ad8ff], glitter: [0xffffff, 0xdff4ff, 0xbfe8ff], spill: [0xffffff, 0xbfe8ff, 0xffe98a] },
+  desert: { wind: [0xfff4d8, 0xffe0a0, 0xf0c070], glitter: [0xffe8b0, 0xffd27a, 0xffffff], spill: [0xffe0a0, 0xe8b860, 0xffffff] },
+} as const;
 const CONFETTI = [0x111111, 0xffffff, 0x111111, 0xffffff, 0xffd23f, 0xff5ab4, 0x7ad9ff];
 
 export class RaceStage extends BaseStage {
@@ -83,6 +94,8 @@ export class RaceStage extends BaseStage {
   private layers: Scroller[] = [];
   private wind: Emitter | null = null;
   private glitter: Emitter | null = null;
+  /** The desert's blowing sand. */
+  private sand: Emitter | null = null;
   /** The race lead, -1..1, heroes ahead positive; eased towards its target. */
   private lead = 0;
   /** A beat's fixed lead, overriding the health. */
@@ -108,9 +121,9 @@ export class RaceStage extends BaseStage {
   private trophy: { obj: Phaser.GameObjects.Image | Phaser.GameObjects.Text; on: Fighter } | null = null;
   private lastCoins = 0;
   private startLabel: Phaser.GameObjects.Text | null = null;
-  /** The space race's scenery (item 115) in place of the treasure cave. */
-  private get space(): boolean {
-    return this.host.fight.scenery === 'space';
+  /** What sweeps past: the treasure cave, space (item 115) or the desert (item 199). */
+  private get scenery(): keyof typeof LOOKS {
+    return this.host.fight.scenery ?? 'cave';
   }
 
   override setup(): void {
@@ -127,7 +140,7 @@ export class RaceStage extends BaseStage {
         alpha: { start: 0.45, end: 0 },
         lifespan: 1500,
         frequency: 60,
-        tint: this.space ? [0xffffff, 0xbfe8ff, 0x9ad8ff] : [0xffffff, 0xfff1c0, 0xffd23f],
+        tint: [...LOOKS[this.scenery].wind],
         blendMode: Phaser.BlendModes.ADD,
       })
       .setDepth(FLOOR_TOP - 4);
@@ -139,10 +152,25 @@ export class RaceStage extends BaseStage {
         alpha: { start: 1, end: 0.2 },
         lifespan: 2600,
         frequency: 90,
-        tint: this.space ? [0xffffff, 0xdff4ff, 0xbfe8ff] : [0xffd23f, 0xffe98a, 0xffffff],
+        tint: [...LOOKS[this.scenery].glitter],
         blendMode: Phaser.BlendModes.ADD,
       })
       .setDepth(FLOOR_TOP - 4);
+    if (this.scenery === 'desert') {
+      // The sandstorm: soft banks of sand blowing by, behind every racer so nobody is lost in it.
+      this.sand = s.add
+        .particles(GAME_WIDTH + 160, 0, TEX.smoke, {
+          y: { min: 170, max: GAME_HEIGHT - 60 },
+          speedX: { min: -1000, max: -560 },
+          scaleX: { min: 5, max: 11 },
+          scaleY: { min: 1.4, max: 3 },
+          alpha: { start: 0.5, end: 0.2 },
+          lifespan: 2600,
+          frequency: 85,
+          tint: [0xfff0cc, 0xe0a850, 0xffe2a4],
+        })
+        .setDepth(FLOOR_TOP - 4.5);
+    }
     for (const f of [...this.host.heroes, this.host.villain]) this.addRacer(f);
     this.startLabel = s.add
       .text(TRACK.x0 - 12, TRACK.y, 'START', { fontFamily: FONT_HEAVY, fontSize: '15px', color: '#ffffff', stroke: '#000000', strokeThickness: 4 })
@@ -155,15 +183,27 @@ export class RaceStage extends BaseStage {
     const s = this.scene;
     const [c0, c1] = f.init.palette;
     const walker = f.init.style !== 'fly' && !f.giant;
+    const desert = this.scenery === 'desert';
+    let carpet: Racer['carpet'] = null;
+    if (desert && (walker || f.drawnCarpet)) {
+      // As wide as whoever rides it, a big fox included; never thinner than a carpet.
+      const img = s.add.image(f.x, f.y, fightPropArt('carpet'));
+      const w = Math.max(f.bodyHalf * 2.35, 130);
+      const sx = w / img.width;
+      carpet = { img, sx, sy: Math.max(sx, 30 / img.height) };
+      // Whoever has a carpet already rides the painted one here too, the villain's a dusky purple.
+      f.drawnCarpet?.setVisible(false);
+      if (f.team === 'villain') img.setTint(0x9a78d8);
+    }
     const cloud = walker
       ? s.add.particles(0, 0, TEX.smoke, {
           speedX: { min: -260, max: -120 },
           speedY: { min: -10, max: 20 },
           scale: { start: f.height / 260, end: 0.1 },
-          alpha: { start: 0.85, end: 0 },
+          alpha: { start: desert ? 0.5 : 0.85, end: 0 },
           lifespan: 520,
-          frequency: 35,
-          tint: [0xffffff, 0xf4f0ff],
+          frequency: desert ? 55 : 35,
+          tint: desert ? [0xf4d596, 0xffe8b8] : [0xffffff, 0xf4f0ff],
           emitZone: { type: 'random', source: new Phaser.Geom.Rectangle(-f.height * 0.3, -6, f.height * 0.6, 12) } as never,
         })
       : null;
@@ -179,12 +219,13 @@ export class RaceStage extends BaseStage {
       emitZone: { type: 'random', source: new Phaser.Geom.Rectangle(-10, -f.height * 0.25, 10, f.height * 0.5) } as never,
     });
     const icon = fitImage(s.add.image(TRACK.x0, TRACK.y, f.init.card ?? f.init.art), 30, 30).setDepth(DEPTH.hud + 2);
-    this.racers.push({ f, cloud, jet, flame: null, flameUntil: 0, icon, prog: 0.05, boostUntil: 0, wobble: 0 });
+    this.racers.push({ f, cloud, carpet, jet, flame: null, flameUntil: 0, icon, prog: 0.05, boostUntil: 0, wobble: 0 });
   }
 
   /** The cave sweeping past: far stalactites, lantern strings, near coin piles. */
   private makeLayers(): void {
-    if (this.space) return this.makeSpaceLayers();
+    if (this.scenery === 'space') return this.makeSpaceLayers();
+    if (this.scenery === 'desert') return this.makeDesertLayers();
     this.layer('far', (g) => {
       for (let k = 0; k < 3; k++) {
         const x = k * 46 - 46;
@@ -233,6 +274,33 @@ export class RaceStage extends BaseStage {
       }
     });
     this.nearPiles(0x7ab0d8, 0xe8f6ff, 0x9ad8ff);
+  }
+
+  /** The desert sweeping past (item 199): far wisps of sand, sandstone arches and columns, near dunes. */
+  private makeDesertLayers(): void {
+    this.layer('far', (g) => {
+      for (let k = 0; k < 3; k++) {
+        const x = (Math.random() - 0.5) * 160;
+        const y = 150 + Math.random() * 130;
+        g.fillStyle(0xffe8b8, 0.28).fillEllipse(x, y, 190 + Math.random() * 110, 9);
+        g.fillStyle(0xf0c070, 0.22).fillEllipse(x + 40, y + 12, 130 + Math.random() * 90, 6);
+      }
+    });
+    // Standing on the horizon, behind the racers: an arch, a column, an arch, a column.
+    const span = GAME_WIDTH + 400;
+    for (let i = 0; i < 4; i++) {
+      const img = this.scene.add.image(-200 + (i * span) / 4, FLOOR_TOP + 4, fightPropArt(i % 2 ? 'dune_column' : 'dune_arch')).setOrigin(0.5, 1).setDepth(DEPTH.floor + 1);
+      fitImage(img, i % 2 ? 150 : 270, i % 2 ? 205 : 215);
+      this.layers.push({ g: img, speed: 210 });
+    }
+    // Low drifts along the bottom edge, their crests blown bright.
+    this.layer('near', (g) => {
+      const w = 250 + Math.random() * 120;
+      const h = 24 + Math.random() * 16;
+      g.fillStyle(0xd98f1e, 1).fillEllipse(0, 0, w + 14, h * 2 + 8);
+      g.fillStyle(0xf6b840, 1).fillEllipse(0, 2, w, h * 2);
+      g.fillStyle(0xffdc8a, 0.8).fillEllipse(-w * 0.12, -h * 0.55, w * 0.5, h * 0.45);
+    });
   }
 
   /**
@@ -402,6 +470,7 @@ export class RaceStage extends BaseStage {
     }
     if (this.wind) this.wind.frequency = 60 / (this.speed * fxQuality.level);
     if (this.glitter) this.glitter.frequency = 90 / (this.speed * fxQuality.level);
+    if (this.sand) this.sand.frequency = 85 / (this.speed * fxQuality.level);
 
     // Round the course: the pack flies on; each face sits by the lead.
     if (h.phase !== 'intro' && !this.villainWon && !this.heroesWon) this.pack = Math.min(0.8, this.pack + dt * 0.011);
@@ -415,6 +484,16 @@ export class RaceStage extends BaseStage {
       if (r.cloud) {
         r.cloud.setPosition(f.x, f.y - f.lift).setDepth(d + 0.5);
         r.cloud.emitting = live && f.lift > 20;
+      }
+      if (r.carpet) {
+        const { img, sx, sy } = r.carpet;
+        const flap = Math.sin(this.t * 9 + f.uid);
+        // Beaten, it stretches and squashes away with its rider's body.
+        const s = f.alive ? f.scaleMul : Math.abs(f.body.scaleX);
+        const tall = f.alive ? s : Math.abs(f.body.scaleY);
+        // Under the feet, just behind them, rippling; it takes off and lands with its rider.
+        img.setPosition(f.x, f.root.y + f.body.y + 6 * s).setDepth(d - 0.5).setScale(sx * s, sy * tall * (1 + 0.16 * flap));
+        img.setVisible(f.root.active && f.root.visible).setAlpha(f.root.alpha * (f.floored ? 1 : Phaser.Math.Clamp((f.lift - 6) / 24, 0, 1)));
       }
       r.jet.setPosition(f.x - f.height * 0.3, body).setDepth(d - 1);
       r.jet.emitting = live && f.onStage;
@@ -486,9 +565,9 @@ export class RaceStage extends BaseStage {
     // The battle's hit() has squashed it already; this only knocks it back in the race.
     r.wobble = Math.min(120, r.wobble + 22 * power);
     if (target === this.host.villain && this.t - this.lastCoins > 0.15) {
-      // Coins spill out of the dragon's hoard (whoever the villain is); in space, frosty stars.
+      // Coins spill out of the dragon's hoard (whoever the villain is); in space, frosty stars; in the desert, sand.
       this.lastCoins = this.t;
-      burst(this.scene, target.cx, target.cy, { count: 8 + power * 5, speed: 320, texture: TEX.star, gravity: 700, scale: 0.8, colors: this.space ? [0xffffff, 0xbfe8ff, 0xffe98a] : [0xffd23f, 0xffe98a, 0xffb703] });
+      burst(this.scene, target.cx, target.cy, { count: 8 + power * 5, speed: 320, texture: TEX.star, gravity: 700, scale: 0.8, colors: [...LOOKS[this.scenery].spill] });
     }
   }
 

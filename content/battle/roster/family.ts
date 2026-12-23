@@ -155,6 +155,8 @@ export const FAMILY: CharacterSpec[] = [
     // dragon goes everywhere with her and fights beside her.
     description: 'A little girl who keeps dragons: she secretly raises baby dragons, and her little pink pet dragon goes everywhere with her.',
     arena: 'volcano',
+    // Item 199: as the villain, each side calls a flock of little dragons over.
+    fight: 'dragon_tug',
     good: {
       displayName: 'Seraphina', trail: { tint: [0x6ad66a, 0xff7b3a], shape: 'spark' }, look: 'a little girl with wild red hair in a green tunic, a tiny bubblegum-pink pet dragon with lilac wings on her shoulder',
       palette: [0x2ec27e, 0xff7b3a], glyph: '🐉', style: 'hover', speed: 170, size: 1, hp: 100,
@@ -179,7 +181,7 @@ export const FAMILY: CharacterSpec[] = [
     },
     evil: {
       displayName: 'Evil Seraphina', trail: { tint: [0xff4a1a, 0x2a5a3a], shape: 'smoke' }, look: 'a girl in a dark hooded cloak riding a swarm of shadow dragons, glowing orange eyes',
-      palette: [0x1a3a2a, 0xff4a1a], glyph: '🐲', style: 'fly', mount: '🐉', speed: 190, size: 1, hp: 140,
+      palette: [0x1a3a2a, 0xff4a1a], glyph: '🐲', style: 'fly', speed: 190, size: 1, hp: 140,
       abilities: [
         ab('shadow_dragons', 'Shadow Dragons', 'summon', 10, 0x2a5a3a, 2, { minion: 'baby_dragon', count: 3 }),
         ab('fire_rain', 'Fire Rain', 'rain', 7, 0xff4a1a, 2, { count: 12, glyph: '🔥' }),

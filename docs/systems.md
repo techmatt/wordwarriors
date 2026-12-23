@@ -129,12 +129,12 @@ The villain's own style (`fight` on its roster entry, `brawl` without one) is th
 episode's style, unless the ally has a `fightNudge`: chef Dada Jason as ally makes it a
 cook-off 70% of the time, whoever the villain is (`pickFight`, drawn once an episode;
 `?fight=` forces one). A villain with a story fight (Evil Smaug), drawn freely or chosen
-in choice mode, plays it instead by `STORY_FIGHT`, ahead of any nudge. The dads' forms
-are villains too.
+in choice mode, plays it instead by `STORY_FIGHT`, ahead of any nudge. No family
+member is drawn as a villain (`NEVER_VILLAINS`, `src/config.ts`).
 
 | Villain | Fight style |
 | --- | --- |
-| Evil Dada Jason (`dada_jason`) | Cook-off (`cook_off`) |
+| Evil Dada Jason (`dada_jason`; family, `?villain=` only) | Cook-off (`cook_off`) |
 | Evil Elsa (`elsa`) | Frost-beam clash in the ice palace (`frost_clash`) |
 | Evil Ozymandias (`ozymandias`) | Space race from the iceberg launch pad (`space_race`) |
 | Evil Jormungandr (`jormungandr`) | Rope pull against the coils (`sea_tug`) |
@@ -142,5 +142,10 @@ are villains too.
 | Evil Moriarty (`moriarty`) | Magic show at the foggy fairground (`magic_show`, the brawl's staging) |
 | Evil Bavmorda (`bavmorda`) | Spell-beam clash (`spell_clash`) |
 | Evil Kronos (`kronos`) | Titan showdown in his clock tower (`titan_showdown`, the brawl's staging) |
-| Evil Dada Jason, warlock (`dada_jason_warlock`) | Spell-beam clash (`spell_clash`) |
-| Everyone else: Julia, Ellie, Seraphina, Dada Matt, Anna, Jasmine, Tiamat, Scar, EvilRilla (`rilla`), Meryl, Dada Matt's lifter, cyber and blade forms, Dada Jason's warrior form | Free-for-all (`brawl`) |
+| Evil Jasmine (`jasmine`) | Flying-carpet race through a sandstorm (`carpet_race`, the race with `scenery: 'desert'`) |
+| Evil Seraphina (`seraphina`) | Dragon tug: a flock of little dragons called from side to side (`dragon_tug`, the tug with `pull: 'dragons'`) |
+| Evil Anna (`anna`) | Snowball fight from behind two forts, till one falls down (`snowball_fight`, `forts`) |
+| Evil Meryl (`meryl`) | Archery contest over a row of targets (`archery_contest`, `flip` with `row: 'targets'`) |
+| Evil Scar (`scar`) | Lights out: the factory's lamps switched back on (`lights_out`, `flip` with `row: 'lamps'`) |
+| Evil Dada Jason, warlock (`dada_jason_warlock`; family, `?villain=` only) | Spell-beam clash (`spell_clash`) |
+| Everyone else: Tiamat, EvilRilla (`rilla`, off), and by `?villain=` only Julia, Ellie, Dada Matt, his lifter, cyber and blade forms, Dada Jason's warrior form | Free-for-all (`brawl`) |

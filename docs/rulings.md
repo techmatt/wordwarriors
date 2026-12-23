@@ -160,6 +160,14 @@ is a ruling too: do not "fix" it.
 - **Good Smaug and good Jormungandr are allies** (Matt, item 194): in the draw and choice
   mode's cards as Elsa, Ozymandias and Moriarty are, never her ally and villain at once;
   drawn as their reformed selves (`char_<id>_good`, `face_<id>`).
+- **Evil Seraphina, Evil Scar, Evil Meryl, Evil Jasmine and Evil Anna are villains** (Matt,
+  2026-12-22, item 199), each with a fight of their own, and stay allies: never both sides in
+  one episode. Evil Rilla stays off.
+- **Meryl** (M91, M92): a rider off her spot (`riderOver`), and an archer's letter row always,
+  draw above a contest's props and banners; her captions read KNIGHTS' CAMP.
+- **No evil family members** (Matt, 2026-12-22): Evil Julia, Evil Ellie, and Dada Matt and
+  Dada Jason in every form are never villains, in the draw or on choice mode's cards
+  (`NEVER_VILLAINS`). Their evil data and art stay, unused; `?villain=` still opens one for a test.
 
 ## Grown-ups and dev
 

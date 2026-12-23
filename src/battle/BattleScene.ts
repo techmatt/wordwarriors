@@ -208,11 +208,18 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     // The move choice's prompts say the word to find; the box prints "USE …!"
     // so she finds it on the pads by reading (item 043, M1).
     new Caption(this, { compact: true, hideWord: (u) => moveKeyWord(u.id, CHOICE_PROMPT) });
-    // A bubble keeps clear of the bars at the top and of the banner showing (item 034), measured at its full size.
+    // A bubble keeps clear of the bars at the top and of the banner showing (item 034), measured at its full size,
+    // and of an archer's letter row (M91: it draws over everything, her own bubble too).
     new Bubbles(this, () => {
+      const rows = [...this.heroes, this.villain].flatMap((f) => {
+        const r = f?.overhead;
+        if (!r?.active || r.alpha < 0.2) return [];
+        const half = (Number(r.getData('halfWidth')) || 0) + 8;
+        return [new Phaser.Geom.Rectangle(r.x - half, r.y - 36, half * 2, 72)];
+      });
       const t = this.bannerText;
-      if (!t?.active || t.alpha < 0.2) return [HUD_BAND];
-      return [HUD_BAND, new Phaser.Geom.Rectangle(t.x - t.width / 2 - 10, t.y - t.height / 2 - 10, t.width + 20, t.height + 20)];
+      if (!t?.active || t.alpha < 0.2) return [HUD_BAND, ...rows];
+      return [HUD_BAND, ...rows, new Phaser.Geom.Rectangle(t.x - t.width / 2 - 10, t.y - t.height / 2 - 10, t.width + 20, t.height + 20)];
     });
     this.hud = new BattleHud(this);
     this.cameras.main.fadeIn(300);

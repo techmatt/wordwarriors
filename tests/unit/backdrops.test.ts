@@ -81,7 +81,8 @@ test('M85: away at a place whose secret room is the hideout, the house plan neve
   }
 });
 
-test('hunt 13: the counter is never what the villain is (TIAMAT IS SCARED OF THE DRAGON)', () => {
+for (const [villain, own] of [['tiamat', ['dragon', 'crown']], ['seraphina', ['dragon']], ['scar', ['robot']]] as const)
+  test(`hunt 13: the counter is never what the villain is (${villain.toUpperCase()} IS SCARED OF THE ${own[0].toUpperCase()})`, () => {
   const random = Math.random;
   Math.random = seededRand(1313);
   try {
@@ -91,14 +92,14 @@ test('hunt 13: the counter is never what the villain is (TIAMAT IS SCARED OF THE
     for (let e = 0; e < 12; e++) {
       resetEpisode();
       rememberCast();
-      episode.villain = 'tiamat';
+      episode.villain = villain;
       episode.house.plan = null;
-      // Her bag holds little but DRAGON and CROWN: without the rule they come up.
-      progress.refillBag(['dragon', 'crown', 'cat']);
+      // Her bag holds little but its own things: without the rule they come up.
+      progress.refillBag([...own, 'cat']);
       got.push(housePlan()[2]!.key);
       progress.episodeDone();
     }
-    assert.ok(!got.includes('dragon') && !got.includes('crown'), got.join(' '));
+    assert.ok(!own.some((w) => got.includes(w)), got.join(' '));
   } finally {
     Math.random = random;
     setCastOptions({ overrides: {}, fixed: !EPISODE_DEFAULTS.randomCast });

@@ -32,7 +32,7 @@ test('her clones poof as a move choice opens', async ({ page }) => {
 
 // Hunt 11: in the sea tug's choice the serpent slid on under a sign (the stage easing him, a late bolt's knockback): a
 // contest holds everyone but her where the pads were placed off them.
-for (const [fight, villain] of [['sea_tug', 'jormungandr'], ['sky_race', 'smaug'], ['space_race', 'ozymandias'], ['spell_clash', 'bavmorda'], ['cook_off', 'tiamat']] as const) {
+for (const [fight, villain] of [['sea_tug', 'jormungandr'], ['sky_race', 'smaug'], ['space_race', 'ozymandias'], ['spell_clash', 'bavmorda'], ['cook_off', 'tiamat'], ['snowball_fight', 'anna']] as const) {
   test(`${fight}: everyone but her holds still through a move choice`, async ({ page }) => {
     const errors = collectErrors(page);
     await boot(page, `?scene=battle&part=1&battle=short&villain=${villain}&fight=${fight}&nojourney=1&qa=1`);

@@ -197,6 +197,10 @@ export class CookoffStage extends BaseStage {
   override update(dt: number): void {
     const h = this.host;
     this.t += dt;
+    for (const f of [...h.heroes, h.villain]) {
+      const s = f.team === 'hero' ? this.hero : this.villainSide;
+      this.riderOver(f, this.spot(f, Math.max(0, h.heroes.indexOf(f))), s.dish.depth + 3);
+    }
     // Either ultimate cooks the villain a towering dish while it charges.
     if (h.phase === 'ultimate' && !this.countered && this.villainSide.override === null) {
       this.villainSide.override = 0.85;

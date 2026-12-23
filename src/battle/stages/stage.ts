@@ -132,6 +132,17 @@ export class BaseStage implements FightStage {
     return { x: h.stick.x * NUDGE.x, y: h.stick.y * NUDGE.y };
   }
 
+  /**
+   * M91 (Matt, hunt 13): a rider off her spot (a leap, the combo beside her hero) is drawn over a contest's
+   * props, `over` being just above theirs: in the cook-off only her head showed behind the team's dish.
+   * On her spot she stands behind them like everybody else.
+   */
+  protected riderOver(f: Fighter, spot: Pt | null, over: number): void {
+    if (!f.init.rider) return;
+    const off = !spot || f.lift + f.hop > 40 || Math.abs(f.x - spot.x) > 45 || Math.abs(f.y - spot.y) > 45;
+    f.depthOver = off && !f.floored && !this.host.choosing ? Math.max(over, f.y) : null;
+  }
+
   /** `host.after`, but never after the scene has ended. */
   protected later(ms: number, fn: () => void): void {
     this.host.after(ms, () => {

@@ -3,6 +3,9 @@
 import type { FightKind } from '../../../content/battle/fights';
 import { ClashStage } from './clash';
 import { CookoffStage } from './cookoff';
+import { FlipStage } from './flip';
+import { FlockStage } from './flock';
+import { FortStage } from './forts';
 import { RaceStage } from './race';
 import { BaseStage, type FightStage, type StageHost } from './stage';
 import { StoryStage } from './story';
@@ -13,11 +16,15 @@ export function makeStage(kind: FightKind, host: StageHost): FightStage {
     case 'race':
       return new RaceStage(host);
     case 'tug':
-      return new TugStage(host);
+      return host.fight.pull === 'dragons' ? new FlockStage(host) : new TugStage(host);
     case 'clash':
       return new ClashStage(host);
     case 'cookoff':
       return new CookoffStage(host);
+    case 'forts':
+      return new FortStage(host);
+    case 'flip':
+      return new FlipStage(host);
     case 'story':
       return new StoryStage(host);
     default:

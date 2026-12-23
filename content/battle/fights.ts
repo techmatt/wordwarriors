@@ -20,7 +20,7 @@
 import { fightKey, type SpokenLine } from '../voice/ids.js';
 
 /** `story` (item 107): a turn-based story fight, its beats a script in content/battle/stories/. */
-export type FightKind = 'brawl' | 'race' | 'tug' | 'clash' | 'cookoff' | 'story';
+export type FightKind = 'brawl' | 'race' | 'tug' | 'clash' | 'cookoff' | 'story' | 'forts' | 'flip';
 
 /** A prop a style draws (art `prop_fight_<id>`). */
 export interface FightProp {
@@ -47,8 +47,12 @@ export interface FightSpec {
   /** Narrator lines; absent beats use the brawl's own (battle_start, battle2_start, retreat_1, finish). */
   lines: Partial<Record<FightBeat, SpokenLine>>;
   props?: FightProp[];
-  /** A race's scenery sweeping past (item 115): the treasure cave (absent), or space. */
-  scenery?: 'cave' | 'space';
+  /** A race's scenery sweeping past (item 115): the treasure cave (absent), space, or the desert (item 199: carpets for clouds). */
+  scenery?: 'cave' | 'space' | 'desert';
+  /** What a tug's two sides pull on (item 199): a rope over the sea (absent), or a flock of little dragons they call over. */
+  pull?: 'rope' | 'dragons';
+  /** What a flip fight's row is made of (item 199): archery targets, or the factory's lamps. */
+  row?: 'targets' | 'lamps';
   /** A story fight's script (content/battle/stories/ id). */
   story?: string;
   /** The villain the style is written for: `?fight=<id>` forces him (a story fight). Never drawn at random unless it is a villain's own `fight` or `storyFight` (item 126). */
@@ -192,6 +196,121 @@ export const FIGHTS: FightSpec[] = [
       retreat: { text: "Time is standing still for us! Let's go home and get ready!", say: "Time is standing still for us, let's go home and get ready!" },
       finish: { text: "Let's push time forward, all together!" },
     },
+  },
+  {
+    // Item 199: Evil Jasmine's. The sky race's staging with `scenery: 'desert'`: everybody who does not
+    // fly rides a carpet, through a sandstorm over the dunes.
+    id: 'carpet_race',
+    kind: 'race',
+    name: 'Flying-carpet race through a sandstorm',
+    arena: 'dune_race',
+    scenery: 'desert',
+    banner: ['CARPET RACE!', 'RACE TWO!'],
+    tooStrong: 'WHOA! TOO WINDY!',
+    win: 'WINNERS!',
+    lines: {
+      start: { text: "It's a flying carpet race! Hold on tight!", say: "It's a flying carpet race, hold on tight!" },
+      start2: { text: "It's the rematch! Let's fly faster than the storm!", say: "It's the rematch, let's fly faster than the storm!" },
+      retreat: { text: "That storm is too fast for us! Let's go home and practice!", say: "That storm is too fast for us, let's go home and practice!" },
+      finish: { text: "There's the finish line! Let's all zoom together!", say: "There's the finish line, let's all zoom together!" },
+    },
+    props: [
+      FINISH_FLAG,
+      TROPHY,
+      { id: 'carpet', look: 'one empty magic flying carpet seen exactly from the side, long, thin and nearly flat with a gentle wave along it, deep red with a golden zigzag border and golden tassels at both short ends, nobody and nothing on it', glyph: '🟥', w: 300, h: 80 },
+      { id: 'dune_arch', look: 'a big natural sandstone arch standing in a desert, warm orange stone in layers, a little pile of golden sand at each foot, the hole under the arch wide open', glyph: '🪨', w: 340, h: 300 },
+      { id: 'dune_column', look: 'one tall old broken sandstone column standing half buried in a heap of golden sand, simple carved stripes, a torn purple cloth streaming from its top to the right in a strong wind', glyph: '🏛️', w: 180, h: 320 },
+    ],
+  },
+  {
+    // Item 199: Evil Seraphina's. The rope pull's staging with `pull: 'dragons'`: a flock of little
+    // dragons hovers in the middle, each side calls them over, and where they hover is the meter.
+    id: 'dragon_tug',
+    kind: 'tug',
+    name: 'Calling the little dragons over',
+    pull: 'dragons',
+    banner: ['CALL THE DRAGONS!', 'CALL THEM AGAIN!'],
+    tooStrong: 'WHOA! THEY FLEW AWAY!',
+    win: 'DRAGON FRIENDS!',
+    lines: {
+      start: { text: "Whose side will the little dragons choose? Let's call them over!", say: "Whose side will the little dragons choose, let's call them over!" },
+      start2: { text: "The little dragons are back! Let's call them even louder!", say: "The little dragons are back, let's call them even louder!" },
+      retreat: { text: "The little dragons flew away from us! Let's go home and get ready!", say: "The little dragons flew away from us, let's go home and get ready!" },
+      finish: { text: "They want to be our friends! Let's all call them together!", say: "They want to be our friends, let's all call them together!" },
+    },
+    props: [
+      { id: 'dragonlet_gold', look: 'one tiny cute baby dragon hovering in the air, seen from the side and facing right, round tummy, big happy eyes, two little wings spread wide and up, a short curled tail, sunny golden-yellow all over with orange wings, no fire', glyph: '🐲', w: 170, h: 150 },
+      { id: 'dragonlet_blue', look: 'one tiny cute baby dragon hovering in the air, seen from the side and facing right, round tummy, big curious eyes, two little wings spread wide and up, a short curled tail, bright sky-blue all over with white wings, no fire', glyph: '🐲', w: 170, h: 150 },
+      { id: 'dragonlet_violet', look: 'one tiny cute baby dragon hovering in the air, seen from the side and facing right, round tummy, big sleepy smiling eyes, two little wings spread wide and up, a short curled tail, bright violet-purple all over with pink wings, no fire', glyph: '🐲', w: 170, h: 150 },
+    ],
+  },
+  {
+    // Item 199: Evil Anna's. Both sides behind snow forts, trading snowballs, in a sunny snow village:
+    // play in the snow, not Evil Elsa's magic beam in the ice palace.
+    id: 'snowball_fight',
+    kind: 'forts',
+    name: 'Snowball fight between two forts',
+    arena: 'snow_village',
+    banner: ['SNOWBALL FIGHT!', 'MORE SNOWBALLS!'],
+    tooStrong: 'WHOA! SO MUCH SNOW!',
+    win: 'THE FORT FELL DOWN!',
+    lines: {
+      start: { text: "It's a snowball fight! Get behind the fort!", say: "It's a snowball fight, get behind the fort!" },
+      start2: { text: "Our fort is even stronger now! Let's throw more snowballs!", say: "Our fort is even stronger now, let's throw more snowballs!" },
+      retreat: { text: "That's too much snow for us! Let's go home and warm up!", say: "That's too much snow for us, let's go home and warm up!" },
+      finish: { text: "Let's throw one enormous snowball, all together!" },
+    },
+    props: [
+      { id: 'snow_fort', look: "a child's snow fort wall seen from the front: a low, wide, chunky wall of rounded white snow blocks with a notched top like a little castle, a cosy red knitted scarf draped along it and two little orange paper pennants on sticks, warm sunny light", glyph: '🏰', w: 320, h: 190 },
+      { id: 'ice_fort', look: 'a grumpy snow fort wall seen from the front: a low, wide, chunky wall of pale-blue snow blocks with a jagged pointy notched top, big icicles along it and a dark navy pennant on a stick, a silly cross face made of pebbles on the middle block: two round pebble eyes under slanted angry eyebrows and a wobbly frown, never X-shaped eyes', glyph: '🏰', w: 320, h: 190 },
+      { id: 'ice_fort_cracked', look: 'the same grumpy snow fort wall seen from the front, badly battered: a low, wide wall of pale-blue snow blocks with big dark-blue cracks all over, two blocks missing from its jagged top, broken icicles, a bent navy pennant, and a silly worried face made of pebbles on the middle block', glyph: '🏰', w: 320, h: 190 },
+      { id: 'snow_heap', look: 'a wide low heap of tumbled broken snow blocks and loose powdery snow, a knocked-down snow fort, a little stick poking out, soft and funny', glyph: '⛄', w: 320, h: 130 },
+      { id: 'snowball', look: 'one round packed white snowball with soft blue shading and a few finger dents, a few loose flakes round it', glyph: '⚪', w: 110, h: 110 },
+    ],
+  },
+  {
+    // Item 199: Evil Meryl's. A row of targets that turn over to whoever hits them (`kind: 'flip'`).
+    id: 'archery_contest',
+    kind: 'flip',
+    name: 'Archery contest: the most targets wins',
+    arena: 'archery_field',
+    row: 'targets',
+    banner: ['ARCHERY CONTEST!', 'CONTEST TWO!'],
+    tooStrong: 'WHOA! SOOT EVERYWHERE!',
+    win: 'WE GOT THEM ALL!',
+    lines: {
+      start: { text: "It's an archery contest! The most targets wins!", say: "It's an archery contest, the most targets wins!" },
+      start2: { text: "It's round two! Let's get even more targets!", say: "It's round two, let's get even more targets!" },
+      retreat: { text: "They got all the targets! Let's go home and practice!", say: "They got all the targets, let's go home and practice!" },
+      finish: { text: "Let's get every single target, all together!" },
+    },
+    props: [
+      { id: 'target_plain', look: 'one round archery target seen exactly from the front on a small three-legged wooden stand, a thick straw disc painted with red and white rings', glyph: '🎯', w: 150, h: 190 },
+      { id: 'target_gold', look: 'one round archery target seen exactly from the front on a small three-legged wooden stand, a thick disc painted shiny gold with cream rings and a big smiling golden star in the very middle, bright and happy', glyph: '⭐', w: 150, h: 190 },
+      { id: 'target_soot', look: 'one round archery target seen exactly from the front on a small three-legged wooden stand, a thick disc blackened all over with charcoal soot, dark purple and black rings, two small grey smoke puffs and one black arrow stuck in the very middle', glyph: '⚫', w: 150, h: 190 },
+      { id: 'arrow_sparkle', look: 'one single arrow lying exactly horizontal and pointing right, a glowing golden star-shaped tip, a white shaft, pink and turquoise feathers at the left end, no bow', glyph: '➡️', w: 130, h: 40 },
+      { id: 'arrow_soot', look: 'one single arrow lying exactly horizontal and pointing left, a smouldering dark red tip, a sooty black shaft, ragged dark purple feathers at the right end, no bow', glyph: '⬅️', w: 130, h: 40 },
+    ],
+  },
+  {
+    // Item 199: Evil Scar's. The archery contest's flipping row, made of the factory's hanging lamps
+    // (`row: 'lamps'`): he has switched them off, and her side's hits switch them back on.
+    id: 'lights_out',
+    kind: 'flip',
+    name: "Lights out in the robot factory",
+    row: 'lamps',
+    banner: ['LIGHTS OUT!', 'LIGHTS ON AGAIN!'],
+    tooStrong: 'WHOA! LIGHTS OUT AGAIN!',
+    win: 'ALL LIT UP!',
+    lines: {
+      start: { text: "Somebody switched off all the lights! Let's turn them back on!", say: "Somebody switched off all the lights, let's turn them back on!" },
+      start2: { text: "It's round two! Let's make the whole place glow!", say: "It's round two, let's make the whole place glow!" },
+      retreat: { text: "The lights went out again! Let's go home and get ready!", say: "The lights went out again, let's go home and get ready!" },
+      finish: { text: "Let's turn on every single light, all together!" },
+    },
+    props: [
+      { id: 'factory_lamp', look: 'one big round-shaded industrial ceiling light hanging down from a short chain at the top, seen from the front: a chunky teal-blue metal dome shade with rivets and a big round warm yellow glass bulb glowing under it, no light rays, no beam, nothing below it', glyph: '💡', w: 150, h: 170 },
+    ],
   },
   {
     id: 'cook_off',

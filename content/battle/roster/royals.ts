@@ -79,6 +79,8 @@ export const ROYALS: CharacterSpec[] = [
     id: 'anna',
     description: 'The ice sorceress\'s brave little sister: a sword-and-shield adventurer who never gives up.',
     arena: 'ice',
+    // Item 199: as the villain, a snowball fight between two forts.
+    fight: 'snowball_fight',
     // Good Anna is Evil Anna's copper curls turned good (Matt's pick, item 112's
     // round, promoted by item 113): brief 112_good_anna_plum. Her face card
     // still shows item 009's dark ponytail until item 113's face round is picked.
@@ -149,6 +151,8 @@ export const ROYALS: CharacterSpec[] = [
     id: 'jasmine',
     description: 'A desert princess who rides a flying carpet and commands the wind and the sand.',
     arena: 'desert',
+    // Item 199: as the villain, a carpet race through her sandstorm.
+    fight: 'carpet_race',
     good: {
       displayName: 'Jasmine', trail: { tint: [0xbaf2ff, 0xffc857], shape: 'smoke' }, look: 'a desert princess of original design with short bouncy black curls and a gold circlet, a coral-pink and saffron-orange tunic over baggy saffron trousers, sitting cross-legged on a red-and-gold patterned flying carpet',
       palette: [0x1fb5a8, 0xffc857], glyph: '🧞', style: 'fly', mount: 'carpet', speed: 220, size: 1, hp: 100,

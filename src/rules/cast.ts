@@ -7,9 +7,9 @@
  *     Jason). Wherever a dad appears this episode, good or evil, it is in
  *     that form.
  *   - The villain: a person from the active cast's villains (`ACTIVE_CAST`
- *     in src/config.ts, item 028; each equally likely, so the dads' many
- *     forms do not crowd the pool), in their episode form for a dad. Never
- *     one of her last few villains while another is left.
+ *     in src/config.ts, item 028; each equally likely). Never
+ *     one of her last few villains while another is left, and never one of
+ *     her family (`NEVER_VILLAINS`, item 199).
  *   - The ally: a person from the active cast's allies who is neither the
  *     hero nor the villain; a dad sometimes, in his episode form. Her last
  *     allies sit out while two are left to choose from, and each dad's last
@@ -25,7 +25,7 @@
  */
 
 import { DADS, PERSONS, formId, formsOf, personOf } from '../../content/battle/roster';
-import { ACTIVE_CAST, CAST_ODDS } from '../config';
+import { ACTIVE_CAST, CAST_ODDS, NEVER_VILLAINS } from '../config';
 import { pick, type Rand } from './random';
 import { fresh } from './recent';
 
@@ -82,6 +82,15 @@ function activePersons(active: readonly string[]): string[] {
   return on.length ? on : all;
 }
 
+/** Whether a character (or a form of one) may be drawn or offered as the villain: never her family (Matt, item 199). */
+export const mayBeVillain = (id: string): boolean => !NEVER_VILLAINS.includes(personOf(id));
+
+/** The active villains, as persons, less her family; when that leaves nobody, everybody else in the roster. */
+function villainPersons(active: readonly string[]): string[] {
+  const on = activePersons(active).filter(mayBeVillain);
+  return on.length ? on : PERSONS.map((c) => c.id).filter(mayBeVillain);
+}
+
 /** Choice mode's ally cards (item 174): the active allies, as persons, future ones too; never the hero. */
 export function choiceAllies(hero: string, active: { allies: readonly string[] } = ACTIVE_CAST): string[] {
   return activePersons(active.allies).filter((p) => p !== personOf(hero));
@@ -89,7 +98,7 @@ export function choiceAllies(hero: string, active: { allies: readonly string[] }
 
 /** Choice mode's villain cards (item 174): the active villains, as persons; nobody is ever her own villain, so never the ally she just chose. */
 export function choiceVillains(hero: string, ally: string | null, active: { villains: readonly string[] } = ACTIVE_CAST): string[] {
-  return activePersons(active.villains).filter((p) => p !== personOf(hero) && (!ally || p !== personOf(ally)));
+  return villainPersons(active.villains).filter((p) => p !== personOf(hero) && (!ally || p !== personOf(ally)));
 }
 
 /** Draw an episode's cast. */
@@ -112,23 +121,20 @@ export function drawCast(input: CastInput, rand: Rand = Math.random, active: { a
   const fixedAlly = o.chosen?.ally ? inForm(o.chosen.ally) : o.ally;
   const fixedVillain = o.chosen?.villain ? inForm(o.chosen.villain) : o.villain;
 
-  // The villain. A dad may only be the villain while the other dad (or the
-  // ally dad) can still wake her, so a random draw never leaves nobody to.
+  // The villain. Never a dad in a draw (item 199), so one is always left to wake her.
   let villain: string;
   if (fixedVillain) villain = fixedVillain;
   else {
     const allyPerson = fixedAlly ? personOf(fixedAlly) : null;
     // When no active villain can play (a fixed ally or hero who is the only
-    // one, or a dad villain who would leave nobody to wake her), the whole
-    // roster is drawn from instead.
-    const wakerLeft = (p: string) => DADS.some((d) => d !== p && d !== heroPerson) || (allyPerson !== null && isDad(allyPerson));
-    const can = (p: string) => p !== heroPerson && p !== allyPerson && wakerLeft(p);
-    const actives = activePersons(active.villains).filter(can);
-    const ok = actives.length ? actives : PERSONS.map((c) => c.id).filter(can);
+    // one), the whole roster less her family is drawn from instead.
+    const can = (p: string) => p !== heroPerson && p !== allyPerson;
+    const actives = villainPersons(active.villains).filter(can);
+    const ok = actives.length ? actives : PERSONS.map((c) => c.id).filter((p) => mayBeVillain(p) && can(p));
     // Her last few villains sit out, but always leaving two to choose from, and
     // never last episode's while another is left; one who has left the pool
     // (switched off in ACTIVE_CAST) no longer counts (item 078).
-    villain = inForm(pick(fresh(ok, input.recent ?? []), rand));
+    villain = pick(fresh(ok, input.recent ?? []), rand);
   }
   const villainPerson = personOf(villain);
 

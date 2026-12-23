@@ -152,8 +152,8 @@ words. Ended early on Matt's word; its fixes are in git.
 | # | Call | Ruling |
 | --- | --- | --- |
 | M86 to M90 | Places as fetch keys; BOW said "bough" in taunts; villain decals picturing bank words; FROST CLASH! before the attic's FROST; blue at the title opens choice mode | Ruled 2026-11-18: `docs/rulings.md` |
-| M91 | Meryl's leap in the cook-off carries the rider behind the team's cake tower: only her head shows for GOLDEN LEAP! (`meryl_cook` 133, 134); the judges' cards and the GOLDEN GALLOP! banner cover her letter tiles. (a) riders and letter rows above the cook-off props; (b) keep. Pick (a) | |
-| M92 | Meryl's quest captions read KNIGHTS CAMP (no apostrophe; the place is the Knights' Camp). (a) text with the apostrophe and `say` as now, then `voice:build` (the manifest records the caption: a text change alone reads stale); (b) keep. Pick (a), in a content item | |
+| M91 | Meryl's leap in the cook-off carries the rider behind the team's cake tower: only her head shows for GOLDEN LEAP! (`meryl_cook` 133, 134); the judges' cards and the GOLDEN GALLOP! banner cover her letter tiles. (a) riders and letter rows above the cook-off props; (b) keep. Pick (a) | (a), item 199: `docs/rulings.md` |
+| M92 | Meryl's quest captions read KNIGHTS CAMP (no apostrophe; the place is the Knights' Camp). (a) text with the apostrophe and `say` as now, then `voice:build` (the manifest records the caption: a text change alone reads stale); (b) keep. Pick (a), in a content item | (a), item 199: `docs/rulings.md` |
 
 Shots kept with the runs (a scenario and its numbers on one line, as `citesShot` reads them): `choice_bedroom` 006, 007;
 `choice_erase` 011; `choice_reload` 009; `choice_lock` 109; `meryl_cook` 133, 134; `words178_all` 194, 200, 210;
@@ -161,6 +161,7 @@ Shots kept with the runs (a scenario and its numbers on one line, as `citesShot`
 
 ### Where the next hunt resumes
 
-- **Matt's calls M91 and M92** are open.
+- **Item 199's five fights** (`carpet_race`, `dragon_tug`, `snowball_fight`, `archery_contest`, `lights_out`): new,
+  and never driven by the checker.
 - **Never driven:** two tabs with choice mode (fixed by reading, unit-tested in `storeTabs.test`); F2 and F4
   inside the Pick screens; `QA_SET=hunt12` and `lenses` as regression; `perf`; `variety`.

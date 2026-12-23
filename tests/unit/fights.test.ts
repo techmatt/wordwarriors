@@ -18,7 +18,7 @@ import { seededRand } from '../../src/rules/random';
 import { fightSpec, ownFight, pickFight } from '../../src/rules/fights';
 import { composeLines } from '../../tools/voice/compose';
 
-const KINDS = ['brawl', 'race', 'tug', 'clash', 'cookoff', 'story'];
+const KINDS = ['brawl', 'race', 'tug', 'clash', 'cookoff', 'forts', 'flip', 'story'];
 
 test('fights: every style is well formed, with its arena and props drawn', () => {
   assert.ok(FIGHT_BY_ID.brawl, 'the brawl is the default style');
@@ -57,6 +57,17 @@ test('fights: the active villains each have their own style, and the styles diff
   assert.equal(ownFight('ozymandias'), 'space_race');
   assert.equal(ownFight('moriarty'), 'magic_show');
   assert.equal(FIGHT_BY_ID.magic_show!.kind, 'brawl');
+  // Item 199: the carpet race and the dragon tug are stagings of old kinds; the snowball fight is its own; two share the flipping row.
+  assert.equal(ownFight('jasmine'), 'carpet_race');
+  assert.deepEqual([FIGHT_BY_ID.carpet_race!.kind, FIGHT_BY_ID.carpet_race!.scenery], ['race', 'desert']);
+  assert.equal(ownFight('seraphina'), 'dragon_tug');
+  assert.deepEqual([FIGHT_BY_ID.dragon_tug!.kind, FIGHT_BY_ID.dragon_tug!.pull], ['tug', 'dragons']);
+  assert.equal(ownFight('anna'), 'snowball_fight');
+  assert.equal(FIGHT_BY_ID.snowball_fight!.kind, 'forts');
+  assert.equal(ownFight('meryl'), 'archery_contest');
+  assert.deepEqual([FIGHT_BY_ID.archery_contest!.kind, FIGHT_BY_ID.archery_contest!.row], ['flip', 'targets']);
+  assert.equal(ownFight('scar'), 'lights_out');
+  assert.deepEqual([FIGHT_BY_ID.lights_out!.kind, FIGHT_BY_ID.lights_out!.row], ['flip', 'lamps']);
   assert.equal(ownFight('nobody'), 'brawl');
   assert.equal(fightSpec('nonsense').id, 'brawl');
 });

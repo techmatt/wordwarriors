@@ -65,7 +65,7 @@ Drawn casts: `tests/entry.spec.ts` (two seeds, bedroom to hub; also the warm-up'
 levels, misses and F9), `tests/soak.spec.ts` (two whole episodes, seed 1 and the next draw,
 Charge behind door a), `tests/drawn.spec.ts` (seed 19, the word machine behind door a and
 the bridge behind door b, in a shared `beforeAll`), `tests/villains.spec.ts` (`?villain=elsa`,
-`ozymandias`, `moriarty`, about 30 s each).
+`ozymandias`, `moriarty`, `kronos` and item 199's five, about 30 s each).
 
 Rooms: `charge.spec`, `bridge.spec` (three help levels, a wrong picture), `shifter.spec`
 (one room at base level, ~8 s; its pacing test slow lane), `rhyme.spec`

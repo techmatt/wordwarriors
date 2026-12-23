@@ -21,7 +21,7 @@ import Phaser from 'phaser';
 import { cardArt, charArt } from '../../content/art/assets';
 import { PERSONS } from '../../content/battle/roster';
 import { coreLine, fighterId, nameLine } from '../../content/voice/ids';
-import { choiceAllies, choiceVillains } from '../rules/cast';
+import { choiceAllies, choiceVillains, mayBeVillain } from '../rules/cast';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxSelect, sfxSummon } from '../audio/sfx';
 import { FONT_HEAVY, GAME_WIDTH } from '../config';
@@ -142,7 +142,7 @@ export class PickScene extends RoomScene {
     const evil = this.what === 'villain';
     // Persons only: a dad picked here plays his own form (builder, chef); the
     // random cast still gives the other dad a form (item 025).
-    const ids = PERSONS.map((c) => c.id).filter((id) => this.what !== 'ally' || id !== episode.hero);
+    const ids = PERSONS.map((c) => c.id).filter((id) => (this.what !== 'ally' || id !== episode.hero) && (!evil || mayBeVillain(id)));
     const extra = this.what === 'ally' ? 'nobody' : this.what === 'villain' ? 'surprise' : null;
     const all = extra ? [...ids, extra] : ids;
     const perRow = Math.ceil(all.length / 2);

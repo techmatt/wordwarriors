@@ -61,6 +61,8 @@ export interface FighterInit {
   tall?: number;
   /** Where its bolts leave the sprite (FighterSpec.muzzle). */
   muzzle?: FighterSpec['muzzle'];
+  /** Drawn in a big box with its mount (FighterSpec.box: Meryl on her fox): a contest's props never hide it off its spot (M91). */
+  rider?: boolean;
   /** Its picture for a little icon, when not `art` (a rider's on-foot art, item 172). */
   card?: string;
 }
@@ -86,6 +88,7 @@ export function initFromSpec(spec: FighterSpec, id: string, art: string, team: T
     ...(spec.mount ? { mount: spec.mount } : {}),
     ...(spec.trail ? { trail: spec.trail } : {}),
     ...(spec.muzzle ? { muzzle: spec.muzzle } : {}),
+    ...(spec.box ? { rider: true } : {}),
     ...(team === 'hero' && cardArt(id) !== charArt(id, false) ? { card: cardArt(id) } : {}),
   };
 }
@@ -365,6 +368,9 @@ export class Fighter {
     this.body.x = 0;
   }
 
+  /** The drawn carpet of a `mount: 'carpet'`: the carpet race hides it for its painted one. */
+  drawnCarpet: Phaser.GameObjects.Graphics | null = null;
+
   /**
    * The thing it rides, under its feet, inside the body so it bobs and lifts
    * with it: a drawn flying carpet with tassels, or an emoji (broom, dragon).
@@ -380,6 +386,7 @@ export class Fighter {
       for (let i = 0; i < 5; i++) g.fillCircle(-w / 2 + 14 + (i * (w - 28)) / 4, 3, 3);
       for (const x of [-w / 2, w / 2]) for (const dy of [-4, 6]) g.fillTriangle(x, dy, x + (x < 0 ? -12 : 12), dy + 4, x, dy + 8);
       this.body.addAt(g, 0);
+      this.drawnCarpet = g;
       this.scene.tweens.add({ targets: g, scaleY: { from: 1, to: 0.8 }, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     } else {
       const t = this.scene.add.text(0, 6, mount, { fontSize: `${Math.round(w * 0.6)}px` }).setOrigin(0.5, 0.75);

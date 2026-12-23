@@ -16,7 +16,7 @@ import { hubStory, storyTexts, type HubStory, type HubStoryIds } from '../../con
 import { wakeCastKey, type SpokenLine } from '../../content/voice/ids';
 import { wakeVariant } from '../../content/voice/script';
 import { CAST_SCALE_MAX } from '../config';
-import { helperOf, wakerOf } from '../rules/cast';
+import { helperOf, mayBeVillain, wakerOf } from '../rules/cast';
 import { adultHeight, isGrownUp, outfitTall } from '../rules/heights';
 import { pick } from '../rules/random';
 import { wordsOf } from '../rules/sentences';
@@ -191,8 +191,8 @@ export function villainSpec(): CharacterSpec {
   return CHARACTER_BY_ID[episode.villain]!;
 }
 
-/** Pick a random villain (any form) that is not the hero's or ally's own person: the pick screen's surprise. */
+/** Pick a random villain (any form) that is not the hero's or ally's own person, nor her family (item 199): the pick screen's surprise. */
 export function randomVillain(rand = Math.random): string {
-  const pool = ROSTER.filter((c) => personOf(c.id) !== personOf(episode.hero) && (!episode.ally || personOf(c.id) !== personOf(episode.ally)));
+  const pool = ROSTER.filter((c) => mayBeVillain(c.id) && personOf(c.id) !== personOf(episode.hero) && (!episode.ally || personOf(c.id) !== personOf(episode.ally)));
   return pick(pool, rand).id;
 }

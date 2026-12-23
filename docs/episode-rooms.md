@@ -186,13 +186,12 @@ cards and pictures keep out of the other rooms' words.
 ## Fight styles
 
 Each villain has a `fight` style (`content/battle/fights.ts`; staging in
-`src/battle/stages/`): Smaug `sky_race` through his treasure cave, Jörmungandr `sea_tug`,
-Bavmorda (and warlock Dada Jason) `spell_clash`, Evil Elsa `frost_clash`, Ozymandias
-`space_race`, Moriarty `magic_show`, Tiamat and anyone without one `brawl`; evil chef Dada
-Jason `cook_off`, and with chef Dada Jason as ally a cook-off is 70% likely (`fightNudge`).
+`src/battle/stages/`; whose is whose: the table in `docs/systems.md`), `brawl` without one;
+with chef Dada Jason as ally a cook-off is 70% likely (`fightNudge`).
 Drawn once per episode (`episode.fight`, `src/rules/fights.ts`), so both battles match.
 Every style keeps the shape, beats, timing and move choices; the bars are the steered
-health shown as a race lead, a rope's knot, a clash point or judges' scores.
+health shown as a race lead, a rope's knot, a flock of dragons, a clash point, judges' scores,
+what is left of each fort, or a row turned over one by one.
 
 **Story fight:** about half of Smaug's episodes (`storyFight` on him, `STORY_FIGHT`);
 `?fight=smaug_story` forces it, `?villain=smaug` keeps his sky race. Turn-based and told

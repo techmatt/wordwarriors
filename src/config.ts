@@ -79,12 +79,21 @@ export const EPISODE_DEFAULTS = {
  * the draw by being added here. The dads wake her whatever this says.
  * Good Smaug and good Jormungandr joined the allies in item 194 (Matt), so
  * they are both, as Elsa, Ozymandias and Moriarty are: never her ally and her
- * villain at once.
+ * villain at once. Seraphina, Scar, Meryl, Jasmine and Anna joined the
+ * villains in item 199 (Matt), and stay allies the same way.
  */
 export const ACTIVE_CAST = {
   allies: ['dada_matt', 'dada_jason', 'scar', 'ellie', 'seraphina', 'elsa', 'anna', 'jasmine', 'ozymandias', 'moriarty', 'rilla', 'meryl', 'smaug', 'jormungandr'],
-  villains: ['jormungandr', 'smaug', 'bavmorda', 'tiamat', 'elsa', 'ozymandias', 'moriarty', 'kronos'],
+  villains: ['jormungandr', 'smaug', 'bavmorda', 'tiamat', 'elsa', 'ozymandias', 'moriarty', 'kronos', 'seraphina', 'scar', 'meryl', 'jasmine', 'anna'],
 };
+
+/**
+ * Her family are never the villain (Matt, 2026-12-22, item 199): no draw, no
+ * fallback and no choice card makes one, whatever `ACTIVE_CAST` says. As
+ * persons, so a dad in every form. Their evil sides stay in the roster,
+ * reached only by `?villain=`.
+ */
+export const NEVER_VILLAINS: readonly string[] = ['julia', 'ellie', 'dada_matt', 'dada_jason'];
 
 /**
  * A grown-up (a dad, in any form) stands this tall beside her, everywhere:

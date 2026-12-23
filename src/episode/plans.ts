@@ -212,6 +212,9 @@ const VILLAIN_OWN: Record<string, string[]> = {
   jormungandr: ['snake'],
   bavmorda: ['witch'],
   kronos: ['giant'],
+  // Item 199: her dragons, himself.
+  seraphina: ['dragon'],
+  scar: ['robot'],
   elsa: ['frost', 'ice', 'crown'],
   anna: ['sword', 'shield', 'frost', 'ice'],
   jasmine: ['sand'],

@@ -38,7 +38,7 @@ Spell, the alarm and the camp retreat.
 | `src/rules/` | Phaser-free, unit-tested rules and draws: `rooms` (`episodePlans`), `recent` (rotations across episodes), `random` (seeded) |
 | `src/world/` | `RoomScene` (walk-to-answer rooms), `SideRoom.ts` (every side room's base), `Player`, `houseMood` |
 | `src/ui/`, `src/fx/`, `src/qa/` | Captions, bubbles, the sentence `banner`; particles, `sceneGen`; the bug-hunt checker's probe (`?qa=1`) |
-| `content/battle/` | `roster.ts` **every character** (group files in `roster/`; every one is also a villain; the dads' forms have `person`); `fights.ts`, `outfits.ts`, `stories/` (`docs/content.md`) |
+| `content/battle/` | `roster.ts` **every character** (group files in `roster/`; every one has an evil side, but no family member is ever drawn as a villain; the dads' forms have `person`); `fights.ts`, `outfits.ts`, `stories/` (`docs/content.md`) |
 | `content/house/` | `house.ts` rooms and quest places; `quests.ts`; `scenes.ts` hub scenes; `endings.ts` victory scenes |
 | `content/phonics/` | `bank.ts` **the word bank**; letter sounds, sentence frames, families, runes, battle effects, spelling (`docs/content-words.md`) |
 | `content/voice/` | `script.ts` narrator templates; `ids.ts` (build every line id with its builders, never by hand like `find_move_${w}`); `lines.json` (generated); `clips/` Matt's recordings |

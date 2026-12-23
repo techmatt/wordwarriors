@@ -194,7 +194,8 @@ writing; under `hold` it replaces what `release` restores.
 word)`; `ambience()` (`ARENAS`).
 
 - **Fight styles:** `makeStage(kind)`; `BaseStage` (brawl) does nothing; `RaceStage`,
-  `TugStage`, `ClashStage`, `CookoffStage` place fighters (`steer`), dress the arena, draw
+  `TugStage` (`FlockStage`: dragons for the rope), `ClashStage`, `CookoffStage`, `FortStage`,
+  `FlipStage` (a row turned over one by one: targets or lamps) place fighters (`steer`), dress the arena, draw
   their meter (`drawHud`), stage `ultimate1`, `counter2`, `finish`. Hooks `battle.fight` /
   `.stage`.
 - **Story fight:** the script's beats in order (`storyLine` ids); `StoryStage` holds

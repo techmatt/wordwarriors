@@ -36,7 +36,7 @@ npm run test:unit          # every derived voice id exists, roster completeness
 | "add a bedroom / side room / villain mood" | `content/house/house.ts` or the villain's `house` in the roster, the three commands |
 | "turn the pick screens back on" / "always the same cast" | `EPISODE_DEFAULTS` in `src/config.ts` (`pickScreens`, `randomCast: false`) |
 | "Matt should wake her more / less often" | `CAST_ODDS` in `src/config.ts` |
-| "switch X on / off" (in the random cast) | `ACTIVE_CAST` in `src/config.ts` (allies, villains; persons, a dad in all his forms) |
+| "switch X on / off" (in the random cast) | `ACTIVE_CAST` in `src/config.ts` (allies, villains; persons, a dad in all his forms); her family (`NEVER_VILLAINS`: Julia, Ellie, both dads) is never a villain, by Matt's ruling |
 | "add a dad form" / "add a quest" / "add a minigame" | a roster entry with `person` ("A dad's form" below); `QUESTS` + `PLACES`; `MINIGAMES` (reference) |
 | "give her an outfit for X" / "she should wear X with Y" | a record in `OUTFITS` (`content/battle/outfits.ts`, "An outfit" below), `art:placeholders`, then `art:alts`; its `fill` once the art is picked |
 | "add a word family / silly word" / "more or fewer machine words" | `RIMES` in `content/phonics/families.ts` (then `voice:lines`, `voice:build`); `WORD_MACHINE` in `src/config.ts` |

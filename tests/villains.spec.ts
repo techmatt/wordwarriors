@@ -11,8 +11,8 @@ import { test, expect } from '@playwright/test';
 import { ownFight } from '../src/rules/fights';
 import { SLOW, boot, collectErrors, expectNoErrors, playEpisode, press, shotIn, until } from './harness';
 
-// Item 195: Evil Kronos, with the clock tower, his sand and his sorry.
-const VILLAINS = ['elsa', 'ozymandias', 'moriarty', 'kronos'];
+// Item 195: Evil Kronos, with the clock tower, his sand and his sorry. Item 199: five allies' evil sides, each in a fight of their own.
+const VILLAINS = ['elsa', 'ozymandias', 'moriarty', 'kronos', 'seraphina', 'scar', 'meryl', 'jasmine', 'anna'];
 
 VILLAINS.forEach((villain, i) => {
   test(`Evil ${villain}: a whole episode, the bad news to the victory, nothing missing`, SLOW, async ({ page }) => {
