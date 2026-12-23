@@ -5,15 +5,16 @@
 
 import { test, expect } from '@playwright/test';
 
-import { boot, collectErrors, expectNoErrors, shotIn, until, type WW } from './harness';
+import { boot, collectErrors, expectNoErrors, SPEED, setSpeed, shotIn, until, type WW } from './harness';
 
 // Hunt 12, M81 (Matt's call (a)): Evil Jormungandr's Crushing Coil was 26 flat discs at effect depth, over the
 // heroes' faces and speech bubbles. It is a serpent now: one drawn, tapered body and a head, under the fighters.
 test('M81: the Crushing Coil is one drawn serpent, body and head, under the fighters', async ({ page }) => {
   test.setTimeout(60_000);
   const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=1&battle=short&nojourney=1&villain=jormungandr&fight=brawl', 1);
+  await boot(page, '?scene=battle&part=1&battle=short&nojourney=1&villain=jormungandr&fight=brawl');
   await until(page, (st) => st.battle?.phase === 'fight', 30_000, 'the fight');
+  await setSpeed(page, 1);
   const depths = await page.evaluate(() => (window as unknown as WW).__ww.cast('crushing_coil'));
   expect(depths, 'Evil Jormungandr holds the Crushing Coil').not.toBeNull();
   await page.waitForTimeout(1500);
@@ -41,8 +42,9 @@ test('M81: the Crushing Coil is one drawn serpent, body and head, under the figh
 test('SHRINK: the villain goes small for a moment, then is his own size again', async ({ page }) => {
   test.setTimeout(60_000);
   const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=1&battle=short&nojourney=1&villain=jormungandr&fight=brawl', 1);
+  await boot(page, '?scene=battle&part=1&battle=short&nojourney=1&villain=jormungandr&fight=brawl');
   const s = await until(page, (st) => st.battle?.phase === 'fight' && st.battle.villains.some((v) => v.onStage && !v.status), 30_000, 'the fight');
+  await setSpeed(page, 1);
   const tall = (box: number[]) => box[3]! - box[1]!;
   const before = tall(s.battle!.villains[0]!.box);
   // One cast is enough: part 1's villain shrugs off half the other statuses, never this one.
@@ -50,6 +52,7 @@ test('SHRINK: the villain goes small for a moment, then is his own size again', 
   const small = await until(page, (st) => st.battle?.villains[0]?.status === 'tiny', 5_000, 'shrunk');
   await shotIn('198')(page, 'shrink');
   expect(tall(small.battle!.villains[0]!.box)).toBeLessThan(before * 0.6);
+  await setSpeed(page, SPEED);
   // The height itself, not the status's end: a hit's squash or the frame the status ends on can read low once.
   await until(page, (st) => {
     const v = st.battle?.villains[0];

@@ -12,7 +12,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 import { STORY_BY_ID, padBeats } from '../content/battle/stories/index';
 import { REACH } from '../src/config';
-import { BATTLE_SPEED, SLOW, boot, collectErrors, place, press, shotIn, until, type WWState } from './harness';
+import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, place, press, shotIn, until, type WWState } from './harness';
 
 const SMAUG = STORY_BY_ID.smaug!;
 const answersOf = (beat: string | null | undefined): string[] | 'gift' | null => {
@@ -175,4 +175,17 @@ test('story fight: with no ally the dad who woke her fights beside her; with a d
     await until(page, (s) => s.scene !== 'Battle', 30_000, `${ally}: the battle over`);
   }
   expect(problems).toEqual([]);
+});
+
+// Moved from hunt10.spec.ts (item 202).
+test("the story fight: Dad's \"show him what we found\" is not echoed by the narrator's \"Look what we found!\"", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = collectErrors(page);
+  await boot(page, '?scene=battle&part=1&fight=smaug_story&fetched=nest,grass', BATTLE_SPEED);
+  await until(page, (st) => st.voice.history.some((id) => /^story_smaug_fetched/.test(id)), 60_000, "Dad's fetched line");
+  // 20 s of the page's clock.
+  await page.waitForTimeout(20_000 / BATTLE_SPEED);
+  const s = await until(page, () => true, 5_000, 'state');
+  expect(s.voice.history.filter((id) => /_use_bag(_\d+)?$/.test(id))).toEqual([]);
+  expectNoErrors(errors);
 });

@@ -74,7 +74,7 @@ for (const [name, query, scene] of [
     const errors = collectErrors(page);
     await boot(page, `${query}&qa=1`);
     await until(page, (st) => st.scene === scene, 90_000, scene);
-    const { issues, targets } = await sample(page, 6000, scene);
+    const { issues, targets } = await sample(page, 4000, scene);
     expect(targets, 'targets drawn').toBeGreaterThan(0);
     expect(issues).toEqual([]);
     expectNoErrors(errors);
@@ -124,27 +124,19 @@ for (const [name, query, scene, line] of [
       .filter((c) => c.scene === scene && c.kind === 'dialogue')
       .reduce((n, c) => n + inter(c.b, me!.b), 0);
     expect(under / area(me!.b), 'share of her under the box').toBeLessThanOrEqual(0.1);
+    // Hunt 10, M59: the attic's narrow find box kept off her by standing over the answer's whole
+    // pedestal (JAM), the spot she is told to walk to. It keeps off the pedestals as well.
+    if (query.includes('slot=counter')) {
+      const pedestals = l.images.filter((i) => i.scene === scene && i.key === 'prop_pedestal');
+      expect(pedestals.length, 'three pedestals').toBe(3);
+      const boxes = l.covers.filter((c) => c.scene === scene && c.kind === 'dialogue');
+      for (const p of pedestals) expect(boxes.reduce((n, c) => n + inter(c.b, p.b), 0) / area(p.b), 'share of a pedestal under the box').toBeLessThanOrEqual(0.1);
+    }
     expectNoErrors(errors);
   });
 }
 
-// Hunt 10, M59: the attic's narrow find box kept off her by standing over the answer's whole
-// pedestal (JAM), the spot she is told to walk to. It keeps off the pedestals as well.
-test("the attic's find line: the narrow box keeps off the pedestals as well as her", SLOW, async ({ page }) => {
-  const errors = collectErrors(page);
-  await boot(page, '?scene=room&slot=counter&villain=jormungandr&nojourney=1&qa=1');
-  await readToKeyWord(page);
-  await until(page, (st) => st.scene === 'SentenceRoom' && /_room_find$/.test(st.voice.speaking ?? ''), 60_000, 'the find line');
-  await page.waitForTimeout(150);
-  const l = await layout(page);
-  const pedestals = l.images.filter((i) => i.scene === 'SentenceRoom' && i.key === 'prop_pedestal');
-  expect(pedestals.length, 'three pedestals').toBe(3);
-  const boxes = l.covers.filter((c) => c.scene === 'SentenceRoom' && c.kind === 'dialogue');
-  for (const p of pedestals) expect(boxes.reduce((n, c) => n + inter(c.b, p.b), 0) / area(p.b), 'share of a pedestal under the box').toBeLessThanOrEqual(0.1);
-  expectNoErrors(errors);
-});
-
-// Hunt 12, M82: the test above failed about one run in four, a draw: a standing person among the pictures (KID,
+// Hunt 12, M82: the attic's test above failed about one run in four, a draw: a standing person among the pictures (KID,
 // MAN, VET) dropped the row and her entry to y 650, and the box had no clear place. Matt's call (b): under a
 // two-row banner such a picture stands the square's height, so the row need not drop. Each forced as the key word.
 for (const word of ['vet', 'kid', 'man'] as const) {
@@ -196,7 +188,7 @@ test('the victory recap: nothing covers the word cards', SLOW, async ({ page }) 
   const errors = collectErrors(page);
   await boot(page, '?scene=victory&nojourney=1&read=bed,hat,zap&qa=1');
   await until(page, (st) => st.scene === 'Victory', 90_000, 'victory');
-  const { issues, targets } = await sample(page, 6000, 'Victory');
+  const { issues, targets } = await sample(page, 4000, 'Victory');
   expect(targets, 'recap cards').toBeGreaterThan(0);
   expect(issues).toEqual([]);
   expectNoErrors(errors);

@@ -72,15 +72,16 @@ plays again). Selection is walking everywhere; yellow says it again or hints.
 
 ## Tests
 
-Times on this machine (the GPU, three workers); how the suite works: `docs/testing.md`.
+Two lanes: `npm test` is the fast one, after every change; `npm run test:all` is the one full run.
+Times on this machine (the GPU, four workers, nothing beside); how the suite works: `docs/testing.md`.
 
 | Command | When | What |
 | --- | --- | --- |
-| `npm test` | After every change (~35 s) | Unit tests and the three `@smoke` browser tests (`tests/fastLane.ts`; arguments go to Playwright; stops itself at 2 minutes) |
-| `npm run test:unit` | | Unit tests alone (~27 s; `plansGolden.test` the long pole) |
+| `npm test` | After every change (~15 s) | Unit tests and the three `@smoke` browser tests (`tests/fastLane.ts`; arguments go to Playwright; stops itself at 2 minutes) |
+| `npm run test:unit` | | Unit tests alone (~12 s) |
 | `npm run typecheck` | | `src`, `tests`, `content`, `tools` (~2 s). The test runs do not typecheck |
-| `npm run test:browser` | Before a commit (~3 min) | Every browser test not tagged `@slow`, plus the specs covering what changed (`npx playwright test <spec>`). Stops itself at 6 minutes |
-| `npm run test:slow` / `test:all` | Not by default (Matt): only for a change touching every scene | The `@slow` lane (~5 min) / everything (~6 min) |
+| `npm run test:browser` | Before a commit (~1.5 min) | Every browser test not tagged `@slow`, plus the specs covering what changed (`npx playwright test <spec>`). Stops itself at 6 minutes |
+| `npm run test:slow` / `test:all` | Not by default (Matt): only for a change touching every scene | The `@slow` lane (~6 min) / the full run, units and every browser test (~8 min) |
 | `npm run test:pairs` | When asked | Every ally × villain pair (~2.5 h; `docs/testing.md`) |
 
 `npx playwright test --list` (with `--grep @slow` or `--grep-invert @slow`) gives the counts.
@@ -102,7 +103,7 @@ hash. A field that is not a draw (like item 186's `savedAt`) is left out in `dig
 
 ### Speed, GPU and workers
 
-Clocks 5× fast (`WW_SPEED`), battles at 10, three GPU workers (`WW_WORKERS`, `WW_GPU=0`),
+Clocks 5× fast (`WW_SPEED`), battles at 10, four GPU workers (`WW_WORKERS`, `WW_GPU=0`),
 instant voice, teleport and short battles: `docs/testing.md`, *Speed, GPU and workers*.
 
 ### Ports and servers

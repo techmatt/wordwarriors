@@ -1,33 +1,16 @@
 /**
  * Hunt 10 (item 135): what the tenth bug hunt fixed that no older spec covers (fixes 138 to 159 in
- * docs/qa-findings.md's git history): F9 in the battle's closing fade (the clash's rings moved to fights.spec.ts, item 161); the backdrop past
+ * docs/qa-findings.md's git history): the backdrop past
  * every edge a shake uncovers; the grown-ups page's grid rows, F8 warning and DEBUG tag; the entry
- * hall's decals; the gift word's card and Ellie's bubble (M55); the story fight's fetched beat; Charge's modelled runes after F9.
+ * hall's decals; the gift word's card and Ellie's bubble (M55). Moved to their subjects' specs: the clash's rings (fights),
+ * F9 in the battle's closing fade (f9), the story fight's fetched beat (storyFight), Charge's runes after F9 (charge).
  */
 
 import { test, expect } from '@playwright/test';
 
-import { boot, collectErrors, expectNoErrors, pickPad, press, until } from './harness';
+import { SLOW, boot, collectErrors, expectNoErrors, press, until } from './harness';
 import { layoutIssues } from './qa/checks';
 import { qaLayout } from './qa/probe';
-
-test("F9 in the battle's closing fade does not play the finished fight again (the rooms and scenes already guard it)", async ({ page }) => {
-  test.setTimeout(120_000);
-  const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=1&cast=default&battle=short&qa=1');
-  // Its moves picked for her until the fight ends and fades.
-  for (;;) {
-    const s = await until(page, (st) => Boolean(st.battle?.choice?.open) || st.battle?.phase === 'end', 90_000, 'a choice or the end');
-    if (s.battle?.phase === 'end') break;
-    await pickPad(page, s.battle!.choice!.right);
-    await until(page, (st) => !st.battle?.choice, 30_000, 'choice closed');
-  }
-  await until(page, (st) => st.battle?.fading === true, 60_000, 'the closing fade');
-  await page.keyboard.press('F9');
-  const next = await until(page, (st) => st.scene !== 'Battle', 30_000, 'the next scene');
-  expect(next.scene, 'on to the next step, not the grown-ups page').not.toBe('Parent');
-  expectNoErrors(errors);
-});
 
 test('a shake uncovers no black edge: the battle and the rooms have their backdrop past every side of the screen', async ({ page }) => {
   test.setTimeout(60_000);
@@ -111,7 +94,7 @@ test("the entry hall: the villain's floor decals keep out of the warm-up picture
   const grid = [180, 280, 1130, 690];
   let onFloor = 0;
   for (const seed of [104, 105, 106]) {
-    await boot(page, `?scene=grab&seed=${seed}&qa=1`);
+    await boot(page, `?scene=grab&seed=${seed}&voice=instant&qa=1`);
     await until(page, (s) => s.scene === 'Entry' && Boolean(s.room?.player), 30_000, 'the entry hall');
     const decals = (await qaLayout(page)).images.filter((im) => im.key.startsWith('decal_'));
     const inside = decals.filter((im) => im.b[2] > grid[0]! && im.b[0] < grid[2]! && im.b[3] > grid[1]! + 140 && im.b[1] < grid[3]!);
@@ -123,7 +106,7 @@ test("the entry hall: the villain's floor decals keep out of the warm-up picture
   expectNoErrors(errors);
 });
 
-test("the hub's gift word fits its card through its pulse, SPLASH too (it ran past the card's edge)", async ({ page }) => {
+test("the hub's gift word fits its card through its pulse, SPLASH too (it ran past the card's edge)", SLOW, async ({ page }) => {
   test.setTimeout(90_000);
   const errors = collectErrors(page);
   // `words=` leans the gift's draw to SPLASH, the widest action word; a seed makes the draw replay, so try a few.
@@ -169,32 +152,5 @@ test("Ellie's gift scene shows her drawn bubble, the gift word inside it through
     await page.waitForTimeout(120);
   }
   expect(seen, 'the bubble and its word seen').toBeGreaterThan(0);
-  expectNoErrors(errors);
-});
-
-test("the story fight: Dad's \"show him what we found\" is not echoed by the narrator's \"Look what we found!\"", async ({ page }) => {
-  test.setTimeout(90_000);
-  const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=1&fight=smaug_story&fetched=nest,grass&qa=1');
-  await until(page, (st) => st.voice.history.some((id) => /^story_smaug_fetched/.test(id)), 60_000, "Dad's fetched line");
-  await page.waitForTimeout(4000);
-  const s = await until(page, () => true, 5_000, 'state');
-  expect(s.voice.history.filter((id) => /_use_bag(_\d+)?$/.test(id))).toEqual([]);
-  expectNoErrors(errors);
-});
-
-test('Charge the Spell, solo: the grown-ups page and back mid-visit models each rune once (it counted the runes before F9 twice)', async ({ page }) => {
-  test.setTimeout(120_000);
-  const errors = collectErrors(page);
-  await boot(page, '?scene=room&slot=a&room=charge&solo=1&qa=1');
-  const s0 = await until(page, (st) => st.scene === 'ChargeRoom' && (st.room?.charge?.charged.length ?? 0) >= 1, 60_000, 'a rune charged');
-  const first = s0.room!.charge!.runes[0]!;
-  await page.keyboard.press('F9');
-  await until(page, (st) => st.scene === 'Parent', 30_000, 'the grown-ups page');
-  await page.waitForTimeout(300);
-  await page.keyboard.press('F9');
-  await until(page, (st) => st.scene === 'ChargeRoom', 30_000, 'back in Charge');
-  const hub = await until(page, (st) => st.scene === 'Hub', 90_000, 'the read together, back in the hub');
-  expect(hub.progress.sounds[first]!.modelled, first).toBe(1);
   expectNoErrors(errors);
 });

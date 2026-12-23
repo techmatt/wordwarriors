@@ -1,13 +1,13 @@
 /**
  * Item 053: Charge the Spell and the dad buttons; item 058: one word a visit;
  * item 059: no presses per rune (the helper says each sound, she says it
- * back), one Dad press on the read. Untagged (`npm run test:browser`): a round with Dad's 1 on the
- * read (sounded out together), timed, and the word a battle item. Slow lane:
+ * back), one Dad press on the read. Slow lane: a round with Dad's 1 on the
+ * read (sounded out together), timed, and the word a battle item (item 202, with M24 and the F9 tests);
  * the runes fired in battle; the forced room in a drawn episode, F4 as Dad's
  * yes on the read only (both moved in item 061, 10-13 s each); a round with
  * Dad's real key 2, nothing asked before the read; dad lock (the say-back
  * beat waits, the keys stay live) and the read's timeout, which goes solo
- * (item 106: read with the helper, modelled). Untagged too: solo from the
+ * (item 106: read with the helper, modelled). Untagged (`npm run test:browser`): solo from the
  * start, Dad's 2 mid-room switching back; the battle runes' 250 ms beat
  * between sounds (hunt 12, M83, ~5 s). Its whole drawn
  * episodes are the soak's (tests/soak.spec.ts, item 081). Item 140: two
@@ -17,7 +17,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 
-import { SLOW, boot, collectErrors, dad, dadLock, expectNoErrors, shotIn, state, texts, until, type WW, type WWState } from './harness';
+import { SLOW, boot, collectErrors, dad, dadLock, expectNoErrors, shotIn, state, texts, toParentAndBack, until, type WW, type WWState } from './harness';
 import { qaLayout, qaSince } from './qa/probe';
 import { soundGapIssues } from './qa/checks';
 import { RUNE_SOUND_BEAT_MS } from '../src/config';
@@ -217,7 +217,7 @@ test('Charge the Spell (item 106): solo, the helper says each sound with her; Da
   expectNoErrors(errors);
 });
 
-test('Charge the Spell (items 059, 140): a snappy visit spells its two words, each opening with its sounds; Dad\'s 1 on the first read sounds it out together and it is a battle item all the same', async ({ page }) => {
+test('Charge the Spell (items 059, 140): a snappy visit spells its two words, each opening with its sounds; Dad\'s 1 on the first read sounds it out together and it is a battle item all the same', SLOW, async ({ page }) => {
   test.setTimeout(150_000);
   const errors = collectErrors(page);
   await boot(page, `?scene=room&slot=a&room=charge&qa=1&words=${FOUR}`);
@@ -312,7 +312,7 @@ test('Charge the Spell (items 059, 140): a snappy visit spells its two words, ea
   expectNoErrors(errors);
 });
 
-test('Charge the Spell (M24): Dad\'s 2 pressed during the last rune is kept, and counts as the read is asked; the stone and its door show picture letters', async ({ page }) => {
+test('Charge the Spell (M24): Dad\'s 2 pressed during the last rune is kept, and counts as the read is asked; the stone and its door show picture letters', SLOW, async ({ page }) => {
   test.setTimeout(90_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=room&slot=a&room=charge&qa=1&words=frog,ship');
@@ -495,5 +495,34 @@ test("the battle's rune row parts the two words, and ends left of x 300", async 
   const gaps = chips.slice(1).map((c, i) => c.b[0] - chips[i]!.b[0]);
   expect(Math.max(...gaps) - Math.min(...gaps), 'one wider gap where the second word starts').toBeGreaterThanOrEqual(10);
   expect(chips.at(-1)!.b[2]).toBeLessThanOrEqual(300);
+  expectNoErrors(errors);
+});
+
+// Moved from hunt10.spec.ts and hunt7.spec.ts (item 202).
+test('Charge the Spell, solo: the grown-ups page and back mid-visit models each rune once (it counted the runes before F9 twice)', SLOW, async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = collectErrors(page);
+  await boot(page, '?scene=room&slot=a&room=charge&solo=1');
+  const s0 = await until(page, (st) => st.scene === 'ChargeRoom' && (st.room?.charge?.charged.length ?? 0) >= 1, 60_000, 'a rune charged');
+  const first = s0.room!.charge!.runes[0]!;
+  await page.keyboard.press('F9');
+  await until(page, (st) => st.scene === 'Parent', 30_000, 'the grown-ups page');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('F9');
+  await until(page, (st) => st.scene === 'ChargeRoom', 30_000, 'back in Charge');
+  const hub = await until(page, (st) => st.scene === 'Hub', 90_000, 'the read together, back in the hub');
+  expect(hub.progress.sounds[first]!.modelled, first).toBe(1);
+  expectNoErrors(errors);
+});
+
+test('Charge the Spell: back from the grown-ups page with every rune charged, no rune art is asked for that the word lacks (hunt 7)', SLOW, async ({ page }) => {
+  const errors = collectErrors(page);
+  await boot(page, '?scene=room&slot=a&room=charge&seed=7');
+  const s = await until(page, (st) => st.room?.charge?.phase === 'read', 90_000, 'the word to read');
+  // The bug showed for a word with no M ('m' stood in for the missing rune).
+  expect(s.room!.charge!.runes).not.toContain('m');
+  await toParentAndBack(page);
+  await until(page, (st) => st.scene === 'ChargeRoom' && Boolean(st.room?.charge), 30_000, 'the room again');
+  await page.waitForTimeout(500);
   expectNoErrors(errors);
 });

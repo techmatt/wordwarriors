@@ -91,6 +91,14 @@ export function firstSound(word: string): string {
   return heardAs(BANK_BY_WORD[word]?.sounds[0] ?? word[0]!);
 }
 
+/** The things that neither rhyme nor nearly rhyme with a word, worked out once a word: every draw asks it of every word (item 202). */
+const UNLIKE = new Map<string, BankWord[]>();
+function unlikeRhymes(word: string): BankWord[] {
+  let ws = UNLIKE.get(word);
+  if (!ws) UNLIKE.set(word, (ws = THINGS.filter((t) => !rhymes(t.word, word) && !nearRhyme(t.word, word))));
+  return ws;
+}
+
 /** Do two words rhyme (the same rime: `rimeOf`, the bank's, so FROG's OG rhymes with DOG)? */
 export const rhymes = (a: string, b: string): boolean => rimeOf(a) === rimeOf(b);
 
@@ -142,7 +150,7 @@ export function wrongPictures(word: string, avoid: Iterable<string>, rand?: Rand
   const w = BANK_BY_WORD[word];
   if (!w?.vowel) return null;
   const pick = (ws: BankWord[]) => (rand ? shuffle(ws, rand) : ws);
-  const free = THINGS.filter((t) => !skip.has(t.word) && !rhymes(t.word, word) && !nearRhyme(t.word, word));
+  const free = unlikeRhymes(word).filter((t) => !skip.has(t.word));
   // Short words first: a long one stands out from the three-unit target by its length alone.
   const short = (ws: BankWord[]) => [...pick(ws.filter((t) => t.units.length <= 3)), ...pick(ws.filter((t) => t.units.length > 3))];
   const onset = short(free.filter((t) => firstSound(t.word) === firstSound(word)));

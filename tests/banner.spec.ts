@@ -113,11 +113,11 @@ for (const [use, slot] of [
 
 // The other words printed on a panel: the parked Word → Picture's banner (its word as drawn; the
 // letters shrink until the widest fits the cream) and the word machine's plate. Nothing covers a target either.
-for (const [name, query, scene] of [
-  ['the word machine', '?scene=room&slot=a&game=word_machine&nojourney=1', 'WordMachine'],
-  ['word → picture (parked)', '?scene=picture&nojourney=1', 'WordToPicture'],
+for (const [name, query, scene, tag] of [
+  ['the word machine', '?scene=room&slot=a&game=word_machine&nojourney=1', 'WordMachine', {}],
+  ['word → picture (parked)', '?scene=picture&nojourney=1', 'WordToPicture', SLOW],
 ] as const) {
-  test(`${name}: its words stay on their panel`, async ({ page }, info) => {
+  test(`${name}: its words stay on their panel`, tag, async ({ page }, info) => {
     const errors = collectErrors(page);
     await boot(page, `${query}&qa=1`);
     await until(page, (st) => st.scene === scene, 90_000, scene);

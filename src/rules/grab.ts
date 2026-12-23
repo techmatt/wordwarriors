@@ -56,14 +56,20 @@ const HALL_WORDS: string[] = THINGS.map((w) => w.word);
  * KITE (K, long I, T, a silent E) holds no KIT, and a doubled letter is its single sound (BELL is B E L).
  */
 export function grabSays(word: string): string[] {
-  // C, K and CK are one sound (the bank keeps them apart as spellings).
-  const heard = (w: string) => (BANK_BY_WORD[w]?.sounds ?? []).filter(Boolean).map(heardAs);
-  const sounds = (w: string) => heard(w).join(' ');
-  const own = heard(word);
-  if (own.length < 3) return [word];
-  const less = new Set([own.slice(1).join(' '), own.slice(0, -1).join(' ')]);
-  return [word, ...BANK.filter((b) => b.word !== word && less.has(sounds(b.word))).map((b) => b.word)];
+  let says = SAYS.get(word);
+  if (!says) {
+    const own = heard(word);
+    const less = new Set(own.length < 3 ? [] : [own.slice(1).join(' '), own.slice(0, -1).join(' ')]);
+    says = [word, ...BANK.filter((b) => b.word !== word && less.has(SOUNDS[b.word]!)).map((b) => b.word)];
+    SAYS.set(word, says);
+  }
+  return [...says];
 }
+/** A word's sounds as heard: C, K and CK are one sound (the bank keeps them apart as spellings). */
+const heard = (w: string): string[] => (BANK_BY_WORD[w]?.sounds ?? []).filter(Boolean).map(heardAs);
+/** Every bank word's sounds as heard, and each answer of `grabSays`, worked out once (item 202: the hall's draw asks for every picture's). */
+const SOUNDS: Record<string, string> = Object.fromEntries(BANK.map((b) => [b.word, heard(b.word).join(' ')]));
+const SAYS = new Map<string, string[]>();
 
 /** The level her grabs of a word have reached (the ramp, recorded for the grown-ups page). */
 export function recordedGrabLevel(store: ProgressStore, word: string): GrabLevel {

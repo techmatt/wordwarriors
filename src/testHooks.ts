@@ -17,6 +17,7 @@ import { dadButtonsOpen, dadPress, type DadAnswer } from './input/dadButtons';
 import { dadLock, setDadLock } from './input/dadLock';
 import { typeLetter } from './input/TextEntry';
 import { artBank } from './art/ArtBank';
+import { voiceBank } from './voice/VoiceBank';
 import { voiceBus, type Priority, type VoiceWait } from './voice/VoiceBus';
 import { episode, currentStep, type EpisodeState } from './episode/Episode';
 import { progress } from './state/progress';
@@ -126,7 +127,22 @@ export function installTestHooks(game: Phaser.Game): void {
   if (new URLSearchParams(location.search).has('qa')) installProbe(game);
   // Test-only instant voice (item 083): a line ends once `state()` has reported it.
   voiceBus.instant = new URLSearchParams(location.search).get('voice') === 'instant';
+  voiceBank.skipGroups = voiceBus.instant;
+  warmLoop(game);
   (window as unknown as { __ww: WWHooks }).__ww = makeHooks(game);
+}
+
+/**
+ * Phaser holds the first 120 frames after a start (and a refocus) to 16.7 ms each, two seconds in play. Under the
+ * tests' warped clock (`__wwSpeed`, tests/harness.ts) that was two real seconds of every boot at speed 1 whatever
+ * the clock (item 202): the same stretch of real time over the speed instead.
+ */
+function warmLoop(game: Phaser.Game): void {
+  const k = (window as unknown as { __wwSpeed?: number }).__wwSpeed ?? 1;
+  if (k <= 1) return;
+  const loop = game.loop as unknown as { panicMax: number; _coolDown: number };
+  loop.panicMax = Math.ceil(loop.panicMax / k);
+  loop._coolDown = Math.min(loop._coolDown, loop.panicMax);
 }
 
 /** `window.__ww`'s shape: tests/harness.ts imports it as a type, so a renamed or retyped hook fails typecheck there. */

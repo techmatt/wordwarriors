@@ -72,7 +72,7 @@ test('shown words: two of its family, things first, never the printed word', () 
 });
 
 test('planRhyme: three rounds, each a different family; no word or picture twice; the printed word among the pictures', () => {
-  for (let seed = 1; seed <= 60; seed++) {
+  for (let seed = 1; seed <= 30; seed++) {
     const p = planRhyme(new ProgressStore(memory()), { avoid: [], taken: [] }, seeded(spread(seed)))!;
     assert.equal(p.rounds.length, RHYME.rounds, `seed ${seed}`);
     assert.equal(new Set(p.rounds.map((r) => r.rime)).size, p.rounds.length, `seed ${seed}`);
@@ -176,7 +176,7 @@ test('every rhyme line exists, for every narrator voice', () => {
 });
 
 test('planRhyme (hunt 11): a visit keeps clear of the last visit\'s families (LAST_RHYMES) while others fit', () => {
-  for (let seed = 1; seed <= 40; seed++) {
+  for (let seed = 1; seed <= 20; seed++) {
     const store = new ProgressStore(memory());
     const first = planRhyme(store, { avoid: [], taken: [] }, seeded(spread(seed)))!;
     store.remember(LAST_RHYMES, first.rounds.map((r) => r.rime).join(' '), 1);

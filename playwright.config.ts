@@ -1,11 +1,13 @@
+import { freemem } from 'node:os';
+
 import { defineConfig } from '@playwright/test';
 
 import { TEST_PORT } from './src/port';
 import { gpuProjects } from './tests/gpu';
 import { buildServerCommand, watchedDevServerCommand } from './tests/servers';
 
-/** The specs that play whole episodes, run first (`projects`, below). */
-const LONG_SPECS = ['**/episode.spec.ts', '**/soak.spec.ts', '**/drawn.spec.ts'];
+/** The specs that play whole episodes or real time, 30-90 s a test: started first (`projects`, below), so none is left running alone at the end. */
+const LONG_SPECS = ['**/soak.spec.ts', '**/castVoice.spec.ts', '**/episode.spec.ts', '**/drawn.spec.ts', '**/villains.spec.ts'];
 
 // WW_BASE_URL points the suite at an already-running server (e.g. a `vite preview`
 // of a build on another port), so a long run is not reloaded by edits to src/.
@@ -19,12 +21,12 @@ export default defineConfig({
   testDir: './tests',
   testMatch: '*.spec.ts',
   outputDir: './test-results',
-  // 3 workers on the GPU, 1 on software GL (WW_GPU=0: two made every test 2.3-2.4x
-  // slower); the timed Charge round asserts only on one worker. WW_WORKERS overrides
-  // (`WW_WORKERS=1` when the machine is short of memory). Tests spread by file
-  // (docs/engineering.md, *Browser and tests*).
-  fullyParallel: false,
-  workers: Number(process.env.WW_WORKERS) || (process.env.WW_GPU === '0' ? 1 : 3),
+  // 4 workers on the GPU (3 with under 10 GB free as the run starts: a run takes about 4),
+  // 1 on software GL (WW_GPU=0: two made every test 2.3-2.4x slower); the timed Charge round asserts only on one worker. WW_WORKERS overrides
+  // (`WW_WORKERS=1` when the machine is short of memory). Tests spread one by one, the long
+  // specs first (docs/engineering.md, *Browser and tests*); drawn.spec.ts shares one page and stays whole.
+  fullyParallel: true,
+  workers: Number(process.env.WW_WORKERS) || (process.env.WW_GPU === '0' ? 1 : freemem() < 10 * 2 ** 30 ? 3 : 4),
   // A trace is bought on the retry only: tracing every run cost 44% of wall clock there.
   retries: 1,
   reporter: [['list']],
@@ -36,14 +38,11 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
 
-  // GPU unless WW_GPU=0 (tests/gpu.ts); plain name order, WW_EPISODES_FIRST=1 lists the
-  // whole-episode specs first (docs/engineering.md, *Browser and tests*).
-  projects: process.env.WW_EPISODES_FIRST
-    ? gpuProjects().flatMap((p) => [
-        { ...p, name: 'episodes', testMatch: LONG_SPECS },
-        { ...p, testIgnore: LONG_SPECS },
-      ])
-    : gpuProjects(),
+  // GPU unless WW_GPU=0 (tests/gpu.ts). Two projects only to order them: the long specs, then the rest.
+  projects: gpuProjects().flatMap((p) => [
+    { ...p, name: 'episodes', testMatch: LONG_SPECS },
+    { ...p, testIgnore: LONG_SPECS },
+  ]),
 
   // A build served by vite preview (tests/vite.test.config.ts), skipped when unchanged
   // (tests/testBuild.ts): edits to src/ mid-run reach no page. WW_DEV_SERVER=1 for the

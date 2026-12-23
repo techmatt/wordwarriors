@@ -333,6 +333,8 @@ export class ShifterRoom extends HouseSideRoom {
 
   /** Read it: pictures. Fix it: letter stones. */
   private makeOptions(l: ShifterLink): void {
+    // The starting word's box faded out over the left picture as it popped in (item 202).
+    this.caption.drop();
     l.options.forEach((o, i) => {
       const [x, y] = OPTIONS[i] ?? OPTIONS[OPTIONS.length - 1]!;
       const shadow = this.add.ellipse(0, 0, 100, 22, 0x000000, 0.3);

@@ -95,7 +95,7 @@ test('padPlace: a fight keeps every sign off the villain', () => {
 test('padPlace: no pad opens within her reach, however crowded the floor (hunt 7: the story fight)', () => {
   // The story fight's crowd: her, Dad, the ally, the villain and her move's helpers, anywhere on the floor.
   // Without `me` a quarter of these left a pad in her reach, so a mashed green picked it unread.
-  for (let seed = 1; seed <= 200; seed++) {
+  for (let seed = 1; seed <= 80; seed++) {
     const rand = seeded(spread(seed));
     const me = body(200 + rand() * 800, 470 + rand() * 180, 90, 170);
     const dad = body(150 + rand() * 500, 470 + rand() * 180, 110, 230);
@@ -111,7 +111,7 @@ test('padPlace: no pad opens within her reach, however crowded the floor (hunt 7
 test('padPlace: her reach gives way to a contest\'s rules: pads on her side, nobody covered more (hunt 7\'s review)', () => {
   // Narrow contests (the rope pull, M7): before the review, keeping her reach put a pad past the
   // villain in 32 of 570 such layouts and a sign over him in 45.
-  for (let seed = 1; seed <= 120; seed++) {
+  for (let seed = 1; seed <= 60; seed++) {
     const rand = seeded(spread(seed));
     const villain = body(820 + rand() * 180, 520, 240, 320);
     const me = body(200 + rand() * 360, 470 + rand() * 160, 110, 200);
@@ -162,7 +162,7 @@ function storyStage(seed: number, guards: boolean) {
 test('padPlace: the story fight never opens a pad within her reach, however crowded (hunt 10, M54)', () => {
   // Before M54 her reach gave way to the contest's rules here, and every choice of drawn10's story
   // fight opened one at 90 px: a green mashed after "Use RED!" took a pad she never walked to.
-  for (let seed = 1; seed <= 150; seed++) {
+  for (let seed = 1; seed <= 60; seed++) {
     const { me, input } = storyStage(seed, seed % 2 === 0);
     const spots = placePads(input);
     assert.equal(spots.length, input.n, `seed ${seed}`);

@@ -88,12 +88,14 @@ cannot be better (first measured in Seraphina's Secret,
   beside it. Against a warm dev server it cut the browser tests not `@slow` from 197 s to
   56 s and removed the flaky boots that never reached a scene; a cold dev server (first
   run after `npm ci`) failed boots outright.
-- **Workers: 3 on the GPU, 1 on software GL** (`playwright.config.ts`, `WW_WORKERS`).
-  Tests spread by file, not `fullyParallel` (on three workers it took 6.7 minutes against
-  about 6.3: the long tests bunched last). Files go in plain name order: a project running
-  the whole-episode specs first was slower (5.3 against 4.7 minutes;
-  `WW_EPISODES_FIRST=1` brings it back). A second or third worker makes each test 20-30%
-  slower (up to 2× beside an episode), so time anything by eye on `--workers=1`.
+- **Workers: 4 on the GPU (3 when under 10 GB is free as the run starts), 1 on software GL**
+  (`playwright.config.ts`, `WW_WORKERS`). Item 202, `test:browser` on 3 / 4 / 5 workers: 136 / 112 /
+  99 s, CPU 60 / 73 / 83%, lowest free memory 13.1 / 12.5 / 11.7 GB of 32; `test:slow` on 3 / 4: 489 /
+  377 s, lowest free 10.5 GB. Four leaves room for the other projects on the box.
+  Tests spread one by one (`fullyParallel`) with the long specs first (`LONG_SPECS`). By file,
+  `villains.spec` ran nine whole episodes in a row on one worker while the others stood idle; earlier
+  trials of either half alone were slower (the long tests bunched last). A worker more makes each test
+  2-8% slower, so time anything by eye on `--workers=1`.
 - **GPU** (`channel: 'chromium'`, `--use-angle=d3d11`; `tests/gpu.ts`, `WW_GPU=0` for
   software): the battle holds about 56 fps against 11-18 fps in headless software GL
   (title and rooms 25-60); halving particles changed nothing in software, so the cost is
@@ -101,8 +103,11 @@ cannot be better (first measured in Seraphina's Secret,
 - **Test clock speed** (`WW_SPEED`, default 5, `tests/harness.ts`): an init script scales
   every page clock (`performance.now`, `Date.now`, timers, the rAF timestamp) and voice
   `playbackRate` alike, so Phaser's tweens and loop follow. The gain is below the factor:
-  voice decoding, page loads and Phaser's first 120 frames (capped at 16.7 ms) run in real
-  time. Above 5 on software GL her walk overshoots at 15-20 fps and the harness keeps
+  voice decoding and page loads run in real time (Phaser holds its first 120 frames to 16.7 ms
+  each; under a test clock `warmLoop`, `src/testHooks.ts`, makes that 120 over the speed). Battles gain nothing above 10: at 16 a fight
+  part took 45 s against 9 (item 202), most likely Phaser's loop treating a warped frame over its
+  200 ms limit (56 fps × 10 is 178) as a stall and dropping the time. Rooms at 8 saved 3 s of a 29 s episode, not
+  taken. Above 5 on software GL her walk overshoots at 15-20 fps and the harness keeps
   re-aiming. Voice `time()` reads the audio clock, not warped, so the karaoke highlight
   lags a sped-up clip; no test asserts on it. Battles run at 10: a finish-flag check must
   read the flag a frame after hearing the line (the battle publishes its state once a
@@ -123,10 +128,10 @@ cannot be better (first measured in Seraphina's Secret,
   all art at boot (459 PNGs, 45 MB) took the title to 3.2 s and slowed each successive
   boot; serving `/art/` and `/voice-gen/` from an in-memory `page.route` cache was slower
   than fetching through the server.
-- **Lane times**: `npm test`
-  about 35 s, the unit tests its long pole (`grab.test`'s hall-objects sweep and
-  `plansGolden.test` the longest files); `test:browser` about 3 minutes; `test:slow` about
-  5; `test:all` about 6. Test counts: README, *Tests*.
+- **Lane times**: README, *Tests*. The unit tests took 66 s before item 202: the draws worked out the same
+  static lookups on every call (`grabSays`, `lookalikesOf`, `stemsOf`, `unlikeRhymes`, the bridge's and
+  shifter's word tables, all cached now, draws unchanged), and an un-`unref`ed 15 s fetch timeout held
+  `voiceQueue.test`'s process open. `npm test` now waits on its browser side.
 - **Start-up costs:** any Playwright run about 9 s fixed (server start, browser launch);
   `npx <tool>` about 2.2 s before the tool starts, `node --import tsx` 0.3 s, `npm`
   itself 0.8 s.

@@ -29,6 +29,11 @@ turns the test hooks on in a production build.
   of a few seconds; a new feature never adds a fourth.
 - Before adding a slow test, look for a walk that already goes there and fold the check
   into it (a drawn cast's checks into the warm-up's seed sweep, random casts into the soak).
+- **A battle test that only needs the first move choice** boots at `BATTLE_SPEED` (`boot(page, query,
+  BATTLE_SPEED)`), and a `qa=1` probe test that reads no caption adds `voice=instant`: the intro is
+  most of such a test. One that must look at real speed runs the intro fast, then `setSpeed(page, 1)`.
+- **A caption test** keeps real voice and reads the caption while its line is `voice.speaking`: once
+  the line ends the box lingers only 50 ms of real time at speed 5, then fades.
 - A test that fails only on some draws is not flaky. Catch it with a 20-30-run
   `--repeat-each` and `--retries=0`. Take expectations from the bank (a stone's sound from
   the bank's `sounds`, as the room does: a doubled letter sounds as its single letter,
@@ -65,13 +70,15 @@ Drawn casts: `tests/entry.spec.ts` (two seeds, bedroom to hub; also the warm-up'
 levels, misses and F9), `tests/soak.spec.ts` (two whole episodes, seed 1 and the next draw,
 Charge behind door a), `tests/drawn.spec.ts` (seed 19, the word machine behind door a and
 the bridge behind door b, in a shared `beforeAll`), `tests/villains.spec.ts` (`?villain=elsa`,
-`ozymandias`, `moriarty`, `kronos` and item 199's five, about 30 s each).
+`ozymandias`, `moriarty`, `kronos` and item 199's five, about 29 s each; the first four carry the
+later good allies, Smaug, Jormungandr, Kronos and Bavmorda: `tests/episodeVillains.ts`).
 
 Rooms: `charge.spec`, `bridge.spec` (three help levels, a wrong picture), `shifter.spec`
 (one room at base level, ~8 s; its pacing test slow lane), `rhyme.spec`
 (`?scene=room&slot=a&room=rhyme`, three rounds with a miss, ~8 s), `machine.spec`,
 `sentenceread.spec`, `digraphs.spec` (`?grab=<word>` picks the hall's word; each
 multi-letter unit said once, as its sound), `ending.spec` (recap → THE END → only Dad's 2).
+The battle's move choice is `moveChoice.spec`, F9 at awkward moments `f9.spec`.
 Also `lazyart.spec` (every picture slowed 150 ms: the hub waits, then opens complete),
 `hiddenTab.spec` (the voice holds), `heights.spec`, `opening.spec` (a battle opening timed at
 real speed). The hunt-named specs (`hunt4`–`hunt7`, `hunt10`, `hunt11`, `lenses`, `rulings`)
@@ -88,10 +95,10 @@ red back), `dadLock(page, on?)`, `seedSolidFrames(page, extra)` (before `boot`),
 `playAgain`. `leaveBedroom` plays the entry hall's warm-up too unless given `{ grab: false }`.
 
 `playEpisode` checks each battle part's length (40-120 s of simulation time) for whatever
-fight style the cast drew. `tests/fights.spec.ts` (slow lane, about 10 s a style at speed
-10, `-g cook_off` for one) plays each contest one part; the brawl is the default episode's
-own. The other two brawls, `magic_show` and `titan_showdown`, are left to `villains.spec`,
-which plays their villains' whole episodes. `tests/storyFight.spec.ts` plays the story fight against Evil
+fight style the cast drew, and its one ultimate and two move choices. The brawl is the default
+episode's own; the fight of every villain in `EPISODE_VILLAINS` (seven contests, `magic_show`,
+`titan_showdown`) is left to `villains.spec`, both parts. `tests/fights.spec.ts` (slow lane, about
+9 s a style at speed 10, `-g cook_off` for one) plays the other contests, one part each. `tests/storyFight.spec.ts` plays the story fight against Evil
 Smaug (about 10 s a part, plus no ally and a dad ally); its walks are answered with
 `__ww.place` onto `battle.story.walk.spot`. Shots land in `tests/screenshots/fights_*`,
 `story_*` and `pairs_*` (ignored).
@@ -110,16 +117,19 @@ Never beside art generation (the machine ran out of memory).
 The page's clocks run 5× fast (`WW_SPEED`, default 5): timers, tweens, the game loop and
 voice playback. `setSpeed(page, k)` changes it mid-run; `playEpisode(page, speeds)` sets it
 per part. Whole episodes and `fights.spec` play battles at 10 (`BATTLE_SPEED`,
-`WW_BATTLE_SPEED`; a run setting only `WW_SPEED` gets it for battles too). Real pacing is
+`WW_BATTLE_SPEED`; a run setting only `WW_SPEED` gets it for battles too). Never above 10: at 16 a
+fight took 45 s against 9 (docs/engineering.md, *Browser and tests*). Real pacing is
 three `@slow` tests in `tests/episode.spec.ts` at speed 1 with real voice and walking: the
 title, bedroom and warm-up; a sentence room (`?scene=room&slot=a`); battle 1 at full length.
 `WW_SPEED=1 npm run test:browser` runs the lane at real time.
 
 Test-only shortcuts (tests assert on state and line ids, not audio or walking):
 
-- **Instant voice**, `?voice=instant`, which `boot` adds: no audio, and a line ends once
-  `__ww.state()` has reported it speaking (`VoiceBus.seen`), so `until` on `voice.speaking`
-  still sees every line. `until` polls every 50 ms (`WW_POLL_MS`). Real voice: `boot(page,
+- **Instant voice**, `?voice=instant`, which `boot` adds: no audio, no clip groups fetched
+  (`voiceBank.skipGroups`), and a line ends once `__ww.state()` has reported it speaking
+  (`VoiceBus.seen`), so `until` on `voice.speaking` still sees every line. A clip that does not
+  decode shows only under real voice (the real-time tests, `castVoice.spec`) and in the unit
+  `castVoice.test`. `until` polls every 20 ms (`WW_POLL_MS`). Real voice: `boot(page,
   query, speed, { voice: 'real' })`, any `qa=1` boot, a file setting `VOICE.mode = 'real'`,
   or `WW_VOICE=real` for a run.
 - **Teleport**, `__ww.place(x, y)`: her position in a room, or her hero in an open move
@@ -150,10 +160,11 @@ The browser draws with the GPU (full `chromium`, `--use-angle=d3d11`; `gpuProjec
 `tests/gpu.ts`, every config's one project: 1280×720 and
 `--autoplay-policy=no-user-gesture-required`): battles at ~56 fps against software GL's
 11-18. `WW_GPU=0` goes back to software GL (one worker, so the Charge timing asserts there).
-Three workers on the GPU (`playwright.config.ts`); `WW_WORKERS=<n>` for a run (`1` when memory
-is short). Files go to workers in name order and two tests of one spec never run at once
-(`fullyParallel` was slower); `WW_EPISODES_FIRST=1` lists the whole-episode specs first. A
-run that times something wants `--workers=1`. A plugged-in pad can drive the GPU browser
+Four workers on the GPU, three when under 10 GB is free as the run starts (`playwright.config.ts`);
+`WW_WORKERS=<n>` for a run (`1` when memory is short). Tests spread one by one (`fullyParallel`;
+a spec sharing one page says `mode: 'serial'`, as `drawn.spec`), the long specs first (`LONG_SPECS`,
+the `episodes` project): a new spec of whole episodes goes in that list. A run that times
+something wants `--workers=1`. A plugged-in pad can drive the GPU browser
 (*Bug-hunt checker* in `docs/tools.md`).
 
 ## Ports and servers
@@ -193,8 +204,11 @@ before suspecting the code. On the dev server, "Execution context was destroyed"
 under edits. On the GPU, vite's terminal shows `voice: could not decode ... Failed to fetch`
 when a test ends mid-decode: harmless.
 
-**Known flakes:** `banner.spec` "the widest fetch / counter sentence" (the dialogue box 20 px
-over Dad) fails about one run in six and passes on the retry; `test:slow` reports it flaky.
+**Known flakes:** none known. `banner.spec` "the widest fetch / counter sentence" (the dialogue box 20 px
+over Dad) failed about one run in six; 24 of 24 passed in item 202, cause not found. `cover.spec`'s
+shape-shifter failed 3 in 4 once its sampling shifted, and was real: the starting word's box faded out
+over the left picture as it popped in (`Caption.drop`, item 202). `opening.spec` seed 2 is not a flake: its
+battle opens in 27.4 to 27.8 s against the 26 s limit, red every run since item 200, Matt's call.
 `charge.spec` "M83: the battle's runes leave a 250 ms beat" was one until item 197, and its short
 gaps (170 to 225 ms) were real: the beat waited 250 ms of the battle's `now`, which moves once a
 frame by Phaser's smoothed delta, so a wait asked as a clip ended counted from the last frame and

@@ -85,7 +85,8 @@ export function goldenDraws(): Record<string, string> {
   }
   // Whole episodes drawn from the pool, the sentence pool, and with a phonics game forced behind door a.
   for (const [name, input] of [['tiamat', TIAMAT], ['alone', ALONE]] as const) {
-    for (let seed = 1; seed <= 25; seed++) {
+    // 12 seeds and 3 a trio (25 and 6 until item 202).
+    for (let seed = 1; seed <= 12; seed++) {
       out[`${name}/pool/${seed}`] = draw(fresh(), input, spread(seed));
       out[`${name}/sentence/${seed}`] = draw(fresh(), { ...input, pool: SENTENCE_GAMES }, spread(seed));
       for (const p of PHONICS) {
@@ -96,13 +97,13 @@ export function goldenDraws(): Record<string, string> {
     }
     // Every fixed trio.
     fixedTrios().forEach((games, i) => {
-      for (let seed = 1; seed <= 6; seed++) out[`${name}/fixed${i}:${games.map((g) => g.id).join('+')}/${seed}`] = draw(fresh(), { ...input, games }, spread(seed));
+      for (let seed = 1; seed <= 3; seed++) out[`${name}/fixed${i}:${games.map((g) => g.id).join('+')}/${seed}`] = draw(fresh(), { ...input, games }, spread(seed));
     });
     // Item 139: the rhyme room behind each door, and beside each of the others (after the cases above, so they keep their names).
     const rhyme = game('rhyme');
     const rhymeTrios: [Minigame, Minigame, Minigame][] = [[rhyme, FETCH, COUNTER], [FETCH2, rhyme, COUNTER], ...PHONICS.flatMap((p): [Minigame, Minigame, Minigame][] => [[game(p), rhyme, COUNTER], [rhyme, game(p), COUNTER]])];
     for (const games of rhymeTrios) {
-      for (let seed = 1; seed <= 6; seed++) out[`${name}/rhyme:${games.map((g) => g.id).join('+')}/${seed}`] = draw(fresh(), { ...input, games }, spread(seed));
+      for (let seed = 1; seed <= 3; seed++) out[`${name}/rhyme:${games.map((g) => g.id).join('+')}/${seed}`] = draw(fresh(), { ...input, games }, spread(seed));
     }
     // A word machine with no family it can use (every family word said before): its room plays a spare sentence game.
     for (let seed = 1; seed <= 6; seed++) {

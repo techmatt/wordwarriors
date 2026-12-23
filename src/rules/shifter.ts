@@ -76,8 +76,13 @@ export const SHIFT_WORDS: string[] = THINGS.filter((w) => w.level === 1 && !w.od
 /** Where two words differ, if in exactly one letter; else null. */
 export function changedAt(a: string, b: string): Position | null {
   if (a.length !== 3 || b.length !== 3) return null;
-  const at = [0, 1, 2].filter((i) => a[i] !== b[i]);
-  return at.length === 1 ? (at[0] as Position) : null;
+  let at: Position | null = null;
+  for (const i of [0, 1, 2] as const) {
+    if (a[i] === b[i]) continue;
+    if (at !== null) return null;
+    at = i;
+  }
+  return at;
 }
 
 /** How many times a chain's links go back in ORDER (the first letter after the last, say). */
@@ -107,7 +112,10 @@ export function pictureSiblings(to: string, pos: Position, from: string, pool: s
  */
 export function chainsOf(n: number, words: string[] = SHIFT_WORDS): string[][] {
   const out: string[][] = [];
-  const next = new Map(words.map((w) => [w, words.filter((x) => changedAt(w, x) !== null && !lookalikesOf(w).includes(x))]));
+  const next = new Map(words.map((w) => {
+    const like = lookalikesOf(w);
+    return [w, words.filter((x) => changedAt(w, x) !== null && !like.includes(x))];
+  }));
   const walk = (path: string[]) => {
     if (path.length === n + 1) {
       out.push(path);
@@ -122,6 +130,13 @@ export function chainsOf(n: number, words: string[] = SHIFT_WORDS): string[][] {
 /** The positions a chain's links change. */
 export const positionsOf = (chain: string[]): Position[] => chain.slice(1).map((w, i) => changedAt(chain[i]!, w)!);
 
+/** What `wrongPictures` picks from: `to`'s siblings at `pos`, and every other picture that may stand with one. */
+function picturesFor(to: string, pos: Position, from: string, pool: string[]): { sibs: string[]; others: string[] } {
+  const sibs = pictureSiblings(to, pos, from, pool);
+  const like = lookalikesOf(to);
+  return { sibs, others: pool.filter((w) => w !== to && w !== from && !sibs.includes(w) && !like.includes(w)) };
+}
+
 /**
  * A read-it link's wrong pictures, as many as `pool` gives up to
  * SHIFTER.options - 1: its siblings at `pos` first. At the vowel or the last
@@ -135,11 +150,9 @@ export const positionsOf = (chain: string[]): Position[] => chain.slice(1).map((
  */
 export function wrongPictures(to: string, pos: Position, from: string, pool: string[], rand?: Rand): string[] {
   const n = SHIFTER.options - 1;
-  const sibs = pictureSiblings(to, pos, from, pool);
+  const { sibs, others } = picturesFor(to, pos, from, pool);
   const pick = (ws: string[]) => (rand ? shuffle(ws, rand) : ws);
   if (sibs.length >= n || !sibs.length) return pick(sibs).slice(0, n);
-  const like = lookalikesOf(to);
-  const others = pool.filter((w) => w !== to && w !== from && !sibs.includes(w) && !like.includes(w));
   const front = (ws: string[]) => [...pick(ws.filter((w) => w[0] === to[0])), ...pick(ws.filter((w) => w[0] !== to[0]))];
   return [...pick(sibs), ...front(others)].slice(0, n);
 }
@@ -153,7 +166,11 @@ function beatFor(i: number, from: string, to: string, pos: Position, pool: strin
 }
 
 /** How many of the word's three places a chain changes (hunt 6, M29: most chains never changed the vowel). */
-export const placesOf = (chain: string[]): number => new Set(positionsOf(chain)).size;
+export function placesOf(chain: string[]): number {
+  let places = 0;
+  for (let i = 1; i < chain.length; i++) places |= 1 << changedAt(chain[i - 1]!, chain[i]!)!;
+  return (places & 1) + ((places >> 1) & 1) + (places >> 2);
+}
 
 /** Hunt 9, M39: a chain changing this many places is as good as one changing all three (`planShifter`)... */
 const TWO_PLACES = 2;
@@ -202,11 +219,31 @@ export function planShifter(store: ProgressStore, input: ShifterInput, rand: Ran
   const avoid = new Set([...input.avoid, ...input.taken]);
   const free = SHIFT_WORDS.filter((w) => !avoid.has(w));
   // Both beats where the bank allows: a chain with a read-it link (its odd links are fix it).
-  const beats = (c: string[]) => c.slice(1).some((to, i) => beatFor(i, c[i]!, to, changedAt(c[i]!, to)!, free.filter((w) => !c.includes(w))) === 'read');
+  // `beatFor`'s question of every chain, each link's pictures looked up once (item 202: it was most of a draw's 120 ms).
+  const around = new Map<string, ReturnType<typeof picturesFor>>();
+  const beats = (c: string[]) => c.slice(1).some((to, i) => {
+    if (i % 2 !== 0) return false;
+    const from = c[i]!;
+    const link = `${from} ${to}`;
+    let p = around.get(link);
+    if (!p) around.set(link, (p = picturesFor(to, changedAt(from, to)!, from, free)));
+    // How many of `ws` stand outside the chain, counted no further than `need`.
+    const clear = (ws: string[], need: number) => {
+      let n = 0;
+      for (const w of ws) if (n >= need) break; else if (!c.includes(w)) n++;
+      return n;
+    };
+    const need = SHIFTER.options - 1;
+    const sibs = clear(p.sibs, need);
+    return sibs >= need || (sibs > 0 && clear(p.others, need - sibs) >= need - sibs);
+  });
   // The longest chains that fit, scored: first by how many of the three places they change (hunt 6, M29:
   // 255 of 300 never changed the vowel), then in order but for one step back at most (Matt's CAT BAT BAG BIG
   // PIG goes back to the first letter once), the first link changing the first letter; else the least out of order.
-  const score = (c: string[]) => Math.max(0, TWO_PLACES - placesOf(c)) * 10 + Math.max(0, orderBreaks(positionsOf(c)) - 1) * 2 + (positionsOf(c)[0] === 0 ? 0 : 1);
+  const score = (c: string[]) => {
+    const positions = positionsOf(c);
+    return Math.max(0, TWO_PLACES - placesOf(c)) * 10 + Math.max(0, orderBreaks(positions) - 1) * 2 + (positions[0] === 0 ? 0 : 1);
+  };
   const best = (cs: string[][]) => {
     const scores = cs.map(score);
     const low = Math.min(...scores);

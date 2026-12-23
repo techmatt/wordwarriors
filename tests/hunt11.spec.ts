@@ -1,54 +1,12 @@
 /**
- * Hunt 11 (item 142, docs/qa-findings.md's git history): F9 in a battle once its opening fade-in was done (fix 145's guard
- * read the camera's finished fade-in as the closing fade, so the grown-ups page never opened from a fight).
+ * Hunt 11 (item 142, docs/qa-findings.md's git history): out of debug mode from the attic, the browser's own keys, Tab.
+ * Its F9 test is tests/f9.spec.ts's (fix 145's guard read the camera's finished fade-in as the closing fade, so the
+ * grown-ups page never opened from a fight); its move choice tests are tests/moveChoice.spec.ts's (item 202).
  */
 
 import { test, expect } from '@playwright/test';
 
 import { collectErrors, boot, expectNoErrors, press, until, walkTo } from './harness';
-
-test('F9 in a battle opens the grown-ups page, and F9 there comes back to the battle', async ({ page }) => {
-  const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=1&cast=default&battle=short&qa=1');
-  await until(page, (st) => Boolean(st.battle?.choice?.open), 90_000, 'the first move choice');
-  await page.keyboard.press('F9');
-  await until(page, (st) => st.scene === 'Parent', 20_000, 'the grown-ups page');
-  await page.keyboard.press('F9');
-  const back = await until(page, (st) => st.scene === 'Battle' && Boolean(st.battle), 30_000, 'back in the battle');
-  expect(back.battle!.fading).toBe(false);
-  expectNoErrors(errors);
-});
-
-// Hunt 11: MASK's copies of her stood through the move choice, one on a pad's ring under its sign.
-test('her clones poof as a move choice opens', async ({ page }) => {
-  const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=1&cast=default&fetched=mask,mask,mask&battle=short&qa=1');
-  const before = await until(page, (st) => (st.battle?.heroClones ?? 0) > 0 || Boolean(st.battle?.choice?.open), 90_000, 'clones, or the choice');
-  expect(before.battle!.heroClones, 'MASK made clones before the choice').toBeGreaterThan(0);
-  const s = await until(page, (st) => Boolean(st.battle?.choice?.open), 90_000, 'the first move choice');
-  expect(s.battle!.heroClones).toBe(0);
-  expectNoErrors(errors);
-});
-
-// Hunt 11: in the sea tug's choice the serpent slid on under a sign (the stage easing him, a late bolt's knockback): a
-// contest holds everyone but her where the pads were placed off them.
-for (const [fight, villain] of [['sea_tug', 'jormungandr'], ['sky_race', 'smaug'], ['space_race', 'ozymandias'], ['spell_clash', 'bavmorda'], ['cook_off', 'tiamat'], ['snowball_fight', 'anna']] as const) {
-  test(`${fight}: everyone but her holds still through a move choice`, async ({ page }) => {
-    const errors = collectErrors(page);
-    await boot(page, `?scene=battle&part=1&battle=short&villain=${villain}&fight=${fight}&nojourney=1&qa=1`);
-    const open = await until(page, (st) => Boolean(st.battle?.choice?.open && st.battle.choice.villain), 90_000, 'the first move choice');
-    await page.waitForTimeout(3000);
-    const later = await until(page, (st) => Boolean(st.battle?.choice?.open), 5_000, 'still choosing');
-    // Each body's middle (a squash on the beat may change its width).
-    const mid = (b: number[]) => Math.round((b[0]! + b[2]!) / 2);
-    const [a, b] = [mid(open.battle!.choice!.villain!), mid(later.battle!.choice!.villain!)];    expect(Math.abs(a - b), `the villain from ${a} to ${b}`).toBeLessThan(4);
-    for (const m of open.battle!.choice!.team) {
-      const n = later.battle!.choice!.team.find((t) => t.id === m.id);
-      if (n) expect(Math.abs(mid(m.box) - mid(n.box)), `${m.id} from ${mid(m.box)} to ${mid(n.box)}`).toBeLessThan(4);
-    }
-    expectNoErrors(errors);
-  });
-}
 
 // Hunt 11: out of debug mode by the debug room's door from the attic, house part 2's whole arrival played again
 // ("That was close! We need a plan!", the secret door popping in) with her back at the front door.

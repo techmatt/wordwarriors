@@ -10,7 +10,9 @@ import { test, expect } from '@playwright/test';
 
 import { FIGHTS } from '../content/battle/fights';
 import { ROSTER } from '../content/battle/roster';
+import { ownFight } from '../src/rules/fights';
 import { BATTLE_SPEED, SLOW, boot, collectErrors, expectFightLength, expectNoErrors, playBattle, shotIn, state, until } from './harness';
+import { EPISODE_VILLAINS } from './episodeVillains';
 import { qaLayout } from './qa/probe';
 
 /** Each style against its own villain, but the cook-off: its villain is family, so Evil Tiamat. */
@@ -19,11 +21,12 @@ const AGAINST = (fight: string) => (fight === 'cook_off' ? 'tiamat' : (ROSTER.fi
 /**
  * One battle part per style (item 083), the parts alternating across the styles: the race
  * plays part 2 (its finish line), the rope pull 1, the beam clash 2, the cook-off 1. Each
- * part keeps the shape checks; the brawl's both parts are every default episode's. Item
- * 115's contests each play their own villain: the frost clash 1, the space race 1; item 199's
- * the carpet race, the dragon tug and the archery contest 2, the snowball fight and lights out 1.
+ * part keeps the shape checks; the brawl's both parts are every default episode's.
  */
-const PART: Record<string, 1 | 2> = { sky_race: 2, sea_tug: 1, spell_clash: 2, cook_off: 1, frost_clash: 1, space_race: 1, carpet_race: 2, dragon_tug: 2, snowball_fight: 1, archery_contest: 2, lights_out: 1 };
+const PART: Record<string, 1 | 2> = { sky_race: 2, sea_tug: 1, spell_clash: 2, cook_off: 1 };
+
+/** The contests a villain's whole episode already plays, both parts with these checks (item 202: tests/villains.spec.ts). */
+const IN_EPISODES = new Set(EPISODE_VILLAINS.map(([v]) => ownFight(v)));
 
 const shot = shotIn('fights');
 
@@ -44,7 +47,7 @@ test('the cast draw picks the villain\'s own style; ?fight= fixes another', asyn
 // So is a brawl with its own id (item 115, Evil Moriarty's magic show): tests/villains.spec.ts
 // plays his whole episode (booted straight into part 2, a brawl ran 44.5 s, under the 45 s floor then; the floor is 40 s since hunt 12).
 // A story fight (item 107) is not a contest: tests/storyFight.spec.ts plays it.
-for (const f of FIGHTS.filter((x) => x.kind !== 'brawl' && x.kind !== 'story')) {
+for (const f of FIGHTS.filter((x) => x.kind !== 'brawl' && x.kind !== 'story' && !IN_EPISODES.has(x.id))) {
   test(`${f.id}: battle ${PART[f.id] ?? 1} keeps the episode's shape`, SLOW, async ({ page }) => {
     test.setTimeout(600_000);
     // Page errors, art drawn before it loaded (on since item 090), and voice lines asked for that are not there.
@@ -94,7 +97,7 @@ for (const f of FIGHTS.filter((x) => x.kind !== 'brawl' && x.kind !== 'story')) 
 test('a spell clash adds no rings at the clash point while a move choice is open (they pulsed over the pads)', async ({ page }) => {
   test.setTimeout(90_000);
   const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=1&cast=default&fight=spell_clash&qa=1');
+  await boot(page, '?scene=battle&part=1&cast=default&fight=spell_clash&voice=instant&qa=1', BATTLE_SPEED);
   await until(page, (s) => s.scene === 'Battle' && Boolean(s.battle?.choice), 60_000, 'the first move choice');
   // At the clash point, not anywhere (hunt 11: the fight runs on at its slow clock through a choice, and a move's
   // ring at a fighter's feet, her ally's or the villain's, made this fail about one run in three).
@@ -102,11 +105,11 @@ test('a spell clash adds no rings at the clash point while a move choice is open
   const atClash = async () =>
     (await qaLayout(page)).images.filter((im) => im.scene === 'Battle' && im.key === 'fx_ring' && Math.abs((im.b[0] + im.b[2]) / 2 - clash) < 120 && (im.b[1] + im.b[3]) / 2 < 560).length;
   // The rings from before it fade in under 2 s at the test clock, but on a busy lane one was still there
-  // (item 161: "1 1 0 0 ..." in item 160's run): wait for them to go, then watch for new ones. After the
-  // Before hunt 10's fix one came every 7.5 s of real time, so a fresh ring still shows in the samples.
+  // (item 161: "1 1 0 0 ..." in item 160's run): wait for them to go, then watch for new ones.
+  // Before hunt 10's fix one came about every 38 s of the page's clock: under 4 s here, so it shows in the samples.
   await expect.poll(atClash, { timeout: 10_000, intervals: [250] }).toBe(0);
   const counts: number[] = [];
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 10; i++) {
     counts.push(await atClash());
     await page.waitForTimeout(400);
   }

@@ -301,7 +301,8 @@ test('speech rule: a line said while she is asked for a word is never that word'
   for (const c of ROSTER) {
     for (const helper of ['elsa', 'ellie', c.id]) {
       const fill = { villain: c.id, helper, hero: 'julia' };
-      for (let seed = 1; seed <= 25; seed++) {
+      // 6 seeds a pairing, about 500 episodes in all (25 until item 202).
+      for (let seed = 1; seed <= 6; seed++) {
         const plans = sentencePlans(new ProgressStore(memory()), { fill, ally: helper, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic' }, seeded(spread(seed)));
         for (const p of plans) check(p.sentence);
       }

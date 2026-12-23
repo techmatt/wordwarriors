@@ -291,6 +291,11 @@ export class Caption {
     this.glowAt = null;
   }
 
+  /** Take a finished line's box down at once, not after its linger and fade (item 202): something she must see is about to stand there. */
+  drop(): void {
+    if (!voiceBus.speaking) this.hide(true);
+  }
+
   private hide(now = false): void {
     this.current = null;
     this.dropGlow();

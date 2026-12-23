@@ -139,7 +139,18 @@ export function wordWeight(store: ProgressStore, word: string, m: Met = met(stor
  */
 export function withStems(said: Iterable<string>): string[] {
   const out = new Set(said);
-  for (const w of [...out]) {
+  for (const w of [...out]) for (const s of stemsOf(w)) out.add(s);
+  return [...out];
+}
+
+/** Every answer of `stemsOf` so far: the cast's lines say the same words at every plan (item 202). */
+const STEMS = new Map<string, string[]>();
+
+/** The bank words heard inside one said word (`withStems`). */
+function stemsOf(w: string): string[] {
+  let stems = STEMS.get(w);
+  if (!stems) {
+    const out = new Set<string>();
     for (const b of BANK) {
       if (w === b.word || !w.startsWith(b.word)) continue;
       const rest = w.slice(b.word.length);
@@ -163,8 +174,10 @@ export function withStems(said: Iterable<string>): string[] {
       const tail = w.startsWith(h) ? w.slice(h.length).replace(/s$/, '') : '';
       if (tail && BANK_BY_WORD[tail]) out.add(tail);
     }
+    stems = [...out];
+    STEMS.set(w, stems);
   }
-  return [...out];
+  return stems;
 }
 
 /** Second halves of compounds the game says, beyond bank words (CUP-CAKES, SUN-SHINE, PIG-LETS). */

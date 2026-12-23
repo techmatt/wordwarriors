@@ -4,17 +4,16 @@
  * - her outfits for the new allies (items 111, 114) stand within 4% of her dress
  *   height, head to soles (hunt 7's "checked and clean"; slow lane);
  * - the story fight's gold grab: yellow mashed says Dad's line again at most once
- *   more, not once a press, and green on the hoard is taken (fix 120; slow lane);
- * - Charge the Spell back from the grown-ups page with every rune charged asks no
- *   rune art the word lacks (fix 124).
+ *   more, not once a press, and green on the hoard is taken (fix 120; slow lane).
  *
+ * Charge the Spell back from the grown-ups page (fix 124) is tests/charge.spec.ts's.
  * The new villains are tests/villains.spec.ts's. Shots land in tests/screenshots/
  * (ignored).
  */
 
 import { test, expect } from '@playwright/test';
 
-import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, place, press, state, toParentAndBack, until } from './harness';
+import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, place, press, state, until } from './harness';
 import { outfitFill } from '../src/rules/heights';
 
 /** Her dress, then each wave 1-2 ally's outfit for her: by hand, so a new outfit in content/battle/outfits.ts needs its line here. */
@@ -35,7 +34,7 @@ test('her new outfits stand her own height, head to soles, within 4% of her dres
   for (const [ally, art] of ALLY_OUTFITS) {
     const page = await (await browser.newContext()).newPage();
     const errors = collectErrors(page);
-    await boot(page, `?scene=battle&part=1&battle=short&nojourney=1&villain=tiamat&fight=brawl&ally=${ally}`);
+    await boot(page, `?scene=battle&part=1&battle=short&nojourney=1&villain=tiamat&fight=brawl&ally=${ally}`, BATTLE_SPEED);
     const s = await until(page, (st) => Boolean(st.battle?.choice?.open), 60_000, 'the move choice');
     const drawn = s.battle!.heroes.find((f) => f.art === art)?.drawn ?? 0;
     expect(drawn, `${ally}: ${art}`).toBeGreaterThan(0);
@@ -92,17 +91,5 @@ test('story fight: yellow mashed at the gold grab says Dad\'s line again, not on
       await page.waitForTimeout(300);
     }
   }
-  expectNoErrors(errors);
-});
-
-test('Charge the Spell: back from the grown-ups page with every rune charged, no rune art is asked for that the word lacks (hunt 7)', async ({ page }) => {
-  const errors = collectErrors(page);
-  await boot(page, '?scene=room&slot=a&room=charge&seed=7');
-  const s = await until(page, (st) => st.room?.charge?.phase === 'read', 90_000, 'the word to read');
-  // The bug showed for a word with no M ('m' stood in for the missing rune).
-  expect(s.room!.charge!.runes).not.toContain('m');
-  await toParentAndBack(page);
-  await until(page, (st) => st.scene === 'ChargeRoom' && Boolean(st.room?.charge), 30_000, 'the room again');
-  await page.waitForTimeout(500);
   expectNoErrors(errors);
 });

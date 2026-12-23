@@ -106,7 +106,7 @@ test('wrongPictures (M29; item 157): one sibling and another picture, its first 
   }
 });
 
-// The 200 seeded draws against look-alikes and "starts as a": tests/unit/shifterDraws.test.ts (item 105: its own file, so it runs beside these).
+// The seeded draws against look-alikes and "starts as a": tests/unit/shifterDraws.test.ts (item 105: its own file, so it runs beside these).
 
 test('every chain the bank can draw (hunt 6, about 2000): pictured words, one letter a link, no look-alike link, three stones of different sounds never the old letter, read-it pictures never look-alikes', () => {
   const chains = chainsOf(SHIFTER.links);

@@ -21,6 +21,8 @@ class FakeContext {
 
 const g = globalThis as unknown as Record<string, unknown>;
 g.window = { AudioContext: FakeContext };
+// The bank's 15 s fetch timeouts (`realTimeout`) must not hold the process open: some fetches here are never answered (item 202).
+g.__wwRealSetTimeout = (fn: () => void, ms: number) => setTimeout(fn, ms).unref();
 g.fetch = (url: string) => {
   fetched.push(url);
   return new Promise((resolve) => answers.set(url, () => resolve({ ok: true, json: async () => MANIFEST, arrayBuffer: async () => new ArrayBuffer(8) })));

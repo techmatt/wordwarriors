@@ -1,19 +1,16 @@
 /**
- * Allies by subject. Item 194: good Smaug joined the active allies (he was a villain only), drawn as the
- * reformed Smaug she sees after his sorry. Choice mode offers his card; picked, he is her ally through
- * both battles against another villain, who is beaten, and no line, art or scene is missing on the way.
- * Good Jormungandr joined with him (amendment): a seeded episode with `?ally=jormungandr`.
- * Good Kronos and good Bavmorda joined in item 200: Kronos picked from his card, Bavmorda by a seeded episode.
- * Every ally × villain pair is `pairs.spec.ts` (`WW_PAIRS=smaug`). @slow.
+ * The later allies' cards in choice mode: good Smaug (item 194) and good Kronos (item 200), villains only
+ * before. Each is offered, picked, never the villain card too, and the episode starts with exactly the picks.
+ * Their whole episodes, and good Jormungandr's and Bavmorda's, are tests/villains.spec.ts's (item 202:
+ * tests/episodeVillains.ts pairs them with a villain each). Every ally × villain pair is `pairs.spec.ts` (`WW_PAIRS=smaug`).
  */
 
 import { test, expect } from '@playwright/test';
 
 import { ACTIVE_CAST } from '../src/config';
-import { SLOW, boot, choose, collectErrors, expectNoErrors, playEpisode, press, until } from './harness';
+import { boot, choose, collectErrors, expectNoErrors, press, until } from './harness';
 
-test('good Smaug: his card in choice mode, then her ally through both battles against another villain', SLOW, async ({ page }) => {
-  test.setTimeout(600_000);
+test('good Smaug: his card in choice mode, and the episode starts with him and the villain she picked', async ({ page }) => {
   const errors = collectErrors(page, { voice: true });
   await boot(page, '?seed=194&nojourney=1');
   await until(page, (s) => s.scene === 'Title', 30_000, 'title');
@@ -32,33 +29,13 @@ test('good Smaug: his card in choice mode, then her ally through both battles ag
   // Never her ally and her villain at once.
   expect(villains.room!.spots.map((x) => x.id)).not.toContain('smaug');
   await choose(page, 'jormungandr');
-
-  const { end } = await playEpisode(page);
-  expect(end.episode.ally).toBe('smaug');
-  expect(end.episode.villain).toBe('jormungandr');
-  const smaug = end.battle?.heroes.find((h) => h.id === 'smaug');
-  expect(smaug?.art).toBe('char_smaug_good');
-  expect(end.battle?.villains[0]?.hp).toBe(0);
+  const s = await until(page, (x) => x.scene === 'Bedroom', 30_000, 'the bedroom');
+  expect(s.episode.ally).toBe('smaug');
+  expect(s.episode.villain).toBe('jormungandr');
   expectNoErrors(errors);
 });
 
-test('good Jormungandr (item 194, amendment): a seeded episode beside him, the villain drawn round him, both battles', SLOW, async ({ page }) => {
-  test.setTimeout(600_000);
-  const errors = collectErrors(page, { voice: true });
-  await boot(page, '?ally=jormungandr&seed=1940&nojourney=1');
-  await until(page, (s) => s.scene === 'Title', 30_000, 'title');
-  await page.waitForTimeout(300);
-  await press(page, 'green');
-  const { end } = await playEpisode(page);
-  expect(end.episode.ally).toBe('jormungandr');
-  expect(end.episode.villain).not.toBe('jormungandr');
-  expect(end.battle?.heroes.find((h) => h.id === 'jormungandr')?.art).toBe('char_jormungandr_good');
-  expect(end.battle?.villains[0]?.hp).toBe(0);
-  expectNoErrors(errors);
-});
-
-test('good Kronos (item 200): picked from his card, her ally through both battles, never the villain card too', SLOW, async ({ page }) => {
-  test.setTimeout(600_000);
+test('good Kronos (item 200): picked from his card, never the villain card too', async ({ page }) => {
   const errors = collectErrors(page, { voice: true });
   await boot(page, '?seed=200&nojourney=1');
   await until(page, (s) => s.scene === 'Title', 30_000, 'title');
@@ -71,25 +48,8 @@ test('good Kronos (item 200): picked from his card, her ally through both battle
   expect(ids).not.toContain('kronos');
   expect(ids).toContain('bavmorda');
   await choose(page, 'bavmorda');
-  const { end } = await playEpisode(page);
-  expect(end.episode.ally).toBe('kronos');
-  expect(end.episode.villain).toBe('bavmorda');
-  expect(end.battle?.heroes.find((h) => h.id === 'kronos')?.art).toBe('char_kronos_good');
-  expect(end.battle?.villains[0]?.hp).toBe(0);
-  expectNoErrors(errors);
-});
-
-test('good Bavmorda (item 200): a seeded episode beside her, the villain drawn round her, both battles', SLOW, async ({ page }) => {
-  test.setTimeout(600_000);
-  const errors = collectErrors(page, { voice: true });
-  await boot(page, '?ally=bavmorda&seed=2000&nojourney=1');
-  await until(page, (s) => s.scene === 'Title', 30_000, 'title');
-  await page.waitForTimeout(300);
-  await press(page, 'green');
-  const { end } = await playEpisode(page);
-  expect(end.episode.ally).toBe('bavmorda');
-  expect(end.episode.villain).not.toBe('bavmorda');
-  expect(end.battle?.heroes.find((h) => h.id === 'bavmorda')?.art).toBe('char_bavmorda_good');
-  expect(end.battle?.villains[0]?.hp).toBe(0);
+  const s = await until(page, (x) => x.scene === 'Bedroom', 30_000, 'the bedroom');
+  expect(s.episode.ally).toBe('kronos');
+  expect(s.episode.villain).toBe('bavmorda');
   expectNoErrors(errors);
 });

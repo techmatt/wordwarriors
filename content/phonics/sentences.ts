@@ -258,11 +258,13 @@ export const LOOKALIKES: string[][] = [
   ['treasure', 'chest'], ['treasure', 'sack'], ['treasure', 'crown'], ['treasure', 'ring'],
 ];
 
+/** Each word's look-alikes, worked out once (item 202: the draws ask for the same words thousands of times). */
+const LIKE = new Map<string, string[]>();
+for (const g of LOOKALIKES) for (const word of new Set(g)) LIKE.set(word, [...new Set([...(LIKE.get(word) ?? []), ...g.filter((w) => w !== word)])]);
+
 /** The words whose pictures look like `word`'s (not including `word`). */
 export function lookalikesOf(word: string): string[] {
-  const out = new Set<string>();
-  for (const g of LOOKALIKES) if (g.includes(word)) for (const w of g) if (w !== word) out.add(w);
-  return [...out];
+  return [...(LIKE.get(word) ?? [])];
 }
 
 /** Who fills the name slots. `helper` is the ally, or the narrator with no ally; `hero` is her character. */

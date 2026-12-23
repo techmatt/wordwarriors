@@ -39,8 +39,10 @@ test('every cast member: their voice groups are built, every line in them has it
       else if (b.group !== g) missing.push(`${l.id} built under ${b.group}, not ${g}`);
       else {
         const file = `public/${b.audio}`;
-        if (!existsSync(file)) missing.push(`${l.id}: ${file} missing`);
-        else if (statSync(file).size === 0) missing.push(`${l.id}: ${file} empty`);
+        // One look a file, not two: about 14,000 clips on the Drive folder (item 202).
+        const size = statSync(file, { throwIfNoEntry: false })?.size;
+        if (size === undefined) missing.push(`${l.id}: ${file} missing`);
+        else if (size === 0) missing.push(`${l.id}: ${file} empty`);
       }
     }
   }

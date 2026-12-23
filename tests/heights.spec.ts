@@ -9,7 +9,7 @@
 
 import { test, expect } from '@playwright/test';
 
-import { boot, collectErrors, expectNoErrors, shotIn, until } from './harness';
+import { BATTLE_SPEED, boot, collectErrors, expectNoErrors, shotIn, until } from './harness';
 import { ADULT_FILL, ADULT_HEIGHT } from '../src/config';
 import { outfitFill } from '../src/rules/heights';
 
@@ -19,7 +19,7 @@ for (const c of [
 ]) {
   test(`Dada Matt is 5-10% shorter than Dada Jason in a battle, ${c.name} (item 093)`, async ({ page }) => {
     const errors = collectErrors(page);
-    await boot(page, `?scene=battle&part=1&battle=short&nojourney=1&${c.query}`);
+    await boot(page, `?scene=battle&part=1&battle=short&nojourney=1&${c.query}`, BATTLE_SPEED);
     const s = await until(page, (st) => st.battle?.phase === 'fight', 60_000, 'the fight');
     const fighters = [...s.battle!.heroes, ...s.battle!.villains];
     const drawn = (art: string) => fighters.find((f) => f.art === art)?.drawn ?? 0;
@@ -43,7 +43,7 @@ test('her outfits (hunt 6, M32): chef Julia beside chef Dada Jason stands as tal
   const errors = collectErrors(page);
   // Head to soles, on screen: each picture's drawn height times her fill.
   const her = async (p: typeof page, query: string, art: string) => {
-    await boot(p, `?scene=battle&part=1&battle=short&nojourney=1&villain=tiamat&fight=brawl&${query}`);
+    await boot(p, `?scene=battle&part=1&battle=short&nojourney=1&villain=tiamat&fight=brawl&${query}`, BATTLE_SPEED);
     const s = await until(p, (st) => Boolean(st.battle?.choice?.open), 60_000, 'the move choice');
     const fighters = s.battle!.heroes;
     const drawn = (a: string) => fighters.find((f) => f.art === a)?.drawn ?? 0;

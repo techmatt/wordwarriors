@@ -56,9 +56,9 @@ A fresh worktree has no `node_modules/`: `npm ci` first (README, *Run it*).
 
 **Tests** (each lane's contents, times and `npm run golden`: README, *Tests*):
 `npm run typecheck` (~2 s; the test runs do not typecheck); **`npm test` after every
-change** (~35 s, unit and `@smoke`); **`npm run test:browser` before a commit** (~3 min),
+change** (the fast lane, ~15 s: unit and `@smoke`); **`npm run test:browser` before a commit** (~1.5 min),
 plus the specs covering what changed (`npx playwright test <spec>`). `test:slow` /
-`test:all` **not by default**: only for a change touching every scene.
+`test:all` (the one full run, ~8 min) **not by default**: only for a change touching every scene.
 
 | Command | What |
 | --- | --- |

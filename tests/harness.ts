@@ -127,7 +127,7 @@ function warpClocks(k0: number): void {
 }
 
 /** Change the page's clock speed mid-run: from now on, timers, tweens and new voice clips at `k`. */
-async function setSpeed(page: Page, k: number): Promise<void> {
+export async function setSpeed(page: Page, k: number): Promise<void> {
   await page.evaluate((n) => (window as unknown as { __wwSetSpeed(k: number): void }).__wwSetSpeed(n), k);
 }
 
@@ -204,8 +204,8 @@ export async function until(page: Page, pred: (s: WWState) => boolean, timeout =
     const s = await state(page);
     if (pred(s)) return s;
     if (Date.now() - start > timeout) throw new Error(`timed out waiting for ${what}; scene=${s.scene} room=${JSON.stringify(s.room?.round)} battle=${s.battle?.phase}`);
-    // 50 ms: with instant voice a line lasts until the next poll sees it.
-    await page.waitForTimeout(Number(process.env.WW_POLL_MS ?? 50));
+    // 20 ms (50 until item 202): with instant voice a line lasts until the next poll sees it.
+    await page.waitForTimeout(Number(process.env.WW_POLL_MS ?? 20));
   }
 }
 
@@ -811,6 +811,9 @@ export async function playEpisode(
   await until(page, (s) => s.scene === 'Battle', 30_000, 'battle 2');
   await playBattle(page, 2);
   const end = await until(page, (s) => s.scene === 'Victory', 30_000, 'victory');
+  // Part 2's shape, as part 1's above: the villain's ultimate countered, every choice answered.
+  expect(end.battle?.ultimates).toBe(1);
+  if (!end.battle?.stage.story) expect(end.battle?.movePicks).toBe(2);
   expectFightLength(end);
   // The victory's own pacing (its recap, its green) runs at the room speed, until the caller is done.
   await part('victory');

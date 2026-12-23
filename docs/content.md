@@ -113,8 +113,8 @@ A `CharacterSpec`:
 - as an active ally, a combo with Julia in `COMBOS`;
 - as an active villain, **a `fight` of its own** no other active villain has (only Tiamat keeps
   the plain brawl), `own` (bank words it is or carries, never its counter; silent), its id in the
-  `villains` of the `ENDINGS` that suit it (silent) and in `VILLAINS`
-  (`tests/villains.spec.ts`; silent); a new contest: `PART` (`tests/fights.spec.ts`; silent);
+  `villains` of the `ENDINGS` that suit it (silent) and in `EPISODE_VILLAINS`
+  (`tests/episodeVillains.ts`; silent), whose whole episode plays its own fight too;
 - names (its own, abilities, ultimates, minions) that hold no character's counter word;
 - art by `art:alts`; ids with nothing green on them in `NO_GREEN` (`content/art/prompts.ts`),
   else glows come out green; decal ids that start with its id (both silent);

@@ -1,68 +1,11 @@
 /**
  * Matt's rulings on the bug hunt's design calls (item 043; docs/rulings.md,
- * by id): M1, M3-M6 in the running game. M2, the phonics voice's face,
- * is a unit test (tests/unit/cast.test.ts).
+ * by id): M3 and M4 in the running game. M2, the phonics voice's face,
+ * is a unit test (tests/unit/cast.test.ts); M1 and M5-M7 are tests/moveChoice.spec.ts's (item 202).
  */
 
 import { test, expect } from '@playwright/test';
-import { SLOW, boot, collectErrors, expectNoErrors, state, stick, texts, until } from './harness';
-import { area, inter } from './qa/checks';
-
-test('M1, M5, M6: the move choice hides its word in the caption, shows the stick hint, and the team stands clear of the signs', SLOW, async ({ page }) => {
-  const errors = collectErrors(page);
-  // A brawl: Jason's fightNudge makes most of his fights a cook-off, whose staging holds the
-  // team in place (teamStepBack skips contests), so M6's step-back is checked where it runs.
-  await boot(page, '?scene=battle&part=1&battle=short&ally=dada_jason&fight=brawl&nojourney=1');
-  const s = await until(page, (st) => Boolean(st.battle?.choice?.open), 90_000, 'choice open');
-  const c = s.battle!.choice!;
-  // M1: the prompt has been captioned by now; the box never printed the right word.
-  // Polled: on a loaded machine (the slow lane beside a sweep) the pads could be up a frame before the caption.
-  let battleTexts: string[] = [];
-  await expect
-    .poll(async () => {
-      battleTexts = (await texts(page)).filter((t) => t.scene === 'Battle').map((t) => t.text);
-      return battleTexts.some((t) => t.includes('…'));
-    }, { message: 'USE …! is in the caption', timeout: 5_000 })
-    .toBe(true);
-  // The word stands on its pad's sign, once; nowhere else.
-  expect(battleTexts.filter((t) => t === c.right.toUpperCase()).length).toBe(1);
-  // M6: no teammate hidden behind the signs: clear of them where the floor allows,
-  // and with three signs across the row, most of the body still shows.
-  for (const m of c.team) {
-    const under = c.signs.reduce((n, sg) => n + inter(m.box, sg), 0);
-    expect(under / area(m.box), `${m.id}: share of the body behind signs`).toBeLessThanOrEqual(0.3);
-  }
-  // M5: standing still brings the stick hint; walking clears it.
-  const hinted = await until(page, (st) => Boolean(st.battle?.choice?.stickHint), 15_000, 'stick hint');
-  expect(hinted.battle!.choice!.stickHint).toBe(true);
-  await stick(page, 1, 0);
-  await until(page, (st) => st.battle?.choice?.stickHint === false, 5_000, 'stick hint gone');
-  await stick(page, 0, 0);
-  expectNoErrors(errors);
-});
-
-// Item 071 (hunt 2's M7, M17): in a contest the team holds its stations, so the pads keep off them,
-// and off the villain, on her side of him (the cook-off's Dada Jason was a third covered; the
-// rope pull's third pad went past the serpent).
-for (const [name, query] of [
-  ['the cook-off, Dada Jason behind her', '?scene=battle&part=1&battle=short&ally=dada_jason&fight=cook_off&nojourney=1'],
-  ['the rope pull, Jormungandr', '?scene=battle&part=1&battle=short&villain=jormungandr&fight=sea_tug&nojourney=1'],
-] as const) {
-  test(`M7, M17: ${name}: no sign covers a teammate or the villain, and the pads stay on her side`, SLOW, async ({ page }) => {
-    const errors = collectErrors(page);
-    await boot(page, query);
-    const s = await until(page, (st) => Boolean(st.battle?.choice?.open), 90_000, 'choice open');
-    const c = s.battle!.choice!;
-    const under = (box: number[]) => c.signs.reduce((n, sg) => n + inter(box, sg), 0) / area(box);
-    for (const m of c.team) expect(under(m.box), `${m.id} behind the signs`).toBe(0);
-    expect(c.villain, 'the villain stands').toBeTruthy();
-    expect(under(c.villain!), 'the villain behind the signs').toBe(0);
-    const me = s.battle!.me!;
-    const vx = (c.villain![0]! + c.villain![2]!) / 2;
-    for (const p of c.spots) expect(Math.sign(p.x - vx), `${p.word} on her side`).toBe(Math.sign(me.x - vx));
-    expectNoErrors(errors);
-  });
-}
+import { boot, collectErrors, expectNoErrors, state, stick, texts, until } from './harness';
 
 test('M3: she can walk while the hall gives its clue (green still waits)', async ({ page }) => {
   const errors = collectErrors(page);

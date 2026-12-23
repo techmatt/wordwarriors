@@ -11,10 +11,10 @@
  *   episode starts;
  * - green mashed after each choice (the bedroom door, the warm-up grab and its door,
  *   the bubble circle, a hub door): each counts once (slow lane);
- * - the move choice's caption clears as its line ends (fix 94) and the stick hint's
- *   nub sways (fix 93), both off the frozen fight's clock;
  * - the word machine: green mashed through the next round's line slots no tile laid
  *   under her (fix 98; slow lane).
+ *
+ * The move choice's caption and stick hint (fixes 93, 94) are tests/moveChoice.spec.ts's.
  */
 
 import { test, expect, type Page } from '@playwright/test';
@@ -168,27 +168,6 @@ test('green mashed after each choice: the bedroom door, the warm-up grab and its
   const room = await until(page, (s) => s.scene !== 'Hub' && s.scene !== 'Wait' && Boolean(s.room?.player), 30_000, 'side room a');
   expect(room.episode.house.done, 'no room done yet').toEqual([]);
   expect(room.episode.stepIndex, 'still house part 1').toBe(start + 2);
-  expectNoErrors(errors);
-});
-
-test("the move choice's caption clears as its line ends, and the stick hint's nub sways (item 092: both ran on the frozen fight's clock)", async ({ page }) => {
-  test.setTimeout(90_000);
-  const errors = collectErrors(page);
-  await boot(page, '?scene=battle&battle=short&nojourney=1');
-  const caption = async () => (await texts(page)).some((t) => t.scene === 'Battle' && /^USE\b/.test(t.text));
-  await until(page, (s) => Boolean(s.battle?.choice) && /_use_move_[a-z]+$/.test(s.voice.speaking ?? ''), 60_000, 'the USE prompt');
-  expect(await caption(), 'the prompt captioned').toBe(true);
-  await until(page, (s) => Boolean(s.battle?.choice?.open) && !s.voice.busy, 30_000, 'the prompt said');
-  // The box lingers 250 ms and fades in 160 ms; on the frozen clock it stayed up about 10 s.
-  await expect.poll(caption, { timeout: 1_000, intervals: [100] }).toBe(false);
-  // Standing still brings the stick hint; its nub sways 28 px each way-and-back in 900 ms.
-  await until(page, (s) => s.battle?.choice?.stickNub != null, 30_000, 'the stick hint');
-  const at: number[] = [];
-  for (let i = 0; i < 6; i++) {
-    at.push((await state(page)).battle!.choice!.stickNub!);
-    await page.waitForTimeout(40);
-  }
-  expect(Math.max(...at) - Math.min(...at), `the nub at ${at.map((x) => x.toFixed(1)).join(', ')}`).toBeGreaterThan(10);
   expectNoErrors(errors);
 });
 

@@ -338,7 +338,7 @@ test('chef scenario: with Dada Jason as ally, Julia wakes up as chef Julia and f
   expectNoErrors(errors);
 });
 
-test('Spell the Spell (parked): ghost boxes fill only with the right letter', async ({ page }) => {
+test('Spell the Spell (parked): ghost boxes fill only with the right letter', SLOW, async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=spell&hero=julia&villain=bavmorda');
   const s = await until(page, (st) => st.scene === 'Spelling' && Boolean(st.room?.spelling) && !st.room!.locked, 60_000, 'first word');

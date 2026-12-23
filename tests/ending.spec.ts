@@ -173,14 +173,15 @@ test('THE END through window resizes and a hidden tab: still THE END, its cue pl
 // Hunt 10, M50: with an ally the dad who woke her was left off the podium; he cheers beside it
 // (left of its blocks, x 285 on), on no block. With no ally he has the left block, as before.
 // Hunt 11, M70: the other dad, when he came in too, cheers right of it (past x 995).
-for (const [name, query, people, beside, right] of [
-  ['with an ally (Ellie), Dada Matt cheers beside the podium', '', 4, true, false],
-  ['with no ally, Dada Matt has the left block and nobody stands beside it', '&ally=none', 3, false, false],
-  ['with the other dad in too, Dada Jason cheers right of it', '&secondary=1', 5, true, true],
+// The one with everybody in is untagged; the other two are slow (item 202).
+for (const [name, query, people, beside, right, tag] of [
+  ['with an ally (Ellie), Dada Matt cheers beside the podium', '', 4, true, false, SLOW],
+  ['with no ally, Dada Matt has the left block and nobody stands beside it', '&ally=none', 3, false, false, SLOW],
+  ['with the other dad in too, Dada Jason cheers right of it', '&secondary=1', 5, true, true, {}],
 ] as const) {
-  test(`the victory podium: ${name}`, async ({ page }) => {
+  test(`the victory podium: ${name}`, tag, async ({ page }) => {
     const errors = collectErrors(page);
-    await boot(page, `?scene=victory&nojourney=1&read=bed,hat,zap${query}&qa=1`);
+    await boot(page, `?scene=victory&nojourney=1&read=bed,hat,zap${query}&voice=instant&qa=1`);
     await until(page, (st) => st.scene === 'Victory', 30_000, 'victory');
     await page.waitForTimeout(400);
     const chars = (await qaLayout(page)).images.filter((i) => i.scene === 'Victory' && i.key.startsWith('char_'));

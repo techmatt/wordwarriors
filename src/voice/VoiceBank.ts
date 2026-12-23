@@ -96,9 +96,16 @@ export class VoiceBank {
     }
   }
 
+  /**
+   * Test-only, set with `voiceBus.instant` (item 202): instant voice plays no clip, so the groups
+   * (~500 clips, 110-170 MB decoded an episode) are not fetched. A line asked for by `ensure` still is.
+   */
+  skipGroups = false;
+
   /** Decode every clip in these groups. Resolves when all are ready (or failed). */
   async loadGroups(names: string[], base = import.meta.env.BASE_URL): Promise<void> {
     await this.load(base);
+    if (this.skipGroups) return;
     await Promise.all(
       names.map((name) => {
         let p = this.groups.get(name);

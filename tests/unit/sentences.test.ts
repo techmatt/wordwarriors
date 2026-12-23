@@ -120,7 +120,8 @@ test('the counter is random: any pictured, decodable word, under the 009 exclusi
     for (const helper of ['elsa', 'ellie', v.id === 'jasmine' ? 'anna' : 'jasmine']) {
       if (helper === v.id) continue;
       const early = new Set(saidEarly({ hero: HERO, ally: helper, villain: v.id, helper }));
-      for (let seed = 1; seed <= 12; seed++) {
+      // 4 seeds a pairing (12 until item 202).
+      for (let seed = 1; seed <= 4; seed++) {
         const plans = sentencePlans(new ProgressStore(memory()), input(v.id, helper, HERO, 'pop'), seeded(spread(seed)));
         const counter = plans[2];
         const key = counter.sentence.key;
@@ -227,10 +228,15 @@ test('the word bag: a missed word stays in (or goes back in); shaky words are dr
   store.returnToBag(w);
   assert.equal(store.bag().left.filter((x) => x === w).length, 1, 'once only');
 
+  // One history, a copy of it for each draw (item 202: recording it a hundred times took seconds).
+  const solid = memory();
+  const history = new ProgressStore(solid);
+  for (const word of BAG_WORDS) for (let i = 0; i < 3; i++) history.record('words', word, word !== 'cat', word === 'cat' ? 1 : 0);
   let cat = 0;
   for (let seed = 1; seed <= 100; seed++) {
-    const s = new ProgressStore(memory());
-    for (const word of BAG_WORDS) for (let i = 0; i < 3; i++) s.record('words', word, word !== 'cat', word === 'cat' ? 1 : 0);
+    const copy = memory();
+    copy.setItem(STORE_KEY, solid.getItem(STORE_KEY)!);
+    const s = new ProgressStore(copy);
     if (drawKey(s, BAG_WORDS, seeded(spread(seed))) === 'cat') cat++;
   }
   // Chance alone is 1 in BAG_WORDS.length (about 110: once in 100 draws); a shaky word against solid

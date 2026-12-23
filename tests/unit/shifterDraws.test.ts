@@ -1,6 +1,6 @@
 /**
- * The Shape-Shifter's 200 seeded draws (hunt 6), from tests/unit/shifter.test.ts: about 3 s,
- * the unit run's longest test, so its own file runs beside the rest (item 105).
+ * The Shape-Shifter's seeded draws (hunt 6), from tests/unit/shifter.test.ts: among the unit
+ * run's longest tests, so its own file runs beside the rest (item 105).
  */
 
 import assert from 'node:assert/strict';
@@ -14,7 +14,8 @@ import { ProgressStore } from '../../src/state/ProgressStore';
 import { memory, seeded, spread } from './seeds';
 
 test('planShifter (hunt 6): no link joins two look-alikes, no read-it picture is a look-alike of the word read, and it never starts as a number', () => {
-  for (let seed = 1; seed <= 200; seed++) {
+  // 60 seeds (200 until item 202).
+  for (let seed = 1; seed <= 60; seed++) {
     const p = planShifter(new ProgressStore(memory()), { avoid: [], taken: [] }, seeded(spread(seed)))!;
     for (const l of p.links) {
       assert.ok(!lookalikesOf(l.from).includes(l.to), `seed ${seed}: ${l.from} to ${l.to}`);

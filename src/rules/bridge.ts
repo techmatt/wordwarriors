@@ -31,7 +31,7 @@
  * gives `bridgeLevel`, level 1 at base (item 067, DIFFICULTY in src/config.ts).
  */
 
-import { BANK_BY_WORD, THINGS, type BankWord } from '../../content/phonics/bank';
+import { BANK, BANK_BY_WORD, THINGS, type BankWord } from '../../content/phonics/bank';
 import { SOUND_BY_UNIT, canHold, heardAs } from '../../content/phonics/letters';
 import { lookalikesOf } from '../../content/phonics/sentences';
 import { BRIDGE } from '../config';
@@ -95,12 +95,16 @@ export function bridgeLevel(store: ProgressStore, word: string): BridgeLevel {
   return helpLevel(recordedBridgeLevel(store, word), BRIDGE.startLevel);
 }
 
+/** Every bank word's sounds as heard (`heardAs`), worked out once: `sharedStart` compares every pair of words at every plan (item 202). */
+const HEARD = new Map<string, string[]>(BANK.map((w) => [w.word, w.sounds.map(heardAs)]));
+const heard = (word: string): string[] => HEARD.get(word) ?? [...word].map(heardAs);
+
 /** How many sound units two words share from the start, by sound (CAT and KIT share one). */
 export function sharedStart(a: string, b: string): number {
-  const x = BANK_BY_WORD[a]?.sounds ?? [...a];
-  const y = BANK_BY_WORD[b]?.sounds ?? [...b];
+  const x = heard(a);
+  const y = heard(b);
   let n = 0;
-  while (n < x.length && n < y.length && heardAs(x[n]!) === heardAs(y[n]!)) n++;
+  while (n < x.length && n < y.length && x[n] === y[n]) n++;
   return n;
 }
 
@@ -114,21 +118,37 @@ export function sharedStart(a: string, b: string): number {
 export function bridgePictures(word: string, n: number, rand: Rand = Math.random, avoid: Iterable<string> = [], pool: string[] = BRIDGE_PICTURES): string[] {
   const out = new Set([word, ...lookalikesOf(word), ...avoid]);
   // Nor the word plus a sound (TEN: TENT, BELL: BELT): every stone is in it, so a miss has no stone to show (item 069).
-  const len = BANK_BY_WORD[word]?.sounds.length ?? word.length;
-  const all = [...new Set(pool)].filter((w) => !out.has(w) && w !== word && sharedStart(word, w) < len);
+  const len = heard(word).length;
   const rime = BANK_BY_WORD[word]?.rime;
-  const groups = [
-    all.filter((w) => sharedStart(word, w) >= 2),
-    all.filter((w) => sharedStart(word, w) === 1),
-    all.filter((w) => sharedStart(word, w) === 0 && rime !== undefined && BANK_BY_WORD[w]?.rime === rime),
-    all.filter((w) => sharedStart(word, w) === 0 && BANK_BY_WORD[w]?.rime !== rime),
-  ];
+  const groups: string[][] = [[], [], [], []];
+  for (const w of new Set(pool)) {
+    if (out.has(w)) continue;
+    const n = sharedStart(word, w);
+    if (n >= len) continue;
+    if (n >= 2) groups[0]!.push(w);
+    else if (n === 1) groups[1]!.push(w);
+    else if (BANK_BY_WORD[w]?.rime !== rime) groups[3]!.push(w);
+    else if (rime !== undefined) groups[2]!.push(w);
+  }
   const picked: string[] = [];
   for (const g of groups) {
     if (picked.length >= n) break;
     picked.push(...shuffle(g, rand).slice(0, n - picked.length));
   }
   return picked;
+}
+
+/** `bridgePictures`' first two groups with nothing avoided: the pictures sharing `word`'s first sound at least. Worked out once a word (item 202). */
+const STARTS = new Map<string, string[]>();
+function startsLike(word: string): string[] {
+  let ws = STARTS.get(word);
+  if (!ws) {
+    const like = lookalikesOf(word);
+    const len = heard(word).length;
+    ws = BRIDGE_PICTURES.filter((w) => w !== word && !like.includes(w) && sharedStart(word, w) >= 1 && sharedStart(word, w) < len);
+    STARTS.set(word, ws);
+  }
+  return ws;
 }
 
 /** Where `picked` first differs from `word`, by sound unit: the word's sound there and whether it is the start, the middle or the end. */
@@ -158,7 +178,7 @@ export function planBridge(store: ProgressStore, input: BridgeInput, rand: Rand 
   // sound is never enough (THUMB stood beside a thumbs-up, a dad and a pen: TH alone picked it).
   // The visit's other words stand on no bank of its own, so each is checked against those drawn before it.
   const eligible = CROSS_WORDS.filter((w) => !avoid.has(w));
-  const sibling = (w: string, also: string[]) => bridgePictures(w, BRIDGE.pictures - 1, () => 0, [...avoid, ...also]).some((p) => sharedStart(w, p) >= 1);
+  const sibling = (w: string, also: string[]) => startsLike(w).some((p) => !avoid.has(p) && !also.includes(p));
   const inBag = new Set(store.bag().left);
   const boost = (w: string) => (inBag.has(w) ? 2 : 1);
   const words: string[] = input.words ? [...input.words] : [];

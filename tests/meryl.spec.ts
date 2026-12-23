@@ -30,7 +30,8 @@ test('in the cook-off Meryl off her spot is drawn over the station, and her lett
     const s = await state(page);
     if (s.scene !== 'Battle') break;
     const l = await qaLayout(page);
-    const her = l.images.find((im) => im.scene === 'Battle' && im.key === 'char_meryl_good');
+    // Her card, the front one: a dash's afterimages wear her picture just behind her (item 202: read as her, they failed about one run in six).
+    const her = l.images.filter((im) => im.scene === 'Battle' && im.key === 'char_meryl_good').sort((a, b) => b.depth - a.depth)[0];
     const station = l.images.filter((im) => im.scene === 'Battle' && im.key === 'prop_fight_cook_station').sort((a, b) => a.b[0] - b.b[0])[0];
     // Beside her hero on the dish's side: the combo.
     if (her && station && !s.battle?.choice && (her.b[0] + her.b[2]) / 2 > (station.b[0] + station.b[2]) / 2) away.push(her.depth > station.depth);
