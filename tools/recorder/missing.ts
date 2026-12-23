@@ -19,12 +19,16 @@
 import { copyFile, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { LIVE, type BankWord } from '../../content/phonics/bank.js';
+import { WAITING_FOR_ART } from '../../content/art/waiting.js';
+import { BANK, LIVE as IN_PLAY, type BankWord } from '../../content/phonics/bank.js';
 import { SOUND_BY_UNIT, canHold } from '../../content/phonics/letters.js';
 import { letterSoundLine } from '../../content/voice/ids.js';
 import { readLines, runMain } from '../shared.js';
 import { clipStateFor, readClipIndex, type ClipIndex } from '../voice/clips.js';
 import type { LineSpec } from '../voice/types.js';
+
+/** The words in play, and those waiting only for their picture (item 206): their sounds are wanted before they go live. */
+const LIVE: BankWord[] = BANK.filter((w) => IN_PLAY.includes(w) || WAITING_FOR_ART.includes(w.word));
 
 export const RECORDER_PAGE = path.join('tools', 'recorder', 'phonics-recorder.html');
 /** Matt's GitHub Pages repo, which serves the hosted copy of the page. */

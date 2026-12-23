@@ -28,6 +28,7 @@ import { QUESTS } from '../../content/house/quests';
 import { scenesFor } from '../../content/house/scenes';
 import { ACTIONS, BANK_BY_WORD, LIVE, STORED, THINGS, VOWEL_LIST } from '../../content/phonics/bank';
 import { FAMILIES } from '../../content/phonics/families';
+import { LITTLE_WORDS } from '../../content/phonics/little';
 import { FRAMES } from '../../content/phonics/sentences';
 import { RUNES } from '../../content/phonics/runes';
 import { ACTIVE_CAST, SHIFTER, VARIETY } from '../../src/config';
@@ -44,7 +45,7 @@ import { RHYME_FAMILIES, RHYME_WORDS, nasalNear, rhymeWords } from '../../src/ru
 import { variantKeys } from '../../src/rules/story';
 import { progress } from '../../src/state/progress';
 import { seeded, spread } from '../unit/seeds';
-import { answerPads, answerReads } from './answer';
+import { answerGap, answerPads, answerReads } from './answer';
 
 const arg = (name: string, fallback: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const EPISODES = Number(arg('episodes', '300'));
@@ -147,7 +148,11 @@ for (let e = 0; e < EPISODES; e++) {
   saw(e, 'words', 'warm-up word', [grab.word]);
   saw(e, 'pictures', 'warm-up hall pictures', grab.objects.filter((w) => w !== grab.word));
   pictureChoice(e, 'warm-up', grab.objects);
-  const choices = [...moves.part1, ...moves.part2];
+  const all = [...moves.part1, ...moves.part2];
+  const choices = all.filter((c) => !c.little);
+  const gaps = house.flatMap((p) => (p.kind === 'sentence' && p.gap ? [p.gap] : []));
+  saw(e, 'words', 'little word, battle', all.filter((c) => c.little).map((c) => c.right), LITTLE_WORDS);
+  saw(e, 'words', 'little word, sentence gap', gaps.map((g) => g.right), LITTLE_WORDS);
   saw(e, 'words', 'move pads (right)', choices.map((c) => c.right), ACTIONS.map((w) => w.word));
   saw(e, 'words', 'move pads (wrong)', choices.flatMap((c) => c.words.filter((w) => w !== c.right)), ACTIONS.map((w) => w.word));
   saw(e, 'words', 'counter word', [house[2]!.key], THINGS.map((w) => w.word));
@@ -156,6 +161,10 @@ for (let e = 0; e < EPISODES; e++) {
   saw(e, 'items', 'fetched items', house.slice(0, 2).flatMap((p) => p.fetches), THINGS.map((w) => w.word));
   const read: string[] = [gift, ...choices.map((c) => c.right)];
   for (const p of house) {
+    if (answerGap(p, right)) {
+      saw(e, 'sentences', 'frames (with a gap)', p.kind === 'sentence' ? [p.sentence.frame] : []);
+      continue;
+    }
     read.push(...p.fetches);
     saw(e, 'words', `words read: ${p.kind}`, p.fetches);
     if (p.slot !== 'counter') {
@@ -219,7 +228,7 @@ for (let e = 0; e < EPISODES; e++) {
   saw(e, 'phonics', 'short vowels read', read.map((w) => bank(w)?.vowel ?? 'long'), [...VOWEL_LIST, 'long']);
   saw(e, 'phonics', 'levels read', read.map((w) => String(bank(w)?.level ?? '?')), ['1', '2', '3']);
   saw(e, 'phonics', 'rimes read', read.map((w) => bank(w)?.rime));
-  answerPads(choices, right);
+  answerPads(all, right);
   progress.record('grabs', grab.word, right(), 0);
   const ending = plans.drawEnding();
   saw(e, 'places', 'victory scene', [ending], ENDINGS.map((x) => x.id));

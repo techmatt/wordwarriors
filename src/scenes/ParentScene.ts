@@ -21,6 +21,8 @@
 
 import Phaser from 'phaser';
 
+import { WAITING_FOR_ART } from '../../content/art/waiting';
+import { LITTLE_WORDS } from '../../content/phonics/little';
 import { ACTIONS, DROPPED, STORED } from '../../content/phonics/bank';
 import { FAMILIES } from '../../content/phonics/families';
 import { DIGRAPH_SOUNDS, LETTERS } from '../../content/phonics/letters';
@@ -154,10 +156,11 @@ export class ParentScene extends Phaser.Scene {
     if (rhyme.length) fitText(this.add.text(300, 672, rhyme, { fontFamily: 'Segoe UI, sans-serif', fontSize: '14px', color: '#444' }), 540, 44);
     // The sentence game keeps progress per frame ("WE CAN USE THE ..."), so
     // the little words recur until they are sight words.
-    // Two columns: thirteen frames in one ran off the page (item 040's counter frames).
+    // Two columns: thirteen frames in one ran off the page (item 040's counter frames); 22 px rows since item 206's six more.
+    const rowH = 22;
     const framesPerCol = Math.ceil(FRAMES.length / 2);
-    this.grid('Sentence frames', 'frames', FRAMES.map((f) => f.id), 880, 300, framesPerCol, 190);
-    const framesEnd = 300 + 30 + framesPerCol * 30 + 6;
+    this.grid('Sentence frames', 'frames', FRAMES.map((f) => f.id), 880, 300, framesPerCol, 190, rowH);
+    const framesEnd = 300 + 30 + framesPerCol * rowH + 6;
     fitText(this.add.text(880, framesEnd, [
       `Solid (${SENTENCE_SOLID.tries}+ tries, last ${SENTENCE_SOLID.lastRight} right)`,
       difficulty() === 1 ? `frames skip the listening pass from difficulty 2.` : `frames skip the listening pass.`,
@@ -268,18 +271,26 @@ export class ParentScene extends Phaser.Scene {
    */
   private stored(): void {
     const font = { fontFamily: 'Segoe UI, sans-serif', fontSize: '15px', color: '#222' };
-    this.add.text(30, 90, `Stored words (${STORED.length})`, { fontFamily: 'Segoe UI, sans-serif', fontSize: '20px', color: '#333', fontStyle: 'bold' });
+    // The words waiting only for their picture are one line, the little words a grid under them (item 206).
+    const waiting = STORED.filter((w) => WAITING_FOR_ART.includes(w.word));
+    const kept = STORED.filter((w) => !waiting.includes(w));
+    this.add.text(30, 90, `Stored words (${kept.length})`, { fontFamily: 'Segoe UI, sans-serif', fontSize: '20px', color: '#333', fontStyle: 'bold' });
     fitText(this.add.text(250, 94, 'Never drawn, at any difficulty; kept with their pictures and voice. To bring one back, ask for it by name (its STORED_WHY line goes); one waiting for its picture comes back when art:pick promotes it.', { ...font, fontSize: '14px', color: '#555' }), GAME_WIDTH - 250 - 30, 22);
-    const perCol = Math.ceil(STORED.length / 2);
+    const perCol = Math.ceil(kept.length / 2);
     const colW = (GAME_WIDTH - 60) / 2;
     const ROW = 21;
-    STORED.forEach((w, i) => {
+    kept.forEach((w, i) => {
       const x = 30 + Math.floor(i / perCol) * colW;
       const y = 122 + (i % perCol) * ROW;
       const s = progress.stat('words', w.word);
       fitText(this.add.text(x, y, `${w.word.toUpperCase()}${s.seen ? ` (${s.seen} tries)` : ''}: ${w.stored}`, font), colW - 16, ROW - 1);
     });
-    const y = 122 + perCol * ROW + 10;
+    const FOUR = Math.ceil(LITTLE_WORDS.length / 4);
+    const gridY = 122 + perCol * ROW + 8;
+    this.grid('Little words (heard, then found written; no pictures)', 'little', [...LITTLE_WORDS], 30, gridY, FOUR, (GAME_WIDTH - 60) / 4, 22);
+    const y0 = gridY + 30 + FOUR * 22 + 6;
+    if (waiting.length) fitText(this.add.text(30, y0, `Waiting for a picture (${waiting.length}): ${waiting.map((w) => w.word.toUpperCase()).join(' ')}`, { ...font, color: '#555', wordWrap: { width: GAME_WIDTH - 60 } }), GAME_WIDTH - 60, 40);
+    const y = y0 + (waiting.length ? 44 : 0);
     // Ends above y 690, where F8's warning prints (hunt 10).
     // Item 178 put every odd word back in play: the line shows only while Matt has marked one again.
     if (DROPPED.length) fitText(this.add.text(30, y, `Out of play (odd: a picture she would not know): ${DROPPED.map((w) => w.word.toUpperCase()).join(' ')}`, { ...font, color: '#555' }), GAME_WIDTH - 60, Math.max(22, 690 - y - 4));

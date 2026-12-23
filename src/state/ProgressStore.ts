@@ -38,6 +38,8 @@ export interface ProgressData {
   version: number;
   sounds: Record<string, Stat>;
   words: Record<string, Stat>;
+  /** The little words (item 206: THEY, WAS), heard and found written: no bank words, so apart from `words`. */
+  little: Record<string, Stat>;
   /** Spelling is writing, not reading: its keystroke slips are kept apart. */
   spelling: Record<string, Stat>;
   /** Sentence frames (`we_can_use_the`): first-try answers, for skipping the listening pass. */
@@ -119,14 +121,14 @@ export interface WordBag {
 /** Which bag: the sentence key words, the battle's right move words, or its wrong pads. */
 export type BagKind = 'keys' | 'moves' | 'pads';
 
-export type ItemKind = 'sounds' | 'words' | 'spelling' | 'frames' | 'rimes' | 'onsets' | 'grabs';
+export type ItemKind = 'sounds' | 'words' | 'little' | 'spelling' | 'frames' | 'rimes' | 'onsets' | 'grabs';
 
 function emptyStat(): Stat {
   return { seen: 0, right: 0, wrong: 0, recent: [], last: 0 };
 }
 
 function empty(): ProgressData {
-  return { version: STORE_VERSION, sounds: {}, words: {}, spelling: {}, frames: {}, rimes: {}, onsets: {}, grabs: {}, grabLevels: {}, bridgeLevels: {}, bag: { left: [], round: 0 }, moveBag: { left: [], round: 0 }, padBag: { left: [], round: 0 }, episodes: 0, recent: {} };
+  return { version: STORE_VERSION, sounds: {}, words: {}, little: {}, spelling: {}, frames: {}, rimes: {}, onsets: {}, grabs: {}, grabLevels: {}, bridgeLevels: {}, bag: { left: [], round: 0 }, moveBag: { left: [], round: 0 }, padBag: { left: [], round: 0 }, episodes: 0, recent: {} };
 }
 
 /** The help ramps that keep a level per word, each in its own `<kind>Levels` field. */
@@ -254,6 +256,7 @@ export class ProgressStore {
       parsed.spelling ??= {};
       // Fields added without a version bump: an older blob simply has none yet.
       parsed.frames ??= {};
+      parsed.little ??= {};
       // An empty bag with round 0 fills on the first draw.
       parsed.bag ??= { left: [], round: 0 };
       parsed.moveBag ??= { left: [], round: 0 };

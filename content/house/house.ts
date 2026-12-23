@@ -95,7 +95,7 @@ export const SIDE_ROOMS: SideRoomSpec[] = [
   room('kitchen', 'Kitchen', '🍳', [0xffe0b0, 0xc89a6a], 'A cartoon family kitchen: counters, a fridge with drawings, pots on hooks, a tiled floor'),
   room('playroom', 'Playroom', '🧸', [0xb0e0ff, 0xff9ad5], 'A bright playroom: toy boxes, a slide, beanbags, a carpet with a road map'),
   room('garage', 'Garage', '🔧', [0x9aa6b8, 0x5a6a7a], "A tidy garage: a workbench, bikes on the wall, Dada Jason's car under a sheet"),
-  { id: 'attic', name: 'Attic', look: 'A secret attic: sloped roof beams, old trunks, a round window with moonlight, cobwebs, a treasure-hunt feeling', glyph: '🧭', palette: [0x5a3a2a, 0xffc87a], spots: [[300, 480], [640, 480], [980, 480]], entry: { x: 640, y: 580 }, pictures: ['chest', 'web', 'rug', 'jug'] },
+  { id: 'attic', name: 'Attic', look: 'A secret attic: sloped roof beams, old trunks, a round window with moonlight, cobwebs, a treasure-hunt feeling', glyph: '🧭', palette: [0x5a3a2a, 0xffc87a], spots: [[300, 480], [640, 480], [980, 480]], entry: { x: 640, y: 580 }, pictures: ['chest', 'web', 'rug', 'jug', 'moon', 'star', 'night', 'book', 'horse'] },
 ];
 
 /** The home's fetch rooms (everything in the house but the counter room). */
@@ -159,7 +159,7 @@ export const PLACES: PlaceSpec[] = [
       room('lumber_loft', 'Lumber Loft', '🌲', [0xc89a6a, 0x6a4a2a], 'The lumber loft in the treehouse: stacks of planks, a big saw bench, a pulley crane with a rope, sawdust on the floorboards, leaves at the windows'),
       room('tool_hut', 'Tool Hut', '🔧', [0xa0683a, 0xffd8a0], 'The tool hut up in the branches: pegboards of hammers and spanners, a long workbench, jars of nails and screws, a round window full of leaves'),
     ],
-    secret: room('treetop_lookout', 'Treetop Lookout', '🔭', [0x2a3a6a, 0xffd23f], 'The secret treetop lookout above the leaves at night: a round wooden platform, a brass telescope, a little flag, the moon and stars, a treasure-hunt feeling', ['flag']),
+    secret: room('treetop_lookout', 'Treetop Lookout', '🔭', [0x2a3a6a, 0xffd23f], 'The secret treetop lookout above the leaves at night: a round wooden platform, a brass telescope, a little flag, the moon and stars, a treasure-hunt feeling', ['flag', 'moon', 'star', 'night', 'leaf']),
   },
   {
     id: 'forest_gym', name: 'Forest Gym', glyph: '🏋️', palette: [0x6ac46a, 0xc89a6a], gap: 'river',
@@ -219,7 +219,7 @@ export const PLACES: PlaceSpec[] = [
       room('potion_room', 'Potion Room', '🧪', [0x2a1a4a, 0xff9ad5], 'The potion room of the purple-moon tower: shelves of glowing bottles, a bubbling cauldron, drying herbs, a big mushroom stool; cosy, not scary'),
       room('imp_nursery', 'Imp Nursery', '😈', [0x4a2a6a, 0xffd23f], 'The imp playroom of the purple-moon tower: tiny hammocks, little toy broomsticks, a heap of cushions, purple bunting, a rocking chair; cosy, not scary'),
     ],
-    secret: room('star_observatory', 'Star Observatory', '🔭', [0x0a0a2a, 0xb04aff], 'The secret observatory at the very top of the tower: a big brass telescope, a domed roof open to the stars, star charts, a treasure-hunt feeling', ['chest', 'castle', 'planet']),
+    secret: room('star_observatory', 'Star Observatory', '🔭', [0x0a0a2a, 0xb04aff], 'The secret observatory at the very top of the tower: a big brass telescope, a domed roof open to the stars, star charts, a treasure-hunt feeling', ['chest', 'castle', 'planet', 'star', 'night', 'book']),
   },
   {
     id: 'bubble_castle', name: 'Bubble Castle', glyph: '💭', palette: [0xd8f0ff, 0xff9ad5], gap: 'river',
@@ -229,7 +229,7 @@ export const PLACES: PlaceSpec[] = [
       room('bubble_baths', 'Bubble Baths', '🛁', [0xbfefff, 0xff9ad5], 'The bubble baths of the cloud castle: big shell-shaped bathtubs overflowing with rainbow bubbles, yellow rubber ducks, a bubble slide'),
       room('toy_cloud', 'Toy Cloud', '🧸', [0xfff0f8, 0x9ad8ff], 'The toy cloud of the cloud castle: soft clouds piled with giant soft toys, a cloud trampoline, kites in a pastel sky'),
     ],
-    secret: room('rainbow_room', 'Rainbow Room', '🌈', [0x9ad8ff, 0xffd23f], 'The secret rainbow room of the cloud castle: a rainbow arching across, glittering stars, a crystal treasure chest, a treasure-hunt feeling', ['chest', 'castle', 'treasure']),
+    secret: room('rainbow_room', 'Rainbow Room', '🌈', [0x9ad8ff, 0xffd23f], 'The secret rainbow room of the cloud castle: a rainbow arching across, glittering stars, a crystal treasure chest, a treasure-hunt feeling', ['chest', 'castle', 'treasure', 'star']),
   },
   {
     id: 'dragon_mountain', name: 'Dragon Mountain', glyph: '🐉', palette: [0xffb15a, 0x6a4a3a], gap: 'lava',

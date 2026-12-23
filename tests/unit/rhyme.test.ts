@@ -65,7 +65,8 @@ test('shown words: two of its family, things first, never the printed word', () 
       const s = shownFor(w, []);
       if (!s) continue;
       for (const x of s) assert.ok(rhymes(x, w) && x !== w, `${w}: ${x}`);
-      const thingsLeft = f.things.filter((t) => t !== w).length;
+      // Its look-alikes are never shown beside it (KING's RING).
+      const thingsLeft = f.things.filter((t) => t !== w && !lookalikesOf(w).includes(t)).length;
       assert.equal(s.filter((x) => things.has(x)).length, Math.min(2, thingsLeft), `${w}: ${s}`);
     }
   }

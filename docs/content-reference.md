@@ -222,7 +222,7 @@ announced. A template keyed per hero, villain or move word (`HERO_LINES`,
 (`src/episode/lineVariants.ts`, `lineVariantKeys`). Add `<key>_<n>` beside the key;
 scenes say it through `narrate`, `say` or `variant(key)`; one compared by id uses
 `isVariant`. A fighter says its least-said taunt, none more than twice an episode; a
-big move is called out once a part.
+big move is called out in a quiet gap, again after `CALLS.repeat`.
 
 ## Art
 

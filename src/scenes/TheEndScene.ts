@@ -107,7 +107,7 @@ export class TheEndScene extends Phaser.Scene {
       sfxSelect();
       advance(this);
       // No DAD on it: DAD is a bank word, and THE END shows every episode.
-    }, 'PRESS <b>2</b> TO PLAY AGAIN');
+    }, 'PRESS <b>2</b> TO GO AGAIN');
     setDadAsking(true);
   }
 

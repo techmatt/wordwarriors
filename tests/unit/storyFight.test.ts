@@ -132,7 +132,8 @@ test('story fights: the plan has a pad choice per pad beat, the right word sensi
           const answers = inp.kind === 'pad' || inp.kind === 'dodgePads' ? inp.answers : [];
           assert.ok(c.words.includes(c.right) && c.words.length >= 2 && c.words.length <= 3);
           assert.equal(new Set(c.words).size, c.words.length);
-          if (answers === 'gift') assert.equal(c.right, gift, 'the gift word opens part 1');
+          if (c.little) assert.ok(part === 2 && i === choices.length - 1, 'the little word is the last ask of the fight');
+          else if (answers === 'gift') assert.equal(c.right, gift, 'the gift word opens part 1');
           else {
             assert.ok(answers.includes(c.right), `${beats[i]!.id}: ${c.right} answers what he did`);
             for (const w of c.words) if (w !== c.right) assert.ok(!answers.includes(w), `${beats[i]!.id}: ${w} beside ${c.right} would make sense too`);

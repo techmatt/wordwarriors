@@ -581,6 +581,9 @@ class Recorder {
 /** How a scenario plays a room (`playRoom`): wrong first when asked, a beat after a wrong object, standing still at the key word when idle. */
 const roomPlay = (sc: Scenario, idle = Boolean(sc.idle)): RoomPlay => ({ wrongFirst: Boolean(sc.wrong), wrongPauseMs: 400, idleMs: idle ? IDLE_MS : 0, dadAway: Boolean(sc.dadAway) });
 
+/** A sentence room at her turn: her read, or with a gap (item 206), which has none, the find. */
+const herTurn = (s: WWState): boolean => s.scene === 'SentenceRoom' && !s.room?.locked && (s.room?.sentence?.pass === 'read' || Boolean(s.room?.sentence?.gap && s.room.sentence.pass === 'find'));
+
 /** An idle child: wait for the choice to be up, then stand still. */
 async function standStill(page: Page, sc: Scenario, ready: (s: WWState) => boolean, what: string): Promise<void> {
   if (!sc.idle) return;
@@ -869,7 +872,7 @@ async function episode(page: Page, sc: Scenario, rec: Recorder, at: (p: Point) =
     await hubGo(page, door);
     if ((sc.dadLock && door === 'door_a') || probing(sc)) {
       const s = await until(page, (st) => st.scene === 'SentenceRoom' || st.scene === 'WordMachine' || st.scene === 'ChargeRoom' || st.scene === 'BridgeRoom' || st.scene === 'ShifterRoom' || st.scene === 'RhymeRoom', 30_000, 'side room');
-      if (s.scene === 'SentenceRoom') await until(page, (st) => st.room?.sentence?.pass === 'read' && !st.room.locked, 90_000, 'read pass');
+      if (s.scene === 'SentenceRoom') await until(page, herTurn, 90_000, 'read pass');
       else await until(page, (st) => Boolean(st.room && !st.room.locked), 60_000, 'room listening');
       if (sc.dadLock && door === 'door_a') await dadLockProbe(page, rec);
       await at(door === 'door_a' ? 'room_a' : 'room_b');
@@ -892,7 +895,7 @@ async function episode(page: Page, sc: Scenario, rec: Recorder, at: (p: Point) =
   await at('hub2');
   await hubGo(page, 'door_counter');
   if (probing(sc)) {
-    await until(page, (st) => st.scene === 'SentenceRoom' && st.room?.sentence?.pass === 'read' && !st.room.locked, 90_000, 'attic read pass');
+    await until(page, herTurn, 90_000, 'attic read pass');
     await at('attic');
   }
   // The attic: wrong first when asked, but no standing still at its key word.

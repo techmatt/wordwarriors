@@ -24,12 +24,18 @@ import { ALL_FAMILIES, sillyWord } from '../../content/phonics/families.js';
 import { ALL_ACTIONS, BANK_BY_WORD, BANK } from '../../content/phonics/bank.js';
 import { DIGRAPH_SOUNDS, LETTERS, LONG_VOWEL_SOUNDS } from '../../content/phonics/letters.js';
 import { FETCH_ITEMS, allFrameTokens, allPrefixes, tokenWord } from '../../content/phonics/sentences.js';
+import { LITTLE_SHOWN, LITTLE_WORDS } from '../../content/phonics/little.js';
+import { abilityWords } from '../../content/battle/roster/abilities.js';
+import { DEFAULT_COMBO, combosOf } from '../../content/battle/roster/combos.js';
+import { EPISODE_HERO } from '../../content/battle/roster/family.js';
 import { SPELL_WORDS } from '../../content/phonics/spelling.js';
 import { describeMissing, writeMissing } from '../recorder/missing.js';
 import { WORDS, spokenWord } from '../../content/phonics/words.js';
 import {
   DEFAULT_NARRATOR,
+  comboLine,
   coreLine,
+  superLine,
   endingLine,
   PHONICS_SPEAKER,
   WAKERS,
@@ -55,7 +61,7 @@ import {
   wordLine,
   type SpokenLine,
 } from '../../content/voice/ids.js';
-import { CORE_LINES, HERO_LINES, MOVE_LINES, NARRATOR_LINES, VILLAIN_LINES, WAKE_VARIANTS, wakeTemplate, wakeVariant, type Template } from '../../content/voice/script.js';
+import { CORE_LINES, HERO_LINES, LITTLE_LINES, LITTLE_WAS, MOVE_LINES, NARRATOR_LINES, VILLAIN_LINES, WAKE_VARIANTS, wakeTemplate, wakeVariant, type Template } from '../../content/voice/script.js';
 import { isMain, LINES_FILE } from '../shared.js';
 import type { LineSpec } from './types.js';
 
@@ -167,8 +173,8 @@ export function composeLines(): LineSpec[] {
         lines.push({ id: tauntLine(fid, taunt.key), speaker, group: group.fighter(fid), ...spoken(taunt) });
       }
       lines.push({ id: ultimateLine(fid), speaker, group: group.fighter(fid), text: `${spec.ultimate.name}!` });
-      // Big moves (power 2+) are called out as they fire.
-      for (const ab of spec.abilities.filter((a) => a.power >= 2)) {
+      // Big moves (power 2+) are called out as they fire; a hero's small one too when her word can fire it as a super (item 206).
+      for (const ab of spec.abilities.filter((a) => a.power >= 2 || (spec === c.good && abilityWords(a).length))) {
         lines.push({ id: moveLine(fid, ab.id), speaker, group: group.fighter(fid), text: abilityCallout(ab) });
       }
     }
@@ -228,6 +234,8 @@ export function composeLines(): LineSpec[] {
   // Every bank word (item 037): pictures, move pads and gift words alike (a
   // right move pick goes into the victory recap, which says it).
   for (const w of BANK) wordLineWords.add(w.word);
+  // The little words (item 206): said as she finds one.
+  for (const w of LITTLE_WORDS) wordLineWords.add(w);
   for (const w of [...wordLineWords].sort()) {
     // A name's sayName, or the bank's respelling where edge-tts misreads a word.
     const named = CHARACTER_BY_ID[w];
@@ -309,11 +317,18 @@ export function composeLines(): LineSpec[] {
     for (const word of ALL_ACTIONS.map((w) => w.word)) {
       for (const t of MOVE_LINES) lines.push({ id: narratorLine(n, moveKey(t.key, word)), speaker: n, group: g, ...fill(t, { word }) });
     }
+    for (const word of LITTLE_WORDS) for (const t of LITTLE_LINES) lines.push({ id: narratorLine(n, moveKey(t.key, word)), speaker: n, group: g, ...fill(t, { word }) });
+    for (const word of LITTLE_SHOWN) lines.push({ id: narratorLine(n, moveKey(LITTLE_WAS.key, word)), speaker: n, group: g, ...fill(LITTLE_WAS, { word }) });
+    // Their combos as her hero (item 206), the plain one for a pair with none of its own.
+    for (const a of [...combosOf(n), DEFAULT_COMBO]) lines.push({ id: comboLine(n, a.id), speaker: n, group: group.fighter(n), text: abilityCallout(a) });
     // For a helper with no quest place or no hub scene of their own: the
     // home quest's lines and the fallback scene, in every narrator's voice.
     HOME_QUEST.lines.forEach((l, i) => lines.push({ id: homeQuestLine(n, i + 1), speaker: n, group: g, ...spoken(l) }));
     ANY_SCENES.forEach((s, i) => pushScene(hubStoryIds(null, n, i + 1, s), s, n));
   }
+
+  // A super's name, "Super zap!" (item 206), in her hero's own voice.
+  for (const w of ALL_ACTIONS) lines.push({ id: superLine(EPISODE_HERO, w.word), speaker: EPISODE_HERO, group: group.supers(EPISODE_HERO), text: `Super ${w.word}!`, ...(w.say ? { say: `Super ${w.say}!` } : {}) });
 
   // Story fights (item 107): the villain's lines in his evil voice; Dad's and the
   // ally's in every person's, since whoever plays them says them. Groups of their

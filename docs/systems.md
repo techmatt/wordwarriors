@@ -88,6 +88,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Rooms | `src/rules/rooms.ts` | `episodePlans`: the draw into `RoomPlan`s, key words included. |
 | Sentences | `src/rules/sentences.ts`, `content/phonics/sentences.ts` | Word rules (`distractors`, `frameIsSolid`); frames and prefixes. |
 | Moves | `src/rules/moves.ts` | `drawGift`, `planMoves`: the gift word and the four move choices. |
+| Little words | `src/rules/little.ts` | `drawLittle`, `littleAsk`: the word and its wrong answers, for one move choice and the sentence gaps. |
 | Word bank | `content/phonics/bank.ts`, `src/rules/bank.ts` | `BANK`, `THINGS`, `ACTIONS`; `wordWeight`, `drawWords`, `distractorsFor`. |
 | Sound-out | `src/rules/soundOut.ts` | `soundOut(word)` per sound unit; `soundLines(sound)`, never a letter's name. |
 | Cast | `src/rules/cast.ts`, `src/rules/heights.ts` | `drawCast`, `wakerOf`, `helperOf`, `DADS`, `phonicsFace`; sizes beside her. |
@@ -104,7 +105,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 
 | System | Entry point | Notes |
 | --- | --- | --- |
-| Battle | `src/battle/BattleScene.ts`, `sim.ts`, `volleys.ts`, `beats.ts`, `moveChoice.ts`, `hud.ts`, `padPlace.ts` | `BattleScene` orchestrates (`part1()` / `part2()`); the rest is simulation, volleys, beats, the move choice. |
+| Battle | `src/battle/BattleScene.ts`, `sim.ts`, `calls.ts` (names said aloud), `volleys.ts`, `beats.ts`, `moveChoice.ts`, `hud.ts`, `padPlace.ts` | `BattleScene` orchestrates (`part1()` / `part2()`); the rest is simulation, volleys, beats, the move choice. |
 | Fight styles | `src/battle/stages/`, `content/battle/fights.ts`, `src/rules/fights.ts` | `Episode.fightStyle()`; each villain's style below. |
 | Story fight | `src/battle/story/`, `src/battle/stages/story.ts`, `content/battle/stories/`, `src/rules/storyFight.ts` | `StoryDirector.run()` replaces `part1()` / `part2()`; pads planned by `planStoryMoves`. Test: `tests/storyFight.spec.ts`. |
 | Abilities | `src/battle/abilities.ts` | `CASTS[kind]`; `cast(world, fighter, ability, target, mult, banner)`. |

@@ -13,7 +13,7 @@ is a ruling too: do not "fix" it.
 - **The bank has enough variety.** No new words unless Matt asks; a rare or ambiguous word
   is stored (`STORED_WHY`), not deleted. XRAY stays X's first word, live (item 182). MAT stays a
   bridge word, though it sounds like "Matt". Plural key words may come later. (He asked for item
-  198's 29, SPIDER to ZIGZAG.)
+  198's 29 and, by the spelling each teaches, item 206's 40, RAIN to GREEN.)
 - **Words are used broadly** (Matt, 2026-12-22, item 205: "I have no problems with vocab being used
   broadly, these restrictions are unnecessary"). A word heard in any line, shown anywhere on screen
   (a toy, a sign, a prop, a decal, a banner, another room's picture) or belonging to a character is no
@@ -24,6 +24,12 @@ is a ruling too: do not "fix" it.
   picks; two pictures that could both be right never stand together; frames that read wrong as
   English; and by name BED (the bed she wakes in and presses green on: never a key word or the
   counter, `notKeys`), a counter room's painted things (M85), a door sign's glyph (M84) and Charge's gestures (below).
+- **Little words** (Matt, 2026-12-23, item 206; `content/phonics/little.ts`): THE, WAS, THEY and 13 more
+  are heard, then found written: one of the four move choices ("Quick, find THEY!") and about one
+  sentence in three (`LITTLE.sentence`), whose last word is then said and shown. Saying it is meant.
+  No picture asks for one; a hint says it whole again and lights it, never letter by letter; a
+  look-alike outside the list (THEN, SAW) is only ever a wrong answer. Found in battle, it fires her
+  hero's own super. Their progress is kept apart (`little`).
 - **New words first** (Matt, 2026-12-22, item 198): new words come up more often and words she has
   seen a lot less often; the easy short words may be crowded out. A word she still misses, the
   short look-alikes (MAT CAT BAT MAP CAP) above all, keeps its full weight however often she has
@@ -53,7 +59,7 @@ is a ruling too: do not "fix" it.
   `numbers`, never after A nor in a counter frame. MOM, DAD, ZOO and HAND are never fetch
   keys (`NOT_FETCHED`); counter frames keep MOM and DAD as a joke. Nor are places and stuff
   (M86, Matt 2026-11-18): POND, CAVE, CASTLE, SHED, SMOKE, SAND, FROST, HUT, TENT, IGLOO
-  (item 198: VOLCANO, PLANET, TORNADO), as ZOO. RAN AWAY FROM THE never
+  (items 198, 206: VOLCANO, PLANET, TORNADO, RAIN, SNOW, NIGHT, MOON, HOUSE, BOY, GIRL), as ZOO. RAN AWAY FROM THE never
   draws ZOO.
 - **MOM and DAD never go in her bag** (M45, `NO_BAG_COPY`): read and recorded, never
   fired; the warm-up never draws them.
@@ -99,6 +105,10 @@ is a ruling too: do not "fix" it.
   reverse it): its status (frozen, floating, small, dizzy, a pig) always lands on the villain, in
   both battles, from a super, a fetched thing or the gift. An ordinary move's is still shrugged
   off half the time in battle 1. Her word also drops the villain's own shield.
+- **Power names are said aloud** (Matt, 2026-12-23, item 206; `src/battle/calls.ts`, `CALLS`): big
+  moves on both sides whenever there is a quiet gap, teammates in their own voices, again after a
+  while; supers always, waiting briefly for a gap; villains with a roar, cackle or growl; small moves a
+  rare grunt. Her reading first: none during a choice or over a line, a breath between.
 - **Fight style is the villain's own** (`fight` on his roster entry, `brawl` with none),
   with two exceptions, in order: Evil Smaug drawn freely plays his story fight about half
   his episodes (`STORY_FIGHT`); otherwise chef Dada Jason as ally brings a cook-off 70% of
@@ -179,8 +189,7 @@ is a ruling too: do not "fix" it.
 - **Blue at the title opens choice mode** (M90, kept): a mashed pad lands in the picks; red
   takes her back.
 - An unplugged controller is Matt's check for a drifting stick (M20); a stalled page is
-  watched, not chased unless it recurs outside the checker (M44): `docs/tools.md`, *The
-  bug-hunt checker*.
+  watched, not chased unless it recurs outside the checker (M44).
 
 ## Tunables Matt may want
 

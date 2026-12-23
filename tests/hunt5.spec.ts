@@ -18,6 +18,8 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { WAITING_FOR_ART } from '../content/art/waiting';
+import { LITTLE_WORDS } from '../content/phonics/little';
 import { BANK, STORED } from '../content/phonics/bank';
 import { FAMILIES } from '../content/phonics/families';
 import { FRAMES } from '../content/phonics/sentences';
@@ -99,6 +101,7 @@ test('a returning player with everything maxed: the grown-ups page fits all thre
     sounds: each(RUNE_SOUNDS),
     words: each(words),
     spelling: each(words),
+    little: each(LITTLE_WORDS),
     frames: each(FRAMES.map((f) => f.id)),
     rimes: each(FAMILIES.map((f) => f.rime)),
     onsets: {},
@@ -125,7 +128,11 @@ test('a returning player with everything maxed: the grown-ups page fits all thre
     if (p === 1) await page.screenshot({ path: 'tests/screenshots/142_parent_maxed.png' });
     // Item 127: the stored words are listed apart, on page 3 with their reasons, never in page 2's grid.
     if (p === 2) expect((await texts(page)).filter((t) => STORED.some((w) => new RegExp(`^${w.word}  `).test(t.text))).map((t) => t.text)).toEqual([]);
-    if (p === 3) for (const w of STORED) expect((await texts(page)).some((t) => t.text.startsWith(`${w.word.toUpperCase()} (`) && t.text.endsWith(w.stored!)), w.word).toBe(true);
+    // The ones only waiting for a picture are in one line (item 206), under the little words.
+    if (p === 3) for (const w of STORED.filter((x) => WAITING_FOR_ART.includes(x.word))) expect((await texts(page)).some((t) => t.text.startsWith('Waiting for a picture') && t.text.split(' ').includes(w.word.toUpperCase())), w.word).toBe(true);
+    if (p === 3) for (const w of LITTLE_WORDS) expect((await texts(page)).some((t) => t.text.startsWith(`${w}  9999`)), w).toBe(true);
+    if (p === 3 && process.env.WW_SHOTS) await page.screenshot({ path: `${process.env.WW_SHOTS}/parent3.png` });
+    if (p === 3) for (const w of STORED.filter((x) => !WAITING_FOR_ART.includes(x.word))) expect((await texts(page)).some((t) => t.text.startsWith(`${w.word.toUpperCase()} (`) && t.text.endsWith(w.stored!)), w.word).toBe(true);
     const bad = layoutIssues(await qaLayout(page), 'Parent', new Set()).filter((i) => i.kind === 'text-offscreen' || i.kind === 'text-overlap');
     expect(bad.map((i) => i.detail), `page ${p}`).toEqual([]);
     await press(page, 'green');

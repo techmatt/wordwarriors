@@ -67,6 +67,8 @@ const NO_GREEN_PICTURES = [
   // Item 198's, less PUMPKIN (its leaf), CACTUS and GIANT (his village's trees).
   'spider', 'tiger', 'shark', 'snake', 'penguin', 'dolphin', 'rabbit', 'dinosaur', 'witch', 'ghost', 'pirate', 'mermaid', 'monster', 'ninja', 'wand', 'volcano', 'tornado', 'planet', 'magnet', 'trumpet', 'treasure',
   'freeze', 'vanish', 'shrink', 'crunch', 'zigzag',
+  // Item 206's, less GROW (its stems) and GREEN.
+  'rain', 'train', 'leaf', 'boat', 'coat', 'snow', 'nose', 'bone', 'night', 'moon', 'book', 'foot', 'house', 'mouse', 'car', 'star', 'bird', 'girl', 'horse', 'boy', 'toy', 'help', 'stop', 'fast', 'sing', 'play', 'eat', 'sleep', 'fly', 'hide', 'light', 'throw', 'cold', 'fall', 'look', 'push', 'pull', 'blue',
 ].map((w) => `pic_${w}`);
 // Julia's outfits beside the allies, Seraphina's pink dragon, and Ozymandias's
 // penguins, snow bot, fish bucket and cards: no green of their own.
@@ -787,6 +789,47 @@ const PICTURES: Record<string, string> = {
   shrink: 'a shrink: the same grey cartoon elephant drawn three times in a row getting smaller and smaller, first huge, then middle-sized, then as tiny as a mouse and looking surprised, with small curved arrows pointing from each to the next; getting smaller is the point',
   crunch: 'a crunch: a cartoon boy side-on taking a huge bite out of a big crispy orange carrot, his teeth right on the snapped end, crumbs and carrot bits flying out and little spiky action lines round the bite; the loud crunchy bite is the point',
   zigzag: "a zigzag: seen from above, one small cartoon skier in a red suit racing down a white snowy slope and leaving behind one huge deep blue track in the snow that zigzags sharply left, right, left, right, left, right; the track fills most of the picture and the skier is small; the sharp zigzag track is the point",
+  // Item 206: 40 early-reader words, each kept clear of its look-alikes (MOUSE and RAT, HOUSE and HUT, CAR and JEEP, NIGHT and MOON, COAT and VEST).
+  rain: 'rain: one fat dark grey rain cloud pouring down lots and lots of big blue raindrops, splashing into a round blue puddle below; the falling rain is the point and fills most of the picture; no umbrella, no people, no sun, no lightning',
+  train: 'a train: one cheerful red-and-black steam train engine pulling two bright carriages, round wheels, puffs of white steam from its chimney, side-on; clearly a train, not a truck, not a bus',
+  leaf: 'a leaf: one single big autumn maple leaf, bright orange and red with clear yellow veins and a short brown stalk, alone; only one leaf, no twig, no tree, no green',
+  boat: 'a boat: one small red wooden rowing boat with two oars resting in it, floating on a few blue waves, side-on; a little rowing boat, no sails, no mast, not a ship, not a raft',
+  coat: "a coat: one child's thick puffy blue winter coat with long sleeves, a furry hood, big buttons down the front and two pockets, standing open on its own as if worn; clearly a warm coat with sleeves, not a vest, not a dress, nobody in it",
+  snow: 'snow: deep fluffy white snow covering a little hill and a wooden fence, big round snowflakes falling thickly from a pale blue-grey sky, a pair of boot prints in the snow; the falling and lying snow is the point; no snowman, no people, no window, no house',
+  nose: "a nose: a close-up of the middle of a smiling cartoon child's face with one big round pink nose right in the centre, much the biggest thing in the picture, a little finger touching its tip; only a hint of cheeks, the nose is the point",
+  bone: 'a bone: one big clean white dog bone with two round knobs at each end, lying diagonally, a tiny shine on it; just the bone, no meat, no dog, no skeleton',
+  night: 'night: a dark night over a sleeping little town: a deep navy-blue sky crowded with tiny twinkling stars above a row of small dark rooftops, one or two little windows glowing yellow, a cat asleep on a roof; dark and quiet everywhere, plainly night time; no moon, not one big star',
+  moon: 'the moon: one big glowing pale-yellow crescent moon with a sleepy smiling face, alone on a small patch of dark blue sky; clearly the moon, not the sun, not a planet, no ring, no rays',
+  book: 'a book: one thick closed red storybook standing a little open so its cream pages show, a gold star shape on the plain cover, a ribbon bookmark; clearly a book, no writing and no letters anywhere',
+  foot: "a foot: one bare cartoon child's foot seen from the side and a little above, five round toes with little toenails, cut off at the ankle; just one bare foot, no leg, no sock, no shoe, not a hand",
+  house: 'a house: one cosy two-storey family house with red brick walls, a dark tiled roof with a chimney, four square windows with white frames and a blue front door with two steps; clearly a house a family lives in, not a hut, not a shed, not a castle, no smoke',
+  mouse: 'a mouse: one tiny light-brown mouse with very big round pink ears, a little pink nose and a thin curly tail, sitting up on its back legs and holding a small piece of yellow cheese in both paws; small, round and cute; clearly a little mouse, not a big grey rat',
+  car: 'a car: one ordinary small bright blue family car with a round roof, four doors, windows all round and round headlights, side-on, on black wheels; clearly a car, not a jeep, not a van, not a truck, not a racing car',
+  star: 'a star: one big fat golden-yellow five-pointed star with rounded points, shiny, with a few little sparkles round it, alone; no face, clearly a star, not the sun',
+  bird: 'a bird: one small round blue songbird with an orange tummy and a short beak, perched on a little brown stick, wings folded, tail up; clearly a little bird, not a duck, not a hen, not a chick, not a parrot',
+  girl: 'a girl: one happy cartoon girl of about six with brown skin and curly black hair in two bunches with yellow bows, a purple dress, white tights and red shoes, standing and waving, full body; clearly a girl, not a grown-up, not a doll, not a princess; no green',
+  horse: 'a horse: one big brown horse standing side-on with a long black mane and tail, a white stripe down its face and strong legs with dark hooves; clearly a horse, not a zebra, not a unicorn, not a donkey, no rider, no saddle',
+  boy: 'a boy: one happy cartoon boy of about six with short red hair and freckles, a blue striped t-shirt, brown shorts and yellow boots, standing with his hands on his hips, full body; clearly a boy, not a grown-up, not an elf; no green',
+  toy: 'a toy: an open wooden toy box with playthings piled up and spilling out of it: a teddy, a red ball, a stacking ring tower, a little wind-up car and a spinning top; clearly a box of toys to play with, not a treasure chest, no gold, no writing on any block',
+  help: 'help: one cartoon kid leaning down and holding out a hand to pull a friend who has tripped back up onto their feet, both smiling, hands clasped tight in the middle; the helping hand is the point; no green',
+  stop: 'stop: one big red eight-sided road sign on a pole with a big white open hand painted on it, palm out; only the white hand on the sign, no letters and no writing at all',
+  fast: 'fast: one sleek orange racing car zooming past at top speed, side-on, stretched low, long white speed lines and flames streaming out behind it, dust flying off its wheels; the speed is the point; no numbers, no writing',
+  sing: 'sing: one happy cartoon girl singing at the top of her voice into a microphone, mouth wide open, eyes closed, one arm flung out, colourful music notes flying all round her; no green',
+  play: 'play: three happy cartoon kids playing together, one whooshing down a red slide, one on a swing beside it, one jumping with arms up; the fun of playing is the point; no grass, no green',
+  eat: 'eat: one hungry cartoon boy taking a huge bite out of an enormous sandwich held in both hands, cheeks bulging, crumbs flying, a bib round his neck; the big bite is the point',
+  sleep: 'sleep: one cartoon girl fast asleep in bed under a purple blanket, cheek on a white pillow, mouth a little open, hugging a stuffed rabbit, a dim blue night light glowing over her; deeply asleep; no Z letters, no writing',
+  fly: 'fly: one cartoon kid in a red superhero cape and pyjamas flying high through the air, both fists stretched out in front, cape streaming behind, little white clouds below; flying is the point; no wings, no plane, not the insect',
+  hide: 'hide: one cartoon kid hiding behind a long red curtain, only two eyes and fingers peeking round its edge and two bare feet sticking out underneath, giggling; the hiding is the point',
+  light: 'light: one big round light bulb switched on, glowing bright warm yellow with bold short rays of light all round it, a silver screw base; clearly a shining light, no lamp shade, no face, not the sun',
+  grow: 'grow: three sunflowers in a row growing taller and taller from left to right: a tiny sprout with two leaves, a knee-high plant with a bud, and a huge tall sunflower in full yellow bloom, each in a little heap of brown soil; dark green stems and leaves, solid; the growing is the point',
+  throw: 'throw: one cartoon boy leaning back and throwing a red ball hard, arm stretched forward after the throw, the ball flying away from his hand with a curved dotted path behind it; the throw is the point; no bat, no writing; no green',
+  cold: 'cold: one shivering cartoon boy with a blue nose and chattering teeth, hugging himself in a long red scarf and a woolly hat, wiggly shiver lines on both sides and a puff of frosty breath; being very cold is the point; not frozen in ice',
+  fall: 'fall: one cartoon kid slipping on a yellow banana skin and falling backwards, feet up in the air, arms waving, hat flying off, surprised and funny, not hurt; the fall is the point; no green',
+  look: 'look: one curious cartoon girl looking through a big round magnifying glass straight at us, one eye huge behind the glass, the other eye closed; the big looking eye is the point; no green',
+  push: 'push: one cartoon boy pushing a huge heavy brown crate along the floor with both hands, leaning hard into it, feet slipping, little effort lines at his back; clearly pushing it away from him, no rope',
+  pull: 'pull: one cartoon girl pulling a red wagon loaded with a big pumpkin behind her by its long handle, leaning forward and stepping hard, little dust puffs at the wheels; clearly pulling it along behind her; no green',
+  blue: 'blue: one big splat of bright blue paint with a few round drips, nothing else',
+  green: 'green: one big thick splat of dark emerald green paint with a few round drips and a bold dark outline, solid all over with no holes, nothing else',
 };
 
 const HAND: Record<string, string> = {

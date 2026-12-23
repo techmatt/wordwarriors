@@ -16,7 +16,7 @@ import Phaser from 'phaser';
 import { moveKey, narratorLine } from '../../content/voice/ids';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxSelect, sfxWrong } from '../audio/sfx';
-import { CHOICE_REPROMPT, DEPTH, FONT_COMIC, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH, REACH, STICK_HINT_MS } from '../config';
+import { CHOICE_REPROMPT, DEPTH, FONT_COMIC, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH, LITTLE, REACH, STICK_HINT_MS } from '../config';
 import { episode, narrator } from '../episode/Episode';
 import { TEX } from '../fx/textures';
 import type { BattleInfo } from '../hookState';
@@ -79,6 +79,8 @@ interface MovePad {
   ring: Phaser.GameObjects.Container;
   /** The word on its sign, above the fighters. */
   sign: Phaser.GameObjects.Container;
+  /** The sign's plate, gold while a hint lights it. */
+  plate: Phaser.GameObjects.Rectangle;
   /** Wall-clock ms its pop-in starts. */
   bornAt: number;
   /** Wall-clock ms of its last "not that one" wiggle. */
@@ -88,6 +90,9 @@ interface MovePad {
 interface Choice {
   words: string[];
   right: string;
+  /** A little word is asked for (item 206): "Quick, find THEY!", and a hint lights its pad until `litUntil`. */
+  little: boolean;
+  litUntil: number;
   /** Which choice this is (`move:<part>:<n>`), for the misses kept in `episode.house.misses`. */
   key: string;
   /** Everything the choice put on screen, destroyed when it closes. */
@@ -156,9 +161,9 @@ export class MoveChoice {
    * Put the pads up for `words` and wait for `right`: resolves with her misses
    * once she picks it, and the words that stood (`shown`: two of three in a contest
    * whose held team three rings cannot keep off, M65). The fight is already frozen
-   * and `me` freed and placed at `at`.
+   * and `me` freed and placed at `at`. `little`: a little word (item 206).
    */
-  open(words: string[], right: string, key: string, me: Fighter, at: { x: number; y: number; lift: number }): Promise<{ misses: number; shown: string[] }> {
+  open(words: string[], right: string, key: string, me: Fighter, at: { x: number; y: number; lift: number }, little = false): Promise<{ misses: number; shown: string[] }> {
     const scene = this.host.stage;
     // Her team's clones (MASK's "three of her pop up") poof as the pads go down: copies of her stood on the
     // pads' rings and under the signs, and beside her, a choice of which one is her (hunt 11, the story fight).
@@ -171,7 +176,7 @@ export class MoveChoice {
     objs.push(scene.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x0a0018, 0.3).setDepth(FLOOR_TOP - 3.5));
     objs.push(
       scene.add
-        .text(GAME_WIDTH / 2, 110, 'PICK A MOVE!', { fontFamily: FONT_HEAVY, fontSize: '56px', color: '#ffd23f', stroke: '#000000', strokeThickness: 12 })
+        .text(GAME_WIDTH / 2, 110, little ? 'FIND THE WORD!' : 'PICK A MOVE!', { fontFamily: FONT_HEAVY, fontSize: '56px', color: '#ffd23f', stroke: '#000000', strokeThickness: 12 })
         .setOrigin(0.5)
         .setDepth(DEPTH.overlay),
     );
@@ -231,13 +236,13 @@ export class MoveChoice {
     }
 
     return new Promise<{ misses: number; shown: string[] }>((resolve) => {
-      const c: Choice = { words: shown, right, key, objs, veiled, paused, pads, near: null, dot, here, open: false, idle: 0, at, from: { x: Math.round(stand.x), y: Math.round(stand.y) }, heroStep, misses: episode.house.misses?.[key] ?? 0, still: 0, stickHint: null, stepBack: this.teamStepBack(stand, pads), stepAt: performance.now(), pinned: this.pinContest(me), resolve: () => resolve({ misses: c.misses, shown }) };
+      const c: Choice = { words: shown, right, little, litUntil: 0, key, objs, veiled, paused, pads, near: null, dot, here, open: false, idle: 0, at, from: { x: Math.round(stand.x), y: Math.round(stand.y) }, heroStep, misses: episode.house.misses?.[key] ?? 0, still: 0, stickHint: null, stepBack: this.teamStepBack(stand, pads), stepAt: performance.now(), pinned: this.pinContest(me), resolve: () => resolve({ misses: c.misses, shown }) };
       this.current = c;
       // No charge, jump or shot in flight carries into the choice (holdHero zeroes the hop).
       this.host.stopPlay();
       void (async () => {
-        await this.host.say('move_pick');
-        await this.host.say(moveKey('use_move', right));
+        if (!little) await this.host.say('move_pick');
+        await this.host.say(moveKey(little ? 'find_quick' : 'use_move', right));
         if (this.current) this.reopen(this.current);
       })();
     });
@@ -266,6 +271,8 @@ export class MoveChoice {
       ? {
           words: c.words,
           right: c.right,
+          little: c.little,
+          lit: performance.now() < c.litUntil,
           open: c.open,
           misses: c.misses,
           from: c.from,
@@ -345,7 +352,7 @@ export class MoveChoice {
     // Popped in from nothing by update(), on wall-clock time.
     sign.setScale(0);
     ring.setScale(0);
-    return { word, x, y, ring, sign, bornAt };
+    return { word, x, y, ring, sign, plate, bornAt };
   }
 
   /**
@@ -438,7 +445,13 @@ export class MoveChoice {
     if (this.current !== c) return;
     await this.host.guard(voiceBus.sequence([narratorLine(n, moveKey('not_move', c.right)), narratorLine(n, moveKey('was_move', word)), narratorLine(n, moveKey('find_move', c.right))]));
     if (this.current !== c) return;
+    this.light(c);
     this.reopen(c);
+  }
+
+  /** A little word cannot be sounded out: its hint lights the right pad (item 206). */
+  private light(c: Choice): void {
+    if (c.little) c.litUntil = performance.now() + LITTLE.litMs;
   }
 
   /** The pads open again once a line has been said, the idle re-prompt's count from zero. */
@@ -531,9 +544,12 @@ export class MoveChoice {
       const k = Phaser.Math.Clamp((wall - p.bornAt) / 260, 0, 1);
       const pop = k <= 0 ? 0 : Phaser.Math.Easing.Back.Out(k);
       const lit = p === near;
-      p.ring.setScale(pop * (lit ? 1.2 : 1) * (c.open ? pulse : 1));
-      p.ring.setAlpha(lit ? 1 : 0.8);
-      p.sign.setScale(pop * (lit ? 1.12 : 1));
+      // A little word's hint: its pad swells and beats until she has seen it.
+      const shown = p.word === c.right && wall < c.litUntil;
+      p.ring.setScale(pop * (lit || shown ? 1.2 : 1) * (c.open ? pulse : 1));
+      p.ring.setAlpha(lit || shown ? 1 : 0.8);
+      p.sign.setScale(pop * (shown ? 1.16 + 0.08 * Math.sin(wall / 110) : lit ? 1.12 : 1));
+      p.plate.setFillStyle(shown ? 0xffe066 : 0xfff8e8, 0.97);
       // A wrong pick wiggles its sign side to side for half a second.
       const w = p.wiggleAt === undefined ? 1 : (wall - p.wiggleAt) / 500;
       p.sign.setX(p.x + (w < 1 ? Math.sin(w * Math.PI * 8) * 14 * (1 - w) : 0));
@@ -572,8 +588,9 @@ export class MoveChoice {
       // the pads close for the line and open again when it ends.
       c.open = false;
       c.idle = 0;
-      void voiceBus.say(narratorLine(narrator(), moveKey('use_move', c.right))).then(() => {
+      void voiceBus.say(narratorLine(narrator(), moveKey(c.little ? 'find_quick' : 'use_move', c.right))).then(() => {
         if (this.current !== c) return;
+        this.light(c);
         this.reopen(c);
       });
     }

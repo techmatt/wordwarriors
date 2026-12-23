@@ -20,6 +20,10 @@
  * her hero with the helper's move, if the helper has one; for any other word
  * her hero fires the word's own effect (content/phonics/effects.ts).
  *
+ * One of the four asks for a little word instead (item 206, src/rules/little.ts): the second
+ * choice of one part or the other, `little` on its plan. The right read fires her hero's own
+ * ultimate. It is no move word: neither bag nor `rightPads` knows it.
+ *
  * Planned at the start, not at each pause, because no room may ask for a word
  * that is a right pad: a word is read once an episode (`rightPads`).
  */
@@ -32,6 +36,7 @@ import { wordEffect } from '../../content/phonics/effects';
 import { CASTER_SPELL_BOOST, PAD_SHOWN_WEIGHT } from '../config';
 import type { ProgressStore } from '../state/ProgressStore';
 import { bagPool, coverage, distractorsFor, drawFromBag, drawWords, isFirm, met } from './bank';
+import { drawLittle, littleAsk } from './little';
 import { pick, shuffle, type Rand } from './random';
 
 /**
@@ -51,6 +56,8 @@ export interface MoveChoicePlan {
   right: string;
   /** Who fires the right word, and with what. */
   owner: MoveOwner;
+  /** A little word is asked for (item 206): the pads are little words, `owner` her hero's ultimate. */
+  little?: true;
 }
 
 /** Two choices per battle part. */
@@ -192,12 +199,20 @@ export interface MoveInput {
   helper: string;
   /** The hub's gift word: it opens each part. */
   gift: string | null;
+  /** The little word to ask for, in part 1, for tests and `?little=`; else both are drawn. */
+  little?: string;
+}
+
+/** The episode's little-word choice (item 206): the word, its pads, and her hero's ultimate to fire. */
+export function littleChoice(store: ProgressStore, input: Pick<MoveInput, 'hero' | 'little'>, rand: Rand): MoveChoicePlan {
+  const right = input.little ?? drawLittle(store, rand);
+  return { ...littleAsk(store, right, rand), owner: { fighter: input.hero, ability: CHARACTER_BY_ID[input.hero]!.good.ultimate.id, from: input.hero }, little: true };
 }
 
 /**
- * The episode's four move choices. Each offers 2 or 3 words (which, varies),
- * never the same word twice; no right word repeats in the episode except the
- * gift word, which opens each part.
+ * The episode's four move choices, three of moves and one of a little word. Each
+ * offers 2 or 3 words (which, varies), never the same word twice; no right word
+ * repeats in the episode except the gift word, which opens each part.
  */
 export function planMoves(store: ProgressStore, input: MoveInput, rand: Rand = Math.random): MovePlan {
   const gift = input.gift;
@@ -217,14 +232,23 @@ export function planMoves(store: ProgressStore, input: MoveInput, rand: Rand = M
     // Wrong pads from every move word: a pad is a recognition role (item 067: no level gate).
     return padChoice(store, right, MOVE_WORDS, shown, padWeight, input, rand);
   };
-  const part = (): MoveChoicePlan[] =>
-    Array.from({ length: CHOICES_PER_PART }, (_, i) => choice(i === 0)).filter((c): c is MoveChoicePlan => !!c && c.words.length >= 2);
-  const part1 = part();
-  const part2 = part();
+  // The little word's part: its second choice, so the gift still opens both.
+  const littlePart = input.little || rand() < 0.5 ? 1 : 2;
+  const part = (n: 1 | 2): MoveChoicePlan[] =>
+    Array.from({ length: CHOICES_PER_PART }, (_, i) => (i === CHOICES_PER_PART - 1 && n === littlePart ? littleChoice(store, input, rand) : choice(i === 0))).filter(
+      (c): c is MoveChoicePlan => !!c && c.words.length >= 2,
+    );
+  const part1 = part(1);
+  const part2 = part(2);
   return { part1, part2 };
 }
 
-/** The words she reads on the pads, both battles: no room asks for one of them too. A wrong pad is only shown. */
+/** The move words she reads on the pads, both battles: no room asks for one of them too. A wrong pad is only shown; a little word is no bank word. */
 export function rightPads(plan: MovePlan): string[] {
-  return [...new Set([...plan.part1, ...plan.part2].map((c) => c.right))];
+  return [...new Set([...plan.part1, ...plan.part2].filter((c) => !c.little).map((c) => c.right))];
+}
+
+/** The little word the battles ask for (item 206): no sentence blanks it too. */
+export function littlePad(plan: MovePlan): string | undefined {
+  return [...plan.part1, ...plan.part2].find((c) => c.little)?.right;
 }

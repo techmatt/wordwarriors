@@ -103,6 +103,8 @@ class Bus {
   private hushes = 0;
   private listeners = new Set<Listener>();
   private lastBarkEnd = 0;
+  /** When the last line of any kind ended. */
+  private lastEnd = -Infinity;
   /** Lines started, by id, in order: the tests' view of what was said. */
   readonly history: string[] = [];
   /** Lines that waited for their decode (item 150), for the tests and the bug-hunt checker. */
@@ -129,6 +131,23 @@ class Bus {
 
   get busy(): boolean {
     return this.current !== null || this.queue.length > 0;
+  }
+
+  /** Nobody is talking or queued, and has not been for `ms`: a bark now would be said (item 206). */
+  quietFor(ms: number): boolean {
+    const now = performance.now();
+    return !this.busy && now - this.lastEnd >= ms && now - this.lastBarkEnd >= BARK_GAP_MS;
+  }
+
+  /**
+   * An instruction that lets a playing bark finish instead of cutting it (item 206: the
+   * villain's ultimate is always named, never over the end of another name).
+   */
+  sayNext(id: string, anchor?: unknown): Promise<boolean> {
+    if (!this.busy) return this.start(id, 'instruction', anchor);
+    return new Promise((resolve) => {
+      this.queue.push(Object.assign(() => void this.start(id, 'instruction', anchor).then(resolve), { drop: () => resolve(false) }));
+    });
   }
 
   /**
@@ -375,7 +394,8 @@ class Bus {
     const c = this.current;
     if (!c) return;
     this.current = null;
-    if (c.u.priority === 'bark') this.lastBarkEnd = performance.now();
+    this.lastEnd = performance.now();
+    if (c.u.priority === 'bark') this.lastBarkEnd = this.lastEnd;
     for (const fn of this.listeners) fn(null);
     setSfxLevel(1);
     setMusicDuck(1);

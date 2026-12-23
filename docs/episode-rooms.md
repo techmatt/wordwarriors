@@ -23,6 +23,12 @@ time (SH one sound; never blended, never the word). Then three things wake on pe
 Right: the whole sentence is read back and the thing flies into her bag. Wrong: a funny
 retry. The attic plays a counter frame the same way.
 
+About one sentence in three (`LITTLE.sentence`, item 206) has a **gap** instead: a little word fell
+out (`WAS`), the last word stands with its picture. The whole sentence is read to her, then "One word
+is missing! Find WAS!"; two or three written words stand on the pedestals. Yellow or a miss says the
+word again and lights it. Right: it flies into its place, the sentence is read, the last word's
+thing goes into the bag. It records `little` only: she did not read the last word.
+
 ## Word machine
 
 A picture and a rime (AT) on the machine; letter tiles on the floor say their sounds. Green

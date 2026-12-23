@@ -104,7 +104,8 @@ the warm-up's: `warmup`, another room's), nor one its own sentence prints.
 `dadAway`). Solo mode (`episode.solo`, `?solo`) when Dad does not press.
 
 - **Sentence:** `listen` skipped when `skipsListening` (`frameIsSolid`, `DIFFICULTY` 2+).
-  Right: prefix line + `word_<key>`, picture into the Bag, record `words`, `frames`.
+  Right: prefix line + `word_<key>`, picture into the Bag, record `words`, `frames`. A `gap`
+  (`drawGaps`, `gapFlow`): `listen` → `find`, records `little`.
 - **Word machine:** `planMachine`: words from the bag, one family then another, leaning to
   shaky `rimes` and `onsets`. Tiles say their sound near her (`onNear`); green →
   `letter_<x>_sound`, `rime_<r>`. Wrong: `machine_makes` + `silly_<w>`. Hook `room.machine`.
@@ -155,7 +156,7 @@ SHUTDOWN); DOM `#dad-buttons`, lit by `setDadAsking(true)`; tests `__ww.dad('yes
   `VARIETY.rotations` sit out; `?ending=<id>`; `endingScript` four barks.
 - **Line variants:** `variant(key)` in turn across episodes (variants by `lineVariantKeys`).
   `pickTaunt` says the least-said taunt, at most `TAUNT_MAX` (2); `unsayTaunt` takes one
-  back. Big moves are called out once a part (`calledOut`).
+  back. Names in battle: `BattleCalls` (`src/battle/calls.ts`, `CALLS`): `move` in a gap, `soon` waits for one, `hold` from a choice until her move is named.
 
 ## Words and moves
 

@@ -13,15 +13,16 @@
 
 import Phaser from 'phaser';
 
-import { moveLine, tauntLine } from '../../content/voice/ids';
+import { tauntLine } from '../../content/voice/ids';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxHit, sfxPoof } from '../audio/sfx';
-import { DEPTH, GAME_HEIGHT, GAME_WIDTH, HEALTH_FLOORS, PART1_VILLAIN_FLOOR } from '../config';
+import { CALLS, DEPTH, GAME_HEIGHT, GAME_WIDTH, HEALTH_FLOORS, PART1_VILLAIN_FLOOR } from '../config';
 import { unsayTaunt } from '../episode/lineVariants';
 import { hex } from '../fx/colour';
 import { burst, floatText, hitstop, shake, shockwave } from '../fx/juice';
 import type { Controls } from '../input/Controls';
 import { cast, type BattleWorld, type Projectile, type StatusHit, type Trap } from './abilities';
+import type { BattleCalls } from './calls';
 import { Fighter, FLOOR_BOTTOM, FLOOR_TOP, type FighterInit } from './Fighter';
 import { ARENA_LEFT, ARENA_RIGHT, integrate, STEER, STICK_AT_REST_SQ } from './movement';
 import type { FightStage, Phase } from './stages/stage';
@@ -62,7 +63,7 @@ export const BRAWL = {
   ult: { x: 260, dx: 150, y: 500, dy: 70, villain: { x: 900, y: 560 }, giantX: 960 },
 } as const;
 
-/** Counts for the tests (hookState.battle): `itemsUsed` the fetched items used, `runesFired` Charge the Spell's runes (item 053), this part. */
+/** Counts for the tests (hookState.battle): `itemsUsed` the fetched items used, `runesFired` Charge the Spell's runes (item 053), `cries` roars and grunts (item 206), this part. */
 export interface BattleStats {
   abilitiesFired: number;
   ultimates: number;
@@ -70,11 +71,12 @@ export interface BattleStats {
   movePicks: number;
   itemsUsed: number;
   runesFired: number;
+  cries: number;
 }
 
 /** A battle's stats before anything has happened. */
 export function noStats(): BattleStats {
-  return { abilitiesFired: 0, ultimates: 0, combos: 0, movePicks: 0, itemsUsed: 0, runesFired: 0 };
+  return { abilitiesFired: 0, ultimates: 0, combos: 0, movePicks: 0, itemsUsed: 0, runesFired: 0, cries: 0 };
 }
 
 /** What the simulation uses from the battle (BattleScene): the world abilities cast into, and the director's state. */
@@ -88,8 +90,8 @@ export interface SimHost extends BattleWorld {
   /** A move choice is open: her hero is hers to walk, and nothing touches her. */
   readonly choosing: boolean;
   readonly stats: BattleStats;
-  /** Big moves called out this part: each once (item 087). */
-  readonly calledOut: Set<string>;
+  /** The names said aloud (item 206). */
+  readonly calls: BattleCalls;
   /** A fighter's next taunt, or none. */
   pickTaunt(f: Fighter): string | undefined;
 }
@@ -320,12 +322,8 @@ export class BattleSim {
       if (ab.kind === 'heal' && this.alliesOf(f).every((a) => a.hp > a.maxHp * 0.7) && f.hp > f.maxHp * 0.7) continue;
       f.use(ab, now);
       cast(b, f, ab, target, 1, f.isMain && ab.power >= 2);
-      // Big moves are called out by name, if nobody else is talking.
-      // Each call once a part (item 087; item 034 had only kept it from twice in a row).
-      const call = moveLine(f.init.id, ab.id);
-      if (f.isMain && ab.power >= 2 && Math.random() < 0.5 && !b.calledOut.has(call)) {
-        void voiceBus.say(call, 'bark', f).then((ok) => ok && b.calledOut.add(call));
-      }
+      // Its name said aloud, a cry or a grunt, if nobody else is talking (calls.ts).
+      b.calls.move(f, ab);
       b.stats.abilitiesFired++;
       if (f.isMain) this.teamNextCast[teamKey] = b.now + (teamKey === 'villain' ? 700 : 500);
       break;
@@ -469,8 +467,9 @@ export class BattleSim {
   /** Now and then in the fight, a main fighter says one of its taunts (`pickTaunt`). */
   taunt(): void {
     const b = this.b;
-    if (b.now < this.nextTaunt || b.phase !== 'fight') return;
-    this.nextTaunt = b.now + 5000 + Math.random() * 4000;
+    // A power's name waiting for its gap goes first (item 206).
+    if (b.now < this.nextTaunt || b.phase !== 'fight' || b.calls.wanted) return;
+    this.nextTaunt = b.now + CALLS.taunt[0] + Math.random() * (CALLS.taunt[1] - CALLS.taunt[0]);
     const speakers = this.fighters.filter((f) => f.isMain && f.active && !f.floored && f.init.taunts?.length && f.canAct(b.now));
     const f = speakers.length ? pick(speakers, Math.random) : undefined;
     if (!f) return;

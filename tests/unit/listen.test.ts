@@ -29,7 +29,8 @@ test('the hard sounds are heard more than once, the newest takes first, and the 
     assert.ok(heard(s) >= Math.min(HARD_TIMES, can), `${s} heard ${heard(s)} times`);
   }
   assert.deepEqual(words.slice(0, FIRST.length).map((w) => w.word), FIRST);
-  assert.ok(words.length <= 30, `${words.length} words`);
+  // Two over 30 for item 206's short OO and OY, each live with the first of its words.
+  assert.ok(words.length <= 32, `${words.length} words`);
 });
 
 test('every line the page plays exists', () => {

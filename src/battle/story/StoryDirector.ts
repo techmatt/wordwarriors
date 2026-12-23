@@ -29,12 +29,12 @@ import { STORY_BY_ID } from '../../../content/battle/stories/index';
 import { storySplashArt, type StoryBeat, type StoryLine, type StoryScript, type StorySpot } from '../../../content/battle/stories/types';
 import { fightPropArt } from '../../../content/battle/fights';
 import { personOf } from '../../../content/battle/roster';
-import { storyLine } from '../../../content/voice/ids';
+import { narratorLine, storyLine } from '../../../content/voice/ids';
 import { voiceBus } from '../../voice/VoiceBus';
 import { sfxBoom, sfxFire, sfxJump, sfxPoof, sfxShout, sfxStomp, sfxTwinkle, sfxUltimate, sfxWhoosh } from '../../audio/sfx';
 import { DEPTH, GAME_WIDTH, RUNE_GAP } from '../../config';
 import type { WindUp } from '../beats';
-import { episode } from '../../episode/Episode';
+import { episode, narrator } from '../../episode/Episode';
 import { burst, fitImage, flash, floatText, hitstop, popIn, punch, shake, shockwave, slowmo, speedLines } from '../../fx/juice';
 import { TEX } from '../../fx/textures';
 import { cast } from '../abilities';
@@ -151,7 +151,7 @@ export class StoryDirector {
     if (!s) return;
     // The speaker bobs as they talk.
     s.f.squash(0.12);
-    await this.b.guard(voiceBus.say(s.id, 'instruction', s.f));
+    await this.b.guard(voiceBus.sayNext(s.id, s.f));
   }
 
   // -- the beats ----------------------------------------------------------------------
@@ -348,6 +348,7 @@ export class StoryDirector {
     b.phase = 'end';
     await this.sayAll(beat.after);
     b.banner('TO BE CONTINUED!', 0xffd23f, true);
+    void b.guard(voiceBus.sayNext(narratorLine(narrator(), 'to_be_continued')));
     sfxBoom(2);
     await b.wait(b.beat(1.2));
     b.retreat();

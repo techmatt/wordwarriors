@@ -90,8 +90,9 @@ A `Frame` in `FRAMES`: `{ id, text, use, numbers?, not? }`.
   the attic (one, naming the villain). Both drawn weighted toward shaky frames.
 - `numbers`: a number word reads right as its key; `not`: key words that read wrong in it
   (`ran_away_from_the` takes no ZOO).
-- Keep to future sight words (IS, THE, A, OF, WE, CAN, NO, FOR); few frames (5 fetch, 10 counter),
-  so the small words recur.
+- Keep to the little words and a few more (WE, CAN, NO, FOR); few frames (10 fetch, 11 counter),
+  so they recur. Every little word (`content/phonics/little.ts`: its look-alikes too) stands in one,
+  since a sentence can have it missing. `one`: the frame ends in A.
   A frame word that is a bank word is fine: a sentence never takes a word it prints as its key.
 - `NOT_FETCHED` (MOM, DAD, ZOO, HAND, places and stuff like POND) read wrong as a fetch
   key: a new such word joins it; `NO_BAG_COPY` (MOM, DAD)

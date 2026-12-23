@@ -143,12 +143,15 @@ export const UNTAUGHT_SOUNDS: LetterSound[] = [
   // Item 178: SWORD's OR (its W silent).
   { letter: 'or', say: 'Or', cls: 'vowel', example: 'sword', note: 'the OR of SWORD and FORK, one sound', record: 'or, as in "for", one sound, no R tacked on after' },
   // Item 178: WIZARD's AR, said as the lazy ER at the end of a word.
-  { letter: 'er', say: 'Er', cls: 'vowel', example: 'wizard', note: 'the lazy ER of WIZARD (spelled AR there) and the end of TIGER', record: 'er, short and soft, as at the end of "tiger"' },
+  { letter: 'er', say: 'Er', cls: 'vowel', example: 'wizard', note: 'the lazy ER of WIZARD (spelled AR there) and the end of TIGER; the IR of BIRD and GIRL too (item 206: the same sound, said longer)', record: 'er, short and soft, as at the end of "tiger"' },
   // Item 188: BALL's ALL, one unit (the -ALL of TALL and WALL).
   { letter: 'all', say: 'All', cls: 'vowel', example: 'ball', note: 'the ALL of BALL, TALL and WALL, one sound', record: 'awl, as in "ball" without the B' },
   // Item 198: SHARK's AR and TREASURE's S.
   { letter: 'ar', say: 'Are', cls: 'vowel', example: 'shark', note: 'the AR of SHARK and CAR, one sound', record: 'ar, as in "car" without the C, one sound' },
   { letter: 'zh', say: 'Zhuh', cls: 'fricative', example: 'treasure', note: 'the S of TREASURE, a buzzy SH', record: 'zh, the buzzy sound in the middle of "treasure", like SH with your voice on' },
+  // Item 206: BOOK and FOOT's short OO (PUSH and PULL's U says it too), and BOY's OY.
+  { letter: 'short_oo', say: 'Uuh', cls: 'vowel', example: 'book', note: 'the short OO of BOOK, FOOT and LOOK, and the U of PUSH and PULL; not the long OO of ZOO and MOON', record: 'the oo in the middle of "book", short, not the "ooo" of "moon"' },
+  { letter: 'oy', say: 'Oy', cls: 'vowel', example: 'boy', note: 'the OY of BOY and TOY, one sound', record: 'oy, as in "boy" without the B, one sound' },
 ];
 
 /**

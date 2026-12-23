@@ -279,7 +279,8 @@ export function leakIssues(s: WWState, l: Layout, voiceSinceRound: Since['voice'
     if (shown > banner) out.push({ kind: 'shows-target', severity: 'bug', scene: s.scene, detail: `${where}: ${T} on screen ${shown}x`, key: `shows:${where}:${T}` });
   };
   const sent = s.room?.sentence;
-  if (sent && sent.pass !== 'done') check(sent.key, `sentence ${sent.frame}`, 1);
+  // A sentence with a gap (item 206) says both its last word and the one she finds, by design.
+  if (sent && !sent.gap && sent.pass !== 'done') check(sent.key, `sentence ${sent.frame}`, 1);
   const m = s.room?.machine;
   // The machine's word is built from its rime and a tile, never printed whole before it is made.
   if (m && (m.phase === 'pick' || m.phase === 'intro') && m.word) check(m.word, `machine ${m.rime}`, 0);

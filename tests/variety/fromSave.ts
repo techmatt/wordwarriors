@@ -28,7 +28,7 @@ import * as plans from '../../src/episode/plans';
 import { chargeRunes } from '../../src/rules/charge';
 import { progress } from '../../src/state/progress';
 import { seeded, spread } from '../unit/seeds';
-import { answerPads, answerReads } from './answer';
+import { answerGap, answerPads, answerReads } from './answer';
 
 const arg = (name: string, fallback: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const SAVE = arg('save', '');
@@ -84,8 +84,13 @@ function play(): Record<string, string[]> {
     if (!ok) missedNow.add(w);
     return ok;
   };
-  const out: Record<string, string[]> = { 'key words': [], counter: [house[2]!.key], 'side games': [], gift: [], pads: [], 'warm-up': [grab.word] };
+  const out: Record<string, string[]> = { 'key words': [], counter: [house[2]!.key], 'side games': [], 'little gaps': [], 'little pads': [], gift: [], pads: [], 'warm-up': [grab.word] };
   for (const p of house) {
+    if (answerGap(p, right)) {
+      out['little gaps']!.push(...(p.kind === 'sentence' ? [p.gap!.right] : []));
+      if (p.slot === 'counter') out.counter = [];
+      continue;
+    }
     if (p.kind === 'sentence') progress.record('frames', p.sentence.frame, Math.random() < 0.9, 0);
     if (p.kind === 'charge') for (const r of chargeRunes(p.charge)) progress.record('sounds', r, true, 0);
     if (p.kind === 'machine') for (const r of p.machine.rounds) progress.record('rimes', r.rime, true, 0);
@@ -104,7 +109,7 @@ function play(): Record<string, string[]> {
   }
   // The gift opens both parts.
   const choices = [...moves.part1, ...moves.part2];
-  for (const c of choices) out[c.right === gift ? 'gift' : 'pads']!.push(c.right);
+  for (const c of choices) out[c.little ? 'little pads' : c.right === gift ? 'gift' : 'pads']!.push(c.right);
   answerPads(choices, right);
   progress.record('grabs', grab.word, Math.random() < 0.7, 0);
   progress.remember('ending', plans.drawEnding());
@@ -166,11 +171,13 @@ function playRun(run: number): void {
       g.gap = Math.max(g.gap, e - (last[k] ?? 0));
       last[k] = e;
     }
+    // The little words are no bank words: counted by word, not by group.
+    for (const k of ['little gaps', 'little pads']) for (const w of got[k]!) (byPlace[k] ??= {})[w] = (byPlace[k]![w] ?? 0) + 1;
     for (const k of stood.values()) standing[k]![1] += 1;
     for (const w of read) if (stood.has(w)) standing[stood.get(w)!]![0] += 1;
     for (const [g, ws] of Object.entries(GROUPS)) {
       reads[g] = (reads[g] ?? 0) + read.filter((w) => ws.includes(w)).length;
-      for (const [k, v] of Object.entries(got)) (byPlace[k] ??= {})[g] = (byPlace[k]![g] ?? 0) + v.filter((w) => ws.includes(w)).length;
+      for (const [k, v] of Object.entries(got)) if (!k.startsWith('little')) (byPlace[k] ??= {})[g] = (byPlace[k]![g] ?? 0) + v.filter((w) => ws.includes(w)).length;
     }
   }
   back.push(...[...waiting].map(() => NEVER));
@@ -219,11 +226,16 @@ for (const [g, ws] of Object.entries(GROUPS)) console.log(`| ${g} | ${ws.length}
 const names = Object.keys(GROUPS).filter((g) => !g.startsWith('MAT'));
 console.log(`\n| Where (share of its words) | ${names.join(' | ')} |\n| --- |${names.map(() => ' --- |').join('')}`);
 for (const [k, row] of Object.entries(byPlace)) {
+  if (k.startsWith('little')) continue;
   const t = names.reduce((s, g) => s + row[g]!, 0);
   console.log(`| ${k} | ${names.map((g) => `${((100 * row[g]!) / t).toFixed(0)}%`).join(' | ')} |`);
 }
 console.log('\n| Words, as they stand that episode | Reads per word per 10 episodes |\n| --- | --- |');
 for (const [k, [r, w]] of Object.entries(standing)) console.log(`| ${k} | ${((10 * r) / Math.max(1, w)).toFixed(2)} |`);
+const littles = (k: string) => Object.entries(byPlace[k] ?? {}).sort((a, b) => b[1] - a[1]);
+const sum = (k: string) => littles(k).reduce((s, [, c]) => s + c, 0);
+for (const k of ['little pads', 'little gaps']) console.log(`\n${k}: ${(sum(k) / n).toFixed(2)} an episode; ${littles(k).map(([w, c]) => `${w.toUpperCase()} ${((10 * c) / n).toFixed(1)}`).join(', ')} per 10 episodes.`);
+console.log(`Sentences with a little word blank: ${((100 * sum('little gaps')) / (n + (games.sentence?.rooms ?? 0))).toFixed(0)}% of the attic's and the side rooms' sentences.`);
 console.log(`\nWords the episode before also had her read: ${((100 * again[0]!) / again[1]!).toFixed(1)}%.`);
 back.sort((a, b) => a - b);
 const within = (e: number) => `${((100 * back.filter((x) => x <= e).length) / Math.max(1, back.length)).toFixed(0)}%`;

@@ -42,11 +42,11 @@ import Phaser from 'phaser';
 import { ARENAS, CHARACTER_BY_ID, personOf } from '../../content/battle/roster';
 import type { AbilitySpec } from '../../content/battle/types';
 import { wordEffect } from '../../content/phonics/effects';
-import { fighterId, moveKeyWord, moveLine, narratorLine, tauntLine, type MoveKind } from '../../content/voice/ids';
+import { fighterId, moveKeyWord, moveLine, narratorLine, superLine, tauntLine, ultimateLine, type MoveKind } from '../../content/voice/ids';
 import { startMusic } from '../audio/music';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxFanfare, sfxRight, sfxWhoosh } from '../audio/sfx';
-import { DEPTH, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH, RUNE_GAP } from '../config';
+import { CALLS, DEPTH, FONT_COMIC, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH, RUNE_GAP } from '../config';
 import { outfitFor } from '../../content/battle/outfits';
 import { advance, castArt, episode, fightStyle, movePlan, narrator, villainSpec, type Step } from '../episode/Episode';
 import { pickTaunt, variant } from '../episode/lineVariants';
@@ -72,6 +72,7 @@ import { BattleBeats, type WindUp } from './beats';
 import { type Fighter, FLOOR_TOP, initFromSpec, NO_AFTERIMAGES, type FighterInit } from './Fighter';
 import { restLift } from './movement';
 import { BattleHud } from './hud';
+import { BattleCalls } from './calls';
 import { MoveChoice, type ChoiceHost } from './moveChoice';
 import type { Box } from './padPlace';
 import { BattleSim, BRAWL, noStats, type BattleStats } from './sim';
@@ -88,7 +89,7 @@ const HUD_BAND = new Phaser.Geom.Rectangle(0, 0, GAME_WIDTH, 128);
 /** The tallest VS card, either side: 380, above chef Dada Jason's 357, so no card is cut and the two sides compare true to height. */
 const CARD_MAX = 380;
 /** The move choice's prompt lines that say the right word (`use_move_zap`, `find_move_zap`, `not_move_zap`): its caption hides it. */
-const CHOICE_PROMPT: readonly MoveKind[] = ['use_move', 'find_move', 'not_move'];
+const CHOICE_PROMPT: readonly MoveKind[] = ['use_move', 'find_move', 'not_move', 'find_quick'];
 /** `?battle=short`: the director's waits at this share of their length (item 083). */
 const SHORT_BEATS = 0.2;
 
@@ -146,8 +147,8 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   private arrowVolleys = 0;
   /** Hunt 13: the word a super's letter volley spells, the one she just read (set around the super's `cast`). */
   private superWord: string | null = null;
-  /** Big moves called out this part: each once (item 087: the same call three times in a fight was too many). */
-  calledOut = new Set<string>();
+  /** The names said aloud, new each run (item 206, calls.ts). */
+  calls = new BattleCalls(this);
   /** The step this battle was started with, so the parent page can come back to it. */
   private step: Step | undefined;
   /** A story fight (item 107): its director, the dad and the ally fighting, and her walk while one is open. */
@@ -180,7 +181,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     this.stats = noStats();
     this.choicesOpened = 0;
     this.arrowVolleys = 0;
-    this.calledOut = new Set();
+    this.calls = new BattleCalls(this);
     this.bannerText = null;
     this.bannerBig = 0;
     this.story = null;
@@ -445,7 +446,8 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   }
 
   say(key: string): Promise<boolean> {
-    return this.guard(voiceBus.say(narratorLine(narrator(), variant(key))));
+    // After a name being called, never over it (item 206).
+    return this.guard(voiceBus.sayNext(narratorLine(narrator(), variant(key))));
   }
 
   guard<T>(p: Promise<T>): Promise<T> {
@@ -544,6 +546,12 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     this.phase = 'fight';
   }
 
+  /** The last stretch before the villain's ultimate: its name comes with a breath before it (item 206). */
+  private async toUltimate(s: number): Promise<void> {
+    this.after(Math.max(0, s - 1.8) * 1000, () => this.calls.hush(5000));
+    await this.wait(s);
+  }
+
   private async part1(): Promise<void> {
     await this.intro();
     await this.wait(this.beat(1.5));
@@ -556,7 +564,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     await this.beats.combo();
     await this.wait(this.beat(6));
     await this.moveChoice();
-    await this.wait(this.beat(7));
+    await this.toUltimate(this.beat(7));
     await this.beats.ultimate();
     this.phase = 'end';
     await this.villainSays();
@@ -577,7 +585,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     await this.beats.combo();
     await this.wait(this.beat(5));
     await this.moveChoice();
-    await this.wait(this.beat(5));
+    await this.toUltimate(this.beat(5));
     await this.beats.ultimate();
     await this.finish();
     this.phase = 'end';
@@ -637,7 +645,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   private async villainSays(): Promise<void> {
     const key = this.pickTaunt(this.villain);
     if (!key) return;
-    await this.guard(voiceBus.say(tauntLine(this.villain.init.id, key), 'instruction', this.villain));
+    await this.guard(voiceBus.sayNext(tauntLine(this.villain.init.id, key), this.villain));
   }
 
   /** Every key word she fetched in the house, in volleys `gap` seconds apart (volleys.ts). */
@@ -661,7 +669,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     const ab =
       o.from === null
         ? wordEffect(word)
-        : CHARACTER_BY_ID[o.from]?.good.abilities.find((a) => a.id === o.ability);
+        : [...(CHARACTER_BY_ID[o.from]?.good.abilities ?? []), CHARACTER_BY_ID[o.from]?.good.ultimate].find((a) => a?.id === o.ability);
     return f && ab ? { f, ab } : null;
   }
 
@@ -688,8 +696,14 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     const me = this.heroes[0]!;
     const owner = planned && this.ownerOf(planned.owner, planned.right);
     if (!planned || !owner || planned.words.length < 2) return;
-    const { words, right } = planned;
+    const { words, right, little = false } = planned;
     this.choicesOpened++;
+    // Its super's name, decoded while she reads.
+    const called = little ? ultimateLine(owner.f.init.id) : this.superName(owner, right);
+    void voiceBank.ensure(called);
+    // No name is called from here until her move has fired; one under way may finish.
+    const release = this.calls.hold();
+    await this.nameDone();
     // Which choice this is, for what survives a trip to the grown-ups page (F9 restarts the battle).
     const choiceKey = `move:${this.part}:${this.choicesOpened}`;
 
@@ -714,7 +728,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     this.bannerBig = 0;
     // The pads, until she walks onto the right one (moveChoice.ts).
     // Two of a planned three when three rings cannot keep off a contest's held team (hunt 11, M65): `shown`.
-    const { misses, shown } = await this.choices.open(words, right, choiceKey, me, at);
+    const { misses, shown } = await this.choices.open(words, right, choiceKey, me, at, little);
     this.choices.close();
     this.sim.defuseNear(me);
     me.lean = 0;
@@ -726,15 +740,19 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     const answered = (episode.house.misses ??= {});
     if (answered[`${choiceKey}:done`] === undefined) {
       answered[`${choiceKey}:done`] = misses;
-      progress.record('words', right, misses === 0, misses);
-      // Her move bag spends a word only when she picks it right first time; a missed one stays in.
-      if (misses === 0) progress.takeFromBag(right, 'moves');
-      else progress.returnToBag(right, 'moves');
-      // The wrong pads have had their turn: others come up next time (item 038).
-      for (const w of shown) if (w !== right) progress.takeFromBag(w, 'pads');
+      if (little) progress.record('little', right, misses === 0, misses);
+      else {
+        progress.record('words', right, misses === 0, misses);
+        // Her move bag spends a word only when she picks it right first time; a missed one stays in.
+        if (misses === 0) progress.takeFromBag(right, 'moves');
+        else progress.returnToBag(right, 'moves');
+        // The wrong pads have had their turn: others come up next time (item 038).
+        for (const w of shown) if (w !== right) progress.takeFromBag(w, 'pads');
+      }
     }
     // The victory recap reads episode.read: a battle word she picked right is one she read.
-    if (!episode.read.includes(right)) episode.read.push(right);
+    // Not a little word: it has no picture for a card.
+    if (!little && !episode.read.includes(right)) episode.read.push(right);
     const { f, ab } = owner;
     // The super frees its hero from any pig or ice.
     f.status = null;
@@ -758,19 +776,60 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     }
     this.show.superMove(f, ab, right);
     // The word's own effect: a fan of its pictures. Its name on the banner: she has read it.
-    this.beats.wordFx(right, f, ab.color);
-    this.banner(`SUPER ${right.toUpperCase()}!`, 0xffd23f, true);
+    if (little) {
+      // The word flies up big, and the super it powers has its own name on the banner. It leaves its
+      // status on the villain, as any word she reads does (dizzy when the super has none of its own).
+      this.wordUp(right, ab.color);
+      this.banner(`${ab.name.toUpperCase()}!`, 0xffd23f, true);
+      this.after(900, () => this.villain.active && this.hit(this.villain, 1, ab.color, f, { kind: ab.status ?? 'stun', duration: ab.duration ?? 3, sure: true }));
+    } else {
+      this.beats.wordFx(right, f, ab.color);
+      this.banner(`SUPER ${right.toUpperCase()}!`, 0xffd23f, true);
+    }
     void (async () => {
-      // Called out once a part, barks and supers alike (item 087).
-      const call = moveLine(f.init.id, ab.id);
-      if (voiceBank.has(call) && !this.calledOut.has(call)) {
-        this.calledOut.add(call);
-        await this.guard(voiceBus.say(call, 'instruction', f));
-      }
+      // A super's name is always said (item 206).
+      this.calls.said(called);
+      if (voiceBank.has(called)) await this.guard(voiceBus.say(called, 'instruction', f));
       await this.say('move_great');
+      release();
     })();
     this.stats.abilitiesFired++;
     this.phase = 'fight';
+  }
+
+  /** The line that names a move word's super: the styled move's own name where it has one voiced, else "Super zap!". */
+  private superName({ f, ab }: { f: Fighter; ab: AbilitySpec }, word: string): string {
+    const own = moveLine(f.init.id, ab.id);
+    return voiceBank.has(own) ? own : superLine(episode.hero, word);
+  }
+
+  /** A name or a taunt being said ends before a choice opens over it, CALLS.choiceWait at most. */
+  private async nameDone(): Promise<void> {
+    const until = performance.now() + CALLS.choiceWait;
+    while (voiceBus.speaking?.priority === 'bark' && performance.now() < until) await this.waitHeard(40);
+  }
+
+  /** The little word she found, big in the middle of the screen, then into the villain (item 206). */
+  private wordUp(word: string, color: number): void {
+    const t = this.add
+      .text(this.heroes[0]!.cx, this.heroes[0]!.top, word.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: '170px', color: '#ffe066', stroke: '#1a1030', strokeThickness: 24 })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.hud + 3)
+      .setScale(0.2);
+    this.tweens.add({ targets: t, x: GAME_WIDTH / 2, y: 400, scale: 1, duration: 260, ease: 'Back.easeOut' });
+    this.tweens.add({
+      targets: t,
+      x: this.villain.cx,
+      y: this.villain.cy,
+      scale: 0.3,
+      delay: 900,
+      duration: 260,
+      ease: 'Quad.easeIn',
+      onComplete: () => {
+        burst(this, t.x, t.y, { count: 70, speed: 520, colors: [color, 0xfff3a0, 0xffffff] });
+        t.destroy();
+      },
+    });
   }
 
   // The story fight's director runs the ultimate and the finish beat by beat (beats.ts).
@@ -857,6 +916,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     this.storyWalk?.holdHero();
     this.sim.stepShots(dt);
     this.sim.taunt();
+    this.calls.update();
     this.hud.draw(this.heroes, this.villain, this.show);
 
     if (this.controls.dev('F2') && !isLeaving(this)) advance(this);

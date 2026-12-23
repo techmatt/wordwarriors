@@ -40,7 +40,8 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
    partner says which word; she walks onto it and presses green. A wrong pad fires nothing
    ("That wasn't ICE, that was HUG! Find ICE!") until she is right. The first choice is the
    gift word. A pad casts a teammate's move that answers to the word, else the word's own
-   effect. The villain's ultimate ends it: "Too strong! Retreat!"
+   effect. One of the four choices, either part's second, asks for a little word ("Quick, find
+   THEY!"): her own super fires. The villain's ultimate ends it: "Too strong! Retreat!"
 7. **Hub, part 2.** A secret door (the attic, or the place's secret room) holds the
    villain's counter sentence (`TIAMAT RUNS FROM THE BUS`, drawn each episode).
 8. **Battle part 2:** the counter beats the ultimate (a swarm of its picture: "NOT THE
@@ -182,7 +183,7 @@ gets the episode it would have had by then (gift given, rooms done, bag filled).
 | `?scene=pick`, `?scene=parent` | The parked hero pick; the grown-ups page |
 | `?scene=sound` / `blend` / `picture` / `spell` / `alarm` / `retreat` | Parked steps |
 
-Extras: `fetched=net,fan` (battle items; default: the plan's rooms'); `warmup=1` (the warm-up's word
+Extras: `little=they` (battle 1's little word), `blank=was` (a sentence's gap); `fetched=net,fan` (battle items); `warmup=1` (the warm-up's word
 fetched too); `nojourney`; `difficulty=2`; `grab=king` (the warm-up's word);
 `sentence=no_match_for_the:octopus` (frame and key word: the attic's for a counter frame,
 door a's with `game=sentence:<frame>`); `bridge=mom,dad` (door a's bridge words, with

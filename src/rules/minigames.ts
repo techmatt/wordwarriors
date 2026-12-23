@@ -120,6 +120,23 @@ function familyShakiness(store: ProgressStore): number {
   return FAMILIES.reduce((n, f) => n + store.shakiness('rimes', f.rime), 0) / Math.max(1, FAMILIES.length);
 }
 
+/** Together the fetch frames weigh what five frames would, however many there are (item 206 made them ten). */
+const FETCH_FRAMES_WEIGH = 5;
+
+/**
+ * A frame's lean: how shaky it is. The fetch frames share one game's weight (`FETCH_FRAMES_WEIGH`)
+ * by it, scaled by how shaky the frames she has met are: a new frame leads among the frames, and
+ * does not crowd out the machine or the rhyme room.
+ */
+function frameLean(store: ProgressStore, frame: string): number {
+  const lean = store.shakiness('frames', frame);
+  const fetch = FRAMES.filter((f) => f.use === 'fetch').map((f) => f.id);
+  if (!fetch.includes(frame)) return lean;
+  const mean = (ids: string[]) => ids.reduce((n, id) => n + store.shakiness('frames', id), 0) / ids.length;
+  const met = fetch.filter((id) => store.stat('frames', id).seen > 0);
+  return (lean * FETCH_FRAMES_WEIGH * mean(met.length ? met : fetch)) / (mean(fetch) * fetch.length);
+}
+
 /**
  * How much a game's kind leans its weight toward what she finds shaky: a
  * sentence game by its frame, the word machine by her word families, Charge
@@ -127,7 +144,7 @@ function familyShakiness(store: ProgressStore): number {
  * Shape-Shifter by the words its chains can use, the rhyme room by its families.
  */
 const LEAN: Record<MinigameKind, (store: ProgressStore, g: Minigame) => number> = {
-  sentence: (store, g) => store.shakiness('frames', g.frame!),
+  sentence: (store, g) => frameLean(store, g.frame!),
   machine: familyShakiness,
   charge: soundShakiness,
   bridge: bridgeShakiness,

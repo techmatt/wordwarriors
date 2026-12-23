@@ -161,7 +161,7 @@ export abstract class RoomScene extends Phaser.Scene {
     this.idleMs = 0;
     this.hasMoved = false;
     this.stickHint = null;
-    this.caption = new Caption(this, { avoid: () => this.keepOut(), mode: (u) => this.captionMode(u), showName: (s) => this.showSpeakerName(s), narrow: (u) => this.narrowLine(u) });
+    this.caption = new Caption(this, { avoid: () => this.keepOut(), mode: (u) => this.captionMode(u), showName: (s) => this.showSpeakerName(s), narrow: (u) => this.narrowLine(u), hideWord: (u) => this.hideWord(u) });
     new Bubbles(this);
     this.cameras.main.fadeIn(250, 0, 0, 0);
     startMusic(this.music());
@@ -320,6 +320,11 @@ export abstract class RoomScene extends Phaser.Scene {
 
   /** How a line shows in the dialogue box; undefined keeps the box's own rules. */
   protected captionMode(_u: Utterance): CaptionMode | undefined {
+    return undefined;
+  }
+
+  /** A word a line says that the box must not print (Caption's `hideWord`). */
+  protected hideWord(_u: Utterance): string | undefined {
     return undefined;
   }
 

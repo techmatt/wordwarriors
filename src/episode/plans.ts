@@ -32,6 +32,7 @@ import type { CounterItem } from '../../content/battle/types';
 import { COUNTER_ROOM, FETCH_ROOMS, PLACE_BY_ID, SIDE_ROOM_BY_ID } from '../../content/house/house';
 import { BANK, THINGS } from '../../content/phonics/bank';
 import { FRAMES, sentence } from '../../content/phonics/sentences';
+import { LITTLE_WORDS } from '../../content/phonics/little';
 import { FORCE_PHONICS_ROOM, SHIFTER_ROOM, STORY_FIGHT, VARIETY } from '../config';
 import { CHAINS_KEPT, chainKey } from '../rules/shifter';
 import { LAST_RHYMES } from '../rules/rhyme';
@@ -43,7 +44,7 @@ import { ENDING_BY_ID } from '../../content/house/endings';
 import { episodePlans, type EpisodeInput, type RoomPlan } from '../rules/rooms';
 import { CROSS_WORDS, bridgeWords, planBridge } from '../rules/bridge';
 import { BRIDGE_GAME, CHARGE_GAME, LAST_GAMES, MINIGAMES, MINIGAME_BY_ID, PHONICS_GAMES, RHYME_GAME, SENTENCE_GAMES, SHIFTER_GAME, drawGames, lastGames, repeatsLast, type Minigame } from '../rules/minigames';
-import { drawGift, planMoves, rightPads, type MovePlan } from '../rules/moves';
+import { drawGift, littlePad, planMoves, rightPads, type MovePlan } from '../rules/moves';
 import { planStoryMoves } from '../rules/storyFight';
 import { STORY_BY_ID } from '../../content/battle/stories/index';
 import { GRAB_WORDS, hallObjects, pickGrab } from '../rules/grab';
@@ -70,7 +71,7 @@ export function rememberPlan(): void {
   const story = CHARACTER_BY_ID[episode.villain]?.storyFight;
   if (story && (episode.villainWasRandom || episode.choice) && !fightOverride && episode.fight) progress.remember(storyKey(episode.villain), episode.fight === story ? 'yes' : 'no', 1);
   // Hunt 8, M37: every word this episode has her read, which the next episode's chain keeps clear of.
-  progress.remember(LAST_READ, readingWords().join(' '), 1);
+  progress.remember(LAST_READ, readingWords(false).join(' '), 1);
   // Hunt 11: the rhyme room's families, which its next visit keeps clear of while others fit.
   const rhyme = plan.find((p) => p.kind === 'rhyme');
   if (rhyme?.kind === 'rhyme') progress.remember(LAST_RHYMES, rhyme.rhyme.rounds.map((r) => r.rime).join(' '), 1);
@@ -166,7 +167,8 @@ function forcedSentence(plan: RoomPlan[], fill: EpisodeInput['fill']): RoomPlan[
   return plan.map((p) => {
     if (p.slot !== slot || p.kind !== 'sentence') return p;
     const objects = p.objects.filter((o) => o !== key).map((o) => (o === p.key ? key : o));
-    return { ...p, key, fetches: [key], sentence: sentence(frame.id, fill, key), objects };
+    const { gap: _gap, ...whole } = p;
+    return { ...whole, key, fetches: [key], sentence: sentence(frame.id, fill, key), objects };
   });
 }
 
@@ -208,7 +210,18 @@ function planInput(gift: string, rooms: [string, string], counterRoom: string): 
   // The things the counter room's backdrop paints (hunt 12, M85: the hideout's treasure chest behind
   // ...DOES NOT LIKE THE CHEST): on screen while she reads the counter there, so never that word.
   const notCounter = SIDE_ROOM_BY_ID[counterRoom]?.pictures ?? [];
-  return { fill, gift, rooms, counterRoom, moveWords, warmup, notKeys, notCounter };
+  return { fill, gift, rooms, counterRoom, moveWords, warmup, notKeys, notCounter, ...littleGaps() };
+}
+
+/**
+ * The sentences' gaps (item 206): in the real draw, not in the rooms a URL picks (the tests' own),
+ * unless `?blank=was` asks for that word wherever a room's frame can have it.
+ */
+function littleGaps(): Pick<EpisodeInput, 'little'> {
+  const battle = littlePad(movePlan());
+  const only = urlQuery().get('blank') ?? '';
+  if (LITTLE_WORDS.includes(only)) return { little: { avoid: [], only } };
+  return urlPicksGames(urlQuery()) ? {} : { little: { avoid: battle ? [battle] : [] } };
 }
 
 /**
@@ -231,9 +244,12 @@ function grabWord(): string {
   return episode.grab.word;
 }
 
-/** Every word the episode has her read after the hall: the rooms' (machine words included), the counter, the right pads, the gift word. */
-function readingWords(): string[] {
-  const plan = episode.house.plan ?? [];
+/**
+ * Every word the episode has her read after the hall: the rooms' (machine words included), the counter, the right pads,
+ * the gift word. `said`: with the last word of a sentence with a gap (item 206), which is only said to her.
+ */
+function readingWords(said = true): string[] {
+  const plan = (episode.house.plan ?? []).filter((p) => said || p.kind !== 'sentence' || !p.gap);
   return [...new Set([...(episode.gift ? [episode.gift] : []), ...plan.flatMap((p) => [p.key, ...p.fetches]), ...rightPads(movePlan())])];
 }
 
@@ -320,7 +336,9 @@ export function movePlan(): MovePlan {
   if (!episode.moves) {
     const gift = giftWord();
     const team = [episode.hero, ...(episode.ally ? [episode.ally] : [])];
-    const input = { hero: episode.hero, team, helper: helper(), gift };
+    // `?little=was` (tests, item 206): that little word in the battles' choice.
+    const little = urlQuery().get('little') ?? '';
+    const input = { hero: episode.hero, team, helper: helper(), gift, ...(LITTLE_WORDS.includes(little) ? { little } : {}) };
     // A story fight (item 107) plans its own choices, one per pad beat, in the same shape.
     const story = STORY_BY_ID[fightStyle().story ?? ''];
     episode.moves = story ? planStoryMoves(progress, story, input, planRand) : planMoves(progress, input, planRand);

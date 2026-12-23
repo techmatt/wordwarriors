@@ -64,6 +64,7 @@ test('readout: the games since the first save, and every total agrees with her s
   const r = readout(saves, ['zoo']);
   assert.deepEqual(r.games, [
     { game: 'Reading a word', right: 8, tried: 9, percent: 89 },
+    { game: 'Little words', right: 0, tried: 0, percent: null },
     { game: 'Sentences', right: 1, tried: 1, percent: 100 },
     { game: 'Rhymes and word building', right: 0, tried: 0, percent: null },
     { game: 'Shape-Shifter fix-its', right: 1, tried: 1, percent: 100 },

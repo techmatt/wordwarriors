@@ -1,5 +1,5 @@
 /**
- * Her progress as chart data (item 205): three JSON files, each `{ "rows": [...] }`, from her save and
+ * Her progress as chart data (item 205): four JSON files, each `{ "rows": [...] }`, from her save and
  * its dated backups (docs/storage.md).
  *
  *   npm run progress:readout [-- --from=<save folder> --out=<folder>]
@@ -8,6 +8,7 @@
  *   right and 0 missed), `last` (date read, or null); then every live word she has not met, with 0 reads.
  * - `days.json`: a row per play day: `date`, `met` (words met so far), `right` and `missed` (first tries at
  *   reading a word that day), `episodes`, `new_words` and `missed_words` (the words, space between).
+ * - `little.json`: the little words (item 206), as `words.json`: no bank words, so in neither table above.
  * - `games.json`: `game`, `right`, `tried`, `percent` of first tries since the first backup.
  *
  * Reads the save folder and writes only to `readout` beside it. A read is right only by `recent`: a stat's
@@ -25,6 +26,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 
 import { LIVE } from '../../content/phonics/bank';
+import { LITTLE_WORDS } from '../../content/phonics/little';
 import { STORE_VERSION, type ItemKind, type ProgressData, type Stat } from '../../src/state/ProgressStore';
 import { SAVE_FILE, day, saveDir } from '../../src/state/saveFileServer';
 import { isMain } from '../../tools/shared';
@@ -58,6 +60,7 @@ export interface GameRow {
 /** What each kind of record is, as the page names it. */
 const GAMES: [ItemKind, string][] = [
   ['words', 'Reading a word'],
+  ['little', 'Little words'],
   ['frames', 'Sentences'],
   ['rimes', 'Rhymes and word building'],
   ['spelling', 'Shape-Shifter fix-its'],
@@ -85,16 +88,21 @@ const sum = (ns: number[]): number => ns.reduce((a, b) => a + b, 0);
 const reads = (s: Save): number => sum(Object.values(s.words).map((w) => w.seen));
 const metIn = (s: Save): string[] => Object.keys(s.words).filter((w) => s.words[w]!.seen > 0);
 
-/** The three tables from her saves, oldest first, the last her save as it stands. `live`: every word in play. */
-export function readout(saves: readonly Save[], live: readonly string[]): { words: WordRow[]; days: DayRow[]; games: GameRow[]; unjudged: string[] } {
-  const now = saves.at(-1)!;
-  const unjudged: string[] = [];
-
-  const met = metIn(now).sort((a, b) => now.words[b]!.seen - now.words[a]!.seen || a.localeCompare(b));
-  const words = [...met, ...live.filter((w) => !met.includes(w)).sort()].map((word): WordRow => {
-    const s = now.words[word];
+/** A row per word: the met ones, most read first, then the rest of `live`. */
+function wordRows(stats: Record<string, Stat>, live: readonly string[]): WordRow[] {
+  const met = Object.keys(stats).filter((w) => stats[w]!.seen > 0).sort((a, b) => stats[b]!.seen - stats[a]!.seen || a.localeCompare(b));
+  return [...met, ...live.filter((w) => !met.includes(w)).sort()].map((word) => {
+    const s = stats[word];
     return { word, letters: word.length, reads: s?.seen ?? 0, tries: (s?.recent ?? []).map((r) => (r ? '1' : '0')).join(''), last: s?.last ? day(s.last) : null };
   });
+}
+
+/** The four tables from her saves, oldest first, the last her save as it stands. `live`: every word in play. */
+export function readout(saves: readonly Save[], live: readonly string[]): { words: WordRow[]; little: WordRow[]; days: DayRow[]; games: GameRow[]; unjudged: string[] } {
+  const now = saves.at(-1)!;
+  const unjudged: string[] = [];
+  const words = wordRows(now.words, live);
+  const little = wordRows(now.little ?? {}, LITTLE_WORDS);
 
   const days: DayRow[] = [];
   const totals = new Map(GAMES.map(([kind]) => [kind, { right: 0, tried: 0 }]));
@@ -136,7 +144,7 @@ export function readout(saves: readonly Save[], live: readonly string[]): { word
     const t = totals.get(kind)!;
     return { game, right: t.right, tried: t.tried, percent: t.tried ? Math.round((100 * t.right) / t.tried) : null };
   });
-  return { words, days, games, unjudged };
+  return { words, little, days, games, unjudged };
 }
 
 /** What in the tables does not add up to her save: empty when all of it does. */
@@ -180,7 +188,7 @@ function main(): void {
     return;
   }
   mkdirSync(out, { recursive: true });
-  for (const name of ['words', 'days', 'games'] as const) writeFileSync(join(out, `${name}.json`), `{ "rows": [\n${r[name].map((row) => JSON.stringify(row)).join(',\n')}\n] }\n`, 'utf8');
+  for (const name of ['words', 'little', 'days', 'games'] as const) writeFileSync(join(out, `${name}.json`), `{ "rows": [\n${r[name].map((row) => JSON.stringify(row)).join(',\n')}\n] }\n`, 'utf8');
   const now = saves.at(-1)!;
   console.log(`${reads(now)} reads of ${metIn(now).length} words, ${r.words.length - metIn(now).length} live words not met; ${r.days.length} play days, ${now.episodes} episodes: agrees with her save`);
   for (const g of r.games) console.log(`${g.game}: ${g.right} of ${g.tried} right first time${g.percent === null ? '' : ` (${g.percent}%)`}`);

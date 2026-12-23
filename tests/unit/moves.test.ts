@@ -31,7 +31,8 @@ const STYLED = 'big';
 const PLAIN = 'jump';
 const input = (gift: string): MoveInput => ({ hero: HERO, team: [HERO, ALLY], helper: ALLY, gift });
 
-const choices = (p: MovePlan) => [...p.part1, ...p.part2];
+/** The choices of moves: all four but the little word's (item 206, little.test.ts). */
+const choices = (p: MovePlan) => [...p.part1, ...p.part2].filter((c) => !c.little);
 
 /** She picks every right word first time, as BattleScene records it. */
 function playRight(store: ProgressStore, p: MovePlan): void {

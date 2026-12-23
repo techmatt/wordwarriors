@@ -30,8 +30,8 @@ export interface RoomInfo {
   debug?: { done: string[]; games: string[] };
   /** Ghost boxes in Spelling: the word and how many letters are in. */
   spelling?: { word: string; filled: number };
-  /** The sentence game: its tokens (upper case), key word, frame, which pass, the token in play, and every token her green's read lit, in order. */
-  sentence?: { tokens: string[]; key: string; frame: string; pass: 'listen' | 'read' | 'find' | 'done'; index: number; skipped: boolean; readLit: number[]; readDot?: { x: number; y: number } | null; bannerBottom?: number };
+  /** The sentence game (`gap`: a little word is missing, item 206): its tokens (upper case), key word, frame, which pass, the token in play, and every token her green's read lit, in order. */
+  sentence?: { tokens: string[]; key: string; frame: string; pass: 'listen' | 'read' | 'find' | 'done'; index: number; gap: { word: string; at: number; words: string[]; open: boolean; lit: boolean } | null; skipped: boolean; readLit: number[]; readDot?: { x: number; y: number } | null; bannerBottom?: number };
   /** The home warm-up (item 033): the word to grab, its level on the ramp (1 easiest), misses so far, the hall's pictures. */
   grab?: { word: string; level: number; misses: number; objects: string[]; phase: string };
   /** The word machine (item 026): the round in play (`index` of `rounds`), its tiles, and what is in the slot. */
@@ -183,6 +183,9 @@ export interface BattleInfo {
   choice: {
     words: string[];
     right: string;
+    /** It asks for a little word (item 206), and its hint is lighting the right pad. */
+    little: boolean;
+    lit: boolean;
     open: boolean;
     misses: number;
     /** Where she stood as the pads went down (hunt 7). */
@@ -204,6 +207,8 @@ export interface BattleInfo {
   itemsUsed: number;
   /** Charge the Spell's runes fired this part (item 053). */
   runesFired: number;
+  /** Roars, cackles, growls and grunts so far this part (item 206). */
+  cries: number;
   /** A story fight (item 107): the beat playing, and her walk to a safe spot or the hoard while one is open. */
   story: { beat: string | null; walk: { kind: string; spot: { id: string; x: number; y: number }; reached: boolean } | null } | null;
 }

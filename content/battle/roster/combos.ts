@@ -95,6 +95,11 @@ function comboSpec(a: string, b: string): ComboSpec | undefined {
   return COMBOS.find((c) => (c.pair[0] === pa && c.pair[1] === pb) || (c.pair[0] === pb && c.pair[1] === pa));
 }
 
+/** Every written combo `who` (a person) is in. */
+export function combosOf(who: string): AbilitySpec[] {
+  return COMBOS.filter((c) => c.pair.includes(who)).map((c) => c.ability);
+}
+
 export function comboFor(a: string, b: string): AbilitySpec {
   return comboSpec(a, b)?.ability ?? DEFAULT_COMBO;
 }

@@ -307,8 +307,10 @@ test('an episode asks for each word once (item 205): the warm-up, the gift, the 
       for (const p of plan) if (p.kind === 'sentence' && p.slot !== 'counter') assert.ok(p.key !== 'mom' && p.key !== 'dad', `episode ${e + 1}: ${p.sentence.frame} ${p.key}`);
       progress.episodeDone();
     }
-    assert.ok(pads.has('run'), 'RUN a pad in 60 episodes');
-    assert.ok(shown > 10, `the hall pictures a word she reads later in ${shown} of 60`);
+    // Many different right pads, and below, some shown words: loose on purpose (item 206), so a newly promoted
+    // word needs no new seed.
+    assert.ok(pads.size > 30, `${pads.size} words were right pads in 60 episodes`);
+    assert.ok(shown > 4, `the hall pictures a word she reads later in ${shown} of 60`);
   });
 });
 

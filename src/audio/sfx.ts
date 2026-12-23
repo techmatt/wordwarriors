@@ -310,6 +310,77 @@ export function sfxGrow(): void {
   playNotes([{ freq: 120, to: 480, at: 0, dur: 0.7, peak: 0.14, type: 'sawtooth' }]);
 }
 
+/** One voiced sound: a buzzy source through two mouth formants, `from` to `to` Hz; `rough` shakes its loudness that many times a second. */
+function vocal(at: number, dur: number, from: number, to: number, peak: number, formants: [number, number], rough = 0): void {
+  const c = getAudioContext();
+  if (!c || unheard(c)) return;
+  try {
+    const t = c.currentTime + at;
+    const osc = c.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + Math.min(0.06, dur / 4));
+    g.gain.setValueAtTime(peak, t + dur * 0.55);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const throat = c.createGain();
+    if (rough) {
+      const lfo = c.createOscillator();
+      lfo.type = 'triangle';
+      lfo.frequency.value = rough;
+      const depth = c.createGain();
+      depth.gain.value = 0.45;
+      throat.gain.value = 0.55;
+      lfo.connect(depth);
+      depth.connect(throat.gain);
+      lfo.start(t);
+      lfo.stop(t + dur);
+    }
+    for (const f of formants) {
+      const mouth = c.createBiquadFilter();
+      mouth.type = 'bandpass';
+      mouth.frequency.value = f;
+      mouth.Q.value = 3;
+      osc.connect(mouth);
+      mouth.connect(throat);
+    }
+    throat.connect(g);
+    g.connect(out(c));
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  } catch {
+    // Audio failing must never stop the game.
+  }
+}
+
+/** A villain's roar, cackle or growl round a big attack (item 206; content/battle/cries.ts). Playful, never frightening. */
+export function sfxCry(kind: 'roar' | 'cackle' | 'growl', pitch = 1): void {
+  if (!budget()) return;
+  if (kind === 'cackle') {
+    // HA ha ha ha: each a little lower and softer.
+    for (let i = 0; i < 5; i++) vocal(i * 0.13, 0.11, 330 * pitch * (1 - i * 0.06), 230 * pitch * (1 - i * 0.06), 0.3 - i * 0.03, [850, 1350]);
+    return;
+  }
+  if (kind === 'roar') {
+    vocal(0, 0.85, 130 * pitch, 62 * pitch, 0.6, [420, 900], 27);
+    playNoise(0.8, 700, 180, 0.12);
+    return;
+  }
+  vocal(0, 0.6, 85 * pitch, 70 * pitch, 0.55, [300, 700], 22);
+}
+
+/** A small move's effort (item 206): a short grunt, or a rising "Hyah!". */
+export function sfxGrunt(pitch = 1): void {
+  if (!budget()) return;
+  if (Math.random() < 0.5) vocal(0, 0.16, 190 * pitch, 130 * pitch, 0.3, [500, 1000]);
+  else {
+    vocal(0, 0.07, 240 * pitch, 330 * pitch, 0.16, [320, 2200]);
+    vocal(0.06, 0.22, 340 * pitch, 230 * pitch, 0.3, [850, 1300]);
+  }
+}
+
 /**
  * "Ha!" / "Hya!": an interjection as a vocal-ish blip, two formants over a
  * buzzy source. An SFX by ruling, never a voice line.

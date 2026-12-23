@@ -19,9 +19,10 @@
  * Picture's banner. Hunt 12: 1.9 times as wide, not 2 (item 157's COT, 400 x 201, a 116 x 58 cot among square
  * pictures in the Shape-Shifter's read-it choices; TRUCK with it). Item 182: JET's redraw (2.03
  * wide to tall) and the new SWORD (0.41, an upright blade). COT, TIGER and TRUMPET have
- * squarer art since and draw close to the square.
+ * squarer art since and draw close to the square. Item 206: the new words' candidates near those shapes,
+ * in before Matt picks (TRAIN BOAT FAST PULL wide, BOY and GIRL standing).
  */
-export const SHAPED_PICTURES: ReadonlySet<string> = new Set(['pic_dad', 'pic_vet', 'pic_mom', 'pic_man', 'pic_tug', 'pic_stick', 'pic_bus', 'pic_key', 'pic_kick', 'pic_sled', 'pic_kid', 'pic_cot', 'pic_truck', 'pic_jet', 'pic_sword', 'pic_tiger', 'pic_trumpet']);
+export const SHAPED_PICTURES: ReadonlySet<string> = new Set(['pic_dad', 'pic_vet', 'pic_mom', 'pic_man', 'pic_tug', 'pic_stick', 'pic_bus', 'pic_key', 'pic_kick', 'pic_sled', 'pic_kid', 'pic_cot', 'pic_truck', 'pic_jet', 'pic_sword', 'pic_tiger', 'pic_trumpet', 'pic_train', 'pic_boat', 'pic_fast', 'pic_pull', 'pic_boy', 'pic_girl']);
 
 /** How much longer than the square's side a shaped picture's long side may grow. */
 export const PICTURE_STRETCH = 1.45;

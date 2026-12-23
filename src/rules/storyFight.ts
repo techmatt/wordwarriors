@@ -11,7 +11,8 @@
  * bag, by the weighting alone, never refilling the bag mid-round), never a
  * word already right this episode; `gift` is the hub's gift word. Its wrong pads are any other move
  * words (`padChoice`, as the brawl's), but never another of the beat's sensible answers,
- * so only one pad on the floor makes sense.
+ * so only one pad on the floor makes sense. The last pad beat asks for a little word
+ * (item 206, `littleChoice`): her hero's ultimate answers whatever he did.
  *
  * Not the episode's story variants (the quest line and hub scene,
  * `episode.story`): those are src/rules/story.ts.
@@ -22,7 +23,7 @@ import { padBeats } from '../../content/battle/stories/index';
 import type { StoryScript } from '../../content/battle/stories/types';
 import type { ProgressStore } from '../state/ProgressStore';
 import { drawWords } from './bank';
-import { drawMove, padChoice, padWeights, type MoveChoicePlan, type MoveInput, type MovePlan } from './moves';
+import { drawMove, littleChoice, padChoice, padWeights, type MoveChoicePlan, type MoveInput, type MovePlan } from './moves';
 import type { Rand } from './random';
 
 export function planStoryMoves(store: ProgressStore, story: StoryScript, input: MoveInput, rand: Rand = Math.random): MovePlan {
@@ -56,7 +57,7 @@ export function planStoryMoves(store: ProgressStore, story: StoryScript, input: 
   };
   const part = (p: 1 | 2): MoveChoicePlan[] =>
     padBeats(story, p)
-      .map((b) => choice(b.input!.kind === 'pad' || b.input!.kind === 'dodgePads' ? b.input!.answers : []))
+      .map((b) => b === beats.at(-1) ? littleChoice(store, input, rand) : choice(b.input!.kind === 'pad' || b.input!.kind === 'dodgePads' ? b.input!.answers : []))
       .filter((c): c is MoveChoicePlan => !!c && c.words.length >= 2);
   return { part1: part(1), part2: part(2) };
 }

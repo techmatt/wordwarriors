@@ -528,3 +528,29 @@ export const RHYME = { rounds: 3, minRounds: 2, startLevel: 1 as 1 | 2 | 3, weig
  * (chef Dada Jason's cook-off), which it takes the place of.
  */
 export const STORY_FIGHT = { afterOne: 0.25, afterNone: 0.75 };
+
+/**
+ * The little words (item 206, content/phonics/little.ts; src/rules/little.ts).
+ * - `sentence`: how often a sentence room blanks a little word instead of asking for its last word;
+ * - `steady`: right first tries in a row before one wrong word is a look-alike, and before all
+ *   are (the second only from DIFFICULTY 3);
+ * - `rest`: the last few she was asked for weigh `VARIETY.wordWeight`;
+ * - `litMs`: how long a hint keeps the right word lit.
+ */
+export const LITTLE = { sentence: 1 / 3, steady: [2, 4] as [number, number], rest: 4, litMs: 2600 };
+
+/**
+ * Power names said aloud in battle (item 206, src/battle/calls.ts). A call never talks over a
+ * line, never cuts one off, and waits while a word choice is open. Milliseconds of real time.
+ * - `breath`: quiet since the last line of any kind before a call may start;
+ * - `repeat`: a fighter says the same name again only after this long;
+ * - `moveWait`: a big move's name waits up to this long for a gap, still on that move;
+ * - `turn`: the side that spoke last needs this long a quiet, so the other side's name goes between;
+ * - `superWait`: a super's or a finisher's name waits up to this long for its gap (longer than any director's line and a breath), then is let go;
+ * - `cryGap`: between two roars, cackles, growls or grunts of one side;
+ * - `cryLead`: a villain's cry before the name it goes with;
+ * - `grunt`: the chance a small move has a grunt or a "Hyah!";
+ * - `taunt`: game time between two taunts, least and most (5 to 9 s before the names took their gaps);
+ * - `choiceWait`: a word choice waits at most this long for a name to finish.
+ */
+export const CALLS = { breath: 700, repeat: 15_000, moveWait: 2400, turn: 1700, superWait: 4500, cryGap: 5000, cryLead: 450, grunt: 0.16, taunt: [9000, 14_000], choiceWait: 900 } as const;

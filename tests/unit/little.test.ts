@@ -1,0 +1,141 @@
+/** The little words (item 206): their list, their draws, and where an episode asks for them. */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { BANK_BY_WORD } from '../../content/phonics/bank';
+import { FRAMES, FRAME_BY_ID, tokenWord } from '../../content/phonics/sentences';
+import { LITTLE, LITTLE_BY_WORD, LITTLE_WORDS } from '../../content/phonics/little';
+import { CHARACTER_BY_ID } from '../../content/battle/roster';
+import { LITTLE as RULES } from '../../src/config';
+import { difficulty, setDifficulty } from '../../src/rules/difficulty';
+import { drawLittle, littleAsk, littleLevel } from '../../src/rules/little';
+import { littlePad, planMoves, rightPads } from '../../src/rules/moves';
+import { episodePlans, type EpisodeInput, type RoomPlan } from '../../src/rules/rooms';
+import { ProgressStore } from '../../src/state/ProgressStore';
+import { memory, seeded, spread } from './seeds';
+
+const input = (over: Partial<EpisodeInput> = {}): EpisodeInput => ({ fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', little: { avoid: [] }, ...over });
+const gapOf = (p: RoomPlan) => (p.kind === 'sentence' ? p.gap : undefined);
+
+test('the list: no little word or look-alike is a bank word, and every little word stands in a sentence frame', () => {
+  for (const l of LITTLE) for (const w of [l.word, ...l.like]) assert.ok(!BANK_BY_WORD[w], `${w} is a bank word`);
+  for (const l of LITTLE) assert.ok(l.like.length >= 2 && !l.like.includes(l.word), l.word);
+  const printed = new Set(FRAMES.flatMap((f) => f.text.split(' ').map(tokenWord)));
+  for (const w of LITTLE_WORDS) assert.ok(printed.has(w), `no frame says ${w}`);
+});
+
+test('new words lead and a missed one comes back before a well-read one', () => {
+  const store = new ProgressStore(memory());
+  const rand = seeded(3);
+  const seen: string[] = [];
+  // Asked and read right, twelve times: hardly one twice while others are new.
+  for (let i = 0; i < 12; i++) {
+    const w = drawLittle(store, rand);
+    seen.push(w);
+    store.record('little', w, true, 0);
+  }
+  assert.ok(new Set(seen).size >= 10, seen.join(' '));
+  for (const w of LITTLE_WORDS) for (let i = 0; i < 4; i++) store.record('little', w, w !== 'was', w === 'was' ? 1 : 0);
+  let was = 0;
+  for (let i = 0; i < 400; i++) if (drawLittle(store, rand) === 'was') was++;
+  assert.ok(was > 400 / 16 * 3, `WAS, missed four times, drawn ${was} of 400`);
+});
+
+test('the wrong words: plainly different while a word is new or just missed, look-alikes as she gets steady, never past DIFFICULTY', (t) => {
+  const base = difficulty();
+  t.after(() => setDifficulty(base));
+  const store = new ProgressStore(memory());
+  const rand = seeded(5);
+  const alike = (word: string) => {
+    const n = { alike: 0, wrong: 0 };
+    for (let i = 0; i < 200; i++) {
+      const a = littleAsk(store, word, rand);
+      assert.ok(a.words.includes(word) && new Set(a.words).size === a.words.length && a.words.length >= 2 && a.words.length <= 3, a.words.join(' '));
+      for (const w of a.words) if (w !== word) {
+        n.wrong++;
+        if (LITTLE_BY_WORD[word]!.like.includes(w)) n.alike++;
+        // Only look-alikes come from outside the list.
+        else assert.ok(LITTLE_WORDS.includes(w) && w[0] !== word[0], `${word} beside ${w}`);
+      }
+    }
+    return n.alike / n.wrong;
+  };
+  setDifficulty(3);
+  assert.equal(alike('they'), 0);
+  for (let i = 0; i < RULES.steady[0]; i++) store.record('little', 'they', true, 0);
+  assert.equal(littleLevel(store, 'they'), 2);
+  const some = alike('they');
+  assert.ok(some > 0.4 && some < 1, `${some}`);
+  for (let i = RULES.steady[0]; i < RULES.steady[1]; i++) store.record('little', 'they', true, 0);
+  assert.equal(alike('they'), 1);
+  setDifficulty(2);
+  assert.equal(littleLevel(store, 'they'), 2);
+  setDifficulty(1);
+  assert.equal(alike('they'), 0);
+  setDifficulty(3);
+  store.record('little', 'they', false, 1);
+  assert.equal(alike('they'), 0);
+});
+
+test('one of the four move choices asks for a little word, never the gift, her hero\'s own super on it', () => {
+  const parts = [0, 0];
+  for (let seed = 1; seed <= 60; seed++) {
+    const p = planMoves(new ProgressStore(memory()), { hero: 'julia', team: ['julia', 'ellie'], helper: 'ellie', gift: 'zap' }, seeded(spread(seed)));
+    assert.equal(p.part1.length + p.part2.length, 4);
+    const little = [...p.part1, ...p.part2].filter((c) => c.little);
+    assert.equal(little.length, 1);
+    assert.ok(!p.part1[0]!.little && !p.part2[0]!.little, 'the gift opens each part');
+    parts[p.part1[1]!.little ? 0 : 1]!++;
+    assert.deepEqual(little[0]!.owner, { fighter: 'julia', ability: CHARACTER_BY_ID.julia!.good.ultimate.id, from: 'julia' });
+    assert.ok(!rightPads(p).includes(little[0]!.right), 'no bank word, so no room keeps clear of it');
+    assert.equal(littlePad(p), little[0]!.right);
+  }
+  assert.ok(Math.min(...parts) > 15, `parts ${parts}`);
+});
+
+test('sentence gaps: about LITTLE.sentence of the sentence rooms, a word the sentence prints, not the battle\'s, every word in time', () => {
+  let rooms = 0;
+  let gaps = 0;
+  const asked = new Set<string>();
+  const store = new ProgressStore(memory());
+  for (let seed = 1; seed <= 500; seed++) {
+    const plans = episodePlans(store, input({ little: { avoid: ['was'] } }), seeded(spread(seed)));
+    const inEpisode: string[] = [];
+    for (const p of plans) {
+      if (p.kind !== 'sentence') continue;
+      rooms++;
+      const gap = gapOf(p);
+      if (!gap) continue;
+      gaps++;
+      assert.equal(tokenWord(p.sentence.tokens[gap.at]!), gap.right, p.sentence.tokens.join(' '));
+      assert.ok(gap.at < p.sentence.tokens.length - 1, 'never the last word');
+      assert.equal(FRAME_BY_ID[p.sentence.frame]!.use, p.slot === 'counter' ? 'counter' : 'fetch');
+      assert.notEqual(gap.right, 'was');
+      inEpisode.push(gap.right);
+      asked.add(gap.right);
+      store.record('little', gap.right, true, 0);
+    }
+    assert.equal(new Set(inEpisode).size, inEpisode.length, 'no word twice in an episode');
+  }
+  const share = gaps / rooms;
+  assert.ok(Math.abs(share - RULES.sentence) < 0.07, `${gaps} of ${rooms}`);
+  assert.equal(asked.size, LITTLE_WORDS.length - 1, `never asked: ${LITTLE_WORDS.filter((w) => !asked.has(w))}`);
+});
+
+test('her save carries over: one from before the little words loads whole, and they are saved beside it', () => {
+  const m = memory();
+  const old = new ProgressStore(m);
+  old.record('words', 'cat', true, 0);
+  const key = [...m.data.keys()][0]!;
+  const blob = JSON.parse(m.data.get(key)!) as Record<string, unknown>;
+  delete blob.little;
+  m.data.set(key, JSON.stringify(blob));
+  const now = new ProgressStore(m);
+  assert.equal(now.stat('words', 'cat').seen, 1);
+  assert.equal(now.stat('little', 'was').seen, 0);
+  now.record('little', 'was', false, 1);
+  const after = JSON.parse(m.data.get(key)!) as Record<string, unknown> & { little: Record<string, unknown> };
+  assert.deepEqual(Object.keys(after.little), ['was']);
+  assert.deepEqual(after.words, blob.words);
+});

@@ -4,6 +4,9 @@ import type { CharacterSpec } from '../types.js';
 import { ab, ult } from './abilities.js';
 import { MATT, MATT_FACE, JASON } from './dads.js';
 
+/** Who she plays (`EPISODE_DEFAULTS.hero`): the hero whose supers' names are voiced. */
+export const EPISODE_HERO = 'julia';
+
 export const FAMILY: CharacterSpec[] = [
   {
     id: 'julia',

@@ -132,15 +132,15 @@ header, never by asking Matt; promotion (`art:pick`) rides a later, normal item.
   aside). Speech-rule exceptions: Spell the Spell says its word first (it is writing, not reading; the ghost
   boxes show every letter); in the battle's move choice the partner says which word to
   pick (she hears it and finds it written); and the rhyme room's miss says the rhyme
-  whole ("Bug, tug... thumb? Listen: bug, tug, rug!"). Choice-word moves are never called
-  out during the fight.
+  whole ("Bug, tug... thumb? Listen: bug, tug, rug!"); little words (THEY) are heard, then found
+  (`docs/rulings.md`).
 - **Move choice holds until she is right.** A wrong pad fires nothing: the fight stays
   frozen, the pad wiggles with the fizzle-and-giggle SFX, and the partner says what she
   picked and what to find ("That wasn't ICE, that was HUG! Find ICE!": `not_move_<right>`,
   `was_move_<picked>`, `find_move_<right>`), as often as it takes. Saying the wrong pad's
   word is fine: she has already picked it. The right pad fires the supercharged move.
 - **Sentence game:** the sentence's last word is the **key word**, never spoken until she
-  has answered.
+  has answered (unless a little word is the missing one).
   - Pass 1 (listen): voiced karaoke that stops at the key word, which pulses in a beat of
     silence. Skipped once the frame is solid (`SENTENCE_SOLID`), only from `DIFFICULTY` 2.
   - Pass 2 (her turn) starts with nothing lit. Her one green reads the sentence, each

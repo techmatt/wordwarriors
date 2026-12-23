@@ -44,14 +44,14 @@ test('runes: every rune is a sound with its own line, a gesture and a battle mov
 });
 
 test('runes: no gesture shows a bank word\'s picture, names a letter or spells its sound', () => {
-  const glyphs = new Map(BANK.filter((w) => w.glyph && !['snake', 'tiger', 'dinosaur'].includes(w.word)).map((w) => [w.glyph!, w.word]));
+  const glyphs = new Map(BANK.filter((w) => w.glyph && !['snake', 'tiger', 'dinosaur', 'nose', 'train'].includes(w.word)).map((w) => [w.glyph!, w.word]));
   // Except Matt's /e/ gesture (item 071, M11: "Tap the egg, crack it open"). Unvoiced since item 058,
   // its words no longer count as said (item 156, Matt): a teaching mode voicing it would need them to again.
   const unvoiced = ['tap', 'egg'];
   for (const w of unvoiced) assert.ok(!GESTURE_WORDS.includes(w), `${w} counts as said`);
-  // Item 198 (Matt's words): the S, R and D gestures show SNAKE, TIGER and DINOSAUR. What a gesture shows
+  // Item 198 (Matt's words): the S, R and D gestures show SNAKE, TIGER and DINOSAUR (and item 206: I's shows NOSE, CH's TRAIN). What a gesture shows
   // counts (`gestureWords`), so no visit plays one before she reads its word.
-  const shown = { s: 'snake', r: 'tiger', d: 'dinosaur' };
+  const shown = { s: 'snake', r: 'tiger', d: 'dinosaur', i: 'nose', ch: 'train' };
   for (const [r, w] of Object.entries(shown)) assert.ok(gestureWords([r]).includes(w), `${r} shows ${w}`);
   for (const r of RUNES) assert.ok(!glyphs.has(r.gesture.glyph), `${r.sound}'s ${r.gesture.glyph} is ${glyphs.get(r.gesture.glyph)}'s picture`);
   const charge = NARRATOR_LINES.filter((t) => t.key.startsWith('charge_') || t.key === 'use_runes');

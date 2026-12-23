@@ -593,7 +593,7 @@ export class TugStage extends BaseStage {
     this.lock = 1;
     this.leadRate = 8;
     this.heaveAll(0);
-    floatText(this.scene, 300, 320, 'PULL!', '#ffd23f', 70);
+    floatText(this.scene, 300, 320, 'HEAVE-HO!', '#ffd23f', 70);
     await this.host.wait(0.25);
     sfxWhoosh();
     this.surgeTo = 0.3;

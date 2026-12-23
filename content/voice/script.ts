@@ -125,6 +125,11 @@ export const NARRATOR_LINES: Template[] = [
   { key: 'room_find_2', text: 'Where is it? Walk to it, and press green!', say: 'Where is it? Walk to it, and press green!' },
   { key: 'room_find_3', text: 'Find the picture, and press green!' },
   { key: 'room_find_4', text: 'Walk to the picture, and press green!' },
+  // Item 206: a sentence with a little word missing.
+  { key: 'room_gap', text: 'One word is missing!' },
+  { key: 'room_gap_2', text: 'Oh no, a word fell out!' },
+  { key: 'room_gap_3', text: "There's a hole where a word goes!" },
+  { key: 'to_be_continued', text: 'To be continued!' },
   { key: 'got_item', text: 'We got it!' },
   { key: 'got_item_2', text: 'That will help us in the fight!' },
   { key: 'got_item_3', text: "Yes, that's one more for the fight!" },
@@ -295,6 +300,14 @@ export const MOVE_LINES: (Template & { key: MoveKind })[] = [
   { key: 'was_move', text: 'that was {word}!' },
   { key: 'find_move', text: 'Find {word}!' },
 ];
+
+/** The same for a little word (item 206), asked for in a battle or in a sentence's gap; `LITTLE_WAS` for every word that can stand beside it. */
+export const LITTLE_LINES: (Template & { key: MoveKind })[] = [
+  { key: 'find_quick', text: 'Quick, find {word}!' },
+  { key: 'not_move', text: "That wasn't {word}," },
+  { key: 'find_move', text: 'Find {word}!' },
+];
+export const LITTLE_WAS: Template & { key: MoveKind } = { key: 'was_move', text: 'that was {word}!' };
 
 /**
  * The bedroom wake-up, said by the waker (the episode's primary dad, `WAKERS` in ids.ts), not the

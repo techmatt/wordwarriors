@@ -339,7 +339,7 @@ export class FlipStage extends SpotStage {
       });
     }
     this.later(1250, () => {
-      if (v.active) floatText(this.scene, GAME_WIDTH / 2, 300, this.lamps ? 'NIGHT NIGHT!' : 'ALL SOOTY!', this.lamps ? '#aab6ff' : '#ff9ad5', 60);
+      if (v.active) floatText(this.scene, GAME_WIDTH / 2, 300, this.lamps ? 'SWEET DREAMS!' : 'ALL SOOTY!', this.lamps ? '#aab6ff' : '#ff9ad5', 60);
       shockwave(this.scene, GAME_WIDTH / 2, 300, ult.color, 300, 600);
     });
     await this.host.wait(2.2);

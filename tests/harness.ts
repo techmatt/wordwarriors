@@ -387,7 +387,7 @@ async function walkHeroTo(page: Page, x: number, y: number, close = 20): Promise
  * Take the sentence room to its key word: wait for pass `read` (or `find`,
  * when it is already there), then her one green, which reads the sentence and
  * sounds out the key word (item 085); pressed again only if the press was not
- * taken. Returns once the pass is `find`.
+ * taken. Returns once the pass is `find`; a sentence with a gap (item 206) goes there by itself.
  */
 export async function readToKeyWord(page: Page): Promise<WWState> {
   for (let guard = 0; guard < 10; guard++) {

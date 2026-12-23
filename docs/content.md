@@ -159,7 +159,7 @@ cone lightning slam wave polymorph freeze`.
 - `words`: flavour, bank action words (`MOVE_WORDS`) or POW and ICE. When a pad's word
   is one a teammate's ability answers to, that teammate fires the styled move; a
   helper's words are twice as likely to be the gift word.
-- A big move (power 2+) is called out (voice and banner): `<name>!`.
+- A big move (power 2+) is called out: `<name>!`. The villain's cry round it: `content/battle/cries.ts`.
 - Melee kinds (`slam spin dash teleport`) carry the caster to the target in a brawl; in
   a contest stage they play in place and send their force across.
 

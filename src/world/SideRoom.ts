@@ -321,8 +321,9 @@ export abstract class HouseSideRoom extends SideRoom {
    * The episode learns the word: read, fetched (unless `fetch` is false, or it is a NO_BAG_COPY word, MOM
    * or DAD: hunt 10, M45) and, on the visit's `last` word, this slot done. A room's resume reads `read`.
    */
-  protected recordDone(word: string, { fetch, last }: { fetch: boolean; last: boolean }): void {
-    if (!episode.read.includes(word)) episode.read.push(word);
+  protected recordDone(word: string, { fetch, last, read = true }: { fetch: boolean; last: boolean; read?: boolean }): void {
+    // `read: false`: a sentence with a gap said it to her (item 206), so it is no card in the recap.
+    if (read && !episode.read.includes(word)) episode.read.push(word);
     if (fetch && !NO_BAG_COPY.has(word) && !episode.fetched.includes(word)) episode.fetched.push(word);
     if (last && !episode.house.done.includes(this.slot)) episode.house.done.push(this.slot);
   }

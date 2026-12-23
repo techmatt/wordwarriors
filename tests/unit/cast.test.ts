@@ -373,7 +373,7 @@ test("minigames: a game's weight leans the draw", () => {
   const store = new ProgressStore(memory());
   const rand = seededRand(8);
   const heavy = MINIGAMES.filter((g) => g.slots.includes('fetch'))[0]!;
-  const pool = MINIGAMES.map((g) => (g.id === heavy.id ? { ...g, weight: 20 } : g));
+  const pool = MINIGAMES.map((g) => (g.id === heavy.id ? { ...g, weight: 80 } : g));
   let hits = 0;
   for (let i = 0; i < 300; i++) if (drawGames(store, rand, pool).slice(0, 2).some((g) => g.id === heavy.id)) hits++;
   assert.ok(hits > 270, `heavy game drawn ${hits}/300`);

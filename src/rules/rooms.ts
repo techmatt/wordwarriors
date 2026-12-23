@@ -29,7 +29,7 @@ import { CHARACTER_BY_ID } from '../../content/battle/roster';
 import { FETCH_ITEMS, FRAME_BY_ID, NO_ARTICLE, NOT_FETCHED, NUMBER_WORDS, sentence, tokenWord, type Fill, type Sentence } from '../../content/phonics/sentences';
 import { ACTIONS } from '../../content/phonics/bank';
 import { NAMED_COUNTER_BOOST } from '../config';
-import { MINIGAMES, drawGames, type Minigame, type MinigameKind } from './minigames';
+import { MINIGAMES, SENTENCE_GAMES, drawGames, lastGames, repeatsLast, type Minigame, type MinigameKind } from './minigames';
 import { machineWords, planMachine, type MachinePlan } from './wordMachine';
 import { chargeRunes, chargeWords, gestureWords, planCharge, type ChargePlan } from './charge';
 import { bridgeWords, planBridge, type BridgePlan } from './bridge';
@@ -38,7 +38,10 @@ import { planRhyme, rhymeWords, type RhymePlan } from './rhyme';
 import type { SceneKey } from '../scenes/keys';
 import type { ProgressStore } from '../state/ProgressStore';
 import { BAG_WORDS, drawKey } from './bank';
-import { shuffle, type Rand } from './random';
+import { LITTLE } from '../config';
+import { LITTLE_WORDS } from '../../content/phonics/little';
+import { drawLittle, littleAsk, type LittleAsk } from './little';
+import { pick, shuffle, type Rand } from './random';
 import { distractors } from './sentences';
 
 interface PlanBase {
@@ -61,6 +64,8 @@ export interface SentencePlan extends PlanBase {
   sentence: Sentence;
   /** The three objects in the room (key word included), in left-to-right order. */
   objects: string[];
+  /** The gap (item 206): a little word of the sentence, at token `at`, is missing and she finds it among `words`; the last word is only said and shown. */
+  gap?: LittleAsk & { at: number };
 }
 
 /** The word machine's room (item 026): the words it builds, `fetches`, in its plan's rounds. */
@@ -141,6 +146,11 @@ export interface EpisodeInput {
    * chest behind ...DOES NOT LIKE THE CHEST): never the attic's counter word there.
    */
   notCounter?: string[];
+  /**
+   * Some sentences blank a little word instead (item 206; LITTLE.sentence of them): never one of
+   * `avoid` (the battles'). `only`: this one wherever a frame has it (`?blank=`). Without it, none does.
+   */
+  little?: { avoid: string[]; only?: string };
 }
 
 /** What the planners share while an episode's rooms are planned (`episodePlans`). */
@@ -271,6 +281,32 @@ function planOwn<P>(planner: OwnWordsPlanner<P>, ctx: PlanContext, g: Minigame):
   return { reads, gestures: planner.gestures?.(p) ?? [], room: (base) => planner.room(base, p) };
 }
 
+/** The little words a frame prints. */
+const littleIn = (frame: string): string[] => FRAME_BY_ID[frame]!.text.split(' ').map(tokenWord).filter((t) => LITTLE_WORDS.includes(t));
+
+/**
+ * Which sentence rooms have a gap (item 206), and its word, by room. The word is drawn first, of
+ * those the room's kind of frame can hold, then a frame with it: the room's own when it has it,
+ * else another in its place (`games` changes), so each word comes round whatever frame was drawn; in
+ * the attic never last episode's (`repeatsLast`).
+ */
+function drawGaps(store: ProgressStore, games: Minigame[], { avoid, only }: { avoid: string[]; only?: string }, rand: Rand): (string | undefined)[] {
+  const used = [...avoid];
+  const last = only ? [] : lastGames(store);
+  return games.map((g, i) => {
+    if (g.kind !== 'sentence' || (!only && rand() >= LITTLE.sentence)) return undefined;
+    const slot = i === 2 ? 'counter' : 'fetch';
+    const pool = SENTENCE_GAMES.filter((s) => s.slots.includes(slot) && (s === g || (!games.includes(s) && (slot === 'fetch' || !repeatsLast(last, slot, s.id)))));
+    const words = [...new Set(pool.flatMap((s) => littleIn(s.frame!)))].filter((w) => !used.includes(w) && (!only || w === only));
+    if (!words.length) return undefined;
+    const word = drawLittle(store, rand, [], words);
+    const has = pool.filter((s) => littleIn(s.frame!).includes(word));
+    games[i] = has.includes(g) ? g : pick(has, rand);
+    used.push(word);
+    return word;
+  });
+}
+
 /**
  * The episode's three room plans: fetch rooms a and b, then the attic's
  * counter sentence. Draws three words from the bag (spent as she reads them).
@@ -305,6 +341,7 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
     for (const w of own[i]?.gestures ?? []) avoid.add(w);
   });
   const { taken } = ctx;
+  const gaps = input.little ? drawGaps(store, games, input.little, rand) : [];
 
   // A frame ending "...A {x}" takes no word starting with a vowel: no WE NEED A ANT (item 039).
   const fits = (i: number) => {
@@ -317,7 +354,8 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
     const not = (f && FRAME_BY_ID[f]?.not) || [];
     // Nor a word the sentence prints itself: WE CAN USE THE CAN shows its answer.
     const prints = f ? SENTENCE.shows(games[i]!, fill) : [];
-    return (w: string) => (numbers || !NUMBER_WORDS.has(w)) && !not.includes(w) && !prints.includes(w) && (article !== 'a' || (!/^[aeiou]|^x/.test(w) && !NO_ARTICLE.has(w)));
+    const one = article === 'a' || Boolean(f && FRAME_BY_ID[f]?.one);
+    return (w: string) => (numbers || !NUMBER_WORDS.has(w)) && !(one && NO_ARTICLE.has(w)) && !not.includes(w) && !prints.includes(w) && (article !== 'a' || !/^[aeiou]|^x/.test(w));
   };
   const keys: string[] = [];
   for (let i = 0; i < 2; i++) {
@@ -345,6 +383,9 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
     const base = { slot, room: roomIds[i]!, game: game.id, scene: game.scene, key: keys[i]! };
     const o = own[i];
     if (o) return o.room(base);
-    return (plannerOf(game) as KeyPlanner).room(base, { ...ctx, game });
+    const room = (plannerOf(game) as KeyPlanner).room(base, { ...ctx, game });
+    const little = gaps[i];
+    if (!little || room.kind !== 'sentence') return room;
+    return { ...room, gap: { ...littleAsk(store, little, rand), at: room.sentence.tokens.findIndex((t) => tokenWord(t) === little) } };
   }) as [RoomPlan, RoomPlan, RoomPlan];
 }

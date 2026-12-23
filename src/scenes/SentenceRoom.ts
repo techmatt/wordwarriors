@@ -24,6 +24,15 @@
  * The key word is never spoken until she has answered: the prefix line stops
  * before it, and its own `word_<key>` line plays only as confirmation, after
  * the whole sentence is read back to her.
+ *
+ * Some visits have a gap instead (item 206, `plan.gap`): one of the sentence's
+ * little words has fallen out, and the last word is only said, its picture
+ * beside it. The whole sentence is read to her, the empty place lighting as
+ * its word is said; then the narrator says which word to find, and she walks
+ * to it among the written words on the pedestals (`gapFlow`: `listen`, then
+ * `find`). A hint or a miss says the word again and lights its pedestal: most
+ * little words cannot be sounded out. The word counts under `little`; the last
+ * word is fetched as ever, but was not read, so its record and its bag stay.
  */
 
 import Phaser from 'phaser';
@@ -34,7 +43,7 @@ import { SIDE_ROOM_BY_ID } from '../../content/house/house';
 import { narratorLine, villainKey, wordLine } from '../../content/voice/ids';
 import { voiceBus, type Utterance } from '../voice/VoiceBus';
 import { sfxRight, sfxStep, sfxSummon } from '../audio/sfx';
-import { DEPTH, FONT_COMIC, GAME_WIDTH, REACH } from '../config';
+import { DEPTH, FONT_COMIC, GAME_WIDTH, LITTLE, REACH } from '../config';
 import { counterArt, episode, namedCounter, narrator, villainSpec, type Slot, type Step } from '../episode/Episode';
 import { isVariant, variant } from '../episode/lineVariants';
 import { bob, burst, fitPicture, floatText, pictureSize, popIn, pulse, shockwave } from '../fx/juice';
@@ -79,8 +88,17 @@ const LIT_SCALE = 1.08;
 const KEY_GROW = 1.3;
 /** The pause after each letter sound, so the sounds never run together. */
 const LETTER_GAP_MS = 450;
+/** A gap's sign, and lit by a hint. */
+const SIGN = 0xfff8e8;
+const SIGN_LIT = 0xffe066;
 /** Her green's read: the breath between one word's line and the next. */
 const WORD_GAP_MS = 120;
+/** A gap's key word picture on the banner, its side as a share of the words' ink height (grown LIT_SCALE it still fits KEY_GROW), and the air before it. */
+const KEY_PIC = 1.2;
+const KEY_PIC_GAP = 14;
+/** A gap's written words on the pedestals: the sign's height and least width. */
+const SIGN_H = 92;
+const SIGN_MIN_W = 130;
 /** Her green's read: the key word lit in silence before its sounds. */
 const KEY_LIT_MS = 600;
 
@@ -128,7 +146,29 @@ export class SentenceRoom extends HouseSideRoom {
     this.readLit = [];
     this.karaoke = null;
     // Back from the parent page (F9) after a miss: still a miss.
-    this.wrongTries = this.keptMisses(this.plan.sentence.key);
+    this.wrongTries = this.keptMisses(this.answer);
+    this.blank = null;
+    this.litUntil = 0;
+  }
+
+  /** What stands on the pedestals: the pictures, or a gap's written words (item 206). */
+  private get choices(): string[] {
+    return this.plan.gap?.words ?? this.plan.objects;
+  }
+
+  /** What she finds: the key word, or the little word that fell out. */
+  private get answer(): string {
+    return this.plan.gap?.right ?? this.plan.sentence.key;
+  }
+
+  /** The empty place in a gap's sentence; null once its word is back (or with no gap). */
+  private blank: Phaser.GameObjects.Rectangle | null = null;
+  /** A gap's hint lights the right word's sign until then (scene clock). */
+  private litUntil = 0;
+
+  /** The box never prints a gap's word ("FIND …!", "ONE WORD … MISSING!" when it is IS), so she finds it by reading, as at the move choice. */
+  protected override hideWord(): string | undefined {
+    return this.plan.gap && this.pass !== 'done' ? this.answer : undefined;
   }
 
   /** The attic's find line takes the narrow box (item 071, M13): its two-row banner holds the top, and the full-width box at the bottom covered her. */
@@ -166,7 +206,7 @@ export class SentenceRoom extends HouseSideRoom {
 
   protected build(): void {
     const s = this.plan.sentence;
-    this.round = `sentence:${this.slot}:${s.key}`;
+    this.round = `sentence:${this.slot}:${this.answer}`;
     this.floor.setTo(80, 420, GAME_WIDTH - 160, 240);
     // Each room its own stable mess; calm, because she is reading in here. Off the pictures' row and 250 px
     // either side (hunt 11, fix 150's kind: a bone pile by the MOM pedestal read as a thing to pick; at 150 the
@@ -198,19 +238,22 @@ export class SentenceRoom extends HouseSideRoom {
     // The pictures stand clear of the banner (item 059): a tall banner (a long
     // sentence on two or three rows) moves them down the floor, never over them.
     const bannerBottom = this.banner.y + this.bannerH / 2;
-    const highest = Math.min(...room.spots.slice(0, this.plan.objects.length).map(([, y]) => y));
+    // Two words of a gap stand on the outer two spots.
+    const n = this.choices.length;
+    const stands = n === 2 && this.plan.gap ? [room.spots[0]!, room.spots.at(-1)!] : room.spots.slice(0, n);
+    const highest = Math.min(...stands.map(([, y]) => y));
     // Hunt 12, M82 (Matt's call b): under a banner of two rows or more, a standing person (KID, MAN, VET, M48's
     // taller pictures) stands the square's height, so the row need not drop. Dropped, her entry went to y 650 and
     // with the banner over the top the find line's narrow box had no clear place: it sat on the pedestals.
     this.picMax = this.bannerRows > 1 ? { w: Infinity, h: PIC_H } : undefined;
     // A standing person's picture is taller than the square (M48, `pictureSize`): the tallest one counts.
-    const picTop = PIC_TOP - PIC_H + Math.max(PIC_H, ...this.plan.objects.map((w) => pictureSize(this, this.wordArt(w), PIC_H, PIC_H, this.picMax).h));
+    const picTop = this.plan.gap ? PIC_TOP - PIC_H + SIGN_H : PIC_TOP - PIC_H + Math.max(PIC_H, ...this.plan.objects.map((w) => pictureSize(this, this.wordArt(w), PIC_H, PIC_H, this.picMax).h));
     // The thing she is next to grows by NEAR_SCALE from its feet (RoomScene), so its top rises too.
     const drop = Math.max(0, Math.ceil(bannerBottom + BANNER_GAP - (highest - picTop * NEAR_SCALE - PIC_BOB)));
     this.tallBanner = drop > 0;
     // She comes in below them, out of reach, so she is not standing on one when they wake (item 069:
     // under a two-row banner she came in 70 px under the middle one and a mashed green chose it).
-    const spots = room.spots.slice(0, this.plan.objects.length).map(([x, y]) => ({ x, y: y + drop }));
+    const spots = stands.map(([x, y]) => ({ x, y: y + drop }));
     // Not lower down instead: the bottom dialogue box ("Now find it") would cover her, the cursor.
     const y = Math.min(Math.max(room.entry.y, highest + drop + 70), this.floor.bottom - 10);
     const inReach = (x: number) => spots.some((sp) => Math.hypot(sp.x - x, sp.y - y) <= REACH);
@@ -223,13 +266,13 @@ export class SentenceRoom extends HouseSideRoom {
     void voiceBank.ensure(s.prefixLine);
     void voiceBank.ensure(wordLine(s.key));
 
-    // The three objects, asleep until her read has sounded out the key word.
-    this.plan.objects.forEach((word, i) => {
-      const [x, y0] = room.spots[i]!;
+    // The three objects, asleep until her read has sounded out the key word (a gap's words, until the sentence is read).
+    this.choices.forEach((word, i) => {
+      const [x, y0] = stands[i]!;
       const y = y0 + drop;
       const pedestal = this.art('prop_pedestal', 170, 100);
-      const pic = this.art(this.wordArt(word), PIC_H, PIC_H, 0, -100, this.picMax);
-      const spot = this.addSpot(word, x, y, [pedestal, pic], word === s.key);
+      const pic = this.plan.gap ? this.wordSign(word) : this.art(this.wordArt(word), PIC_H, PIC_H, 0, -100, this.picMax);
+      const spot = this.addSpot(word, x, y, [pedestal, pic], word === this.answer);
       spot.obj.setData('pic', pic);
       // What must stay in view is the picture; the pedestal's foot may sit behind the dialogue box.
       spot.obj.data.remove('qaTarget');
@@ -240,7 +283,14 @@ export class SentenceRoom extends HouseSideRoom {
       popIn(this, spot.obj, 1, 200 + i * 120);
     });
 
-    void this.sentenceFlow();
+    void (this.plan.gap ? this.gapFlow() : this.sentenceFlow());
+  }
+
+  /** A gap's written word, standing on its pedestal. */
+  private wordSign(word: string): Phaser.GameObjects.Container {
+    const text = this.add.text(0, 0, word.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: '62px', color: INK }).setOrigin(0.5);
+    const plate = this.add.rectangle(0, 0, Math.max(SIGN_MIN_W, text.width + 44), SIGN_H, SIGN, 1).setStrokeStyle(6, 0x5a4a8a);
+    return this.add.container(0, -100 - SIGN_H / 2, [plate, text]).setData('plate', plate);
   }
 
   /**
@@ -249,14 +299,16 @@ export class SentenceRoom extends HouseSideRoom {
    * the words wrap onto more rows, between words only, and the banner grows.
    */
   private makeBanner(): void {
-    const tokens = this.plan.sentence.tokens;
+    const { sentence: { tokens, key }, gap } = this.plan;
     const room = bannerPanelWidth(BANNER_W) - 2 * PANEL_MARGIN;
     /** The biggest a token grows: lit, or the key word's pulse. */
-    const grow = (i: number) => (i === this.keyIndex ? KEY_GROW : LIT_SCALE);
+    const grow = (i: number) => (i === this.keyIndex && !gap ? KEY_GROW : LIT_SCALE);
     let size = 76;
     let style = { fontFamily: FONT_COMIC, fontSize: `${size}px`, color: INK };
     let widths: number[] = [];
     this.tokenBoxes = [];
+    let hole: Phaser.GameObjects.Rectangle | null = null;
+    let keyPic: Phaser.GameObjects.Image | null = null;
     const build = () => {
       for (const box of this.tokenBoxes) box.destroy();
       this.tokenBoxes = [];
@@ -268,8 +320,14 @@ export class SentenceRoom extends HouseSideRoom {
         if (i === this.keyIndex) {
           // Letter by letter, so the hint can light each one.
           const letters = [...token].map((ch) => this.add.text(0, 0, ch, style).setOrigin(0.5));
-          const total = letters.reduce((n, t) => n + t.width, 0);
+          let total = letters.reduce((n, t) => n + t.width, 0);
+          // A gap's last word is only said: its picture stands beside it.
+          const ink = gap && letters.map(inkOf);
+          const picH = ink ? KEY_PIC * (Math.max(...ink.map((r) => r[3])) - Math.min(...ink.map((r) => r[1]))) : 0;
+          const pic = ink ? fitPicture(this.add.image(0, 0, this.wordArt(key)), picH, picH, { w: Infinity, h: picH }) : null;
+          if (pic) total += KEY_PIC_GAP + pic.displayWidth;
           let x = -total / 2;
+          keyPic = pic?.setPosition(total / 2 - pic.displayWidth / 2, (ink![0]![1] + ink![0]![3]) / 2) ?? null;
           for (const t of letters) {
             t.setX(x + t.width / 2);
             x += t.width;
@@ -279,10 +337,17 @@ export class SentenceRoom extends HouseSideRoom {
         } else {
           const t = this.add.text(0, 0, token, style).setOrigin(0.5);
           texts.push(t);
-          widths.push(t.width);
+          if (gap?.at === i) {
+            // As wide as the widest word on show, so its size gives nothing away.
+            const w = Math.max(...gap.words.map((word) => t.setText(word.toUpperCase()).width));
+            t.setText(token).setVisible(false);
+            const [, top, , bottom] = inkOf(t);
+            hole = this.add.rectangle(0, (top + bottom) / 2, w, bottom - top, SIGN_LIT, 0.55).setStrokeStyle(4, 0x5a4a8a);
+            widths.push(w);
+          } else widths.push(t.width);
         }
         this.tokenTexts.push(texts);
-        this.tokenBoxes.push(this.add.container(0, 0, texts));
+        this.tokenBoxes.push(this.add.container(0, 0, [...(gap?.at === i ? [hole!] : []), ...texts, ...(i === this.keyIndex && keyPic ? [keyPic] : [])]));
       });
     };
     // Each gap leaves room for either neighbour to grow (about its middle, one lit at a time), so words never touch.
@@ -333,6 +398,7 @@ export class SentenceRoom extends HouseSideRoom {
       if ((rows.length === 1 && fits) || (size <= TWO_ROWS_PX && fits && rows.length <= 2) || (size <= 40 && fits && rows.length <= 3) || size <= 20) break;
       size -= 4;
     }
+    this.blank = hole;
     // Item 128: the rows stand on the art's cream band, which grows to hold
     // them; the trim, pole and tassels keep their size. Laid out by the words'
     // ink (an upper-case word fills under three quarters of its text's box),
@@ -399,6 +465,12 @@ export class SentenceRoom extends HouseSideRoom {
     super.update(time, deltaMs);
     this.followVoice();
     this.placeReadDot(time);
+    if (this.plan.gap) for (const spot of this.spots) {
+      const sign = spot.obj.getData('pic') as Phaser.GameObjects.Container | undefined;
+      const lit = spot.correct === true && this.pass === 'find' && time < this.litUntil;
+      sign?.setScale(lit ? 1.14 + 0.08 * Math.sin(time / 110) : 1);
+      (sign?.getData('plate') as Phaser.GameObjects.Rectangle | undefined)?.setFillStyle(lit ? SIGN_LIT : SIGN);
+    }
   }
 
   /**
@@ -449,19 +521,50 @@ export class SentenceRoom extends HouseSideRoom {
     await this.narrate('room_your_turn');
   }
 
+  /** A gap's visit (item 206): the whole sentence read to her, the last word too, then the word to find. */
+  private async gapFlow(): Promise<void> {
+    await this.wait(ARRIVE_MS);
+    if (this.pass !== 'listen') return; // F4 jumped ahead meanwhile
+    await this.narrate('room_listen');
+    if (this.pass !== 'listen') return;
+    this.locked = true;
+    await this.readWhole();
+    if (this.pass !== 'listen') return;
+    await this.wait(300);
+    if (this.pass !== 'listen') return;
+    await this.startFind();
+  }
+
+  /** The sentence said whole, each word lit in turn. */
+  private async readWhole(): Promise<void> {
+    const s = this.plan.sentence;
+    const { pass } = this;
+    await this.readAlong(s.prefixLine, this.keyIndex);
+    if (this.pass !== pass) return; // F4 jumped ahead meanwhile
+    this.light(this.keyIndex);
+    await this.say(wordLine(s.key));
+  }
+
+  /** A gap's hint: the word said again, whole, and its sign lit. */
+  private async findWord(...before: string[]): Promise<void> {
+    // The same words again, not the next variant.
+    await this.narrateAgain(...before, `find_move_${this.answer}`);
+    if (this.pass === 'find') this.litUntil = this.time.now + LITTLE.litMs;
+  }
+
   /** Her green's read is over (or F4 skipped it): wake the pedestals. */
   private async startFind(narrate = true): Promise<void> {
     this.pass = 'find';
     this.reading = false;
     this.walking = true;
-    this.light(this.keyIndex);
+    this.light(this.plan.gap?.at ?? this.keyIndex);
     for (const spot of this.spots) {
       spot.enabled = true;
       this.tweens.add({ targets: spot.obj, alpha: 1, duration: 250 });
     }
     // Two misses kept across F9 keep their sparkle too (item 069: it came back only on a third miss).
     if (this.wrongTries >= 2) this.sparkleAnswer();
-    if (narrate) await this.narrate('room_find');
+    if (narrate) await (this.plan.gap ? this.narrate('room_gap', `find_move_${this.answer}`) : this.narrate('room_find'));
   }
 
   /**
@@ -532,6 +635,10 @@ export class SentenceRoom extends HouseSideRoom {
       return;
     }
     if (this.pass !== 'find') return;
+    if (this.plan.gap) {
+      void this.findWord(...(idle ? ['room_gap'] : []));
+      return;
+    }
     if (idle) {
       // Stuck: the instruction again, then help with the word itself.
       void this.narrateAgain('room_find').then(() => this.soundOut());
@@ -543,7 +650,7 @@ export class SentenceRoom extends HouseSideRoom {
   /** A miss: the usual giggle, then the key word's letters sounded out (the sparkle still comes on the second). */
   protected override async wrong(obj: Phaser.GameObjects.Container): Promise<void> {
     await super.wrong(obj);
-    await this.soundOut();
+    await (this.plan.gap ? this.findWord() : this.soundOut());
   }
 
   /**
@@ -601,7 +708,7 @@ export class SentenceRoom extends HouseSideRoom {
     if (this.pass !== 'find') return;
     if (!spot.correct) {
       void this.wrong(spot.obj);
-      this.keepMisses(this.plan.sentence.key, this.wrongTries);
+      this.keepMisses(this.answer, this.wrongTries);
       return;
     }
     void this.found(spot);
@@ -616,8 +723,14 @@ export class SentenceRoom extends HouseSideRoom {
     const firstTry = this.wrongTries === 0;
     // The attic's word is not fetched: it makes the counter.
     const counter = this.slot === 'counter';
-    this.recordRead(s.key, firstTry, this.wrongTries, { fetch: !counter });
-    progress.record('frames', s.frame, firstTry, this.wrongTries);
+    if (this.plan.gap) {
+      // She read the little word; the last word was said to her, so it is only fetched.
+      progress.record('little', this.answer, firstTry, this.wrongTries);
+      this.recordDone(s.key, { fetch: !counter, last: true, read: false });
+    } else {
+      this.recordRead(s.key, firstTry, this.wrongTries, { fetch: !counter });
+      progress.record('frames', s.frame, firstTry, this.wrongTries);
+    }
     if (counter) episode.made.item = true;
 
     const picY = spot.y - 175;
@@ -629,12 +742,11 @@ export class SentenceRoom extends HouseSideRoom {
     // The whole sentence, read back to her, and only now the key word.
     await this.wait(300);
     this.light(-1);
-    await this.readAlong(s.prefixLine, this.keyIndex);
-    this.light(this.keyIndex);
-    await this.say(wordLine(s.key));
+    if (this.plan.gap) await this.fillBlank(spot);
+    await this.readWhole();
 
-    // Into the bag it goes.
-    const pic = spot.obj.getData('pic') as Phaser.GameObjects.Image | undefined;
+    // Into the bag it goes: a gap's from the banner, where its picture is.
+    const pic = this.plan.gap ? undefined : (spot.obj.getData('pic') as Phaser.GameObjects.Image | undefined);
     if (counter) {
       // What she picked becomes the counter: it swells and fades as the counter
       // (its picture again, or the villain's named item) pops out of it.
@@ -659,14 +771,36 @@ export class SentenceRoom extends HouseSideRoom {
     } else {
       pic?.setVisible(false);
       const art = this.wordArt(s.key);
-      await Promise.all([this.guard(this.bag.receive(art, spot.x, picY)), this.say(narratorLine(narrator(), variant('got_item')))]);
+      const key = this.tokenBoxes[this.keyIndex]!;
+      const [x, y] = this.plan.gap ? [this.banner.x + key.x, this.banner.y + key.y] : [spot.x, picY];
+      await Promise.all([this.guard(this.bag.receive(art, x, y)), this.say(narratorLine(narrator(), variant('got_item')))]);
     }
     await this.wait(400);
     this.fadeToHub();
   }
 
+  /** The word she found flies from its pedestal into its place in the sentence. */
+  private async fillBlank(spot: Spot): Promise<void> {
+    const { at } = this.plan.gap!;
+    const sign = spot.obj.getData('pic') as Phaser.GameObjects.Container;
+    const box = this.tokenBoxes[at]!;
+    const word = this.tokenTexts[at]![0]!;
+    const fly = this.add.text(spot.x, spot.y + sign.y, word.text, { fontFamily: FONT_COMIC, fontSize: '62px', color: LIT }).setOrigin(0.5).setDepth(DEPTH.sparkles);
+    sign.setVisible(false);
+    sfxSummon();
+    await this.guard(new Promise<void>((done) => {
+      this.tweens.add({ targets: fly, x: this.banner.x + box.x, y: this.banner.y + box.y, scale: { from: 1.3, to: word.height / fly.height }, duration: 520, ease: 'Cubic.easeInOut', onComplete: () => done() });
+    }));
+    fly.destroy();
+    this.blank?.destroy();
+    this.blank = null;
+    word.setVisible(true);
+    this.puff(at);
+    sfxStep(1);
+  }
+
   protected override extraHooks(): Partial<RoomInfo> {
     const s = this.plan.sentence;
-    return { sentence: { tokens: [...s.tokens], key: s.key, frame: s.frame, pass: this.pass, index: this.index, skipped: this.skipped, readLit: [...this.readLit], readDot: this.readDot.visible ? { x: this.readDot.x, y: this.readDot.y } : null, bannerBottom: this.banner ? this.banner.y + this.bannerH / 2 : 0 } };
+    return { sentence: { tokens: [...s.tokens], key: s.key, frame: s.frame, pass: this.pass, index: this.index, gap: this.plan.gap ? { word: this.answer, at: this.plan.gap.at, words: [...this.plan.gap.words], open: this.blank !== null, lit: this.time.now < this.litUntil } : null, skipped: this.skipped, readLit: [...this.readLit], readDot: this.readDot.visible ? { x: this.readDot.x, y: this.readDot.y } : null, bannerBottom: this.banner ? this.banner.y + this.bannerH / 2 : 0 } };
   }
 }

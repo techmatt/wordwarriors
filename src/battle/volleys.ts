@@ -11,7 +11,7 @@ import Phaser from 'phaser';
 
 import { RUNE_BY_SOUND, runeArt } from '../../content/phonics/runes';
 import { FETCH_BY_WORD } from '../../content/phonics/sentences';
-import { letterSoundLine } from '../../content/voice/ids';
+import { letterSoundLine, wordLine } from '../../content/voice/ids';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxSummon, sfxWhoosh } from '../audio/sfx';
 import { DEPTH, GAME_WIDTH, RUNE_SOUND_BEAT_MS } from '../config';
@@ -20,6 +20,7 @@ import { burst, fitImage, fitPicture, popIn, slowmo, speedLines } from '../fx/ju
 import { TEX } from '../fx/textures';
 import { fetchBeats } from '../rules/volleys';
 import { cast, type BattleWorld } from './abilities';
+import type { BattleCalls } from './calls';
 import { FLOOR_TOP, type Fighter } from './Fighter';
 import type { BattleSim, BattleStats } from './sim';
 
@@ -35,6 +36,8 @@ export interface VolleyHost extends BattleWorld {
   readonly fighters: readonly Fighter[];
   readonly sim: BattleSim;
   readonly stats: BattleStats;
+  /** The names said aloud (item 206). */
+  readonly calls: BattleCalls;
   /** A story fight is playing: its own beats say what she found. */
   readonly inStory: boolean;
   wait(s: number): Promise<void>;
@@ -184,14 +187,14 @@ export class BattleVolleys {
     for (let i = 0; i < items.length; i++) {
       if (i) await b.wait(VOLLEY_GAP);
       if (!h.active || h.floored) break;
-      this.itemOut(items[i]!, h, bag, bag.x - fan / 2 + i * VOLLEY_SPREAD);
+      this.itemOut(items[i]!, h, bag, bag.x - fan / 2 + i * VOLLEY_SPREAD, i === items.length - 1);
     }
     await b.wait(0.45);
     scene.tweens.add({ targets: bag, scale: 0, delay: 500, duration: 250, ease: 'Back.easeIn', onComplete: () => bag.destroy() });
   }
 
   /** One fetched thing out of the bag: its picture jumps out to `x`, and 0.45 s on, its name and its ability. */
-  private itemOut(word: string, h: Fighter, bag: Phaser.GameObjects.Image, x: number): void {
+  private itemOut(word: string, h: Fighter, bag: Phaser.GameObjects.Image, x: number, last: boolean): void {
     const b = this.b;
     const scene = b.stage;
     const item = FETCH_BY_WORD[word]!;
@@ -217,6 +220,8 @@ export class BattleVolleys {
       }
       // Its name, big, and then it is really used.
       b.banner(`THE ${word.toUpperCase()}!`, color === 0xffffff ? 0x7ad9ff : color, true);
+      // Its name said too, where the volley leaves a gap (item 206): she has read it, or heard it in the hall.
+      if (last) b.calls.soon(wordLine(word), h);
       slowmo(scene, 0.4, 700);
       speedLines(scene, x, y, color, 600);
       // Its bolts fly out of the picture, not out of her: a volley of big caps hid her (item 034).

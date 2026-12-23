@@ -104,7 +104,7 @@ export function favourWords(words: Iterable<string>): void {
 }
 
 /** Has she missed it lately: a miss among her last few first tries (ProgressStore `recent`)? */
-const missedLately = (store: ProgressStore, word: string): boolean => store.stat('words', word).recent.includes(false);
+export const missedLately = (store: ProgressStore, word: string, kind: 'words' | 'little' = 'words'): boolean => store.stat(kind, word).recent.includes(false);
 
 /** Read more than NEW_FIRST.barelyReads times, and right every time lately: the words that step back (item 198). */
 export function wellRead(store: ProgressStore, word: string): boolean {
@@ -112,10 +112,10 @@ export function wellRead(store: ProgressStore, word: string): boolean {
 }
 
 /** How much a word is due by how often she has read it (item 198, NEW_FIRST): new words lead, well-read ones step back, missed ones never do. */
-export function need(store: ProgressStore, word: string): number {
-  const { seen } = store.stat('words', word);
+export function need(store: ProgressStore, word: string, kind: 'words' | 'little' = 'words'): number {
+  const { seen } = store.stat(kind, word);
   if (!seen) return NEW_FIRST.unread;
-  const missed = missedLately(store, word) ? NEW_FIRST.missed : 0;
+  const missed = missedLately(store, word, kind) ? NEW_FIRST.missed : 0;
   if (seen <= NEW_FIRST.barelyReads) return Math.max(missed, NEW_FIRST.barely);
   return missed || Math.max(NEW_FIRST.least, NEW_FIRST.barelyReads / seen);
 }

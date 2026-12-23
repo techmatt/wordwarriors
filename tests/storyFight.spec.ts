@@ -11,6 +11,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 import { STORY_BY_ID, padBeats } from '../content/battle/stories/index';
+import { LITTLE_SHOWN } from '../content/phonics/little';
 import { REACH } from '../src/config';
 import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, place, press, shotIn, until, type WWState } from './harness';
 
@@ -141,7 +142,9 @@ for (const part of [1, 2] as const) {
     for (const p of seen.picks) {
       expect(p.nearest, `${p.beat}: the nearest pad opened out of her reach (M54)`).toBeGreaterThanOrEqual(REACH);
       const answers = answersOf(p.beat);
-      if (answers && answers !== 'gift') {
+      // The fight's last ask is the little word (item 206): her own super answers whatever he did.
+      if (part === 2 && p === seen.picks.at(-1)) for (const w of p.words) expect(LITTLE_SHOWN,`${w} is a little word`).toContain(w);
+      else if (answers && answers !== 'gift') {
         expect(answers, `${p.beat}: ${p.right} answers what he did`).toContain(p.right);
         for (const w of p.words) if (w !== p.right) expect(answers).not.toContain(w);
       }

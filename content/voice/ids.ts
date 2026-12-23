@@ -42,7 +42,7 @@ export const coreLine = (key: string) => `core_${key}`;
  */
 export type HeroKind = 'alarm_hero';
 export type VillainKind = 'alarm_villain' | 'need_item' | 'made_item' | 'need_counter' | 'got_counter';
-export type MoveKind = 'use_move' | 'gift_word' | 'not_move' | 'was_move' | 'find_move';
+export type MoveKind = 'use_move' | 'gift_word' | 'not_move' | 'was_move' | 'find_move' | 'find_quick';
 export const heroKey = (kind: HeroKind, hero: string) => `${kind}_${hero}`;
 export const villainKey = (kind: VillainKind, villain: string) => `${kind}_${villain}`;
 export const moveKey = (kind: MoveKind, word: string) => `${kind}_${word}`;
@@ -65,6 +65,10 @@ export const tauntLine = (fighter: string, key: string) => `taunt_${fighter}_${k
 export const ultimateLine = (fighter: string) => `ult_${fighter}`;
 /** A fighter calling out one of its own moves: `move_smaug_evil_inferno`. */
 export const moveLine = (fighter: string, ability: string) => `move_${fighter}_${ability}`;
+/** A super's name in its caster's voice (item 206): `super_julia_zap`, "Super zap!". Group `super_<caster>`: decoded as its choice opens. */
+export const superLine = (fighter: string, word: string) => `super_${fighter}_${word}`;
+/** A combo's name in her hero's voice (item 206): `combo_julia_high_five`. */
+export const comboLine = (hero: string, ability: string) => `combo_${hero}_${ability}`;
 export const nameLine = (fighter: string) => `name_${fighter}`;
 /** A beaten villain, good again, in the good version's voice: `reformed_tiamat_sorry`. */
 export const reformedLine = (character: string, key: string) => `reformed_${character}_${key}`;
@@ -119,6 +123,8 @@ export const group = {
   phonics: 'phonics',
   narrator: (n: string) => `nar_${n}`,
   fighter: (f: string) => `fighter_${f}`,
+  /** Her supers' names (item 206): never loaded whole, each line is decoded when its choice opens. */
+  supers: (f: string) => `super_${f}`,
   /** A story fight's lines (item 107): the villain's (`story_<story>`), and one person's Dad and ally lines (`story_<story>_<person>`). */
   story: (story: string, person?: string) => (person ? `story_${story}_${person}` : `story_${story}`),
   /** A person's victory scene lines (item 027): loaded for everyone in the episode. */

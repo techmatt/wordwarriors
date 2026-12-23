@@ -61,7 +61,7 @@ export interface BankEntry {
   glyph?: string;
   say?: string;
   /** The item that added it (unset for older words). `?words=new` and the grown-ups page's NEW read 121's and every later one's. */
-  since?: '037' | '040' | '054' | '056' | '058' | '059' | '121' | '126' | '157' | '178' | '184' | '188' | '198';
+  since?: '037' | '040' | '054' | '056' | '058' | '059' | '121' | '126' | '157' | '178' | '184' | '188' | '198' | '206';
   /** It sounds like a spell (ZAP, HEX, POP; not MUD or NAP): a caster's gift leans to it (item 038, `drawGift`). */
   spell?: true;
   /**
@@ -130,6 +130,9 @@ const NEW_188 = { since: '188' as const };
 /** Item 198 (Matt's, 2026-12-22): creatures, story people, things and five battle moves; each live once its picture is promoted. */
 const NEW_198 = { since: '198' as const };
 const LATE_198 = { ...NEW_198, late: true as const };
+/** Item 206 (Matt's, 2026-12-23): 40 early-reader words, the common vowel spellings and everyday verbs; each live once its picture is promoted. */
+const NEW_206 = { since: '206' as const };
+const LATE_206 = { ...NEW_206, late: true as const };
 /** Item 058: a familiar picture holding a sound she has not been taught (UNTAUGHT_SOUNDS): level 3, with the digraphs. */
 const UNTAUGHT_058 = { since: '058' as const, late: true as const };
 
@@ -327,6 +330,51 @@ const ENTRIES: BankEntry[] = [
   A('zigzag', undefined, { ...NEW_198, ...SPELL, spelled: [['z', 'z'], ['i', 'i'], ['g', 'g'], ['z', 'z'], ['a', 'a'], ['g', 'g']] }),
   A('vanish', undefined, { ...NEW_198, ...SPELL, spelled: [['v', 'v'], ['a', 'a'], ['n', 'n'], ['i', 'i'], ['sh', 'sh']] }),
   A('freeze', '🥶', { ...LATE_198, ...SPELL, spelled: [['f', 'f'], ['r', 'r'], ['ee', 'long_e'], ['z', 'z'], ['e', '']] }),
+  // Item 206 (Matt, 2026-12-23): words for reading at school, by the vowel spelling each teaches. A shared
+  // spelling is one unit with one sound (BOAT COAT GOAT, NIGHT LIGHT, SNOW GROW THROW, BOOK LOOK, HOUSE MOUSE):
+  // AI, EA, OA, OW (long O), O and a silent E, IGH, long OO, short OO (`short_oo`, new; PUSH and PULL's U too),
+  // OU (COW's `ow`), AR, IR (`er`), OR, OY (`oy`, new).
+  T('rain', '🌧️', { ...LATE_206, spelled: [['r', 'r'], ['ai', 'long_a'], ['n', 'n']] }),
+  T('train', '🚂', { ...LATE_206, spelled: [['t', 't'], ['r', 'r'], ['ai', 'long_a'], ['n', 'n']] }),
+  T('leaf', '🍁', { ...LATE_206, spelled: [['l', 'l'], ['ea', 'long_e'], ['f', 'f']] }),
+  T('boat', '🚤', { ...LATE_206, spelled: [['b', 'b'], ['oa', 'long_o'], ['t', 't']] }),
+  T('coat', '🧥', { ...LATE_206, spelled: [['c', 'c'], ['oa', 'long_o'], ['t', 't']] }),
+  T('snow', '🌨️', { ...LATE_206, spelled: [['s', 's'], ['n', 'n'], ['ow', 'long_o']] }),
+  T('nose', '👃', { ...LATE_206, spelled: [['n', 'n'], ['o', 'long_o'], ['s', 'z'], ['e', '']] }),
+  T('bone', '🍖', { ...LATE_206, spelled: [['b', 'b'], ['o', 'long_o'], ['n', 'n'], ['e', '']] }),
+  T('night', '🌃', { ...LATE_206, spelled: [['n', 'n'], ['igh', 'long_i'], ['t', 't']] }),
+  T('moon', '🌙', { ...LATE_206, spelled: [['m', 'm'], ['oo', 'long_oo'], ['n', 'n']] }),
+  T('book', '📕', { ...LATE_206, spelled: [['b', 'b'], ['oo', 'short_oo'], ['k', 'k']] }),
+  T('foot', '👣', { ...LATE_206, spelled: [['f', 'f'], ['oo', 'short_oo'], ['t', 't']] }),
+  T('house', '🏡', { ...LATE_206, spelled: [['h', 'h'], ['ou', 'ow'], ['s', 's'], ['e', '']] }),
+  T('mouse', '🐁', { ...LATE_206, spelled: [['m', 'm'], ['ou', 'ow'], ['s', 's'], ['e', '']] }),
+  T('car', '🚗', { ...LATE_206, spelled: [['c', 'c'], ['ar', 'ar']] }),
+  T('star', '🌟', { ...LATE_206, spelled: [['s', 's'], ['t', 't'], ['ar', 'ar']] }),
+  T('bird', '🐦', { ...LATE_206, spelled: [['b', 'b'], ['ir', 'er'], ['d', 'd']] }),
+  T('girl', '👧', { ...LATE_206, spelled: [['g', 'g'], ['ir', 'er'], ['l', 'l']] }),
+  T('horse', '🐴', { ...LATE_206, spelled: [['h', 'h'], ['or', 'or'], ['s', 's'], ['e', '']] }),
+  T('boy', '👦', { ...LATE_206, spelled: [['b', 'b'], ['oy', 'oy']] }),
+  T('toy', undefined, { ...LATE_206, spelled: [['t', 't'], ['oy', 'oy']] }),
+  // The battle moves: everyday verbs and the first colours.
+  A('help', '🤝', NEW_206),
+  A('stop', '🛑', NEW_206),
+  A('fast', '🐆', NEW_206),
+  A('sing', '🎼', NEW_206),
+  A('play', '🎠', { ...LATE_206, spelled: [['p', 'p'], ['l', 'l'], ['ay', 'long_a']] }),
+  A('eat', '🍽️', { ...LATE_206, spelled: [['ea', 'long_e'], ['t', 't']] }),
+  A('sleep', '🛌', { ...LATE_206, ...SPELL, spelled: [['s', 's'], ['l', 'l'], ['ee', 'long_e'], ['p', 'p']] }),
+  A('fly', '🦸', { ...LATE_206, ...SPELL, spelled: [['f', 'f'], ['l', 'l'], ['y', 'long_i']] }),
+  A('hide', '🙈', { ...LATE_206, spelled: [['h', 'h'], ['i', 'long_i'], ['d', 'd'], ['e', '']] }),
+  A('light', '💡', { ...LATE_206, ...SPELL, spelled: [['l', 'l'], ['igh', 'long_i'], ['t', 't']] }),
+  A('grow', '🌻', { ...LATE_206, ...SPELL, spelled: [['g', 'g'], ['r', 'r'], ['ow', 'long_o']] }),
+  A('throw', '🤾', { ...LATE_206, spelled: [['th', 'th'], ['r', 'r'], ['ow', 'long_o']] }),
+  A('cold', '🧣', { ...LATE_206, spelled: [['c', 'c'], ['o', 'long_o'], ['l', 'l'], ['d', 'd']] }),
+  A('fall', '🍌', { ...LATE_206, spelled: [['f', 'f'], ['all', 'all']] }),
+  A('look', '🔭', { ...LATE_206, spelled: [['l', 'l'], ['oo', 'short_oo'], ['k', 'k']] }),
+  A('push', '🛒', { ...LATE_206, spelled: [['p', 'p'], ['u', 'short_oo'], ['sh', 'sh']] }),
+  A('pull', '🧲', { ...LATE_206, spelled: [['p', 'p'], ['u', 'short_oo'], ['ll', 'l']] }),
+  A('blue', '🔵', { ...LATE_206, spelled: [['b', 'b'], ['l', 'l'], ['ue', 'long_oo']] }),
+  A('green', '💚', { ...LATE_206, spelled: [['g', 'g'], ['r', 'r'], ['ee', 'long_e'], ['n', 'n']] }),
 ];
 
 /** The digraphs that are one sound unit (item 056: NG, and QU, whose sound is Q's "kw"). */
@@ -485,7 +533,7 @@ export const COVERAGE = {
     n: { target: 3 }, p: { target: 3 }, s: { target: 3 }, t: { target: 3 }, x: { target: 3 },
     ck: { target: 3 }, ng: { target: 3 },
     sh: { target: 2, why: 'FISH, BRUSH; BUSH is stored (hunt 11, M66: its U is not SUN\'s), DISH and CASH no picture yet' },
-    f: { target: 1, why: 'ELF; CLIFF and LEAF are no clear picture or need a long vowel' },
+    f: { target: 1, why: 'ELF, and LEAF once its picture is picked (item 206); CLIFF is no clear picture' },
     z: { target: 1, why: 'CHEESE; QUIZ and FIZZ are no picture' },
     ch: { target: 2, why: 'BENCH, WITCH; PEACH to come' },
     th: { target: 2, why: 'BATH, MOTH; TEETH to come' },

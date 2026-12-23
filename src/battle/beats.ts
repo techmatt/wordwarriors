@@ -9,10 +9,10 @@
 
 import Phaser from 'phaser';
 
-import { CHARACTER_BY_ID, abilityCallout, comboFor, comboPart } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, abilityCallout, comboFor, comboPart, personOf } from '../../content/battle/roster';
 import type { AbilitySpec, CounterItem } from '../../content/battle/types';
 import { fightLineKey, type FightSpec } from '../../content/battle/fights';
-import { nameLine, reformedLine, ultimateLine } from '../../content/voice/ids';
+import { comboLine, nameLine, reformedLine, ultimateLine, wordLine } from '../../content/voice/ids';
 import { stopMusic } from '../audio/music';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxFanfare, sfxPoof, sfxShield, sfxShout, sfxSummon, sfxUltimate, sfxWhoosh } from '../audio/sfx';
@@ -22,6 +22,7 @@ import { burst, fitImage, fitPicture, flash, floatText, fxQuality, hitstop, popI
 import { TEX } from '../fx/textures';
 import { cast, type BattleWorld } from './abilities';
 import { FLOOR_BOTTOM, FLOOR_TOP, initFromSpec, type Fighter } from './Fighter';
+import type { BattleCalls } from './calls';
 import type { BattleHud } from './hud';
 import { BRAWL, type BattleSim, type BattleStats } from './sim';
 import type { FightStage, Phase } from './stages/stage';
@@ -64,6 +65,8 @@ export interface BeatsHost extends BattleWorld {
   readonly sim: BattleSim;
   readonly hud: BattleHud;
   readonly stats: BattleStats;
+  /** The names said aloud (item 206). */
+  readonly calls: BattleCalls;
   /** A story fight is playing: its own beats say what the counter is. */
   readonly inStory: boolean;
   wait(s: number): Promise<void>;
@@ -105,6 +108,7 @@ export class BattleBeats {
     // Side by side, not one inside the other (item 034).
     scene.tweens.add({ targets: b, x: a.x + Math.max(90, a.bodyHalf + b.bodyHalf), y: a.y + 10, duration: 400 });
     host.banner(abilityCallout(ab).toUpperCase(), ab.color, true);
+    host.calls.soon(comboLine(personOf(a.init.id), ab.id), a);
     slowmo(scene, 0.35, 900);
     flash(scene, ab.color, 160);
     speedLines(scene, (a.cx + b.cx) / 2, (a.cy + b.cy) / 2, ab.color, 800);
@@ -202,6 +206,7 @@ export class BattleBeats {
     const b = this.b;
     const scene = b.stage;
     b.phase = 'ultimate';
+    b.calls.hush(4000);
     const v = b.villain;
     const ult = v.init.ultimate!;
     // The villain winds up as itself, not as a pig or an ice block.
@@ -220,6 +225,7 @@ export class BattleBeats {
     });
     await b.wait(0.6);
     sfxUltimate();
+    b.calls.villainCry(v, true);
     b.darken(0.55, 800);
     shake(scene, 3, 1400);
     v.growUntil = b.now + 4500;
@@ -256,7 +262,7 @@ export class BattleBeats {
     slowmo(scene, 0.4, 1200);
     speedLines(scene, v.cx, v.cy, ult.color, 1200);
     punch(scene, 0.08, 300);
-    void voiceBus.say(ultimateLine(v.init.id), 'instruction', v);
+    void voiceBus.sayNext(ultimateLine(v.init.id), v);
     b.stats.ultimates++;
     await b.wait(1.4);
     return { v, ult, giant, aura };
@@ -317,6 +323,8 @@ export class BattleBeats {
     flash(scene, 0xfff3a0, 250);
     speedLines(scene, item.x, item.y, 0xfff3a0, 900);
     b.banner(`${counter.name.toUpperCase()}!`, 0xffb703, true);
+    // The thing's own word, which she has read; a named item's banner says more than its word.
+    if (!named) b.calls.soon(wordLine(word), h);
     await b.wait(0.6);
 
     const beat: CounterBeat = { v, ult, giant, h, item, halo, s, name: counter.name, how: counter.how };
@@ -530,13 +538,15 @@ export class BattleBeats {
       b.after(i * 700, () => {
         const ab = h.init.ultimate ?? h.init.abilities[0]!;
         cast(b, h, ab, v, 2.0, true);
+        b.calls.soon(ultimateLine(h.init.id), h);
         b.stats.abilitiesFired++;
       });
     }
     await b.wait(team.length * 0.7 + 0.5);
     await b.wait(1.6);
     await b.show.finish(v);
-    // The last hit.
+    // The last hit. No name after it: the villain's "sorry" is a bark, and one being said would drop it.
+    b.calls.hold();
     stopMusic();
     b.sim.floors.villainMain = 0;
     v.hp = 0;
