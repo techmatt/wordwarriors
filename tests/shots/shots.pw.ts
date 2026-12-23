@@ -2,7 +2,7 @@
  * Screenshots of every non-battle scene where words are on screen (item 024),
  * for judging the dialogue UI by eye. Not a test: run it with its own config,
  *   SHOTS_TAG=<tag> npm run shots -- shots.pw
- * and it writes `ui_shots/<SHOTS_TAG>/<cast>_<scene>_<n>_<line>.png` in the scratch home (`tools/scratch.ts`)
+ * and it writes `ui_shots/<SHOTS_TAG>/<cast>_<scene>_<n>_<line>.jpg` in the scratch home (`tools/scratch.ts`)
  * (`-g bedroom` and the like for one scene).
  * A recorder polls the voice bus beside the walking helpers and shoots each
  * new line shortly after it starts, so the karaoke and the speaker are live.
@@ -15,6 +15,7 @@ import { test, type Page } from '@playwright/test';
 import { ENDINGS } from '../../content/house/endings';
 import { scratchPath } from '../../tools/scratch';
 import { boot, choose, hubGo, press, readToKeyWord, state, until, VOICE } from '../harness';
+import { SHOT_QUALITY } from '../sheets';
 
 // Item 083: real voice, so a shot catches the line and its caption.
 VOICE.mode = 'real';
@@ -44,7 +45,7 @@ function recorder(page: Page, prefix: string, max = 10, delay = 700): { stop(): 
         await page.waitForTimeout(delay);
         if (!running) break;
         n++;
-        await page.screenshot({ path: `${OUT}/${prefix}_${String(n).padStart(2, '0')}_${id}.png` }).catch(() => undefined);
+        await page.screenshot({ path: `${OUT}/${prefix}_${String(n).padStart(2, '0')}_${id}.jpg`, quality: SHOT_QUALITY }).catch(() => undefined);
       }
       await page.waitForTimeout(80);
     }
@@ -58,7 +59,7 @@ function recorder(page: Page, prefix: string, max = 10, delay = 700): { stop(): 
 }
 
 async function shot(page: Page, name: string): Promise<void> {
-  await page.screenshot({ path: `${OUT}/${name}.png` });
+  await page.screenshot({ path: `${OUT}/${name}.jpg`, quality: SHOT_QUALITY });
 }
 
 for (const cast of CASTS) {

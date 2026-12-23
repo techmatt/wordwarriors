@@ -1,8 +1,8 @@
 /**
  * Contact sheets of a `polish.pw.ts` run (item 034), one per battle:
  *   npx tsx tests/shots/contact.ts <tag> [filter]
- * reads `polish_034/<tag>/<cast>_p<part>_<n>_<what>.png` in the scratch home (`tools/scratch.ts`) and writes
- * `polish_034/<tag>_sheets/<cast>_p<part>.png`, six shots a row at a
+ * reads `polish_034/<tag>/<cast>_p<part>_<n>_<what>.jpg` in the scratch home (`tools/scratch.ts`) and writes
+ * `polish_034/<tag>_sheets/<cast>_p<part>.jpg`, six shots a row at a
  * quarter size, each numbered so a frame can be opened full size.
  */
 
@@ -16,7 +16,7 @@ const dir = scratchPath('polish_034', tag);
 const out = scratchPath('polish_034', `${tag}_sheets`);
 mkdirSync(out, { recursive: true });
 
-const files = readdirSync(dir).filter((f) => f.endsWith('.png') && f.includes(filter));
+const files = readdirSync(dir).filter((f) => f.endsWith('.jpg') && f.includes(filter));
 const groups = new Map<string, string[]>();
 for (const f of files) {
   const m = /^(.*_p\d)_\d{3}_/.exec(f);
@@ -26,6 +26,6 @@ for (const f of files) {
 
 for (const [name, list] of groups) {
   list.sort();
-  await contactSheet(list, dir, `${out}/${name}.png`, (f) => f.slice(name.length + 1, -4), { x: 4, y: 14, size: 13 });
-  console.log(`${out}/${name}.png (${list.length})`);
+  await contactSheet(list, dir, `${out}/${name}.jpg`, (f) => f.slice(name.length + 1, -4), { x: 4, y: 14, size: 13 });
+  console.log(`${out}/${name}.jpg (${list.length})`);
 }

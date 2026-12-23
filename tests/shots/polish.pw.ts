@@ -4,7 +4,7 @@
  * overlaps, banners over bubbles and the bag reveal can be judged by eye.
  * Not a test: run it with its own config,
  *   SHOTS_TAG=<tag> npm run shots -- polish.pw
- * and it writes `polish_034/<SHOTS_TAG>/<cast>_p<part>_<n>_<what>.png` in the scratch home (`tools/scratch.ts`)
+ * and it writes `polish_034/<SHOTS_TAG>/<cast>_p<part>_<n>_<what>.jpg` in the scratch home (`tools/scratch.ts`)
  * and each battle's voice history (`<cast>_p<part>_voice.json`), where a line
  * said twice in a row shows up as `twice`. `-g <cast>` for one cast; WW_SPEED
  * sets the clock (default 2).
@@ -16,6 +16,7 @@ import { test, type Page } from '@playwright/test';
 
 import { scratchPath } from '../../tools/scratch';
 import { boot, leaveBedroom, playBattle, state, until, VOICE } from '../harness';
+import { SHOT_QUALITY } from '../sheets';
 
 // Item 083: real voice, so a shot catches the line and its caption.
 VOICE.mode = 'real';
@@ -76,7 +77,7 @@ function sampler(page: Page, prefix: string, every = 1500): { stop(): Promise<st
         phase = p;
         last = now;
         n++;
-        await page.screenshot({ path: `${OUT}/${prefix}_${String(n).padStart(3, '0')}_${what}.png` }).catch(() => undefined);
+        await page.screenshot({ path: `${OUT}/${prefix}_${String(n).padStart(3, '0')}_${what}.jpg`, quality: SHOT_QUALITY }).catch(() => undefined);
       }
       await page.waitForTimeout(100);
     }
@@ -97,17 +98,17 @@ for (const ally of ['dada_matt_lifter', 'dada_jason_warlock']) {
     await boot(page, `?scene=victory&ally=${ally}&villain=smaug&nojourney=1&read=bed`, SPEED);
     await until(page, (s) => s.scene === 'Ending' && Boolean(s.ending), 60_000, 'the victory scene');
     await page.waitForTimeout(2500);
-    await page.screenshot({ path: `${OUT}/heights_${ally}_ending.png` });
+    await page.screenshot({ path: `${OUT}/heights_${ally}_ending.jpg`, quality: SHOT_QUALITY });
     await boot(page, `?scene=house&ally=${ally}&villain=smaug&nojourney=1`, SPEED);
     await until(page, (s) => s.scene === 'Hub', 60_000, 'the hub');
     await page.waitForTimeout(2500);
-    await page.screenshot({ path: `${OUT}/heights_${ally}_hub.png` });
+    await page.screenshot({ path: `${OUT}/heights_${ally}_hub.jpg`, quality: SHOT_QUALITY });
     await boot(page, `?scene=bedroom&ally=${ally}&villain=smaug&nojourney=1`, SPEED);
     await until(page, (s) => s.scene === 'Bedroom' && s.room?.round === 'bedroom:door', 120_000, 'bedroom door open');
-    await page.screenshot({ path: `${OUT}/heights_${ally}_bedroom.png` });
+    await page.screenshot({ path: `${OUT}/heights_${ally}_bedroom.jpg`, quality: SHOT_QUALITY });
     await leaveBedroom(page, { grab: false });
     await page.waitForTimeout(3000);
-    await page.screenshot({ path: `${OUT}/heights_${ally}_entry.png` });
+    await page.screenshot({ path: `${OUT}/heights_${ally}_entry.jpg`, quality: SHOT_QUALITY });
   });
 }
 

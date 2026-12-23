@@ -28,7 +28,8 @@ import { FRAMES } from '../../content/phonics/sentences';
 import { FREE_PLAY, GAME_WIDTH, REACH, SHIFTER } from '../../src/config';
 import type { ProgressData } from '../../src/state/ProgressStore';
 import { SPEED, boot, choose, collectErrors, debugTagShown, driver, hubGo, leaveBedroom, place, playBattle, playAgain, playEntry, playRoom, playSentenceRoom, press, seedProgress, setHidden, slideAcross, state, storedBlob, toTheEnd, until, type RoomPlay, type WWState, VOICE } from '../harness';
-import { fighterIssues, layoutIssues, leakIssues, logIssues, onlyLineVariants, padReachIssues, placeholderArt, soundGapIssues, spawnIssues, storeChanges, voiceBuildIssues, type Issue, type Since } from './checks';
+import { SHOT_QUALITY } from '../sheets';
+import { fighterIssues,layoutIssues, leakIssues, logIssues, onlyLineVariants, padReachIssues, placeholderArt, soundGapIssues, spawnIssues, storeChanges, voiceBuildIssues, type Issue, type Since } from './checks';
 import { qaLayout, qaSince } from './probe';
 import { clippedIssues, giveawayIssues, letterNameIssues, pacingIssues, repeatedLines, spellingIssues, tauntIssues, variantIssues } from './wording';
 import { NARRATOR_LINES, lineVariantKeys } from '../../content/voice/script';
@@ -45,8 +46,6 @@ const VARIANT_BASES = Object.fromEntries(NARRATOR_LINES.map((t) => t.key).filter
 
 const TAG = process.env.QA_TAG ?? 'now';
 const OUT = scratchPath('qa', TAG);
-/** A shot's JPEG quality (item 185): a sweep's 5,000 shots were ~5 GB as PNG, ~0.8 GB at this. */
-const SHOT_QUALITY = 75;
 const PLACEHOLDERS = placeholderArt();
 // Lines with no clip, or a clip for old text: the same for every scenario, so read once (item 062).
 const VOICE_BUILD = voiceBuildIssues();

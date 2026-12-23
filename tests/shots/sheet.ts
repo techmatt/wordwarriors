@@ -35,7 +35,7 @@ const ROWS: [string, string, string][] = [
 
 function find(tag: string, prefix: string, key: string): string | null {
   const files = readdirSync(dir(tag)).filter((f) => f.startsWith(`${prefix}_`));
-  const exact = files.find((f) => f === `${prefix}_${key}.png`);
+  const exact = files.find((f) => f === `${prefix}_${key}.jpg`);
   if (exact) return `${dir(tag)}/${exact}`;
   const hit = files.find((f) => /_\d\d_/.test(f) && f.slice(prefix.length + 4).startsWith(key));
   return hit ? `${dir(tag)}/${hit}` : null;

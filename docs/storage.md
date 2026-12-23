@@ -31,7 +31,8 @@ Never commit 20 MB or more of tree bytes without Matt's prior confirmation (CLAU
   manifest's `current` tiles point at `public/art/` by a relative path, so they no longer
   resolve there. A round's passed-on candidates that `art:pick` would not delete (Matt took
   none for that id) go to `archive\art-originals\alts_<round>_passed\` (item 189: BALL's
-  three from 188), so the id's next round numbers from 1. Since item 191 `art:pick` does all
+  three from 188; item 204: the 13 ids Matt kept as they were in 183), so the id's next round
+  numbers from 1. Since item 191 `art:pick` does all
   of this itself once every row of a round is decided (`<id> <n>` or `<id> keep`; the
   decisions in `picks/<round>.decided.json`, archived with it): `docs/voice-art-pipeline.md`.
 - `C:\Code\gdrive-sync\wordwarriors\progress\` (no junction; item 186): **Julia's save file**,
@@ -115,9 +116,9 @@ A script there cannot import game code or find `node_modules` (README, *Operatio
 - **Shot runs fill the disk.** A sweep is ~30 scenarios of up to 400 shots an episode, so
   ~5,000 frames at 1280×720. As PNG (~1 MB each, till item 185) a sweep was 1–5 GB and hunt
   13's four runs 8.2 GB; the checker now shoots JPEG at quality 75 (~150 KB, `SHOT_QUALITY`
-  in `tests/qa/qa.pw.ts`) and writes JPEG contact sheets, about 6x smaller, and item 185
-  re-encoded hunts 11 to 13's PNGs the same way. A battle-shots run is still PNG, ~0.5 GB in
-  `polish_034/<tag>/`. The checker prunes `qa/` as each sweep starts (`docs/tools.md`,
+  in `tests/sheets.ts`) and writes JPEG contact sheets, about 6x smaller, and item 185
+  re-encoded hunts 11 to 13's PNGs the same way. The shot runs (`polish_034/`, `ui_shots/`) are
+  JPEG too since item 204 (item 199's two battle runs were 0.6 GB as PNG). The checker prunes `qa/` as each sweep starts (`docs/tools.md`,
   *Retention*): an unruled hunt stays whole, so ruling a hunt is what frees its shots. Shot
   runs outside `qa/` are not pruned: delete them once written up.
 - **Nothing old is kept forever.** Once Matt's picks from a candidate round are promoted,
@@ -129,11 +130,13 @@ A script there cannot import game code or find `node_modules` (README, *Operatio
   item's leftover worktree goes with `git worktree remove --force <path>` from the main
   checkout (junctions unlinked first, `cmd /c rmdir <path>`), then `git worktree prune`; its
   `conductor/*` branch stays.
-- **Where it goes** (item 185, decimal MB): the scratch home's `qa/` (1.6 GB as JPEG, hunt 13
-  most of it; it was 10.3 GB as PNG); `art-originals/` (2.4 GB; 1 GB of it was `figments/`,
-  `art:freeform`'s from items 168 to 170, deleted by item 187 at Matt's word), `node_modules/` (~270 MB per checkout), `.git` (~140 MB; ~77 MB of it
-  blobs main no longer has: old `public/voice/` mp3s 45 MB, superseded `public/art/` PNGs
-  29 MB), `voice-gen/` (~160 MB).
+- **Where it goes** (item 204, decimal MB): `art-originals/` (1.2 GB, most of it the live
+  art's full-res originals), `node_modules/` (~285 MB per checkout), `archive\` (~280 MB),
+  `voice-gen/` (~185 MB), `.git` (~150 MB; ~83 MB of it blobs main no longer has: old
+  `public/voice/` mp3s 45 MB, superseded `public/art/` PNGs 31 MB), the scratch home's `qa/`
+  (~0.2 GB once its hunts are ruled and thinned; an unruled hunt is 1 GB or more). A hunt's
+  prune runs only as the next sweep starts: to free a ruled hunt sooner,
+  `QA_TAG=h<latest hunt> npx tsx tests/qa/prune.ts` (`--dry` first).
   Measure with a walk that never follows a link (`os.scandir`, skipping `is_junction()` /
   `is_symlink()`), so Drive is counted once.
 - **Not to clear** (Matt): no git-history rewrite to drop old mp3s or PNGs from `.git`;

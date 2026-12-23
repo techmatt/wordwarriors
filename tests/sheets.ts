@@ -6,6 +6,9 @@
 
 import sharp, { type OverlayOptions } from 'sharp';
 
+/** A shot's JPEG quality, the checker's and the shot runs' (items 185, 204): ~150 KB a shot, ~1 MB as PNG. */
+export const SHOT_QUALITY = 75;
+
 const W = 320;
 const H = 180;
 const COLS = 6;
