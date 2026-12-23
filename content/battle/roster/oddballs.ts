@@ -19,7 +19,7 @@ export const ODDBALLS: CharacterSpec[] = [
       displayName: 'Scar', trail: { tint: [0xffc233, 0x3ae0ff], shape: 'square' }, look: 'a tiny, cool little robot, shorter than a four-year-old: a chunky mini mech in shiny gold armour with black joints, a big round gold helmet with two little fins, round gold shoulder pads, a wide glowing cyan visor showing happy curved eyes, with a little scratch across one corner, a round glowing orange power core in the middle of his chest, short sturdy legs with big gold boots, his right arm a small blaster cannon and little rocket jets on his back, standing tall and proud with a brave, cheerful look',
       palette: [0xffc233, 0x3ae0ff], glyph: '🤖', style: 'dodge', speed: 210, size: 0.9, hp: 110,
       abilities: [
-        ab('arm_blaster', 'Arm Blaster', 'bolt', 2.2, 0x3ae0ff, 1, { count: 3, shout: true, words: ['zap', 'pop', 'hot'] }),
+        ab('arm_blaster', 'Arm Blaster', 'bolt', 2.2, 0x3ae0ff, 1, { count: 3, words: ['zap', 'pop', 'hot'] }),
         ab('rocket_hop', 'Rocket Boost', 'slam', 6, 0xff9a3c, 2, { words: ['hop', 'jet', 'bam'] }),
         ab('rocket_punch', 'Rocket Punch', 'dash', 4, 0xff6a3a, 2, { words: ['pow', 'run'] }),
         ab('gold_shield', 'Gold Shield', 'shield', 10, 0xffc233, 1, { duration: 4, words: ['big', 'fix'] }),
@@ -66,7 +66,6 @@ export const ODDBALLS: CharacterSpec[] = [
         { key: 'dance', text: "Let's do a happy robot dance!" },
       ],
     },
-    own: ['robot'],
     counter: {
       id: 'glitch_bug', name: 'Glitch Bug', glyph: '🐞', look: 'a cute round red ladybird with black spots that crawls inside robots and switches them off',
       how: 'shutdown', word: 'bug',
@@ -188,7 +187,7 @@ export const ODDBALLS: CharacterSpec[] = [
       palette: [0x240046, 0x39ff14], glyph: '🧙‍♀️', style: 'hover', mount: 'broom', speed: 140, size: 1.2, hp: 190,
       abilities: [
         ab('skeleton_wave', 'Skeleton Army', 'summon', 8, 0xf2f0e6, 2, { minion: 'skeleton', count: 5 }),
-        ab('pig_curse', 'Pig Curse', 'polymorph', 7, 0x39ff14, 2, { status: 'pig', duration: 3.5, callout: 'Curly Tail Curse!' }),
+        ab('pig_curse', 'Pig Curse', 'polymorph', 7, 0x39ff14, 2, { status: 'pig', duration: 3.5 }),
         ab('dark_bolts', 'Dark Bolts', 'bolt', 2.4, 0x39ff14, 2, { count: 3, homing: true }),
       ],
       ultimate: ult('all_pigs', 'Piggy Polymorph', 'polymorph',0x39ff14, 3, { status: 'pig', duration: 6, count: 6 }),
@@ -213,7 +212,6 @@ export const ODDBALLS: CharacterSpec[] = [
         { key: 'dance', text: "Let's dance around the cauldron!" },
       ],
     },
-    own: ['witch'],
     counter: {
       id: 'bounce_cap', name: 'Bounce Cap', glyph: '🧢', look: 'a shiny blue baseball cap with a curved peak that bounces any spell straight back',
       how: 'reflect', word: 'cap',
@@ -325,7 +323,7 @@ export const ODDBALLS: CharacterSpec[] = [
       // The arrow's tip in her picture: from the picture's bottom middle, as shares of its width and height.
       muzzle: { x: 0.47, y: 0.8 },
       abilities: [
-        ab('ember_arrows', 'Ember Arrows', 'bolt', 2.6, 0xff5a1f, 1, { count: 3, art: 'prop_arrow_flame', pointed: true, letters: true, color2: 0xffd23f, shout: true, words: ['zap', 'pop', 'blast'] }),
+        ab('ember_arrows', 'Ember Arrows', 'bolt', 2.6, 0xff5a1f, 1, { count: 3, art: 'prop_arrow_flame', pointed: true, letters: true, color2: 0xffd23f, words: ['zap', 'pop', 'blast'] }),
         ab('sky_arrows', 'Sky Arrows', 'bolt', 4.5, 0x3ae0d0, 2, { count: 2, art: 'prop_arrow_sky', pointed: true, letters: true, homing: true, color2: 0xffffff, words: ['dot', 'flip'] }),
         ab('golden_leap', 'Golden Leap', 'dash', 6, 0xffb703, 2, { color2: 0xff7b00, words: ['run', 'jump', 'hop'] }),
         ab('arrow_shower', 'Arrow Shower', 'rain', 11, 0xffd23f, 2, { count: 14, art: 'prop_arrow_gold', pointed: true, color2: 0xff5a1f, words: ['drip', 'kick'] }),
@@ -373,7 +371,6 @@ export const ODDBALLS: CharacterSpec[] = [
         { key: 'arrows', text: 'My arrows are all party sparkles now!' },
       ],
     },
-    own: ['fox', 'bow'],
     counter: {
       id: 'calm_bell', name: 'Calm Bell', glyph: '🔔', look: 'a round shiny gold bell with a soft ring that makes everybody feel calm and sleepy',
       how: 'calm', word: 'bell',
@@ -455,7 +452,6 @@ export const ODDBALLS: CharacterSpec[] = [
         { key: 'carry', text: 'Climb up, I can carry everybody!' },
       ],
     },
-    own: ['giant'],
     counter: {
       id: 'clockwork_key', name: 'Clockwork Key', glyph: '🔑', look: 'a big shiny gold wind-up key with a heart-shaped handle, the kind that winds every clock back to the right time',
       how: 'restore', word: 'key',

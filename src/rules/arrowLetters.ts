@@ -3,9 +3,7 @@
  * (tests/unit/arrowLetters.test.ts).
  *
  * A volley is one word she has already read this episode (`episode.fetched`), a box per
- * sound unit, so a digraph (SH) stays together as it does in every hint. Nothing she has
- * yet to read: a word on a pad still to come is skipped (`givesAway`, as banners and
- * shouts are held to it), and the counter word is never in `fetched`. With no such word
+ * sound unit, so a digraph (SH) stays together as it does in every hint. With no such word
  * (a `?scene=` jump straight to a battle) she spells her own name.
  *
  * The letters are silent: a fight has no room for a word's sounds one by one, and a
@@ -30,10 +28,10 @@ export function superArrowLetters(word: string): string[] {
 }
 
 /** The boxes of `shot`'s volley: the fetched words in turn, over and over. */
-export function arrowLetters(fetched: readonly string[], shot: number, givesAway: (word: string) => boolean = () => false): string[] {
+export function arrowLetters(fetched: readonly string[], shot: number): string[] {
   const usable = [...new Set(fetched)].filter((w) => {
     const units = BANK_BY_WORD[w]?.units;
-    return units && units.length <= MAX_ARROW_LETTERS && !givesAway(w);
+    return units && units.length <= MAX_ARROW_LETTERS;
   });
   if (!usable.length) return NO_WORD;
   return BANK_BY_WORD[usable[shot % usable.length]!]!.units.map((u) => u.toUpperCase());

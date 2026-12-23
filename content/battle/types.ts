@@ -124,14 +124,8 @@ export interface AbilitySpec {
    * (rules.test.ts). One list since item 047 (it was `word` plus `words`).
    */
   words?: string[];
-  /** Plays the "Ha!" interjection SFX when used. */
+  /** Plays the "Ha!" interjection SFX when used, whatever its kind: not on a move that fires every few seconds (rules.test.ts). */
   shout?: boolean;
-  /**
-   * Called out (voiced and on the name banner) instead of `<name>!`, when the
-   * name holds a move word (item 034: Pig Curse prints PIG, a pad word, so its
-   * banner never showed). Must hold no move word itself.
-   */
-  callout?: string;
 }
 
 export interface Taunt extends SpokenLine {
@@ -238,11 +232,6 @@ export interface CharacterSpec {
   reformed: { sorry: Taunt[]; ending: Taunt[] };
   /** What beats the evil version's ultimate. */
   counter: CounterItem;
-  /**
-   * Bank words naming what the villain is or carries (hunt 13): never its counter, which the
-   * part-2 finish sends at it as a swarm of that thing. A bank word added later may belong here too.
-   */
-  own?: string[];
   /** The arena the evil version fights in. ARENAS key. */
   arena: string;
   /**

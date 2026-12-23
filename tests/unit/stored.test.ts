@@ -59,7 +59,7 @@ test('stored words keep their picture, word line, effect and move lines', () => 
 
 test("bedroom toys (item 184, Matt; reverses hunt 10's M40): every bedroom prop that is a bank word is live, or waits only for its picture (item 191)", async () => {
   const { BEDROOMS } = await import('../../content/house/house');
-  const { withStems } = await import('../../src/rules/bank');
+  const { withStems } = await import('./stems');
   const props = withStems(BEDROOMS.flatMap((b) => b.objects.map((o) => o.id))).filter((w) => BANK_BY_WORD[w]);
   assert.ok(props.length > 0, 'the bedrooms show bank words');
   for (const w of props) {

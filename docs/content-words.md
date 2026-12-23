@@ -49,9 +49,8 @@ A new word keeps the coverage rule (README, *The word bank's coverage rule*;
 
 Lines may say it, but not a game's own lines while that game asks for it (rules.test.ts names
 the line). Keep a `both` or action word out of roster counter words, and any word out of
-fixed text the game prints (hit shouts, corner cues, badges, banners;
-`tests/unit/shouts.test.ts`; the hit words BAM and ZAP show only where `textGivesAway`
-allows). A new word joins her bags' rounds under way (`topUpBag`, `topUpMoves`).
+fixed text that can stand on screen while she reads (corner cues, badges;
+`tests/unit/shouts.test.ts`). A new word joins her bags' rounds under way (`topUpBag`, `topUpMoves`).
 
 **Familiar or `odd`.** A thing must be one a typical four-year-old knows from its picture
 alone. Otherwise mark it `odd: true`: an odd `both` word keeps its action role (pads, the
@@ -65,17 +64,11 @@ family needs two familiar pictures. No word is `odd` at present.
 `SPECIAL_WORDS` (non-bank key words kept for the story, MICE), `FLAVOUR_PICTURES` (POW's
 art for the roster).
 
-**A glyph shown on screen keeps nothing out** (Matt, item 191): a door's sign, a journey-map
-stop (🌅 ⚔️ 🏆 🏠) or a hub story's emoji prop no longer reaches the draws (`planInput`), so
-ROBOT may be read in the Robot Workshop's episode. Of the planner's draws, only the bed's 🛏️ still
-keeps its word out of the key words (`notKeys`), so no other thing may share it
-(`tests/unit/castSaid.test.ts`); inside a Charge visit, a rune's gesture still keeps its own glyph's
-word from that visit's later reads (`RUNE_WORDS`, `src/rules/charge.ts`: the game's own rule). The
-bedroom's toys are read like any word (item 184, Matt), and a new word may be a bedroom prop.
-A word a cast's quest line, hub scene, threat or fight
-line says is fine (Matt: hearing it in a character line first is no problem): key draws
-only weigh it down that episode (`softSaid`, `SOFT_SAID_WEIGHT`). Any line may say a move
-word too (`docs/rulings.md`, *A word heard in a line gives nothing away*).
+**A word heard or shown elsewhere is read like any other** (`docs/rulings.md`, *Words are used
+broadly*): a toy, a sign, a hub prop or a character's line keeps nothing out. Two exceptions on
+screen: the bed's 🛏️ keeps BED out of the key words (`notKeys`), so no other thing may share it
+(`tests/unit/castSaid.test.ts`), and a rune's gesture keeps its glyph's word from the reads after
+it (`RUNE_WORDS`, `src/rules/charge.ts`).
 
 ## What a word does in battle (`content/phonics/effects.ts`)
 
@@ -99,8 +92,7 @@ A `Frame` in `FRAMES`: `{ id, text, use, numbers?, not? }`.
   (`ran_away_from_the` takes no ZOO).
 - Keep to future sight words (IS, THE, A, OF, WE, CAN, NO, FOR); few frames (5 fetch, 10 counter),
   so the small words recur.
-  A frame word that is a bank word is fine: the episode's three sentences' words never
-  become its key words.
+  A frame word that is a bank word is fine: a sentence never takes a word it prints as its key.
 - `NOT_FETCHED` (MOM, DAD, ZOO, HAND, places and stuff like POND) read wrong as a fetch
   key: a new such word joins it; `NO_BAG_COPY` (MOM, DAD)
   never become battle items in any game.
@@ -124,7 +116,7 @@ right-first-time reads weigh `VARIETY.wordWeight`. No level gate; decoding games
 length themselves. The same weighting draws move pads, gift, warm-up and word machine
 words. Other pictures in a room (`distractorsFor`) start with other letters while the key
 is new; once firm (`BANK_DRAW.firm`, only from `DIFFICULTY` 2) one shares its first
-sound or rime. No key word repeats in an episode or sits on its pads. New words join the
+sound or rime. No key word repeats in an episode or is a right pad of it. New words join the
 round under way (`topUpBag`, `bagKnown`; saves older than `bagKnown` use
 `LEGACY_BAG_WORDS`, `src/rules/bank.ts`); a removed word leaves it. The grown-ups page
 (F9) shows the bag and coverage; F8 twice erases progress and the bag.
@@ -134,20 +126,19 @@ round under way (`topUpBag`, `bagKnown`; saves older than `bagKnown` use
 `MOVE_WORDS` (`content/battle/roster/abilities.ts`) is every bank action and `both` word.
 Reading a pad casts it: a teammate whose ability `words` answer fires the styled move,
 else her hero fires the word's effect. POW and ICE (a thing) as ability flavour never go on a pad. The
-partner says move words at the choice by design, and a taunt or a called-out move may say one
-at any time (none is said while a choice is open; a story fight's lines into a pad beat say
-none of its answers, `storyFight.test.ts`); a banner never prints one still to come
-(`textGivesAway`).
+partner says move words at the choice by design; a taunt, a called-out move or a banner may hold
+one at any time before (none while a choice is open; a story fight's lines into a pad beat say
+none of its answers, `storyFight.test.ts`).
 
-The **gift word** (`drawGift`) is an action word from the move bag, never one said
-before the battle, the helper's own words double; for a helper in `CASTERS` the bank's
+The **gift word** (`drawGift`) is an action word from the move bag, the helper's
+own words double; for a helper in `CASTERS` the bank's
 `spell` words weigh `CASTER_SPELL_BOOST` (25), and only casters' scenes may call it a
 spell. `planMoves` plans all four choices when the house is planned: each part's first
 is the gift word, the rest from the move bag (left only on a right first pick). Each
 choice shows 2 or 3 pads; wrong pads are other move words chosen by `distractorsFor`,
 unshown ones first, then those still in her **pad bag** (`padBag`; a shown one weighs
-`PAD_SHOWN_WEIGHT` 0.05). Planning up front keeps room keys off every pad and the counter
-off `battle1Words`. A new move word is a bank word with role `action` (its `PICTURES`
+`PAD_SHOWN_WEIGHT` 0.05). Planning up front keeps every room's words off the right pads
+(`rightPads`). A new move word is a bank word with role `action` (its `PICTURES`
 brief feeds the super's fan and the recap), its `act(...)` effect, optionally a
 teammate's ability `words` to style it; then the three commands.
 

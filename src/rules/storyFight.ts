@@ -27,20 +27,18 @@ import type { Rand } from './random';
 
 export function planStoryMoves(store: ProgressStore, story: StoryScript, input: MoveInput, rand: Rand = Math.random): MovePlan {
   const gift = input.gift;
-  const avoid = new Set(input.avoid ?? []);
-  const all = MOVE_WORDS.filter((w) => !avoid.has(w) || w === gift);
   const beats = [...padBeats(story, 1), ...padBeats(story, 2)];
-  const padWeight = padWeights(store, all, beats.length * 2);
+  const padWeight = padWeights(store, MOVE_WORDS, beats.length * 2);
   const rights: string[] = [];
   const shown = new Set<string>();
   const choice = (answers: string[] | 'gift'): MoveChoicePlan | null => {
     let right: string;
-    const sensible = answers === 'gift' ? (gift ? [gift] : []) : answers.filter((w) => all.includes(w));
+    const sensible = answers === 'gift' ? (gift ? [gift] : []) : answers.filter((w) => MOVE_WORDS.includes(w));
     if (answers === 'gift' && gift) right = gift;
     else {
       // A sensible answer not yet right this episode; with none left, any of them; failing that, any move word.
       const fresh = sensible.filter((w) => !rights.includes(w));
-      const eligible = fresh.length ? fresh : sensible.length ? sensible : all.filter((w) => !rights.includes(w));
+      const eligible = fresh.length ? fresh : sensible.length ? sensible : MOVE_WORDS.filter((w) => !rights.includes(w));
       if (!eligible.length) return null;
       // From the bag when one of them is still in it; else by the bank's weighting alone, so a
       // beat's few answers being spent never refills her whole move bag mid-round.
@@ -53,7 +51,7 @@ export function planStoryMoves(store: ProgressStore, story: StoryScript, input: 
       else right = drawWords(store, eligible, 1, rand)[0]!;
     }
     rights.push(right);
-    const pool = all.filter((w) => w === right || !sensible.includes(w));
+    const pool = MOVE_WORDS.filter((w) => w === right || !sensible.includes(w));
     return padChoice(store, right, pool, shown, padWeight, input, rand);
   };
   const part = (p: 1 | 2): MoveChoicePlan[] =>

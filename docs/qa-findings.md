@@ -95,7 +95,6 @@ Left as they are, each for its reason; a hunt does not re-report them.
 | W27 | Shape-Shifter | `clipped-line` flags "A shape-shifting spell!": a known false alarm. |
 | W28, W41 | Shape-Shifter | The three-row fix-it instruction over the creature's top; the closing line's box over her. |
 | W29, W38 | Charge | Dad's press before the last rune is dropped; the first solo visit runs past budget on its 8 s wait. |
-| W31 | Hub lines | A bank word inside a longer one (snowman): the draws keep it out (`withStems`). |
 | W32 | Story fight | The narrator (the ally, in the fight) praises each pick. |
 | W34 | Contests | A pad can open inside her reach in a rope pull: her side first outranks her reach. |
 | W37 | Sentence room | The bag's row sits on the banner's top trim: worth a look only past nine things. |
@@ -117,8 +116,7 @@ Left as they are, each for its reason; a hunt does not re-report them.
 
 ## Hunt 12 (2026-10-25 to 26)
 
-Runs `h12a` to `h12j`. Its calls (M78 to M85) are all ruled and applied; they stand in
-`docs/rulings.md`.
+Runs `h12a` to `h12j`. Its calls (M78 to M85) stand in `docs/rulings.md`.
 
 Shots kept with the runs (a scenario and its numbers on one line, as `citesShot` reads
 them): `jorm_edge` 052, 085, 129; `shifter_lock` 069; `bridge_f_parent` 096;
@@ -145,13 +143,7 @@ them): `jorm_edge` 052, 085, 129; `shifter_lock` 069; `bridge_f_parent` 096;
 `QA_SET=hunt13` (runs `h13a`, `h13b`, `h13c`; `h13r` at `WW_SPEED=1`): choice mode, Meryl and item 178's
 words. Ended early on Matt's word; its fixes are in git.
 
-### Matt's calls
-
-| # | Call | Ruling |
-| --- | --- | --- |
-| M86 to M90 | Places as fetch keys; BOW said "bough" in taunts; villain decals picturing bank words; FROST CLASH! before the attic's FROST; blue at the title opens choice mode | Ruled 2026-11-18: `docs/rulings.md` |
-| M91 | Meryl's leap in the cook-off carries the rider behind the team's cake tower: only her head shows for GOLDEN LEAP! (`meryl_cook` 133, 134); the judges' cards and the GOLDEN GALLOP! banner cover her letter tiles. (a) riders and letter rows above the cook-off props; (b) keep. Pick (a) | (a), item 199: `docs/rulings.md` |
-| M92 | Meryl's quest captions read KNIGHTS CAMP (no apostrophe; the place is the Knights' Camp). (a) text with the apostrophe and `say` as now, then `voice:build` (the manifest records the caption: a text change alone reads stale); (b) keep. Pick (a), in a content item | (a), item 199: `docs/rulings.md` |
+Its calls (M86 to M92) stand in `docs/rulings.md`.
 
 Shots kept with the runs (a scenario and its numbers on one line, as `citesShot` reads them): `choice_bedroom` 006, 007;
 `choice_erase` 011; `choice_reload` 009; `choice_lock` 109; `meryl_cook` 133, 134; `words178_all` 194, 200, 210;
@@ -159,10 +151,8 @@ Shots kept with the runs (a scenario and its numbers on one line, as `citesShot`
 
 ## Hunt 14 (2026-12-22 to 23)
 
-`QA_SET=hunt14` (`docs/tools.md`), then the `lenses` batch, most of `hunt12` and two episodes at real speed: items 194 to 202 (difficulty 2,
-the draw weights from a copy of her save, item 198's words, item 199's five fights and Evil Kronos's, choice mode).
-Its fixes are in git; two answers from Matt's planner stand in `docs/rulings.md` (help on the level 2 bridge; a word she
-read always shows what it does). No shots are kept: none is needed for the calls below.
+`QA_SET=hunt14` (`docs/tools.md`), then `lenses`, most of `hunt12` and two episodes at real speed: items 194 to 202. Its
+fixes are in git, two answers from Matt's planner in `docs/rulings.md`.
 
 ### Matt's calls
 
@@ -172,16 +162,9 @@ read always shows what it does). No shots are kept: none is needed for the calls
 | M94 | One move word can feed on its own misses. Over 300 simulated episodes from an empty save the top move word (PAN, RED, YUM, ZIGZAG by seed) is the right pad 50 to 68 times, 3 to 4 times its share: any miss among its last six tries keeps its full weight and keeps it out of the bag's wait, and being drawn often keeps a miss in the six. (a) after three right reads in a row it counts as read well again; (b) keep, as item 198 ruled. Pick (a), with M93 | |
 | M95 | "These stones are quiet. Read them yourself!" opens every level 2 bridge, three a visit. (a) once a visit, then the usual slide line; (b) keep. Pick (a) | |
 
-### Judged fine
-
-- A game's share of the rooms is its weight: Charge the Spell and the bridge 5 rooms in 10 episodes each, the
-  Shape-Shifter 4.3, sentences 2.7, the machine and the rhyme room about 1.5 (longest waits 13 to 23 episodes).
-- About 4% of the words she reads were in the episode before too.
-
 ### Where the next hunt resumes
 
 - **Not run again:** `hunt12`'s eight-episode draw (`drawn8_h12`) and hunts 8 to 11's batches.
-- A `hero could not reach` stall under a loaded machine is the test driver overshooting (one of 100-odd runs): run it
-  again alone before looking for a bug.
+- A `hero could not reach` stall under load is the test driver overshooting: run it again alone first.
 - Hunt 12's list above still stands: letters mashed in the reading rooms, a Shape-Shifter visit in two tabs, a pad-only
   start with a hidden tab.

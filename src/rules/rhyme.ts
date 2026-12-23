@@ -177,7 +177,7 @@ export function shownFor(word: string, avoid: Iterable<string>, rand?: Rand): [s
 }
 
 export interface RhymeInput {
-  /** Words the episode says or shows first, its move pads and its gift: never a word or picture here. */
+  /** Words she reads elsewhere this episode (the warm-up's, the gift, the right pads): never a printed word here. */
   avoid: string[];
   /** Words other rooms have planned already. */
   taken: string[];
@@ -193,8 +193,8 @@ const ease = (word: string): number => BANK_BY_WORD[word]?.level ?? 1;
 /**
  * A visit's rounds: RHYME.rounds (fewer where the episode leaves too few
  * families free, RHYME.minRounds at least; null when not even that), each
- * from a different family. No word or picture twice in a visit, and none of
- * the episode's (`avoid`, `taken`). The printed words are drawn by the bank's
+ * from a different family. No word or picture twice in a visit, and no printed
+ * word one of the episode's (`avoid`, `taken`). The printed words are drawn by the bank's
  * weight, a word still in her bag twice as likely (as the bridge's), first
  * from those the episode before did not have her read. A draw that leaves no
  * family free for its last round is drawn again (item 155: about one visit in
@@ -220,11 +220,11 @@ function drawRhymeRounds(store: ProgressStore, input: RhymeInput, rand: Rand, n:
   const rounds: RhymeRound[] = [];
   const used = () => rounds.flatMap((r) => [r.word, ...r.shown, ...r.options]);
   for (let k = 0; k < n; k++) {
-    const busy = new Set([...avoid, ...used()]);
+    const busy = new Set(used());
     const families = new Set(rounds.map((r) => r.rime));
     // A word whose round can be made now: its family new to the visit, two shown words and two wrong pictures free.
     const open = RHYME_WORDS.filter((w) => {
-      if (busy.has(w) || families.has(rimeOf(w))) return false;
+      if (avoid.has(w) || busy.has(w) || families.has(rimeOf(w))) return false;
       const s = shownFor(w, busy);
       return Boolean(s && wrongPictures(w, [...busy, ...s], undefined, s));
     });
@@ -250,12 +250,6 @@ function drawRhymeRounds(store: ProgressStore, input: RhymeInput, rand: Rand, n:
 
 /** Every word a visit reads, in order: its battle items, the last its key. */
 export const rhymeWords = (p: RhymePlan): string[] => p.rounds.map((r) => r.word);
-
-/** Every picture a visit shows: the shown words' and the standing pictures. */
-export const rhymeShown = (p: RhymePlan): string[] => [...new Set(p.rounds.flatMap((r) => [...r.shown, ...r.options]))];
-
-/** Every word a visit says before she has read it: the shown words (the printed one is said only once she has it, or on a miss). */
-export const rhymeSays = (p: RhymePlan): string[] => p.rounds.flatMap((r) => r.shown);
 
 /** The help level her reads of a word here have reached (the ramp; recorded, and shown on the grown-ups page). */
 export function recordedRhymeLevel(store: ProgressStore, word: string): RhymeLevel {

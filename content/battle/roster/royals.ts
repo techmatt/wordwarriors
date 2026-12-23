@@ -61,7 +61,6 @@ export const ROYALS: CharacterSpec[] = [
         { key: 'snowflake', text: 'Can I give you a snowflake?' },
       ],
     },
-    own: ['frost', 'ice', 'crown'],
     counter: {
       id: 'cocoa_cup', name: 'Cocoa Cup', glyph: '☕', look: 'a big red mug of steaming cocoa with a handle, so warm it melts any winter',
       how: 'restore', word: 'cup',
@@ -134,7 +133,6 @@ export const ROYALS: CharacterSpec[] = [
         { key: 'love', text: 'I love my friends!' },
       ],
     },
-    own: ['sword', 'shield', 'frost', 'ice'],
     counter: {
       id: 'cuddly_cat', name: 'Cuddly Cat', glyph: '🐱', look: 'a warm, fluffy orange tabby cat with a curled tail, purring, who cuddles the frost away',
       how: 'calm', word: 'cat',
@@ -206,7 +204,6 @@ export const ROYALS: CharacterSpec[] = [
         { key: 'dance', text: "Let's dance and twirl!" },
       ],
     },
-    own: ['sand'],
     counter: {
       id: 'flappy_bat', name: 'Flappy Bat', glyph: '🦇', look: 'a friendly purple bat (the animal) with huge wings spread wide, flapping hard enough to blow a sandstorm straight back',
       how: 'reflect', word: 'bat',
@@ -283,7 +280,6 @@ export const ROYALS: CharacterSpec[] = [
         { key: 'view', text: 'Explorers love the view from way up high!' },
       ],
     },
-    own: ['ice', 'crown', 'penguin'],
     // His penguin crew waddle off to eat, so nobody is left to launch the comet.
     counter: {
       id: 'fish_bucket', name: 'Fish Bucket', glyph: '🐟', look: 'a big shiny silver bucket heaped with fresh silver fish, a splash of icy water and a few snowflakes',

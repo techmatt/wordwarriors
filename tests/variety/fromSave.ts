@@ -11,7 +11,9 @@
  * She reads a word right first time as often as her record says: her recent
  * tries, shrunk toward 0.81 (her average). `--meet` plays each run on, up to
  * that many episodes, until every word unread in the save has been read.
- * Reads a file only: the store has no storage here, so nothing is ever saved.
+ * Run r is seeded `seed + r`, so neighbouring seeds share their runs: space seeds at least `--runs` apart
+ * (100, 200, 300) or they are one sample.
+ * Reads a file only:the store has no storage here, so nothing is ever saved.
  */
 
 import './clock';

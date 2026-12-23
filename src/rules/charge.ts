@@ -121,7 +121,7 @@ export const CHARGE_WORDS: string[] = THINGS.filter(chargeable).map((w) => w.wor
 export const CHARGE_SOUNDS: ReadonlySet<string> = new Set(CHARGE_WORDS.flatMap((w) => BANK_BY_WORD[w]!.sounds));
 
 export interface ChargeInput {
-  /** Words the episode says or shows first, its move pads and gift, and other rooms' words: never the charge word. */
+  /** Words she reads elsewhere this episode (the warm-up's, the gift, the right pads, other rooms' words): never the charge word. */
   avoid: string[];
   /** Words she reads after the room (the gift and move pads, other rooms' words, the attic's): no gesture of the word's runes says one (item 074). */
   later?: string[];

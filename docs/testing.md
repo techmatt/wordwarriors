@@ -27,14 +27,13 @@ turns the test hooks on in a production build.
   @slow` matches the tag, not the title. Keep one cheap test of a new feature untagged (the
   `test:browser` lane) and tag the rest. `SMOKE` (`@smoke`, `npm test`) stays at three tests
   of a few seconds; a new feature never adds a fourth.
-- Before adding a slow test, look for a walk that already goes there and fold the check
-  into it (a drawn cast's checks into the warm-up's seed sweep, random casts into the soak).
+- Before adding a slow test, look for a walk that already goes there and fold the check into it.
 - **A battle test that only needs the first move choice** boots at `BATTLE_SPEED` (`boot(page, query,
   BATTLE_SPEED)`), and a `qa=1` probe test that reads no caption adds `voice=instant`: the intro is
   most of such a test. One that must look at real speed runs the intro fast, then `setSpeed(page, 1)`.
 - **A caption test** keeps real voice and reads the caption while its line is `voice.speaking`: once
   the line ends the box lingers only 50 ms of real time at speed 5, then fades.
-- A test that fails only on some draws is not flaky. Catch it with a 20-30-run
+- A test failing only on some draws is not flaky. Catch it with a 20-30-run
   `--repeat-each` and `--retries=0`. Take expectations from the bank (a stone's sound from
   the bank's `sounds`, as the room does: a doubled letter sounds as its single letter,
   `soundOf`; MB sounds as M). `?words=` only leans a draw; `?bridge=` forces. Room plans can
@@ -200,15 +199,14 @@ findstr <port>`), check they are this worktree's, and stop them.
 
 **A timeout "waiting for title" with `scene=` empty** never got past boot loading: usually a
 loaded machine (`(Get-CimInstance Win32_Processor).LoadPercentage`). Rerun those tests alone
-before suspecting the code. On the dev server, "Execution context was destroyed" is a reload
+first. On the dev server, "Execution context was destroyed" is a reload
 under edits. On the GPU, vite's terminal shows `voice: could not decode ... Failed to fetch`
 when a test ends mid-decode: harmless.
 
-**Known flakes:** none known. `banner.spec` "the widest fetch / counter sentence" (the dialogue box 20 px
-over Dad) failed about one run in six; 24 of 24 passed in item 202, cause not found. `cover.spec`'s
+**Known flakes:** none. `banner.spec` "the widest fetch / counter sentence" (the dialogue box 20 px
+over Dad) once failed one run in six; 24 of 24 in item 202. `cover.spec`'s
 shape-shifter failed 3 in 4 once its sampling shifted, and was real: the starting word's box faded out
-over the left picture as it popped in (`Caption.drop`, item 202). `opening.spec` seed 2 is not a flake: its
-battle opens in 27.4 to 27.8 s against the 26 s limit, red every run since item 200, Matt's call.
+over the left picture as it popped in (`Caption.drop`, item 202).
 `charge.spec` "M83: the battle's runes leave a 250 ms beat" was one until item 197, and its short
 gaps (170 to 225 ms) were real: the beat waited 250 ms of the battle's `now`, which moves once a
 frame by Phaser's smoothed delta, so a wait asked as a clip ended counted from the last frame and

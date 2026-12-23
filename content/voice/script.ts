@@ -304,8 +304,7 @@ export const MOVE_LINES: (Template & { key: MoveKind })[] = [
  *
  * `up`, `good` and `door` have three variants each (item 040), one drawn per
  * episode (src/rules/story.ts `drawLines`): `up`, `up_2`, `up_3`, composed as
- * `wake_<waker>_up_2` and `wake_<waker>_good_<hero>_2`. They are said before
- * any reading, so the episode keeps their words out of her key words and pads.
+ * `wake_<waker>_up_2` and `wake_<waker>_good_<hero>_2`.
  */
 export const WAKE_LINES: Template[] = [
   { key: 'up', text: 'Wake up, wake up!' },

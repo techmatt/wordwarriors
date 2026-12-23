@@ -9,8 +9,7 @@ How the house looks with this villain (`src/world/houseMood.ts` lays it over the
 after the news, the hub and every side room; no room art is per-villain):
 
 - `threat`: a clause for Dada Matt's wake-up ("Bad news, EvilRilla is coming, and
-  `he's going to eat Dada Jason's car`!"). Fun, not scary; its
-  words stay off that episode's pads and gift. Optional `threatSay` (same word count).
+  `he's going to eat Dada Jason's car`!"). Fun, not scary. Optional `threatSay` (same word count).
 - `tint` over every room at low alpha; `tintAlpha` (default 0.16) lays it stronger (Evil
   Elsa's white, 0.42).
 - `decals`: `{ id, glyph, look, count }`, things left lying about; id prefixed with the
@@ -22,25 +21,20 @@ after the news, the hub and every side room; no room art is per-villain):
 
 The attic's sentence is drawn fresh each episode: a counter frame (`use: 'counter'`,
 weighted toward shaky frames) and a counter word from her word bag. Any pictured bank
-word can beat a villain, but what it is or carries (`own` in the roster: no DRAGON for Evil
-Tiamat; a new villain or word adds its own) and what the counter room's art paints
-(`pictures`). The picture she finds flies into her bag, and in battle 2 a
+word can beat a villain, his own things too (Evil Kronos and the CLOCK), but not what the counter
+room's art paints (`pictures`). The picture she finds flies into her bag, and in battle 2 a
 swarm of it scurries at the villain, who leaps up ("NOT THE MOP!") while the ultimate
 fizzles; the narrator says `got_counter_any`, which fits every word.
 
-The counter word is never on battle 1's pads, never fetched this episode, never shown by
-any of the episode's three sentences, never the gift or on either battle's pads. A
-word the episode's cast says or shows first (`saidEarly`, `src/rules/sentences.ts`:
-names, abilities, ultimates, taunts, minions, threat, combo), or its quest line or hub
-scene does, is only drawn less often (`SOFT_SAID_WEIGHT`; unit test "the counter is random: any pictured, decodable word, under the 009
-exclusions"). KEY and YOYO may be the counter (Matt's ruling: she sounds them out fine).
+The counter word is never one the episode asks for elsewhere (the warm-up, a fetch room, the gift,
+a right pad), an action word, or one its own sentence prints. KEY and YOYO may be the counter
+(Matt's ruling: she sounds them out fine).
 
 **Named counter items are flavour.** When the draw lands on the villain's own
 `counter.word`, battle 2 shows the named item (`item_<id>` art, banner, `how`) and the
 narrator says `got_counter_<villain>`. That word is drawn `NAMED_COUNTER_BOOST` (6) times
-as often while in the bag. It is a whole word of the item's `name` and in no roster name,
-ability or ultimate, which are printed (unit test "named counter words are pictured, and
-never in any name or ability"); a taunt or threat may say it. `how`: `block | reflect | swallow |
+as often while in the bag. It is a whole word of the item's `name`, and no
+move or sentence word (`tests/unit/rules.test.ts`). `how`: `block | reflect | swallow |
 reveal | restore | shutdown | calm | scare` (`swallow`: the item sucks the ultimate in;
 with `scare` the swarm is the item's `glyph`). A new item `id` needs `item_<id>` art
 (`npm run art:gen -- item_<id>`). `tests/unit/namedCounters.test.ts` lists the items
@@ -79,8 +73,7 @@ her bed before any room, so it is never a key word or the counter (`notKeys`).
 (`{ text, say? }`, two to four), one said in the bedroom after the bad news in the
 helper's voice (`quest_<id>_<n>`). Drawn with the cast (`src/rules/story.ts`;
 `?cast=default` says the first). Any word may be in it; no interjection,
-commas rather than a mid-line "!" or "."; its words stay off the pads, the gift and the warm-up, and
-are drawn less often as keys (`storyWords`). No entry: `HOME_QUEST` (train at home, `nar_<narrator>_quest_home_<n>`).
+commas rather than a mid-line "!" or ".". No entry: `HOME_QUEST` (train at home, `nar_<narrator>_quest_home_<n>`).
 
 A place is `{ id, name, glyph, look, palette, rooms: [two side rooms], secret, gap }`
 (`gap`: what the Stretchy Bridge crosses there, `lava river chasm`), plus
@@ -234,5 +227,4 @@ big move is called out once a part.
 ## Art
 
 Every id is in `docs/art.md`. A PNG at `public/art/<id>.png` is never overwritten by the
-painter. `FLIP_TO_FACE` (`src/config.ts`) mirrors her to face her walk (keep it off with
-placeholder cards: a mirrored card mirrors its name).
+painter. She is mirrored to face her walk.

@@ -178,9 +178,8 @@ been taught, spelled by hand, each such sound its own placeholder line (`UNTAUGH
 (SHARK), `x_name` (X-RAY). Such a word is level 3 (`late`), never in a family or on the
 bridge.
 
-Any line may say a bank word (`docs/rulings.md`, *A word heard in a line gives nothing
-away*), but a game's own lines never say the word it is asking for (`tests/unit/rules.test.ts`); a key
-draw only weighs down what the cast's lines say (`tests/unit/castSaid.test.ts`).
+Any line may say a bank word (`docs/rulings.md`, *Words are used broadly*), but a game's own
+lines never say the word it is asking for (`tests/unit/rules.test.ts`).
 
 ### Stored words
 

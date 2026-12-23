@@ -1,6 +1,6 @@
 /**
  * A familiar picture for every first sound (item 043: KEY for K, YOYO for Y),
- * the secret door's sign clear of KEY, and PIN familiar again (the -IN
+ * and PIN familiar again (the -IN
  * family). Item 048: KEY and YOYO sound out in full, long vowels and all, and
  * may be the counter.
  */
@@ -13,7 +13,6 @@ import { FAMILY_BY_RIME, FAMILY_WORDS } from '../../content/phonics/families';
 import { FETCH_BY_WORD, lookalikesOf } from '../../content/phonics/sentences';
 import { WORD_BY_ID } from '../../content/phonics/words';
 import { EFFECT_BY_WORD } from '../../content/phonics/effects';
-import { ALL_SIDE_ROOMS } from '../../content/house/house';
 import { letterSoundLine } from '../../content/voice/ids';
 import { GRAB_WORDS, clue } from '../../src/rules/grab';
 import { BAG_WORDS } from '../../src/rules/bank';
@@ -53,10 +52,6 @@ test('KEY and YOYO (item 048): level 1, no short vowel, never in a family, every
   assert.ok(SOUND_BY_UNIT.long_e && SOUND_BY_UNIT.long_o);
   assert.notEqual(letterSoundLine('long_o'), letterSoundLine('o'));
   assert.ok(lookalikesOf('yoyo').includes('top'));
-});
-
-test('no door sign shows a key: the secret door is a compass, so KEY stays readable', () => {
-  for (const r of ALL_SIDE_ROOMS) assert.notEqual(r.glyph, BANK_BY_WORD.key!.glyph, r.id);
 });
 
 test('PIN is familiar again (Matt, item 043); BIN and FIN live again (item 178), so -IN is a family', () => {

@@ -112,10 +112,9 @@ A `CharacterSpec`:
   its gift is a spell (reference);
 - as an active ally, a combo with Julia in `COMBOS`;
 - as an active villain, **a `fight` of its own** no other active villain has (only Tiamat keeps
-  the plain brawl), `own` (bank words it is or carries, never its counter; silent), its id in the
+  the plain brawl), its id in the
   `villains` of the `ENDINGS` that suit it (silent) and in `EPISODE_VILLAINS`
   (`tests/episodeVillains.ts`; silent), whose whole episode plays its own fight too;
-- names (its own, abilities, ultimates, minions) that hold no character's counter word;
 - art by `art:alts`; ids with nothing green on them in `NO_GREEN` (`content/art/prompts.ts`),
   else glows come out green; decal ids that start with its id (both silent);
 - its id in `ACTIVE_CAST` (silent), the counts in `tests/unit/rules.test.ts` and
@@ -142,7 +141,7 @@ out of its lines (`docs/voice-art-pipeline.md`, *Voice build facts*).
 ## An ability (`AbilitySpec`)
 
 `{ id, name, kind, cooldown, color, color2?, power, count?, glyph?, status?, minion?,
-duration?, homing?, words?, shout?, art?, upright?, pointed?, letters?, riders?, callout? }`,
+duration?, homing?, words?, shout?, art?, upright?, pointed?, letters?, riders? }`,
 written `ab(...)`; an ultimate is `ult(...)` (no cooldown). Kinds (`ABILITY_KINDS`,
 `content/battle/types.ts`; one function each in `src/battle/abilities.ts`): `bolt beam
 cone lightning slam spin dash summon polymorph freeze teleport clones trap rain shield
@@ -150,19 +149,17 @@ heal grow coil eclipse wave grid orbit`. Statuses: `freeze pig stun bubble tiny`
 (`bubble` floats the target off for `duration` s; `tiny` shrinks it), applied only by `bolt
 cone lightning slam wave polymorph freeze`.
 
-- `power` 1–3 scales damage, particles, shake; `shout: true` plays the "Ha!" SFX (only
-  on `slam spin dash orbit`).
+- `power` 1–3 scales damage, particles, shake; `shout: true` plays the "Ha!" SFX, on
+  any kind but not on a move that fires every few seconds.
 - `art`: an art id (or `fx_bubble`, tinted) instead of a glyph for bolts, rain, orbits;
   `upright: true` stops it spinning; `pointed: true` is an arrow with a ribbon trail.
 - `letters: true` on a bolt silently spells, a tile per unit, a word she read this
-  episode and on no pad to come (`src/rules/arrowLetters.ts`). `orbit` rings the caster
+  episode (`src/rules/arrowLetters.ts`). `orbit` rings the caster
   with `count` for `duration` s, then flings them.
 - `words`: flavour, bank action words (`MOVE_WORDS`) or POW and ICE. When a pad's word
   is one a teammate's ability answers to, that teammate fires the styled move; a
   helper's words are twice as likely to be the gift word.
-- A big move (power 2+) is called out (voice and banner, `<name>!`); the banner waits while
-  the name prints a move word on a pad still to come, so a name holding one (Pig Curse) gets a
-  `callout` that holds none.
+- A big move (power 2+) is called out (voice and banner): `<name>!`.
 - Melee kinds (`slam spin dash teleport`) carry the caster to the target in a brawl; in
   a contest stage they play in place and send their force across.
 

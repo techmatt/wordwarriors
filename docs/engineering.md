@@ -129,7 +129,7 @@ cannot be better (first measured in Seraphina's Secret,
   boot; serving `/art/` and `/voice-gen/` from an in-memory `page.route` cache was slower
   than fetching through the server.
 - **Lane times**: README, *Tests*. The unit tests took 66 s before item 202: the draws worked out the same
-  static lookups on every call (`grabSays`, `lookalikesOf`, `stemsOf`, `unlikeRhymes`, the bridge's and
+  static lookups on every call (`grabSays`, `lookalikesOf`, `unlikeRhymes`, the bridge's and
   shifter's word tables, all cached now, draws unchanged), and an un-`unref`ed 15 s fetch timeout held
   `voiceQueue.test`'s process open. `npm test` now waits on its browser side.
 - **Start-up costs:** any Playwright run about 9 s fixed (server start, browser launch);

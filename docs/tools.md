@@ -39,7 +39,7 @@ healthy server shows none (about a minute an episode). `__ww.state()` carries th
 - `SHOTS_TAG=<tag> npm run shots -- polish.pw`: both battles for each cast in `CASTS`
   (`tests/shots/polish.pw.ts`; every fight style), a shot every 1.5 s and at each phase,
   into `polish_034/<tag>/`, with each battle's voice history and any line said twice running
-  (`*_voice.json`), the dads' heights in each scene and Pig Curse's callout; clocks at
+  (`*_voice.json`), and the dads' heights in each scene; clocks at
   `WW_SPEED=2` unless set, `-g <cast>` for one cast. Name the file
   (`polish.pw`): a worktree path ending `_polish` matches the bare word.
 - `npx tsx tests/shots/sheet.ts <beforeTag> <afterTag> <out.png>` puts two runs side by side;
@@ -80,14 +80,20 @@ live file) and prints how often words she has never read, barely read, reads rig
 misses come up, by game, the episode each unread word is first read, how many episodes until a word
 she misses is read again, and each game's rooms and longest wait. `--new-first='{"unread":8}'`
 tries other `NEW_FIRST` knobs; the before run above works for it too (copy the script in).
+Run r is seeded `--seed` + r, so to compare over several seeds space them by `--runs` or more (100,
+200, 300): neighbours replay the same runs and a chance gap looks certain.
+
+**Her progress as chart data: `npm run progress:readout`** (`tests/progress/readout.ts`) reads her save
+and its dated backups (`docs/storage.md`) and writes `words.json`, `days.json` and `games.json`, each
+`{ "rows": [...] }`, to `C:\Code\gdrive-sync\wordwarriors\readout`; `--from=` and `--out=` move either
+folder. It checks its totals against her save and writes nothing on a mismatch.
 
 **The Shape-Shifter's words:** a word's share follows the word graph (`SHIFT_WORDS`, a link a
 one-letter change between non-look-alikes), not draw weights. Before adding words, measure
 the graph's components, longest chains and which words the best four-link chains hold; a
 dense grid (CAN CAP CAT MAN MAP PAN) holds most chains. Per-word share: `--json=`, then a
-word's `counts` in "shifter words (start and links)" over `shifterLinks`. A glyph shown on
-screen keeps no word out (item 191), but BED is never a key word or the counter (her bed is
-in the bedroom, `notKeys`); other games read it.
+word's `counts` in "shifter words (start and links)" over `shifterLinks`. BED is
+never a key word or the counter (`notKeys`); other games read it.
 
 ## Listening through the sounds: `listen.html`
 

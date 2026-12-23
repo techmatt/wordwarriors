@@ -128,57 +128,34 @@ test('GRAB_WORDS (hunt 10, M45): no MOM or DAD, since the grab goes into her bag
   for (const w of NO_BAG_COPY) assert.ok(!GRAB_WORDS.includes(w), w);
 });
 
-test('pickGrab (hunt 10, M57): never a word that says one it must avoid (no CLOCK when LOCK is on a pad)', () => {
-  const store = new ProgressStore(memory());
-  const avoid = [...GRAB_WORDS.filter((w) => w !== 'clock' && w !== 'dog'), 'lock'];
-  for (let i = 0; i < 20; i++) assert.equal(pickGrab(store, avoid, seeded(spread(i + 1))), 'dog');
-});
-
-test('said early (hunt 10, M57): CLOCK in the hall keeps LOCK off the bridge and every room', () => {
+test('the warm-up (item 205): CLOCK in the hall is not asked for again, but LOCK, heard inside it, is read as any word', () => {
   const bridge = MINIGAME_BY_ID['bridge']!;
-  let crossed = 0;
+  let lock = 0;
   for (let seed = 1; seed <= 40; seed++) {
-    for (const said of [['clock'], grabSays('clock')]) {
-      const store = new ProgressStore(memory());
-      store.refillBag(['lock', 'cat', 'pig', 'hen', 'cup', 'map', 'sun', 'bus']);
-      const games = [bridge, MINIGAME_BY_ID['sentence:we_can_use_the']!, MINIGAME_BY_ID['sentence:scared_of_the']!] as EpisodeInput['games'];
-      const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', saidBefore: said, games };
-      const words = episodePlans(store, input, seeded(spread(seed))).flatMap((p) => [p.key, ...p.fetches]);
-      if (said.length > 1) assert.ok(!words.includes('lock'), `seed ${seed}: ${words.join(' ')}`);
-      else if (words.includes('lock')) crossed++;
-    }
+    const store = new ProgressStore(memory());
+    store.refillBag(['clock', 'lock', 'cat', 'pig', 'hen', 'cup', 'map', 'sun', 'bus']);
+    const games = [bridge, MINIGAME_BY_ID['sentence:we_can_use_the']!, MINIGAME_BY_ID['sentence:scared_of_the']!] as EpisodeInput['games'];
+    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', warmup: 'clock', games };
+    const words = episodePlans(store, input, seeded(spread(seed))).flatMap((p) => p.fetches);
+    assert.ok(!words.includes('clock'), `seed ${seed}: ${words.join(' ')}`);
+    if (words.includes('lock')) lock++;
   }
-  assert.ok(crossed > 0, 'the test bites: with CLOCK alone kept out, LOCK is drawn');
+  assert.ok(lock > 0, 'LOCK comes up');
 });
 
-test('hallObjects: nine distinct pictures, the word among them, none avoided, no look-alike of it; while new, none starts like it', () => {
+test('hallObjects: nine distinct pictures, the word among them, no look-alike of it; while new, none starts like it', () => {
   const store = new ProgressStore(memory());
   for (let seed = 1; seed <= 40; seed++) {
     const word = GRAB_WORDS[seed % GRAB_WORDS.length]!;
-    const avoid = ['cat', 'dog', 'sun', 'net', 'fan', 'pig'].filter((w) => w !== word);
-    const objs = hallObjects(store, word, avoid, seeded(spread(seed)));
+    const objs = hallObjects(store, word, seeded(spread(seed)));
     for (const w of objs) if (w !== word) assert.notEqual(w[0], word[0], `${w} starts like ${word}, a new grab`);
     assert.equal(objs.length, GRAB.objects);
     assert.equal(new Set(objs).size, objs.length);
     assert.ok(objs.includes(word));
     for (const w of objs) {
       assert.ok(PICTURE_WORDS.some((c) => c.word === w), w);
-      if (w !== word) {
-        assert.ok(!avoid.includes(w), `${w} avoided`);
-        assert.ok(!lookalikesOf(word).includes(w), `${w} looks like ${word}`);
-      }
+      if (w !== word) assert.ok(!lookalikesOf(word).includes(w), `${w} looks like ${word}`);
     }
-  }
-});
-
-test('hallObjects (hunt 11): no picture holds a word read later plus a sound (a miss on the CLOCK says CLOCK, then LOCK is read)', () => {
-  const store = new ProgressStore(memory());
-  const avoid = ['lock', 'ten', 'bell', 'egg', 'rush'];
-  for (let seed = 1; seed <= 60; seed++) {
-    const word = GRAB_WORDS[seed % GRAB_WORDS.length]!;
-    if (grabSays(word).some((s) => avoid.includes(s))) continue;
-    const objs = hallObjects(store, word, avoid, seeded(spread(seed)));
-    for (const w of objs.filter((x) => x !== word)) assert.ok(!grabSays(w).some((s) => avoid.includes(s)), `${w} says one of ${avoid.join(' ')}`);
   }
 });
 
@@ -187,7 +164,7 @@ test('hallObjects: once her grabs of the word are firm (from difficulty 2, item 
   for (let i = 0; i < 4; i++) store.record('grabs', 'cat', true, 0);
   withDifficulty(2, () => {
     for (let seed = 1; seed <= 30; seed++) {
-      const objs = hallObjects(store, 'cat', [], seeded(spread(seed))).filter((w) => w !== 'cat');
+      const objs = hallObjects(store, 'cat', seeded(spread(seed))).filter((w) => w !== 'cat');
       const share = objs.filter((w) => w[0] === 'c' || w.endsWith('at'));
       assert.ok(share.length >= 1, `seed ${seed}: ${objs.join(' ')}`);
       assert.ok(!objs.includes('rat') && !objs.includes('bat'), 'never a look-alike');
@@ -215,13 +192,13 @@ test('pickGrab (item 067): every level from a fresh store, never a word over GRA
   }
 });
 
-test('said early: the grab word, passed as saidBefore, is never a room key, the counter or a word machine word', () => {
+test('the warm-up\'s word is never a room key, the counter or a word machine word', () => {
   const machine = MINIGAME_BY_ID['word_machine'];
   for (let seed = 1; seed <= 60; seed++) {
     const store = new ProgressStore(memory());
     const word = pickGrab(store, ['zap'], seeded(spread(seed)));
     const games = machine && seed % 2 ? { games: [machine, MINIGAME_BY_ID['sentence:we_can_use_the']!, MINIGAME_BY_ID['sentence:scared_of_the']!] as EpisodeInput['games'] } : {};
-    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', saidBefore: [word], ...games };
+    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', warmup: word, ...games };
     const plans = episodePlans(store, input, seeded(spread(seed + 100)));
     for (const p of plans) {
       assert.notEqual(p.key, word, `seed ${seed}: ${p.slot} key`);
@@ -236,7 +213,7 @@ test("hallObjects (hunt 11): never the grab word plus a sound beside it (TENT by
   for (const word of GRAB_WORDS) {
     // Five seeds a word (15 until item 153: the unit lane's longest sweep, and no seed past 5 ever failed).
     for (let seed = 1; seed <= 5; seed++) {
-      const objs = hallObjects(store, word, [], seeded(spread(seed)));
+      const objs = hallObjects(store, word, seeded(spread(seed)));
       for (const w of objs.filter((x) => x !== word)) assert.ok(!grabSays(w).includes(word), `${w} holds ${word}`);
     }
   }

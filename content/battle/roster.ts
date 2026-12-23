@@ -11,12 +11,9 @@
  * its own word (HAT for Evil Tiamat: the Magic Hat swallows her storm).
  * The parked Spell the Spell game has its own words: content/phonics/spelling.ts.
  *
- * Because any CVC word can be a key word, the key-word draw leans away from
- * every word its own hero, ally and villain say or show before the attic
- * (names, abilities, ultimates, taunts, minions, the threat):
- * `saidEarly` in src/rules/sentences.ts. Named counter words are still kept
- * out of everyone's names, abilities and ultimates, which are printed (rules.test.ts), and
- * each is a whole word of its item's `name` (HAT → Magic Hat).
+ * What a character says, is called or carries keeps no word out of play
+ * (docs/rulings.md, *Words are used broadly*). A named counter word is a whole
+ * word of its item's `name` (HAT → Magic Hat).
  *
  * `house` is how the villain colours the house: the threat in the wake-up
  * line ("Bad news, Evil Elsa is coming, and <threat>!"), a tint, decals and an
@@ -30,7 +27,7 @@
  *
  * Move words (an ability's `words`) are flavour (see MOVE_WORDS): a pad word one of
  * them answers to fires that ability, styled. Taunts are short, because a bubble over a moving fighter has to be
- * readable at a glance, and they never name the word she must read.
+ * readable at a glance.
  */
 
 // The roster lives in ./roster/ (item 123): the helpers, the minions, the dads'

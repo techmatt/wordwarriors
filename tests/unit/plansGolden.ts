@@ -11,6 +11,7 @@
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { isMain } from '../../tools/shared';
+import { ACTIONS } from '../../content/phonics/bank';
 import { FAMILIES } from '../../content/phonics/families';
 import { MINIGAMES, MINIGAME_BY_ID, SENTENCE_GAMES, drawGames, type Minigame } from '../../src/rules/minigames';
 import { episodePlans, type EpisodeInput, type RoomPlan } from '../../src/rules/rooms';
@@ -29,19 +30,16 @@ function stable(v: unknown): string {
 
 const TIAMAT: EpisodeInput = {
   fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' },
-  ally: 'ellie',
   gift: 'zap',
   rooms: ['kitchen', 'garage'],
   counterRoom: 'attic',
-  battle1Moves: ['hug', 'run'],
   moveWords: ['hug', 'run', 'kick', 'jump'],
-  saidBefore: ['drum', 'duck'],
+  warmup: 'drum',
 };
 
 /** No ally (the dad narrates), another villain, no move words given (every action word kept out). */
 const ALONE: EpisodeInput = {
   fill: { villain: 'seraphina', helper: 'dada_matt', hero: 'julia' },
-  ally: null,
   gift: 'pop',
   rooms: ['bubble_baths', 'toy_cloud'],
   counterRoom: 'rainbow_room',
@@ -105,10 +103,10 @@ export function goldenDraws(): Record<string, string> {
     for (const games of rhymeTrios) {
       for (let seed = 1; seed <= 3; seed++) out[`${name}/rhyme:${games.map((g) => g.id).join('+')}/${seed}`] = draw(fresh(), { ...input, games }, spread(seed));
     }
-    // A word machine with no family it can use (every family word said before): its room plays a spare sentence game.
+    // A word machine with no family it can use (every family word a right pad): its room plays a spare sentence game.
     for (let seed = 1; seed <= 6; seed++) {
-      const saidBefore = [...(input.saidBefore ?? []), ...FAMILIES.flatMap((f) => f.words)];
-      out[`${name}/machine-spare/${seed}`] = draw(fresh(), { ...input, saidBefore, games: [game('word_machine'), FETCH, COUNTER] }, spread(seed));
+      const moveWords = [...(input.moveWords ?? ACTIONS.map((w) => w.word)), ...FAMILIES.flatMap((f) => f.words)];
+      out[`${name}/machine-spare/${seed}`] = draw(fresh(), { ...input, moveWords, games: [game('word_machine'), FETCH, COUNTER] }, spread(seed));
     }
     // One store through a run of episodes: her bag, recent games and records carry over.
     const store = fresh();

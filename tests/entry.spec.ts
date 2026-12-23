@@ -5,24 +5,20 @@
  * pick, the level up, and out to the hub; levels 2 and 3's clues; three
  * misses (the slow sound-out as help, the level down);
  * F9 out and back; and a sweep of drawn casts from the bedroom, checking the
- * grab word stays out of the episode's reading, and (item 025's checks, once
+ * grab word is not read again that episode, and (item 025's checks, once
  * their own walk through the same bedroom) that the drawn cast wakes her and
  * the door leads to the quest place. Screenshots land in
  * tests/screenshots/ (ignored).
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
 import { BANK_BY_WORD, THINGS } from '../content/phonics/bank';
 import { DEPTH } from '../src/config';
-import { withStems } from '../src/rules/bank';
 import { inter } from './qa/checks';
 import { qaLayout } from './qa/probe';
 
 import { SLOW, boot, choose, collectErrors, expectNoErrors, leaveBedroom, playEntry, press, seedProgress, shotIn, state, texts, until, type WWState } from './harness';
 import { letterSoundLine, wordLine } from '../content/voice/ids';
-
-const LINE_BY_ID = new Map((JSON.parse(readFileSync('content/voice/lines.json', 'utf8')) as { id: string; text: string; say?: string }[]).map((l) => [l.id, l]));
 
 const shot = shotIn('033');
 
@@ -213,12 +209,6 @@ for (const seed of [3, 25]) {
     expect(s.voice.history.some((id) => /^quest_.+_\d$/.test(id) || /_quest_home_\d$/.test(id))).toBe(true);
     expect(s.voice.history.some((id) => id.startsWith('wake_') && id.endsWith(`_bad_${ep.villain}`))).toBe(true);
     await shot(page, `seed${seed}_hall`);
-    const plan = s.episode.house.plan!;
-    expect(plan).toBeTruthy();
-    const reading = new Set([...(s.episode.gift ? [s.episode.gift] : []), ...plan.flatMap((p) => [p.key, ...p.fetches])]);
-    expect(reading.has(g.word)).toBe(false);
-    // The hall shows none of the words she will read.
-    for (const w of g.objects) expect(reading.has(w), `${w} is read later`).toBe(false);
     // The narrator is the helper: its person's grab lines.
     expect(clueLines(s)[0]).toMatch(/^nar_.+_grab_ask$/);
     const t0 = Date.now();
@@ -228,11 +218,9 @@ for (const seed of [3, 25]) {
     expect(hub.episode.fetched).toEqual([g.word]);
     // ...and the front door led to the quest place.
     const circle = await until(page, (st) => st.scene === 'Hub' && st.room?.round === 'hub:1:circle', 90_000, 'circle offered');
-    // Nor is it a word of the quest line or the hub scene, stemmed (item 047: the warm-up avoids what every other draw does).
-    const story = circle.voice.history.filter((id) => /^quest_.+_\d$|_quest_home_\d$|^hub_/.test(id));
-    expect(story.length).toBeGreaterThan(1);
-    const said = withStems(story.flatMap((id) => [LINE_BY_ID.get(id)?.text, LINE_BY_ID.get(id)?.say]).flatMap((t) => (t ?? '').toLowerCase().split(/[^a-z]+/).filter(Boolean)));
-    expect(said, `${g.word} is said in the story`).not.toContain(g.word);
+    // The warm-up's word is not asked for again.
+    const reading = [circle.episode.gift, ...circle.episode.house.plan!.flatMap((p) => p.fetches)];
+    expect(reading).not.toContain(g.word);
     await shotIn('025')(page, `seed${seed}_hub_${ep.place}`);
     test.info().annotations.push({ type: 'warm-up', description: `seed ${seed}: ${g.word} at level ${g.level}, ${Math.round((Date.now() - t0) / 100) / 10}s scaled` });
     expectNoErrors(errors);

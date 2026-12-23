@@ -422,7 +422,7 @@
 {"id":"taunt_bavmorda_evil_piglets","speaker":"bavmorda_evil","group":"fighter_bavmorda_evil","text":"Off you go, little piglets!"},
 {"id":"ult_bavmorda_evil","speaker":"bavmorda_evil","group":"fighter_bavmorda_evil","text":"Piggy Polymorph!"},
 {"id":"move_bavmorda_evil_skeleton_wave","speaker":"bavmorda_evil","group":"fighter_bavmorda_evil","text":"Skeleton Army!"},
-{"id":"move_bavmorda_evil_pig_curse","speaker":"bavmorda_evil","group":"fighter_bavmorda_evil","text":"Curly Tail Curse!"},
+{"id":"move_bavmorda_evil_pig_curse","speaker":"bavmorda_evil","group":"fighter_bavmorda_evil","text":"Pig Curse!"},
 {"id":"move_bavmorda_evil_dark_bolts","speaker":"bavmorda_evil","group":"fighter_bavmorda_evil","text":"Dark Bolts!"},
 {"id":"reformed_bavmorda_piggy","speaker":"bavmorda","group":"fighter_bavmorda_evil","text":"Sorry, no more piggy spells, I promise!"},
 {"id":"reformed_bavmorda_back","speaker":"bavmorda","group":"fighter_bavmorda_evil","text":"Sorry, I'll turn everybody back."},

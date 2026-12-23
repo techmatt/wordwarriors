@@ -17,8 +17,7 @@ test('letter arrows: a volley spells a word she has read, a box a sound unit, in
   assert.deepEqual(arrowLetters(['cat', 'ship'], 2), ['C', 'A', 'T']);
 });
 
-test('letter arrows: nothing still to read, no word too long for a row, her name with no word', () => {
-  assert.deepEqual(arrowLetters(['cat', 'ship'], 0, (w) => w === 'cat'), ['SH', 'I', 'P']);
+test('letter arrows: no word too long for a row, her name with no word', () => {
   assert.deepEqual(arrowLetters(['umbrella'], 0), ['M', 'E', 'R', 'Y', 'L']);
   assert.deepEqual(arrowLetters([], 3), ['M', 'E', 'R', 'Y', 'L']);
 });

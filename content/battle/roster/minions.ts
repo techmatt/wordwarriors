@@ -86,11 +86,6 @@ export const MINIONS: Record<string, MinionSpec> = {
     palette: [0xe8c890, 0x9a7a4a], style: 'dodge', speed: 160, size: 0.5, hp: 15,
     ability: ab('gust', 'Gust', 'cone', 2.0, 0xe8c890, 1),
   },
-  joke_bot: {
-    id: 'joke_bot', name: 'Pun Bot', glyph: '🤖', look: 'a tiny robot holding a joke book',
-    palette: [0xb0b8c8, 0xffcc33], style: 'march', speed: 90, size: 0.45, hp: 18,
-    ability: ab('groan', 'Groan', 'bolt', 2.0, 0xffcc33, 1, { glyph: '😆' }),
-  },
   /** Warlock Dada Jason's helpers (item 025). */
   imp: {
     id: 'imp', name: 'Imp', glyph: '😈', look: 'a tiny cheeky purple imp with little horns, bat wings and a big grin, more silly than scary',

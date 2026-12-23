@@ -72,7 +72,6 @@ export interface BeatsHost extends BattleWorld {
   team(): Fighter[];
   /** Her own drawn height, the outfit's extra taken off. */
   heroHeight(): number;
-  textGivesAway(text: string): boolean;
 }
 
 export class BattleBeats {
@@ -105,7 +104,7 @@ export class BattleBeats {
     }
     // Side by side, not one inside the other (item 034).
     scene.tweens.add({ targets: b, x: a.x + Math.max(90, a.bodyHalf + b.bodyHalf), y: a.y + 10, duration: 400 });
-    if (!host.textGivesAway(abilityCallout(ab))) host.banner(abilityCallout(ab).toUpperCase(), ab.color, true);
+    host.banner(abilityCallout(ab).toUpperCase(), ab.color, true);
     slowmo(scene, 0.35, 900);
     flash(scene, ab.color, 160);
     speedLines(scene, (a.cx + b.cx) / 2, (a.cy + b.cy) / 2, ab.color, 800);
@@ -253,8 +252,7 @@ export class BattleBeats {
     scene.tweens.add({ targets: vignette, alpha: 1, duration: 300, yoyo: true, repeat: 4, onComplete: () => vignette.destroy() });
     burst(scene, v.cx, v.cy, { count: 120, speed: 700, colors: [v.init.palette[0], v.init.palette[1], ult.color], life: 1200 });
     shockwave(scene, v.x, v.y, ult.color, 400, 900);
-    // Not when its name holds a pad word still to come (SWALLOW THE SUN!, item 039); its line below may say it.
-    if (!b.textGivesAway(ult.name)) b.banner(`${ult.name.toUpperCase()}!`, ult.color, true);
+    b.banner(`${ult.name.toUpperCase()}!`, ult.color, true);
     slowmo(scene, 0.4, 1200);
     speedLines(scene, v.cx, v.cy, ult.color, 1200);
     punch(scene, 0.08, 300);

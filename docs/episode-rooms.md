@@ -182,8 +182,8 @@ bug, tug, rug!": a deliberate exception to the speech rule). After two misses th
 sparkles. Right: the picture flies into the third place, the plate lights, the word is
 said, a copy flies to her bag (not MOM or DAD). Recorded as a read (`words`, word bag) and
 its family under `rimes`. Printed words are drawn by bank weight (a word still in her bag
-twice as likely), first from those the last episode did not have her read (`LAST_READ`);
-cards and pictures keep out of the other rooms' words.
+twice as likely), first from those the last episode did not have her read (`LAST_READ`),
+never one the episode asks for elsewhere.
 
 ## Fight styles
 

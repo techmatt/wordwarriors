@@ -15,7 +15,6 @@ import { storySplashArt } from '../../content/battle/stories/types';
 import { ALL_ACTIONS } from '../../content/phonics/bank';
 import { fighterId, group, storyLine } from '../../content/voice/ids';
 import { EPISODE_DEFAULTS } from '../../src/config';
-import { withStems } from '../../src/rules/bank';
 import { ownFight, pickFight } from '../../src/rules/fights';
 import { chargeArrival, hopOverCharge, type GuardCharge } from '../../src/battle/story/guardCharge';
 import type { MoveInput } from '../../src/rules/moves';
@@ -23,6 +22,7 @@ import { planStoryMoves } from '../../src/rules/storyFight';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
 import { memory, seeded, spread } from './seeds';
+import { withStems } from './stems';
 
 const HERO = EPISODE_DEFAULTS.hero;
 const ALLY = EPISODE_DEFAULTS.ally ?? 'ellie';
@@ -143,12 +143,6 @@ test('story fights: the plan has a pad choice per pad beat, the right word sensi
       assert.equal(new Set(rights).size, rights.length, `seed ${seed}: no right word twice (${rights.join(' ')})`);
     }
   }
-});
-
-test('story fights: the plan keeps clear of words said before the battle', () => {
-  const s = STORIES[0]!;
-  const plan = planStoryMoves(new ProgressStore(memory()), s, { ...input('zap'), avoid: ['wet', 'drip', 'hop'] }, seeded(5));
-  for (const c of [...plan.part1, ...plan.part2]) for (const w of c.words) assert.ok(!['wet', 'drip', 'hop'].includes(w), `${w} was said before the battle`);
 });
 
 test('story fights: each hop over the gold guards peaks as they reach her, not as they set off (hunt 11, M74)', () => {

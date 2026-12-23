@@ -15,15 +15,14 @@ import { narratorLine, rimeLine, sillyLine } from '../../content/voice/ids';
 import { NARRATOR_LINES } from '../../content/voice/script';
 import { WORD_MACHINE } from '../../src/config';
 import { MINIGAMES, MINIGAME_BY_ID, SENTENCE_GAMES, WORD_MACHINE_GAME, drawGames } from '../../src/rules/minigames';
-import { episodePlans, machineSays, type EpisodeInput } from '../../src/rules/rooms';
-import { machineWords, planMachine, type MachinePlan } from '../../src/rules/wordMachine';
+import { episodePlans, type EpisodeInput } from '../../src/rules/rooms';
+import { machineWords, planMachine } from '../../src/rules/wordMachine';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
 import { memory, seededLcg as seeded, spread } from './seeds';
 
 const INPUT: EpisodeInput = {
   fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' },
-  ally: 'ellie',
   gift: 'pop',
   rooms: ['kitchen', 'garage'],
   counterRoom: 'attic',
@@ -180,10 +179,6 @@ test('episodePlans with the machine: its words are the room\'s fetches, kept out
     assert.equal(a.key, a.fetches.at(-1));
     assert.ok(!a.fetches.includes(b.key), `${b.key} is the machine's`);
     assert.ok(!a.fetches.includes(c.key), `the counter ${c.key} is the machine's`);
-    for (const p of [b, c]) for (const o of p.objects) if (o !== p.key) assert.ok(!a.fetches.includes(o), `${o}: a machine word as a wrong picture`);
-    // The sentence rooms' own words are never machine words (WE CAN USE THE: no CAN).
-    const shown = [...b.sentence.tokens, ...c.sentence.tokens].map((t) => t.toLowerCase());
-    for (const w of a.fetches) assert.ok(!shown.includes(w), `${w} is shown in a sentence`);
     assert.ok(!a.fetches.includes('pop'), 'not the gift word');
   }
 });
@@ -204,8 +199,3 @@ test('voice: rime and silly lines exist for every family; no machine narrator li
   }
 });
 
-test('hunt 13: a rime said alone that sounds as a bank word (-EG is EGG) is said, so no later key draws it', () => {
-  const round = (rime: string) => ({ rime, word: `l${rime}`, onset: 'l', tiles: [] });
-  assert.deepEqual(machineSays({ mode: 'build', rounds: [round('eg')] } as unknown as MachinePlan), ['egg']);
-  assert.deepEqual(machineSays({ mode: 'build', rounds: [round('at'), round('ug')] } as unknown as MachinePlan), []);
-});

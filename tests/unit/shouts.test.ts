@@ -1,9 +1,6 @@
 /**
- * Hunt 8: the battle's floating shouts are text on screen, so none may be a
- * word she reads later (item 121 made BLOCK a bank word while a shielded hit
- * still floated BLOCK! in battle 1, before the attic's counter word; it had
- * already turned SPLASH! into SPLOOSH!). The hit words BAM and ZAP are bank
- * words on purpose: the battle's `hit` (src/battle/sim.ts) filters them through `textGivesAway`.
+ * Text the game prints by itself (a corner cue, a badge, THE END) can stand on screen while she
+ * reads any word, so none of it is a bank word: the word she is asked for is never printed as an answer.
  */
 
 import assert from 'node:assert/strict';
@@ -12,27 +9,15 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { BANK } from '../../content/phonics/bank';
-import { withStems } from '../../src/rules/bank';
+import { withStems } from './stems';
 
 /** Every `.ts` file under `dir`. */
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? sources(path.join(dir, e.name)) : e.name.endsWith('.ts') ? [path.join(dir, e.name)] : []));
 }
 
-/** The hit words the battle (`BattleSim.hit`) shows only where `textGivesAway` lets it. */
+/** The battle's hit words: they float only while no pads are open (`BattleSim.hit`). */
 const FILTERED = new Set(['pow', 'bam', 'zap', 'boom', 'wham']);
-
-test('no floating shout is a bank word (hunt 8: BLOCK! before BLOCK was read)', () => {
-  const bank = new Set(BANK.map((w) => w.word));
-  const bad: string[] = [];
-  for (const file of sources('src')) {
-    for (const m of readFileSync(file, 'utf8').matchAll(/floatText\([^;]*?'([A-Z][A-Z !'?]+)'/g)) {
-      const words = m[1]!.toLowerCase().split(/[^a-z]+/).filter(Boolean);
-      for (const w of withStems(words).filter((x) => bank.has(x) && !FILTERED.has(x))) bad.push(`${path.basename(file)}: ${m[1]} (${w})`);
-    }
-  }
-  assert.deepEqual(bad, []);
-});
 
 /**
  * Hunt 9: the same for every fixed upper-case string the game prints (all

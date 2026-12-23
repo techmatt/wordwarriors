@@ -14,7 +14,7 @@ export const FAMILY: CharacterSpec[] = [
       displayName: 'Julia', trail: { tint: [0xffd23f, 0xff9ad5], shape: 'star' }, look: 'a cheerful slim four-year-old girl with long straight pale-blonde hair and a straight fringe, round pink glasses, blue eyes, fair skin and rosy cheeks, a big cheeky grin, in a rainbow twirl dress with a full swishy skirt striped red, orange, yellow, blue, purple and pink (no green), holding a golden star wand',
       palette: [0x9b5de5, 0xffd23f], glyph: '⭐', style: 'dodge', speed: 210, size: 1, hp: 100,
       abilities: [
-        ab('star_zap', 'Star Zap', 'bolt', 2.5, 0xffd23f, 1, { count: 3, glyph: '⭐', shout: true, words: ['zap', 'zip', 'pow'] }),
+        ab('star_zap', 'Star Zap', 'bolt', 2.5, 0xffd23f, 1, { count: 3, glyph: '⭐', words: ['zap', 'zip', 'pow'] }),
         ab('giggle_bubble', 'Giggle Bubble', 'shield', 9, 0xff9ad5, 1, { duration: 4, words: ['pop', 'wet'] }),
         ab('bounce_stomp', 'Super Bounce', 'slam', 6, 0x9b5de5, 2, { shout: true, words: ['hop', 'bam', 'big'] }),
         ab('teddy_army', 'Teddy Army', 'summon', 14, 0xc8884a, 2, { minion: 'teddy', count: 3, words: ['hug', 'run', 'tug'] }),
@@ -60,7 +60,6 @@ export const FAMILY: CharacterSpec[] = [
         { key: 'sit', text: 'Can I sit next to you?' },
       ],
     },
-    own: ['wand'],
     counter: {
       id: 'cozy_bed', name: 'Cozy Bed', glyph: '🛏️', look: 'a child\'s bed with a puffy blue duvet and a white pillow, glowing softly, a sleepy moon and stars above it',
       how: 'calm', word: 'bed',
@@ -210,7 +209,6 @@ export const FAMILY: CharacterSpec[] = [
         { key: 'parties', text: 'My dragons love parties!' },
       ],
     },
-    own: ['dragon'],
     counter: {
       id: 'golden_nut', name: 'Golden Nut', glyph: '🥜', look: 'a giant shiny golden hazelnut in its shell, the snack every dragon loves best',
       how: 'calm', word: 'nut',

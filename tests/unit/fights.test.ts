@@ -1,8 +1,7 @@
 /**
  * Item 031: fight styles. Every style is well formed and staged, the active
  * villains each have their own, chef Dada Jason makes a cook-off likely,
- * no banner gives a move choice away or says a reading
- * word, and every style line is voiced for every narrator.
+ * and every style line is voiced for every narrator.
  */
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -11,7 +10,6 @@ import { test } from 'node:test';
 import { ART_BY_ID } from '../../content/art/assets';
 import { FIGHTS, FIGHT_BEATS, FIGHT_BY_ID, fightLineKey, fightPropArt } from '../../content/battle/fights';
 import { ARENAS, CHARACTER_BY_ID, ROSTER } from '../../content/battle/roster';
-import { BANK } from '../../content/phonics/bank';
 import { narratorLine } from '../../content/voice/ids';
 import { ACTIVE_CAST } from '../../src/config';
 import { seededRand } from '../../src/rules/random';
@@ -84,18 +82,6 @@ test('fights: chef Dada Jason as the ally makes a cook-off likely, against anyon
     for (const ally of ['ellie', 'scar', 'dada_matt', 'dada_jason_warrior']) assert.equal(pickFight({ villain, ally }, rand), ownFight(villain), `${ally} vs ${villain}`);
   }
   assert.equal(pickFight({ villain: 'smaug', ally: null }, rand), 'sky_race');
-});
-
-test('fights: no banner prints a move word', () => {
-  // The move pads are the bank's action words, and a banner is print. What a style says is free
-  // (Matt, 2026-12-22: a word heard in a line gives nothing away).
-  const banned = new Set<string>(BANK.filter((w) => w.role !== 'thing').map((w) => w.word));
-  for (const f of FIGHTS) {
-    const texts = [...f.banner, f.tooStrong, f.win];
-    for (const t of texts) {
-      for (const w of t.toLowerCase().split(/[^a-z]+/)) assert.ok(!banned.has(w), `${f.id}: "${t}" prints ${w.toUpperCase()}`);
-    }
-  }
 });
 
 test('fights: a style\'s lines fit any villain it may be drawn against: no he or she', () => {

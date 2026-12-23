@@ -20,8 +20,8 @@
  * her hero with the helper's move, if the helper has one; for any other word
  * her hero fires the word's own effect (content/phonics/effects.ts).
  *
- * Planned at the start, not at each pause, because the attic's counter word
- * must not be a word battle 1 shows on its pads (`battle1Words`).
+ * Planned at the start, not at each pause, because no room may ask for a word
+ * that is a right pad: a word is read once an episode (`rightPads`).
  */
 
 import { CHARACTER_BY_ID, MOVE_WORDS, abilityWords } from '../../content/battle/roster';
@@ -130,20 +130,18 @@ export function drawMove(store: ProgressStore, eligible: string[], rand: Rand = 
 /**
  * The hub's gift word (item 037): an action word from the move bag by the
  * bank's weighting, without spending it (it leaves the bag like any pad word,
- * when she picks it right first time). Never a word in `avoid`. Words the
+ * when she picks it right first time). Words the
  * helper's own moves answer to weigh double, so now and then the gift is the
  * helper's styled move (Ellie's bubbles for BIG). A caster's gift (CASTERS,
  * item 038) is a spell: words that sound like one (the bank's `spell`) weigh
  * CASTER_SPELL_BOOST times more.
  */
-export function drawGift(store: ProgressStore, input: { helper: string; avoid?: string[] }, rand: Rand = Math.random): string {
+export function drawGift(store: ProgressStore, input: { helper: string }, rand: Rand = Math.random): string {
   topUpMoves(store);
-  const avoid = new Set(input.avoid ?? []);
-  const all = MOVE_WORDS.filter((w) => !avoid.has(w));
-  const left = bagPool(store, 'moves', MOVE_WORDS, all);
+  const left = bagPool(store, 'moves', MOVE_WORDS, MOVE_WORDS);
   const helperWords = new Set((CHARACTER_BY_ID[input.helper]?.good.abilities ?? []).flatMap(abilityWords));
   // The words in reach, a new round begun if the bag's is over (item 198); failing that, any.
-  const pool = left.length ? left : all.length ? all : MOVE_WORDS;
+  const pool = left.length ? left : MOVE_WORDS;
   const caster = CASTERS.has(input.helper);
   return drawWords(store, pool, 1, rand, (w) => (helperWords.has(w) ? 2 : 1) * (caster && BANK_BY_WORD[w]?.spell ? CASTER_SPELL_BOOST : 1))[0]!;
 }
@@ -194,8 +192,6 @@ export interface MoveInput {
   helper: string;
   /** The hub's gift word: it opens each part. */
   gift: string | null;
-  /** Words no pad may show: said or shown before the battle (the wake-up threat, the quest's setup line). */
-  avoid?: string[];
 }
 
 /**
@@ -205,24 +201,21 @@ export interface MoveInput {
  */
 export function planMoves(store: ProgressStore, input: MoveInput, rand: Rand = Math.random): MovePlan {
   const gift = input.gift;
-  const avoid = new Set(input.avoid ?? []);
-  const all = MOVE_WORDS.filter((w) => !avoid.has(w) || w === gift);
-  // Wrong pads from every move word: a pad is a recognition role (item 067: no level gate).
-  const wrongPool = all;
   // An episode shows at most 2 wrong pads per choice.
-  const padWeight = padWeights(store, wrongPool, CHOICES_PER_PART * 2 * 2);
+  const padWeight = padWeights(store, MOVE_WORDS, CHOICES_PER_PART * 2 * 2);
   const rights: string[] = [];
   const shown = new Set<string>();
   const choice = (first: boolean): MoveChoicePlan | null => {
     let right: string;
     if (first && gift) right = gift;
     else {
-      const eligible = all.filter((w) => w !== gift && !rights.includes(w));
+      const eligible = MOVE_WORDS.filter((w) => w !== gift && !rights.includes(w));
       if (!eligible.length) return null;
       right = drawMove(store, eligible, rand, rights);
     }
     rights.push(right);
-    return padChoice(store, right, wrongPool, shown, padWeight, input, rand);
+    // Wrong pads from every move word: a pad is a recognition role (item 067: no level gate).
+    return padChoice(store, right, MOVE_WORDS, shown, padWeight, input, rand);
   };
   const part = (): MoveChoicePlan[] =>
     Array.from({ length: CHOICES_PER_PART }, (_, i) => choice(i === 0)).filter((c): c is MoveChoicePlan => !!c && c.words.length >= 2);
@@ -231,7 +224,7 @@ export function planMoves(store: ProgressStore, input: MoveInput, rand: Rand = M
   return { part1, part2 };
 }
 
-/** Every word battle 1's pads show: none of them may be the attic's counter word. */
-export function battle1Words(plan: MovePlan): string[] {
-  return [...new Set(plan.part1.flatMap((c) => c.words))];
+/** The words she reads on the pads, both battles: no room asks for one of them too. A wrong pad is only shown. */
+export function rightPads(plan: MovePlan): string[] {
+  return [...new Set([...plan.part1, ...plan.part2].map((c) => c.right))];
 }

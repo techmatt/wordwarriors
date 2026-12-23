@@ -251,7 +251,7 @@ export class ShifterRoom extends HouseSideRoom {
     if (f !== this.flow) return;
     // Poof.
     sfxPoof();
-    shake(this, 0.006, 220);
+    shake(this, 1.5, 220);
     shockwave(this, x, y, MAGIC[0]!, 260);
     burst(this, x, y, { count: 90, speed: 560, colors: MAGIC, life: 900 });
     const smoke = this.add

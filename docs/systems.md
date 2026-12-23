@@ -86,7 +86,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | --- | --- | --- |
 | Minigame pool | `src/rules/minigames.ts` | `MINIGAMES`, `drawGames(store, rand)`: two fetch games and a counter game an episode. |
 | Rooms | `src/rules/rooms.ts` | `episodePlans`: the draw into `RoomPlan`s, key words included. |
-| Sentences | `src/rules/sentences.ts`, `content/phonics/sentences.ts` | Word rules (`distractors`, `saidEarly`, `frameIsSolid`); frames and prefixes. |
+| Sentences | `src/rules/sentences.ts`, `content/phonics/sentences.ts` | Word rules (`distractors`, `frameIsSolid`); frames and prefixes. |
 | Moves | `src/rules/moves.ts` | `drawGift`, `planMoves`: the gift word and the four move choices. |
 | Word bank | `content/phonics/bank.ts`, `src/rules/bank.ts` | `BANK`, `THINGS`, `ACTIONS`; `wordWeight`, `drawWords`, `distractorsFor`. |
 | Sound-out | `src/rules/soundOut.ts` | `soundOut(word)` per sound unit; `soundLines(sound)`, never a letter's name. |

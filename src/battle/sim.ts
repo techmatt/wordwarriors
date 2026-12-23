@@ -13,7 +13,6 @@
 
 import Phaser from 'phaser';
 
-import { abilityCallout } from '../../content/battle/roster';
 import { moveLine, tauntLine } from '../../content/voice/ids';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxHit, sfxPoof } from '../audio/sfx';
@@ -91,8 +90,6 @@ export interface SimHost extends BattleWorld {
   readonly stats: BattleStats;
   /** Big moves called out this part: each once (item 087). */
   readonly calledOut: Set<string>;
-  /** Would printing this give a move choice still to come away? */
-  textGivesAway(text: string): boolean;
   /** A fighter's next taunt, or none. */
   pickTaunt(f: Fighter): string | undefined;
 }
@@ -201,9 +198,7 @@ export class BattleSim {
       shake(scene, power, 160);
     }
     if (power >= 2 && !b.choosing && Math.random() < 0.35) {
-      // Not a word on a move pad still to come (POW, BAM and ZAP are move words).
-      const words = ['POW!', 'BAM!', 'ZAP!', 'BOOM!', 'WHAM!'].filter((w) => !b.textGivesAway(w));
-      floatText(scene, target.cx, target.top, pick(words, Math.random), hex(color), 34, HIT_FLOAT);
+      floatText(scene, target.cx, target.top, pick(['POW!', 'BAM!', 'ZAP!', 'BOOM!', 'WHAM!'], Math.random), hex(color), 34, HIT_FLOAT);
     }
     // Part 1's villain shrugs off half of them, but never SHRINK (`tiny`): the change of size is all that word shows (item
     // 198), nor any from a word she read, a super or a fetched thing (`sure`): what she sees is what she read (Matt, hunt 14).
@@ -324,9 +319,8 @@ export class BattleSim {
       if (!f.ready(ab, now)) continue;
       if (ab.kind === 'heal' && this.alliesOf(f).every((a) => a.hp > a.maxHp * 0.7) && f.hp > f.maxHp * 0.7) continue;
       f.use(ab, now);
-      cast(b, f, ab, target, 1, f.isMain && ab.power >= 2 && !b.textGivesAway(abilityCallout(ab)));
+      cast(b, f, ab, target, 1, f.isMain && ab.power >= 2);
       // Big moves are called out by name, if nobody else is talking.
-      // Whatever words its name says; only its banner waits for a pad still to come.
       // Each call once a part (item 087; item 034 had only kept it from twice in a row).
       const call = moveLine(f.init.id, ab.id);
       if (f.isMain && ab.power >= 2 && Math.random() < 0.5 && !b.calledOut.has(call)) {

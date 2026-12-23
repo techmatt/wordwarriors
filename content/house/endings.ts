@@ -171,7 +171,7 @@ export const ENDINGS: EndingSpec[] = [
     open: { text: "It's a snow day! Look at our snowman!", say: "It's a snow day, look at our snowman!" },
     cheer: { text: 'Yay! I love his carrot nose!', say: 'Yay, I love his carrot nose!' },
     close: { text: 'Everybody, make a snow angel!' },
-    villains: ['elsa'],
+    villains: ['elsa', 'anna'],
   },
 ];
 

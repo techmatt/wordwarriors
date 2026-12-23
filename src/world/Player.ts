@@ -9,7 +9,7 @@
 
 import Phaser from 'phaser';
 
-import { FLIP_TO_FACE, WALK_SPEED } from '../config';
+import { WALK_SPEED } from '../config';
 import { fitImage } from '../fx/juice';
 import { outfitTall } from '../rules/heights';
 
@@ -87,7 +87,7 @@ export class Player {
         this.root.x = Phaser.Math.Clamp(this.root.x + dx * step, this.floor.left, this.floor.right);
         this.root.y = Phaser.Math.Clamp(this.root.y + dy * step, this.floor.top, this.floor.bottom);
       }
-      if (FLIP_TO_FACE && Math.abs(dx) > 0.2) this.facing = dx > 0 ? 1 : -1;
+      if (Math.abs(dx) > 0.2) this.facing = dx > 0 ? 1 : -1;
       this.walkT += dt * 11;
       // Walking bounce: hop and a slight squash at the bottom of each step.
       const hop = Math.abs(Math.sin(this.walkT));

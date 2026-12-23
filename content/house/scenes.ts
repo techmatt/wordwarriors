@@ -24,9 +24,7 @@
  * `prop` is what pops up over the helper with the word written on it: an art
  * id (`prop_scroll`), or an emoji drawn on a card.
  *
- * Every line is said before the side rooms, so the episode keeps the chosen
- * scene's words off the gift and the pads, and weighs them down in the
- * key-word draw. Any word may be in them (docs/rulings.md). No interjections; commas, not a mid-line "!" or "."
+ * Any word may be in the lines (docs/rulings.md). No interjections; commas, not a mid-line "!" or "."
  * (edge-tts leaves dead air after one).
  *
  * Voiced as `hub_<owner>_<n>_<key>` (content/voice/ids.ts `hubLine`) in the
@@ -543,7 +541,7 @@ export function hubStory(helper: string, narrator: string, n: number): { story: 
   return { story, ids: hubStoryIds(own ? helper : null, narrator, i + 1, story) };
 }
 
-/** Every word a scene says, for the episode's said-before list. */
+/** Every text a scene says (the content tests read them). */
 export function storyTexts(story: HubStory): string[] {
   return [...story.lines, story.circle, story.done].flatMap((l) => [l.text, l.say ?? '']);
 }

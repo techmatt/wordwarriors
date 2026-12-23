@@ -1,25 +1,24 @@
 /**
  * Word rules across the draws (item 039's bug hunt, kept fixed): every level in play (item 067), no
- * "A" frame before a vowel, other pictures start with another sound, stems count as said, and no
- * fight style floats a bank word. `npx tsx --test tests/unit/wordrules.test.ts` (also part of `npm run test:unit`).
+ * "A" frame before a vowel, other pictures start with another sound, stems count as said. `npx tsx --test tests/unit/wordrules.test.ts` (also part of `npm run test:unit`).
  */
 
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { MOVE_WORDS } from '../../content/battle/roster';
 import { BANK, BANK_BY_WORD } from '../../content/phonics/bank';
 import { FRAMES, NO_ARTICLE, NO_BAG_COPY, NOT_FETCHED, NUMBER_WORDS } from '../../content/phonics/sentences';
-import { BAG_WORDS, distractorsFor, drawKey, withStems } from '../../src/rules/bank';
+import { BAG_WORDS, distractorsFor, drawKey } from '../../src/rules/bank';
 import { RUNE_BY_SOUND } from '../../content/phonics/runes';
 import { CHARGE_WORDS, GESTURE_WORDS, chargeRunes, drawChargeWord, gestureWords } from '../../src/rules/charge';
 import { MINIGAME_BY_ID, SENTENCE_GAMES } from '../../src/rules/minigames';
 import { drawGift, drawMove } from '../../src/rules/moves';
 import { episodePlans, type EpisodeInput } from '../../src/rules/rooms';
-import { distractors, saidEarly } from '../../src/rules/sentences';
+import { distractors } from '../../src/rules/sentences';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { memory, seededLcg as seeded, spread } from './seeds';
+import { withStems } from './stems';
 
 const level = (w: string) => BANK_BY_WORD[w]?.level ?? 1;
 
@@ -53,7 +52,6 @@ test('no "A" frame takes a word starting with a vowel (WE NEED A ANT)', () => {
   for (let seed = 1; seed <= 300; seed++) {
     const input: EpisodeInput = {
       fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' },
-      ally: 'ellie',
       gift: 'zap',
       rooms: ['kitchen', 'garage'],
       counterRoom: 'attic',
@@ -87,7 +85,7 @@ test('no number word in an "A" frame (WE NEED A THREE) nor in a frame where it r
     const a = fetch[seed % fetch.length]!;
     const b = fetch[(seed + 1 + Math.floor(seed / fetch.length)) % fetch.length]!;
     const games = [g(a.id), g(b === a ? fetch[(seed + 2) % fetch.length]!.id : b.id), g(counter[seed % counter.length]!.id)] as EpisodeInput['games'];
-    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games };
+    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games };
     for (const p of episodePlans(store, input, seeded(spread(seed)))) {
       if (p.kind !== 'sentence') continue;
       const t = p.sentence.tokens;
@@ -110,7 +108,7 @@ test("a frame's own ruled-out key words (hunt 10, M49): never SMAUG RAN AWAY FRO
     store.refillBag(['zoo', 'cat', 'pig', 'hen', 'cup', 'map']);
     for (const counter of ['ran_away_from_the', 'hides_from_the']) {
       const games = [g('we_can_use_the'), g('go_get_the'), g(counter)] as EpisodeInput['games'];
-      const input: EpisodeInput = { fill: { villain: 'smaug', helper: 'ellie', hero: 'julia' }, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games };
+      const input: EpisodeInput = { fill: { villain: 'smaug', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games };
       const p = episodePlans(store, input, seeded(spread(seed)))[2];
       if (p.key !== 'zoo') continue;
       if (counter === 'ran_away_from_the') drawn.ran++;
@@ -132,7 +130,7 @@ test('NOT_FETCHED (hunt 10, M53; hunt 13, M86): ZOO, HAND and the places and stu
     const bag = ['zoo', 'hand', 'cup', 'map', 'sun', 'bus', 'log', 'pot'];
     store.refillBag(bag);
     const games = [g('we_can_use_the'), g('helper_needs_a'), g('scared_of_the')] as EpisodeInput['games'];
-    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'seraphina', hero: 'julia' }, ally: 'seraphina', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games };
+    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'seraphina', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games };
     const plans = episodePlans(store, input, seeded(spread(seed)));
     // The test bites: the fetch keys come out of this bag, so ZOO and HAND were in reach.
     for (const p of plans.slice(0, 2)) assert.ok(bag.slice(2).includes(p.key), `seed ${seed}: ${p.slot} ${p.key}`);
@@ -160,24 +158,11 @@ test("withStems (item 069): a pet form inside a compound (PIGGYBACK: PIG) and a 
   const said = withStems(['piggyback', 'dumbbell', 'kettlebell', 'broomstick', 'bathtub', 'earrings', 'herself', 'listen', 'scared', 'walking']);
   for (const w of ['pig', 'bell', 'stick', 'tub', 'ring']) if (BANK_BY_WORD[w]) assert.ok(said.includes(w), w);
   for (const w of ['elf', 'ten', 'red', 'king']) assert.ok(!said.includes(w), w);
-  // With no ally the helper steps into the combo: its name (PIGGYBACK CHARGE with Dada Jason) is said too.
-  assert.ok(withStems(saidEarly({ hero: 'julia', ally: null, villain: 'tiamat', helper: 'dada_jason' })).includes('pig'));
 });
 
-test('withStems (hunt 10): CANNOT says CAN, so Evil Bavmorda\'s cackle keeps CAN off the attic once M40 made it readable', () => {
-  assert.ok(withStems(['cannot']).includes('can'));
-  assert.ok(withStems(saidEarly({ hero: 'julia', ally: 'ellie', villain: 'bavmorda', helper: 'dada_matt' })).includes('can'));
-});
-
-test("withStems (hunt 10): Moriarty's CLOCKWORK, COPYCATS and TRAPDOORS say CLOCK, CAT and TRAP", () => {
-  const said = withStems(['clockwork', 'copycats', 'trapdoors']);
-  for (const w of ['clock', 'cat', 'trap']) if (BANK_BY_WORD[w]) assert.ok(said.includes(w), w);
-  const early = withStems(saidEarly({ hero: 'julia', ally: 'moriarty', villain: 'tiamat', helper: 'dada_matt' }));
-  for (const w of ['clock', 'cat']) if (BANK_BY_WORD[w]) assert.ok(early.includes(w), w);
-});
-
-test('withStems (item 071, M16): a LOLLIPOP says POP', () => {
-  if (BANK_BY_WORD.pop) assert.ok(withStems(['lollipop']).includes('pop'));
+test('withStems: CANNOT says CAN, LOLLIPOP POP, and CLOCKWORK, COPYCATS and TRAPDOORS say CLOCK, CAT and TRAP', () => {
+  const said = withStems(['cannot', 'lollipop', 'clockwork', 'copycats', 'trapdoors']);
+  for (const w of ['can', 'pop', 'clock', 'cat', 'trap']) if (BANK_BY_WORD[w]) assert.ok(said.includes(w), w);
 });
 
 test("the runes' gestures (items 071, 074, 156): what they show counts as shown only once played, so Charge never spells a word its gestures show before a word she reads later", () => {
@@ -214,7 +199,7 @@ test("the runes' picture letters (item 097): every rune Charge teaches has one, 
 
 test('the runes\' gestures (item 074): what they show is a word like any other, but no key drawn after a Charge word whose gestures show it is one', () => {
   const store = new ProgressStore(memory());
-  const input = (games: EpisodeInput['games']): EpisodeInput => ({ fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games });
+  const input = (games: EpisodeInput['games']): EpisodeInput => ({ fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games });
   const sentence = SENTENCE_GAMES.find((g) => g.slots.includes('fetch'))!;
   const counter = SENTENCE_GAMES.find((g) => g.slots.includes('counter'))!;
   let showing = 0;
@@ -229,17 +214,6 @@ test('the runes\' gestures (item 074): what they show is a word like any other, 
   assert.ok(showing > 0, 'some seeds spell a word whose gestures show one');
 });
 
-test("the fight styles' floating words are never bank words (the cook-off's YUM! and FLIP! were pads to come)", () => {
-  const dir = 'src/battle/stages';
-  for (const f of readdirSync(dir).filter((n) => n.endsWith('.ts'))) {
-    const src = readFileSync(`${dir}/${f}`, 'utf8');
-    for (const m of src.matchAll(/floatText\([^'"`]*['"`]([^'"`]+)['"`]/g)) {
-      const hits = m[1]!.toLowerCase().split(/[^a-z]+/).filter((w) => BANK_BY_WORD[w]);
-      assert.deepEqual(hits, [], `${f}: ${m[1]}`);
-    }
-  }
-});
-
 test('LEG and SOCK are never beside each other (item 092: LEG\'s picture is a leg in a striped sock and a shoe)', () => {
   for (let seed = 1; seed <= 40; seed++) {
     const rand = seeded(spread(seed));
@@ -249,7 +223,7 @@ test('LEG and SOCK are never beside each other (item 092: LEG\'s picture is a le
 });
 
 test("the villain's named counter word is left for the attic: no side room reads it (item 092: Evil Tiamat's word machine built HAT)", () => {
-  const input = (games: EpisodeInput['games']): EpisodeInput => ({ fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games });
+  const input = (games: EpisodeInput['games']): EpisodeInput => ({ fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games });
   const sentence = SENTENCE_GAMES.find((g) => g.slots.includes('fetch'))!;
   const counter = SENTENCE_GAMES.find((g) => g.slots.includes('counter'))!;
   for (const a of [MINIGAME_BY_ID.word_machine!, sentence]) {

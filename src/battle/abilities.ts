@@ -413,7 +413,6 @@ const lightning: Cast = (w, f, ab, target, mult) => {
 const slam: Cast = (w, f, ab, target, mult) => {
   const s = w.stage;
   w.busy(f, 900);
-  if (ab.shout) sfxShout(f.init.size > 1.2 ? 0.7 : 1);
   const held = w.held(f);
   const leap = f.init.style !== 'stomp' && !held;
   const fromX = f.x;
@@ -471,7 +470,6 @@ const slam: Cast = (w, f, ab, target, mult) => {
 const spin: Cast = (w, f, ab, target, mult) => {
   const s = w.stage;
   const victims = pickTargets(w, f, target, Math.round((ab.count ?? 3) * (mult > 1.5 ? 1.5 : 1)));
-  if (ab.shout) sfxShout();
   w.busy(f, victims.length * 280 + 200);
   // Held in a contest, it spins where it stands and the whirl flies across.
   const held = w.held(f);
@@ -507,7 +505,6 @@ const spin: Cast = (w, f, ab, target, mult) => {
 
 const dash: Cast = (w, f, ab, target, mult) => {
   const s = w.stage;
-  if (ab.shout) sfxShout();
   const n = ab.count ?? 1;
   w.busy(f, n * 420 + 100);
   for (let i = 0; i < n; i++) {
@@ -1084,7 +1081,6 @@ const orbit: Cast = (w, f, ab, target, mult) => {
   w.busy(f, 300);
   f.squash(0.2);
   sfxSummon();
-  if (ab.shout) sfxShout();
   // `choiceClear` (hunt 12): a choice hides them; on its slowed clock Ellie's Spinny Swords hung round her for its
   // whole length, and their timer still ends them.
   const swords = Array.from({ length: n }, () => (artObj(w, ab, f.cx, f.cy, swordH) ?? projectileObj(w, ab, f.cx, f.cy, mult)).setData('choiceClear', true));
@@ -1213,5 +1209,7 @@ export function cast(w: BattleWorld, f: Fighter, ab: AbilitySpec, target: Fighte
   const t = target && target.active ? target : nearestEnemy(w, f);
   if (!t && !['shield', 'heal', 'grow', 'summon', 'clones'].includes(ab.kind)) return;
   if (banner) w.banner(abilityCallout(ab).toUpperCase(), ab.color, mult > 1.5);
+  // Every kind's shout, from here (a big fighter's is deeper).
+  if (ab.shout) sfxShout(f.init.size > 1.2 ? 0.7 : 1);
   CASTS[ab.kind](w, f, ab, t ?? f, mult);
 }

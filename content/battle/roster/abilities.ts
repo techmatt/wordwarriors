@@ -18,8 +18,8 @@ import type { AbilitySpec } from '../types.js';
  */
 export const MOVE_WORDS: string[] = ACTIONS.map((w) => w.word);
 
-/** What a big move is called out as, voiced and on its banner: `callout`, else its name. */
-export const abilityCallout = (a: AbilitySpec): string => a.callout ?? `${a.name}!`;
+/** What a big move is called out as, voiced and on its banner. */
+export const abilityCallout = (a: AbilitySpec): string => `${a.name}!`;
 
 /** Every move word an ability answers to: its `words`. */
 export function abilityWords(a: AbilitySpec): string[] {

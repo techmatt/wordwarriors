@@ -200,7 +200,7 @@ function recentChains(store: ProgressStore): { kept: string[]; chains: Set<strin
 }
 
 export interface ShifterInput {
-  /** Words the episode says or shows first, its move pads and its gift: never a chain word or picture. */
+  /** Words she reads elsewhere this episode (the warm-up's, the gift, the right pads): never a chain word. */
   avoid: string[];
   /** Words other rooms have planned already. */
   taken: string[];
@@ -226,7 +226,7 @@ export function planShifter(store: ProgressStore, input: ShifterInput, rand: Ran
     const from = c[i]!;
     const link = `${from} ${to}`;
     let p = around.get(link);
-    if (!p) around.set(link, (p = picturesFor(to, changedAt(from, to)!, from, free)));
+    if (!p) around.set(link, (p = picturesFor(to, changedAt(from, to)!, from, SHIFT_WORDS)));
     // How many of `ws` stand outside the chain, counted no further than `need`.
     const clear = (ws: string[], need: number) => {
       let n = 0;
@@ -317,8 +317,8 @@ export function planShifter(store: ProgressStore, input: ShifterInput, rand: Ran
     return c.slice(1).reduce((s, w) => s + each.get(w)!, 0) * (placesOf(c) === 3 ? THREE_PLACES_WEIGHT : 1);
   };
   const chain = pool[Number(pickWeighted(pool.map((_, i) => String(i)), weight, 1, rand)[0])]!;
-  // A read-it link's other pictures keep clear of the episode's words, and of the chain's own words still to come.
-  const pictures = free.filter((w) => !chain.includes(w));
+  // A read-it link's other pictures keep clear of the chain's own words.
+  const pictures = SHIFT_WORDS.filter((w) => !chain.includes(w));
   const links = chain.slice(1).map((to, i): ShifterLink => {
     const from = chain[i]!;
     const pos = changedAt(from, to)!;
@@ -334,9 +334,6 @@ export function planShifter(store: ProgressStore, input: ShifterInput, rand: Ran
 
 /** Every word a visit reads, in order: its battle items, the last the creature that goes to the battle. */
 export const shifterWords = (p: ShifterPlan): string[] => p.links.map((l) => l.to);
-
-/** Every picture a visit shows: its creatures and the read-it pictures. */
-export const shifterShown = (p: ShifterPlan): string[] => [...new Set([p.start, ...p.links.flatMap((l) => [l.to, ...(l.beat === 'read' ? l.options : [])])])];
 
 /** The help level her reads of a word here have reached (the ramp; recorded, and shown on the grown-ups page). */
 export function recordedShifterLevel(store: ProgressStore, word: string): ShifterLevel {

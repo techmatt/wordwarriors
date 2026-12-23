@@ -2,20 +2,19 @@
  * The episode's draws, re-exported by Episode.ts: the
  * house plan, the warm-up, the gift word, the move plan, the counter, the
  * fight style and the victory scene, each made once per episode on first
- * need, and the words said before each that it keeps clear of; and the
+ * need, each clear of the words the ones before it ask her for; and the
  * journey map's stops. No Phaser and no import of Episode.ts.
  *
  * The draws are lazy and call each other, each first drawing what it keeps
  * clear of, so whichever is asked for first runs the same chain:
  *
  *   fightStyle (castRand)
- *   giftWord: saidBeforeBattle (fightWords: fightStyle), then the gift
- *   movePlan: giftWord, saidBeforeBattle, fightStyle, then the pads
- *   grabWord: giftWord, movePlan, saidBeforeBattle (the house plan's reading
- *     words too, if it was made first: a dev jump), then the word
+ *   giftWord
+ *   movePlan: giftWord, fightStyle, then the pads
+ *   grabWord: giftWord, movePlan (the house plan's reading words too, if it
+ *     was made first: a dev jump), then the word
  *   housePlan: giftWord, the rooms, planInput (movePlan, then grabWord),
- *     roomGames (framesClear: giftWord, movePlan,
- *     grabWord), the plans, then rememberPlan
+ *     roomGames, the plans, then rememberPlan
  *   grabPlan: grabWord, housePlan, then the hall's other pictures
  *
  * The fight style draws with the cast's `castRand`; every other draw here
@@ -33,7 +32,6 @@ import type { CounterItem } from '../../content/battle/types';
 import { COUNTER_ROOM, FETCH_ROOMS, PLACE_BY_ID, SIDE_ROOM_BY_ID } from '../../content/house/house';
 import { BANK, THINGS } from '../../content/phonics/bank';
 import { FRAMES, sentence } from '../../content/phonics/sentences';
-import { NARRATOR_LINES, wakeTemplate, wakeVariant } from '../../content/voice/script';
 import { FORCE_PHONICS_ROOM, SHIFTER_ROOM, STORY_FIGHT, VARIETY } from '../config';
 import { CHAINS_KEPT, chainKey } from '../rules/shifter';
 import { LAST_RHYMES } from '../rules/rhyme';
@@ -42,18 +40,16 @@ import { fightSpec, pickFight } from '../rules/fights';
 import { FIGHT_BY_ID, type FightSpec } from '../../content/battle/fights';
 import { pickEnding } from '../rules/endings';
 import { ENDING_BY_ID } from '../../content/house/endings';
-import { withStems } from '../rules/bank';
 import { episodePlans, type EpisodeInput, type RoomPlan } from '../rules/rooms';
 import { CROSS_WORDS, bridgeWords, planBridge } from '../rules/bridge';
-import { wordsOf } from '../rules/sentences';
 import { BRIDGE_GAME, CHARGE_GAME, LAST_GAMES, MINIGAMES, MINIGAME_BY_ID, PHONICS_GAMES, RHYME_GAME, SENTENCE_GAMES, SHIFTER_GAME, drawGames, lastGames, repeatsLast, type Minigame } from '../rules/minigames';
-import { battle1Words, drawGift, planMoves, type MovePlan } from '../rules/moves';
+import { drawGift, planMoves, rightPads, type MovePlan } from '../rules/moves';
 import { planStoryMoves } from '../rules/storyFight';
-import { STORY_BY_ID, storyLines } from '../../content/battle/stories/index';
-import { GRAB_WORDS, grabSays, hallObjects, pickGrab } from '../rules/grab';
+import { STORY_BY_ID } from '../../content/battle/stories/index';
+import { GRAB_WORDS, hallObjects, pickGrab } from '../rules/grab';
 import { progress } from '../state/progress';
 import { pickWeighted } from '../rules/random';
-import { away, bedroomTaunt, helper, storyWords, villainSpec } from './cast';
+import { away, helper, villainSpec } from './cast';
 import { castRand, fightOverride, planRand, remembered } from './draws';
 import { episode, steps, type Slot, type Step } from './state';
 
@@ -137,8 +133,7 @@ const storyKey = (villain: string) => `story_fight_${personOf(villain)}`;
  */
 export function housePlan(): RoomPlan[] {
   if (!episode.house.plan) {
-    // The gift word first: the hub says and shows it before the side rooms,
-    // so no room may make it a key word; nor the attic's counter word.
+    // The gift word first: she reads it in the battle, so no room asks for it.
     const gift = giftWord();
     // The rooms: the quest place's own, or two of the house's.
     const place = away() ? PLACE_BY_ID[episode.place]! : null;
@@ -202,29 +197,18 @@ function forcedBridge(plan: RoomPlan[]): RoomPlan[] {
  */
 function planInput(gift: string, rooms: [string, string], counterRoom: string): Omit<EpisodeInput, 'games' | 'pool'> {
   const fill = { villain: episode.villain, helper: helper(), hero: episode.hero };
-  // The three key words come out of her word bag here; the counter keeps
-  // clear of battle 1's move pads.
-  const battle1Moves = battle1Words(movePlan());
-  // The warm-up's word is said in the entry hall (item 033): drawn first, kept out too, with the bank
-  // words heard inside it as it plus a sound (`grabSays`, hunt 10, M57: CLOCK says LOCK).
-  // Item 191 (Matt, 2026-11-17): a glyph shown on screen never keeps its word out of play, not even as a
-  // soft weight, like the bedroom's toys (item 184) and the cast's lines (item 178). The doors' signs, the
-  // journey map's stops and the hub story's emoji prop (items 039, 069: the 🛁 door before GO GET THE TUB)
-  // no longer reach the draws: ROBOT at the Robot Workshop, ROCKET at the Rocket Pad, TEDDY in the Playroom.
-  // Item 178 (Matt): the cast's own lines (quest line, hub scene, threat, taunt, wake-up) are only a soft
-  // preference (`softSaid`); the warm-up's word, said in the hall, stays out.
-  const saidBefore = [...grabSays(episode.grab ? episode.grab.word : grabWord())];
-  const softSaid = [...storyWords(), ...bedroomWords()];
-  // And the bed she wakes in and presses green on (hunt 12): with the map's bedroom stop a sunrise since item 157,
-  // nothing kept BED out of the key words and the attic's counter (Evil Julia's Cozy Bed). Only those: item 157
-  // put BED back in play, and she reads it in the other games.
+  // What she reads outside the rooms, no room asks for: the right pads and the warm-up's word (drawn first).
+  // Heard or shown elsewhere in the episode is no reason to keep a word out (docs/rulings.md, *Words are used broadly*).
+  const moveWords = rightPads(movePlan());
+  const warmup = episode.grab ? episode.grab.word : grabWord();
+  // But the bed she wakes in and presses green on (hunt 12, Matt's ruling by name) keeps BED out of the key words
+  // and the attic's counter. Only those: item 157 put BED back in play, and she reads it in the other games.
   const bed = ART_BY_ID.prop_bed?.glyph;
   const notKeys = BANK.filter((w) => bed && w.glyph === bed).map((w) => w.word);
   // The things the counter room's backdrop paints (hunt 12, M85: the hideout's treasure chest behind
   // ...DOES NOT LIKE THE CHEST): on screen while she reads the counter there, so never that word.
-  // Nor what the villain itself is or carries (hunt 13: TIAMAT IS SCARED OF THE DRAGON, a swarm of dragons at a dragon).
-  const notCounter = [...(SIDE_ROOM_BY_ID[counterRoom]?.pictures ?? []), ...(CHARACTER_BY_ID[personOf(episode.villain)]?.own ?? [])];
-  return { fill, ally: episode.ally, gift, rooms, counterRoom, battle1Moves, moveWords: [...new Set(moveWords())], saidBefore, softSaid, notKeys, notCounter };
+  const notCounter = SIDE_ROOM_BY_ID[counterRoom]?.pictures ?? [];
+  return { fill, gift, rooms, counterRoom, moveWords, warmup, notKeys, notCounter };
 }
 
 /**
@@ -235,12 +219,10 @@ function planInput(gift: string, rooms: [string, string], counterRoom: string): 
 function grabWord(): string {
   if (!episode.grab) {
     const gift = giftWord();
-    // Not a word on either battle's move pads (planned up front) either: she reads those.
-    // Nor the villain's named counter word (HAT for Evil Tiamat): that would keep her named counter out this episode.
+    // Not a word she reads on either battle's pads (planned up front, the gift among them), nor the villain's named
+    // counter word (HAT for Evil Tiamat): that would keep her named counter out this episode.
     const named = CHARACTER_BY_ID[episode.villain]?.counter.word;
-    // Nor a word said before the battle (the bedroom, the hall's own lines, the quest
-    // line and hub scene, the fight style), stemmed like every other draw (item 047).
-    const avoid = withStems([gift, ...moveWords(), ...saidBeforeBattle(), ...(named ? [named] : []), ...(episode.house.plan ? readingWords() : [])]);
+    const avoid = [gift, ...rightPads(movePlan()), ...(named ? [named] : []), ...(episode.house.plan ? readingWords() : [])];
     // `level` is read when the hall opens, `misses` counted there: kept here so a trip to the parent page loses neither.
     // `?grab=king` (tests, item 085): that word, when the hall can ask for it.
     const asked = urlQuery().get('grab');
@@ -249,29 +231,23 @@ function grabWord(): string {
   return episode.grab.word;
 }
 
-/** Every word on both battles' move pads. */
-function moveWords(): string[] {
-  const m = movePlan();
-  return [...m.part1, ...m.part2].flatMap((c) => c.words);
-}
-
-/** Every word the episode has her read after the hall: the rooms' (machine words included), the counter, the move pads, the gift word. */
+/** Every word the episode has her read after the hall: the rooms' (machine words included), the counter, the right pads, the gift word. */
 function readingWords(): string[] {
   const plan = episode.house.plan ?? [];
-  return [...new Set([...(episode.gift ? [episode.gift] : []), ...plan.flatMap((p) => [p.key, ...p.fetches]), ...moveWords()])];
+  return [...new Set([...(episode.gift ? [episode.gift] : []), ...plan.flatMap((p) => [p.key, ...p.fetches]), ...rightPads(movePlan())])];
 }
 
 /**
- * The warm-up (item 033): its word and the hall's pictures. The word comes
- * first; the house plan is made next (keeping the word out of it); then the
- * other pictures, clear of every word she will read this episode.
+ * The warm-up (item 033): its word and the hall's pictures. The house plan is made
+ * here too, so the bedroom, which asks for the hall's art, has it: the rooms' games
+ * are remembered as the episode begins (`rememberPlan`), and their art can load early.
  */
 export function grabPlan(): { word: string; objects: string[] } {
   const word = grabWord();
   const grab = episode.grab!;
   if (!grab.objects.length) {
     housePlan();
-    grab.objects = hallObjects(progress, word, readingWords().filter((w) => w !== word), planRand);
+    grab.objects = hallObjects(progress, word, planRand);
   }
   return { word, objects: grab.objects };
 }
@@ -302,7 +278,7 @@ export function grabPlan(): { word: string; objects: string[] } {
  */
 function roomGames(): { games?: [Minigame, Minigame, Minigame]; pool?: Minigame[] } {
   const q = urlQuery();
-  const only = q.get('games') === 'sentence' ? framesClear(SENTENCE_GAMES) : undefined;
+  const only = q.get('games') === 'sentence' ? SENTENCE_GAMES : undefined;
   const asked = MINIGAME_BY_ID[q.get('game') ?? ''];
   const room = ROOM_FORCE.get(q.get('room') ?? '');
   const phonics =
@@ -314,9 +290,9 @@ function roomGames(): { games?: [Minigame, Minigame, Minigame]; pool?: Minigame[
   const shifter = room === SHIFTER_GAME || (drawn && (room !== undefined || planRand() < shifterChance())) ? SHIFTER_GAME : undefined;
   // `?room=shifter` takes door a; else it follows the phonics game. Two doors: a third forced game waits its turn.
   const forced = (room === SHIFTER_GAME ? [shifter, asked, phonics] : [asked, phonics, shifter]).filter((g, i, all): g is Minigame => Boolean(g) && all.indexOf(g) === i).slice(0, 2);
-  if (!forced.length) return { pool: only ?? framesClear(MINIGAMES) };
+  if (!forced.length) return { pool: only ?? MINIGAMES };
   // Item 126: drawn, the other door is a sentence frame, the word machine or (item 139) the rhyme room (the phonics games and the Shape-Shifter are forced or not at all).
-  const pool = only ?? framesClear(drawn ? MINIGAMES.filter((g) => !PHONICS_GAMES.includes(g) && g !== SHIFTER_GAME) : MINIGAMES);
+  const pool = only ?? (drawn ? MINIGAMES.filter((g) => !PHONICS_GAMES.includes(g) && g !== SHIFTER_GAME) : MINIGAMES);
   const rest = drawGames(progress, planRand, pool.filter((g) => !forced.includes(g)));
   // Item 137: door b takes the drawn game that is not last episode's when only one is (drawGames puts it first).
   const last = lastGames(progress);
@@ -331,89 +307,20 @@ function shifterChance(): number {
 }
 
 /**
- * Words said before the battle, which no pad, not the gift word and not the
- * warm-up's word (`grabWord`, item 047) may be: the
- * wake-up threat (the bedroom), the quest's setup line and the hub scene
- * (`storyWords`: the variants drawn with the cast). The battle keeps its own
- * banners clear of pad words as it goes (BattleScene `textGivesAway`).
- */
-function saidBeforeBattle(): string[] {
-  return withStems([...bedroomWords(), ...HALL_LINE_WORDS, ...ROOM_LINE_WORDS, ...storyWords(), ...fightWords(), ...counterWords()]);
-}
-
-/**
- * The villain's named counter item (hunt 10): read as the attic's word, "We found the Sunshine Bus!" says
- * SUN before a battle-2 SUN pad. Drawn after the pads, so kept clear whether or not the attic names it.
- */
-function counterWords(): string[] {
-  const c = CHARACTER_BY_ID[episode.villain]?.counter;
-  return [...wordsOf(c?.name), ...wordsOf(c?.sayName)];
-}
-
-/** A sentence frame's own words, stemmed (RUNS is RUN). */
-const frameWords = (id: string): string[] => withStems(wordsOf((FRAMES.find((f) => f.id === id)?.text ?? '').replace(/\{\w+\}/g, ' ')));
-
-/**
- * The rooms' frames are drawn after the pads, the gift and the warm-up's word, so a frame holding one of
- * them waits, where the pool allows: the attic's {villain} RUNS FROM THE showed and said RUNS before a
- * battle-2 RUN pad (item 069). Hunt 9, M40 (b): only this episode's drawn frames; every frame's words
- * kept off the pads before, so RUN and CAN (CAN NOT) were never read.
- */
-function framesClear(pool: Minigame[]): Minigame[] {
-  const said = new Set(withStems([giftWord(), ...moveWords(), ...grabSays(grabWord())]));
-  const clear = pool.filter((g) => !g.frame || !frameWords(g.frame).some((w) => said.has(w)));
-  const fill = (slot: 'fetch' | 'counter') => clear.filter((g) => g.slots.includes(slot)).length;
-  return fill('fetch') >= 2 && fill('counter') >= 1 ? clear : pool;
-}
-
-/**
- * What the fight style says and shows around the pads (item 039: the
- * cook-off's "the yummiest dish wins!" came before a YUM pad): its banners,
- * its "too strong" call and its start and retreat lines. Drawing the style
- * here is drawing it a little sooner; it is the cast's last draw either way.
- */
-function fightWords(): string[] {
-  const f = fightStyle();
-  const lines = (['start', 'start2', 'retreat'] as const).flatMap((b) => [f.lines[b]?.text, f.lines[b]?.say]);
-  // A story fight's lines (item 107) too.
-  const story = STORY_BY_ID[f.story ?? ''];
-  const told = story ? storyLines(story).flatMap((l) => [l.text, l.say]) : [];
-  return [...f.banner, f.tooStrong, ...lines, ...told].flatMap((t) => wordsOf(t));
-}
-
-/** What the bedroom says about the villain: its wake-up threat and the taunt it shouts (BedroomScene). */
-function bedroomWords(): string[] {
-  const v = CHARACTER_BY_ID[episode.villain];
-  const taunt = bedroomTaunt();
-  // The wake-up's own lines too, whichever variants were drawn (item 040).
-  const wake = (['up', 'good', 'door'] as const).map((k) => wakeTemplate(wakeVariant(k, episode.lines[k])));
-  return [...wake.flatMap((t) => [...wordsOf(t?.text), ...wordsOf(t?.say)]), ...wordsOf(v?.house.threat), ...wordsOf(v?.house.threatSay), ...wordsOf(taunt?.text), ...wordsOf(taunt?.say)];
-}
-
-/** The entry hall's own lines ("let's take the...", item 126: it said GRAB, which then never came up to read): kept clear of the pads and the gift. */
-const HALL_LINE_WORDS = NARRATOR_LINES.filter((t) => t.key.startsWith('grab_')).flatMap((t) => [...wordsOf(t.text), ...wordsOf(t.say)]);
-
-/**
- * The side rooms' own lines, said before battle 1 (rooms a and b) and battle 2 (the attic): the
- * Shape-Shifter's "Find the letter that FIXES it!" came before a FIX pad (hunt 6; item 039's case).
- */
-export const ROOM_LINE_WORDS = NARRATOR_LINES.filter((t) => /^(shifter|rhyme|bridge|charge|machine|room|got)_/.test(t.key)).flatMap((t) => [...wordsOf(t.text), ...wordsOf(t.say)]);
-
-/**
  * The hub's gift word (item 037): an action word from the bank, drawn on
  * first need (the hub, the move plan, the house plan, whichever asks first).
  */
 export function giftWord(): string {
-  episode.gift ??= drawGift(progress, { helper: helper(), avoid: saidBeforeBattle() }, planRand);
+  episode.gift ??= drawGift(progress, { helper: helper() }, planRand);
   return episode.gift;
 }
 
-/** The battles' move choices: made once per episode, on first need (the house plan needs battle 1's). */
+/** The battles' move choices: made once per episode, on first need (the house plan needs their right words). */
 export function movePlan(): MovePlan {
   if (!episode.moves) {
     const gift = giftWord();
     const team = [episode.hero, ...(episode.ally ? [episode.ally] : [])];
-    const input = { hero: episode.hero, team, helper: helper(), gift, avoid: saidBeforeBattle() };
+    const input = { hero: episode.hero, team, helper: helper(), gift };
     // A story fight (item 107) plans its own choices, one per pad beat, in the same shape.
     const story = STORY_BY_ID[fightStyle().story ?? ''];
     episode.moves = story ? planStoryMoves(progress, story, input, planRand) : planMoves(progress, input, planRand);

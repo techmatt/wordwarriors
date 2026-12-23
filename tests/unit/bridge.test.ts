@@ -226,15 +226,17 @@ test('bridge draw (hunt 10): every crossing has a far-bank picture sharing its f
   }
 });
 
-test('bridge draw: never a word the episode says, shows or has planned elsewhere', () => {
+test('bridge draw: never reads a word read elsewhere in the episode; its pictures may show one', () => {
   const avoid = ['map', 'mop', 'mug', 'sun', 'six', 'fan', 'fox'];
+  let shown = 0;
   for (let seed = 1; seed <= 30; seed++) {
     const plan = planBridge(new ProgressStore(memory()), { avoid, taken: ['log', 'leg'] }, seeded(spread(seed)));
     for (const r of plan.rounds) {
       assert.ok(!avoid.includes(r.word) && !['log', 'leg'].includes(r.word), r.word);
-      for (const p of r.pictures) assert.ok(!avoid.includes(p) && !['log', 'leg'].includes(p), `${r.word}'s picture ${p}`);
+      if (r.pictures.some((p) => avoid.includes(p) || ['log', 'leg'].includes(p))) shown++;
     }
   }
+  assert.ok(shown > 0, 'a word read elsewhere comes up as a picture');
 });
 
 test('the one hard-C/K rule (heardAs, item 159): C and CK are K, nothing else folds, BELT and BELL stay apart', () => {
@@ -336,14 +338,14 @@ test('the pool: the bridge is a fetch room and one of the two forced phonics roo
   for (let i = 0; i < 200; i++) assert.notEqual(drawGames(store, rand)[2].id, 'bridge');
 });
 
-test('episodePlans with the bridge: its words are the fetches, its last the key; no other room reads one or shows its pictures as a key', () => {
+test('episodePlans with the bridge: its words are the fetches, its last the key; no other room reads one', () => {
   const sentence = MINIGAMES.find((g) => g.frame && g.slots.includes('fetch'))!;
   const counter = MINIGAMES.find((g) => g.frame && g.slots.includes('counter'))!;
   for (let seed = 1; seed <= 30; seed++) {
     const store = new ProgressStore(memory());
     const plans = episodePlans(
       store,
-      { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [BRIDGE_GAME, sentence, counter] },
+      { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [BRIDGE_GAME, sentence, counter] },
       seeded(spread(seed)),
     );
     const b = plans[0];
@@ -352,13 +354,11 @@ test('episodePlans with the bridge: its words are the fetches, its last the key;
     const words = bridgeWords(b.bridge);
     assert.deepEqual(b.fetches, words);
     assert.equal(b.key, words.at(-1));
-    const shown = b.bridge.rounds.flatMap((r) => r.pictures);
     // Evil Tiamat's named counter word (HAT) is the attic's to draw: never on the bridge.
     const named = CHARACTER_BY_ID.tiamat!.counter.word;
-    assert.ok(!words.includes(named) && !shown.includes(named), `seed ${seed}: ${named} on the bridge`);
+    assert.ok(!words.includes(named), `seed ${seed}: ${named} on the bridge`);
     for (const p of plans.slice(1)) {
       assert.ok(!words.includes(p.key), `seed ${seed}: ${p.slot} key ${p.key} is a bridge word`);
-      assert.ok(!shown.includes(p.key), `seed ${seed}: ${p.slot} key ${p.key} is on the far bank`);
     }
   }
 });

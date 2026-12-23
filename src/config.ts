@@ -10,13 +10,6 @@ export const GAME_HEIGHT = 720;
 /** Her walking speed in rooms, design pixels per second. */
 export const WALK_SPEED = 330;
 
-/**
- * Mirror her character to face the way she walks. Was off while the art was
- * placeholder cards, because a mirrored card mirrors its name; on since every
- * character got real art (art batch 1, 2026-10-18).
- */
-export const FLIP_TO_FACE = true;
-
 /** How close (px, centre to centre) she must be for a spot to light up its green dot. */
 export const REACH = 95;
 
@@ -351,14 +344,6 @@ export const SHAKINESS = { unseen: 0.7, floor: 0.05, solidAfter: 3 };
  * became 6 to keep the same share. Matt kept it at 6 (docs/rulings.md).
  */
 export const NAMED_COUNTER_BOOST = 6;
-
-/**
- * A word the episode's cast says in its own lines before she reads (the quest line, the hub scene, the
- * threat and taunt, the fighters' names) weighs this much in the key draws (item 178, Matt: "hearing a
- * word in a character line before reading it is not a problem"; the exclusion stays only as a soft
- * preference and never keeps a word out of play). 1 would drop the preference.
- */
-export const SOFT_SAID_WEIGHT = 0.25;
 
 /** How much more a spell-sounding word weighs as a caster's gift (item 038, src/rules/moves.ts `drawGift`). */
 export const CASTER_SPELL_BOOST = 25;

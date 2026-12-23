@@ -55,7 +55,9 @@ The main checkout's **dev server** (`npm run dev`, conductor's `game` target) no
   kept in that browser as `wordwarriors.progress.replaced.<ms>`, only the latest: item 196).
   Nothing is dropped unseen.
 - `merged-from-*.json`: item 186's one-time merge inputs (:5174's 67 episodes, :5240's 3,
-  read from Chrome on Nov 16), merged by `tests/progress/merge.ts`.
+  read from Chrome on Nov 16).
+- Beside the folder, `readout/`: chart data made from it (`npm run progress:readout`, `docs/tools.md`),
+  written afresh each run.
 
 **At boot** the page asks for the file before the game starts and keeps the newer copy: an
 empty browser restores the file (a new port, a new browser, cleared site data); two stamped

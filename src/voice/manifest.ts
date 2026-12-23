@@ -30,5 +30,5 @@ export interface VoiceManifest {
   lines: ManifestLine[];
 }
 
-/** Bumped when the shape above changes. */
+/** Bumped when the shape above changes; the game warns on another (`VoiceBank.load`). */
 export const MANIFEST_VERSION = 2;

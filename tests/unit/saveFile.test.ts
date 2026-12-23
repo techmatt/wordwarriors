@@ -1,5 +1,5 @@
 /**
- * Item 186: the save file. Which copy wins at boot, the one-time merge, the store's stamp and hooks, and the
+ * Item 186: the save file. Which copy wins at boot, the store's stamp and hooks, and the
  * dev server's folder (daily backup, a stale save refused, the main-checkout guard).
  * `npx tsx --test tests/unit/saveFile.test.ts`.
  */
@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { ProgressStore, STORE_KEY, type ProgressData } from '../../src/state/ProgressStore';
-import { chooseProgress, mergeProgress, staleReplaced } from '../../src/state/saveFile';
+import { chooseProgress, staleReplaced } from '../../src/state/saveFile';
 import { SaveFolder, day, saveDir } from '../../src/state/saveFileServer';
 import { memory } from './seeds';
 
@@ -76,43 +76,6 @@ test('the store stamps every write, tells onWrite, and replace takes a whole blo
   assert.equal(store.stat('words', 'pig').seen, 0);
   assert.equal(store.stat('words', 'hen').seen, 0);
   assert.equal(store.stat('words', 'sun').wrong, 2, 'back to the file');
-});
-
-test('two histories merge: counts add, tries run older then newer, levels the higher, the bag less what was taken', () => {
-  const a = new ProgressStore(memory(), () => 100);
-  a.record('words', 'cat', false, 1);
-  a.record('words', 'dog', true, 0);
-  a.refillBag(['cat', 'dog', 'sun', 'pig']);
-  a.takeFromBag('dog');
-  a.setRampLevel('bridge', 'cat', 3);
-  a.remember('villain', 'smaug', 4);
-  a.remember('villain', 'tiamat', 4);
-  a.remember('last_games', 'x y z', 1);
-  a.episodeDone();
-  a.episodeDone();
-  const b = new ProgressStore(memory(), () => 200);
-  b.refillBag(['cat', 'dog', 'sun', 'pig']);
-  b.record('words', 'cat', true, 0);
-  b.takeFromBag('cat');
-  b.record('words', 'sun', false, 1);
-  b.setRampLevel('bridge', 'cat', 1);
-  b.setRampLevel('bridge', 'sun', 2);
-  b.remember('villain', 'smaug', 4);
-  b.remember('last_games', 'p q r', 1);
-  b.episodeDone();
-
-  const m = mergeProgress(a.snapshot(), b.snapshot());
-  assert.equal(m.episodes, 3);
-  assert.deepEqual(m.words.cat, { seen: 2, right: 2, wrong: 1, recent: [false, true], last: 200 });
-  assert.equal(m.words.dog!.seen, 1);
-  assert.equal(m.words.sun!.wrong, 1);
-  assert.deepEqual(m.bridgeLevels, { cat: 3, sun: 2 });
-  assert.deepEqual(m.recent.villain, ['tiamat', 'smaug'], 'replayed as remember makes them');
-  assert.deepEqual(m.recent.last_games, ['p q r'], 'a kept-whole kind is the newer');
-  assert.deepEqual(m.bag, { left: ['sun', 'pig'], round: 1 }, 'cat left on the newer, dog on the older');
-
-  const s = new ProgressStore(memory());
-  assert.ok(s.replace(JSON.stringify(m)), "the merged blob is one this build's store reads");
 });
 
 test('the save folder: a dated backup before the day\'s first write, a stale save refused, asides kept', () => {

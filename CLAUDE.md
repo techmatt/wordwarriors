@@ -154,15 +154,14 @@ header, never by asking Matt; promotion (`art:pick`) rides a later, normal item.
     line, so no line can leak the key word. A name in a sentence is the bare character
     name, the villain's too.
   - Key words, the attic's counter word included, come from her word bag: without
-    replacement across episodes, leaning to new and shaky words, never the warm-up's word
-    or one the rooms show first; one the cast's lines say is only drawn less often.
+    replacement across episodes, leaning to new and shaky words, never one the episode
+    asks for elsewhere; heard or shown elsewhere is no matter (`docs/rulings.md`).
 - **All text in the game is UPPER CASE**, upper-cased at display time; line texts in
   `lines.json` keep their case (changing them re-synthesises audio). The grown-ups page
   may stay mixed case.
 - **Reading targets never print their answer:** word pictures carry no text; names as
   sight words use the name-free `face_<id>` cards. The entry hall's warm-up pictures carry
-  no words either; its word is spoken, so it is never read later that episode, and the
-  hall shows none of the words she will read.
+  no words either; its word is an answer, so no room asks for it again that episode.
 - **Every instruction speaks with the spoken word highlighted** (the caption ribbon; in the
   sentence game the banner highlights and the caption stays out of the way).
 - **Narrator** = the episode's ally, or with no ally the dad who woke her, in his own

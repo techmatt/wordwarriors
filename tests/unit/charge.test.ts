@@ -177,7 +177,7 @@ test('pool: Charge the Spell is a fetch room only; its plan spells a word', () =
   assert.equal(MINIGAME_BY_ID.charge, CHARGE_GAME);
   const store = new ProgressStore(memory());
   const [, b, counter] = drawGames(store, seeded(3), MINIGAMES.filter((g) => g !== CHARGE_GAME));
-  const plans = episodePlans(store, { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [CHARGE_GAME, b, counter] }, seeded(4));
+  const plans = episodePlans(store, { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [CHARGE_GAME, b, counter] }, seeded(4));
   const a = plans[0];
   assert.equal(a.kind, 'charge');
   assert.equal(a.scene, 'ChargeRoom');
@@ -189,5 +189,5 @@ test('pool: Charge the Spell is a fetch room only; its plan spells a word', () =
   for (const w of a.fetches) assert.ok(CHARGE_WORDS.includes(w), w);
   assert.ok(plans[1].key && plans[2].key, 'door b and the attic still read their words');
   for (const w of a.fetches) assert.ok(!plans[1].fetches.includes(w) && plans[2].key !== w, w);
-  assert.throws(() => episodePlans(store, { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [b, b, CHARGE_GAME] }, seeded(4)));
+  assert.throws(() => episodePlans(store, { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [b, b, CHARGE_GAME] }, seeded(4)));
 });

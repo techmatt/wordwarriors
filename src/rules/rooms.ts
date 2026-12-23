@@ -2,7 +2,7 @@
  * Planning the episode's three rooms (`episodePlans`): which game each plays,
  * what each reads, and the key words. Pure: no Phaser, unit-tested. The
  * sentence game's own word rules
- * (`distractors`, `saidEarly`, when a frame is solid) stay there.
+ * (`distractors`, when a frame is solid) stay there.
  *
  * Item 015: the episode picks its three frames first (two different fetch
  * frames for the side rooms, one counter frame for the attic, each weighted
@@ -16,33 +16,30 @@
  * (content/phonics/bank.ts), and every draw weighs a word through
  * src/rules/bank.ts (shakiness x coverage x recency x need), so key words spread
  * over the vowels and first sounds; every word is in play (item 067). The
- * room's other pictures are chosen for reading (`distractors`). No key word
- * is on any of the episode's move pads (`moveWords`): a right answer never
- * comes twice in an episode.
+ * room's other pictures are chosen for reading (`distractors`).
  *
- * A key word is never spoken or shown before its room asks for it, so the
- * draw keeps out its sentences' own frame words and names, the gift word and
- * the warm-up's word; what the cast's own lines say (`saidEarly`, `softSaid`)
- * only weighs less (SOFT_SAID_WEIGHT, item 178). The counter word also keeps out the
- * words on battle 1's move pads (planned up front, src/rules/moves.ts) and the
- * episode's fetch words (battle 1's item banners).
+ * A word is asked for once an episode: no key word is the warm-up's word, the
+ * gift, a right pad of either battle or a word another room reads. Heard, shown
+ * or belonging to somebody elsewhere in the episode is no reason to keep a word
+ * out (Matt, 2026-12-22, docs/rulings.md, *Words are used broadly*). Nor may a
+ * sentence print its own key word.
  */
 
 import { CHARACTER_BY_ID } from '../../content/battle/roster';
 import { FETCH_ITEMS, FRAME_BY_ID, NO_ARTICLE, NOT_FETCHED, NUMBER_WORDS, sentence, tokenWord, type Fill, type Sentence } from '../../content/phonics/sentences';
 import { ACTIONS } from '../../content/phonics/bank';
-import { NAMED_COUNTER_BOOST, SOFT_SAID_WEIGHT } from '../config';
+import { NAMED_COUNTER_BOOST } from '../config';
 import { MINIGAMES, drawGames, type Minigame, type MinigameKind } from './minigames';
 import { machineWords, planMachine, type MachinePlan } from './wordMachine';
 import { chargeRunes, chargeWords, gestureWords, planCharge, type ChargePlan } from './charge';
-import { bridgeShown, bridgeWords, planBridge, type BridgePlan } from './bridge';
-import { planShifter, shifterShown, shifterWords, type ShifterPlan } from './shifter';
-import { planRhyme, rhymeSays, rhymeShown, rhymeWords, type RhymePlan } from './rhyme';
+import { bridgeWords, planBridge, type BridgePlan } from './bridge';
+import { planShifter, shifterWords, type ShifterPlan } from './shifter';
+import { planRhyme, rhymeWords, type RhymePlan } from './rhyme';
 import type { SceneKey } from '../scenes/keys';
 import type { ProgressStore } from '../state/ProgressStore';
-import { BAG_WORDS, drawKey, withStems } from './bank';
+import { BAG_WORDS, drawKey } from './bank';
 import { shuffle, type Rand } from './random';
-import { distractors, saidEarly } from './sentences';
+import { distractors } from './sentences';
 
 interface PlanBase {
   /** `a` and `b` are the hub's two side-room doors; `counter` is the attic. */
@@ -108,56 +105,40 @@ const ACTION_WORDS: string[] = ACTIONS.map((w) => w.word);
 /** Words a side room can fetch (each has a battle item). */
 const FETCHABLE = new Set(FETCH_ITEMS.map((i) => i.word));
 
-function objectsFor(store: ProgressStore, s: Sentence, rand: Rand, avoid: string[]): string[] {
+function objectsFor(store: ProgressStore, s: Sentence, rand: Rand): string[] {
   const key = s.key;
   // Shuffled so the answer is not always in the same place.
-  return shuffle([key, ...distractors(store, key, rand, 2, [...avoid, ...s.tokens.map(tokenWord)])], rand);
+  return shuffle([key, ...distractors(store, key, rand, 2, s.tokens.map(tokenWord))], rand);
 }
 
 export interface EpisodeInput {
   fill: Fill;
-  /** The ally, or null (the helper is then the narrator). */
-  ally: string | null;
-  /** The hub's gift word (an action word): said before any room, so never a key word. */
+  /** The hub's gift word (an action word she reads in the battle): never a key word. */
   gift: string;
   /** The two side rooms (SIDE_ROOMS ids) for doors a and b, and the attic. */
   rooms: [string, string];
   counterRoom: string;
   /**
-   * Every word battle 1's move pads show (`battle1Words`), kept out of the
-   * counter draw.
-   */
-  battle1Moves?: string[];
-  /**
-   * Every word on any move pad this episode, both battles (item 037): no room
-   * key word is one of them, so a right answer never comes twice. A `both`
-   * word (NET) can be either, never both in one episode. Without it, every
-   * action word of the bank is kept out.
+   * The words she reads on the move pads, both battles (`rightPads`): no room
+   * asks for one of them, so a right answer never comes twice. A `both` word
+   * (NET) can be either, never both in one episode. Without it, every action
+   * word of the bank is kept out.
    */
   moveWords?: string[];
   /** The rooms' games, a, b and counter (`drawGames`); drawn here when not given. */
   games?: [Minigame, Minigame, Minigame];
   /** The pool `games` is drawn from when not given (default: every minigame). */
   pool?: Minigame[];
-  /** Words said before any room that are no character's line (the warm-up's word, as it sounds): never key words. A sign's glyph is not one (item 191). */
-  saidBefore?: string[];
+  /** The warm-up's word, asked for and answered in the hall: no room asks for it again. */
+  warmup?: string;
   /**
-   * Words the cast's own lines say first (the quest line, the hub scene, the threat and taunt; with
-   * `saidEarly`, their fighters' names): only a soft preference (item 178, Matt: "hearing a word in a
-   * character line before reading it is not a problem"): the key draws weigh them SOFT_SAID_WEIGHT, and
-   * nothing keeps them out.
-   */
-  softSaid?: string[];
-  /**
-   * Words whose picture every episode shows before any room, unsaid (hunt 12: the bed she wakes in and presses
-   * green on, BED): never a key word or the attic's counter, which the episode must not show first, but read
-   * in the other games as any word (item 157 put BED back in play).
+   * Never a key word or the attic's counter, but read in the other games as any word: BED, the bed she wakes in
+   * and presses green on (hunt 12; Matt's ruling by name, docs/rulings.md).
    */
   notKeys?: string[];
   /**
    * Words the counter room's backdrop paints (`SideRoomSpec.pictures`, hunt 12, M85: the hideout's treasure
-   * chest behind ...DOES NOT LIKE THE CHEST): never the attic's counter word there. The villain's
-   * `own` words with them (what it is or carries).
+   * chest behind ...DOES NOT LIKE THE CHEST): never the attic's counter word there.
    */
   notCounter?: string[];
 }
@@ -167,17 +148,12 @@ interface PlanContext {
   store: ProgressStore;
   rand: Rand;
   fill: Fill;
-  gift: string;
-  /** Words no room's own words or key may be: said or shown before the rooms (stemmed), each frame's shown words, Charge's gestures. */
+  /** Words no room may ask for: the ones she reads outside the rooms (the warm-up's, the gift, the right pads), and what Charge's gestures show. */
   avoid: Set<string>;
-  /** The episode's move pads, both battles, and battle 1's (kept out of the counter since item 009). */
-  moves: Set<string>;
   /** The villain's own named counter word (HAT for Evil Tiamat), if any: the attic's to draw. */
   named: string[];
   /** Every word the rooms planned so far read (each a battle item), in planning order. */
   taken: string[];
-  /** Every picture the rooms planned so far show (the bridge's far banks). */
-  pictured: string[];
 }
 
 type RoomBase = Omit<PlanBase, 'fetches'>;
@@ -192,75 +168,52 @@ interface OwnWordsPlanner<P> {
   plan(ctx: PlanContext, g: Minigame): P | null;
   /** Every word read there, in order, its key last. */
   reads(plan: P): string[];
-  /** The pictures it shows: no other room's key word. */
-  pictures?(plan: P): string[];
-  /** Words it says along the way: no key word drawn after it. */
-  says?(plan: P): string[];
+  /** Charge the Spell's gestures: what they show is no key word drawn after it. */
+  gestures?(plan: P): string[];
   room(base: RoomBase, plan: P): RoomPlan;
 }
 
 /** How a kind that draws its key from the bag plans its room (the sentence game). */
 interface KeyPlanner {
-  /** Words it shows besides its key word, in every room (a frame's own words): never a key word. */
+  /** Words it prints beside its key word (a frame's own words): never its own key. */
   shows(g: Minigame, fill: Fill): string[];
-  room(base: RoomBase, ctx: PlanContext & { keys: string[]; game: Minigame }): RoomPlan;
+  room(base: RoomBase, ctx: PlanContext & { game: Minigame }): RoomPlan;
 }
 
 type KindPlanner = OwnWordsPlanner<unknown> | KeyPlanner;
 
-// The word machine builds several words (item 026): no room's word, its own included, is a move pad.
-// Nor the villain's own named counter word, so the attic can still draw it (item 092: Evil Tiamat's
+// The word machine builds several words (item 026): none a word she reads elsewhere this episode,
+// nor the villain's own named counter word, so the attic can still draw it (item 092: Evil Tiamat's
 // machine built HAT and the Magic Hat never came), as the bridge and Charge keep it.
 const MACHINE: OwnWordsPlanner<MachinePlan> = {
   plan: (ctx) => {
-    const m = planMachine(ctx.store, { avoid: [...ctx.avoid, ...ctx.moves, ...ctx.named] }, ctx.rand);
+    const m = planMachine(ctx.store, { avoid: [...ctx.avoid, ...ctx.named] }, ctx.rand);
     // No family has two words this episode can use (it never happens with today's words).
     return m.rounds.length ? m : null;
   },
   reads: machineWords,
-  says: machineSays,
   room: (base, m) => ({ ...base, kind: 'machine', machine: m, fetches: machineWords(m) }),
 };
 
-/**
- * Hunt 13: the machine says each round's rime alone ("Ehg"), and a rime alone can be a bank word's
- * sound: -EG is EGG however it is respelt (item 178's "Ehg"), -OX is OX. No key drawn after it may be one.
- */
-export function machineSays(m: MachinePlan): string[] {
-  const rimes = new Set(m.rounds.map((r) => r.rime));
-  // A bank word sounds as a rime when it spells it, a doubled last letter aside (EGG, ADD, INN).
-  return BAG_WORDS.filter((w) => rimes.has(w.replace(/(.)\1$/, '$1')));
-}
-
-// The Stretchy Bridge (item 054) reads several words too; its far-bank
-// pictures are shown, so no room's key word is one of them. Nor is the
-// villain's own named counter word on it, so the attic can still draw it.
+// The Stretchy Bridge (item 054) reads several words too, never the
+// villain's own named counter word, so the attic can still draw it.
 const BRIDGE: OwnWordsPlanner<BridgePlan> = {
-  plan: (ctx) => planBridge(ctx.store, { avoid: [...ctx.avoid, ...ctx.moves, ...ctx.named], taken: ctx.taken }, ctx.rand),
+  plan: (ctx) => planBridge(ctx.store, { avoid: [...ctx.avoid, ...ctx.named], taken: ctx.taken }, ctx.rand),
   reads: bridgeWords,
-  pictures: bridgeShown,
   room: (base, b) => ({ ...base, kind: 'bridge', bridge: b, fetches: bridgeWords(b) }),
 };
 
-// The Shape-Shifter (item 096) reads a chain of words; its creatures and
-// read-it pictures are shown, and its first creature is said (not read), so no
-// key word drawn after it is one of them. Nor the villain's named counter word.
+// The Shape-Shifter (item 096) reads a chain of words, never the villain's named counter word.
 const SHIFTER_PLANNER: OwnWordsPlanner<ShifterPlan> = {
-  plan: (ctx) => planShifter(ctx.store, { avoid: [...ctx.avoid, ...ctx.moves, ...ctx.named, ...ctx.pictured], taken: ctx.taken }, ctx.rand),
+  plan: (ctx) => planShifter(ctx.store, { avoid: [...ctx.avoid, ...ctx.named], taken: ctx.taken }, ctx.rand),
   reads: shifterWords,
-  pictures: shifterShown,
-  says: (p) => [p.start],
   room: (base, p) => ({ ...base, kind: 'shifter', shifter: p, fetches: shifterWords(p) }),
 };
 
-// The rhyme room (item 139) reads a word a round; its pictures are shown and its
-// rhyming pairs said before she reads, so no key word drawn after it is one of
-// them. Nor the villain's named counter word.
+// The rhyme room (item 139) reads a word a round, never the villain's named counter word.
 const RHYME_PLANNER: OwnWordsPlanner<RhymePlan> = {
-  plan: (ctx) => planRhyme(ctx.store, { avoid: [...ctx.avoid, ...ctx.moves, ...ctx.named, ...ctx.pictured], taken: ctx.taken }, ctx.rand),
+  plan: (ctx) => planRhyme(ctx.store, { avoid: [...ctx.avoid, ...ctx.named], taken: ctx.taken }, ctx.rand),
   reads: rhymeWords,
-  pictures: rhymeShown,
-  says: rhymeSays,
   room: (base, p) => ({ ...base, kind: 'rhyme', rhyme: p, fetches: rhymeWords(p) }),
 };
 
@@ -270,22 +223,20 @@ const RHYME_PLANNER: OwnWordsPlanner<RhymePlan> = {
 // keep clear of what they show.
 const CHARGE: OwnWordsPlanner<ChargePlan> = {
   plan: (ctx) => {
-    const later = [ctx.gift, ...ctx.moves, ...ctx.taken, ...ctx.pictured, ...ctx.named];
-    return planCharge(ctx.store, { avoid: [...ctx.avoid, ...ctx.moves, ...ctx.taken, ...ctx.pictured, ...ctx.named], later }, ctx.rand);
+    const later = [...ctx.avoid, ...ctx.taken, ...ctx.named];
+    return planCharge(ctx.store, { avoid: later, later }, ctx.rand);
   },
   reads: chargeWords,
-  says: (c) => gestureWords(chargeRunes(c)),
+  gestures: (c) => gestureWords(chargeRunes(c)),
   room: (base, c) => ({ ...base, kind: 'charge', charge: c, fetches: chargeWords(c) }),
 };
 
-// The sentence game shows its frame's words in every room; its key word is drawn from the bag.
+// The sentence game prints its frame's words; its key word is drawn from the bag.
 const SENTENCE: KeyPlanner = {
   shows: (g, fill) => sentence(g.frame!, fill, 'x').tokens.slice(0, -1).map(tokenWord),
-  room: (base, { store, rand, fill, gift, keys, taken, game }) => {
+  room: (base, { store, rand, fill, game }) => {
     const s = sentence(game.frame!, fill, base.key);
-    // No room offers the gift word or another of the episode's key words as a wrong picture.
-    const others = [gift, ...keys.filter((k) => k && k !== base.key), ...taken];
-    return { ...base, kind: 'sentence', fetches: [base.key], sentence: s, objects: objectsFor(store, s, rand, others) };
+    return { ...base, kind: 'sentence', fetches: [base.key], sentence: s, objects: objectsFor(store, s, rand) };
   },
 };
 
@@ -294,8 +245,7 @@ const PLANNERS: Record<MinigameKind, KindPlanner> = { machine: MACHINE, bridge: 
 
 /**
  * The order the kinds with words of their own plan them: each keeps clear of
- * those planned before it (the bridge of the machine's words; the
- * Shape-Shifter of both and the bridge's pictures; the rhyme room of those three; Charge of all of them). A new such kind takes its place here.
+ * the words read in those planned before it. A new such kind takes its place here.
  */
 const PLAN_ORDER: MinigameKind[] = ['machine', 'bridge', 'shifter', 'rhyme', 'charge'];
 
@@ -305,21 +255,20 @@ const plannerOf = (g: Minigame): KindPlanner => {
   return p;
 };
 
-/** A room whose game has planned its own words: what it reads and says, and its room's plan. */
+/** A room whose game has planned its own words: what it reads, what its gestures show, and its room's plan. */
 interface Planned {
   reads: string[];
-  says: string[];
+  gestures: string[];
   room(base: RoomBase): RoomPlan;
 }
 
-/** Plan a game's own words (null: it cannot), adding what it reads and shows to the context for the rooms planned after it. */
+/** Plan a game's own words (null: it cannot), adding what it reads to the context for the rooms planned after it. */
 function planOwn<P>(planner: OwnWordsPlanner<P>, ctx: PlanContext, g: Minigame): Planned | null {
   const p = planner.plan(ctx, g);
   if (p === null) return null;
   const reads = planner.reads(p);
   ctx.taken.push(...reads);
-  ctx.pictured.push(...(planner.pictures?.(p) ?? []));
-  return { reads, says: planner.says?.(p) ?? [], room: (base) => planner.room(base, p) };
+  return { reads, gestures: planner.gestures?.(p) ?? [], room: (base) => planner.room(base, p) };
 }
 
 /**
@@ -332,21 +281,11 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
   const games = [...(input.games ?? drawGames(store, rand, input.pool))] as [Minigame, Minigame, Minigame];
   if ('plan' in plannerOf(games[2])) throw new Error(`episodePlans: ${games[2].id} is a fetch room, not the counter`);
 
-  // Every word any of the rooms shows besides its key word: she reads them
-  // (and hears them on green) in every room, so none is a key word.
-  const shown = games.flatMap((g) => {
-    const planner = plannerOf(g);
-    return 'shows' in planner ? planner.shows(g, fill) : [];
-  });
-  const avoid = new Set(withStems([gift, ...shown, ...(input.saidBefore ?? [])]));
-  // Item 178 (Matt): what the cast's own lines say is weighed down in the key draws, never kept out.
-  const soft = new Set(withStems([...(input.softSaid ?? []), ...saidEarly({ hero: fill.hero, ally: input.ally, villain: fill.villain, helper: fill.helper })]));
-  const softWeight = (w: string) => (soft.has(w) ? SOFT_SAID_WEIGHT : 1);
-  // The episode's move pads, and battle 1's: no room's word, a game's own included, is one of them.
-  const moves = new Set<string>([...(input.moveWords ?? ACTION_WORDS), ...(input.battle1Moves ?? [])]);
+  // The words she reads outside the rooms: the gift, the right pads and the warm-up's.
+  const avoid = new Set([gift, ...(input.moveWords ?? ACTION_WORDS), ...(input.warmup ? [input.warmup] : [])]);
   const named = CHARACTER_BY_ID[fill.villain]?.counter.word;
-  const ctx: PlanContext = { store, rand, fill, gift, avoid, moves, named: named ? [named] : [], taken: [], pictured: [] };
-  const notKeys = new Set(withStems(input.notKeys ?? []));
+  const ctx: PlanContext = { store, rand, fill, avoid, named: named ? [named] : [], taken: [] };
+  const notKeys = new Set(input.notKeys ?? []);
 
   // The games with words of their own plan them first, kind by kind, so the
   // sentence rooms and the counter keep clear of all of them.
@@ -358,20 +297,14 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
       own[i] = planOwn(planner, ctx, g);
       if (own[i]) return;
       // It cannot this episode: that room plays a sentence game instead.
-      // A frame whose words no room planned before it reads or shows (item 139's review: WE CAN USE THE after a
-      // machine built CAN), where the pool has one.
-      const spares = (input.pool ?? MINIGAMES).filter((s) => s.kind === 'sentence' && s.slots.includes('fetch') && !games.includes(s));
-      const clear = spares.find((s) => !SENTENCE.shows(s, fill).some((w) => ctx.taken.includes(w) || ctx.pictured.includes(w)));
-      const spare = clear ?? spares[0]!;
-      games[i] = spare;
-      for (const w of SENTENCE.shows(spare, fill)) avoid.add(w);
+      games[i] = (input.pool ?? MINIGAMES).find((s) => s.kind === 'sentence' && s.slots.includes('fetch') && !games.includes(s))!;
     });
   }
   games.forEach((g, i) => {
     if ('plan' in plannerOf(g) && !own[i]) throw new Error(`episodePlans: ${g.kind} has no place in PLAN_ORDER`);
-    for (const w of own[i]?.says ?? []) avoid.add(w);
+    for (const w of own[i]?.gestures ?? []) avoid.add(w);
   });
-  const { taken, pictured } = ctx;
+  const { taken } = ctx;
 
   // A frame ending "...A {x}" takes no word starting with a vowel: no WE NEED A ANT (item 039).
   const fits = (i: number) => {
@@ -382,7 +315,9 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
     // X-RAY starts on a vowel sound too (item 058: no WE NEED A XRAY); nor a word that takes
     // no "A" (item 069: SCAR NEEDS A CHEESE); nor one the frame itself rules out (hunt 10, M49: RAN AWAY FROM THE ZOO).
     const not = (f && FRAME_BY_ID[f]?.not) || [];
-    return (w: string) => (numbers || !NUMBER_WORDS.has(w)) && !not.includes(w) && (article !== 'a' || (!/^[aeiou]|^x/.test(w) && !NO_ARTICLE.has(w)));
+    // Nor a word the sentence prints itself: WE CAN USE THE CAN shows its answer.
+    const prints = f ? SENTENCE.shows(games[i]!, fill) : [];
+    return (w: string) => (numbers || !NUMBER_WORDS.has(w)) && !not.includes(w) && !prints.includes(w) && (article !== 'a' || (!/^[aeiou]|^x/.test(w) && !NO_ARTICLE.has(w)));
   };
   const keys: string[] = [];
   for (let i = 0; i < 2; i++) {
@@ -393,16 +328,15 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
       continue;
     }
     // Not the villain's named counter word either: the attic's to draw (item 092). Nor MOM or DAD (hunt 9, M41).
-    const eligible = BAG_WORDS.filter((w) => FETCHABLE.has(w) && !NOT_FETCHED.has(w) && !avoid.has(w) && !notKeys.has(w) && !moves.has(w) && !keys.includes(w) && !taken.includes(w) && !pictured.includes(w) && !ctx.named.includes(w)).filter(fits(i));
-    keys.push(drawKey(store, eligible, rand, [...keys, ...taken], softWeight));
+    const eligible = BAG_WORDS.filter((w) => FETCHABLE.has(w) && !NOT_FETCHED.has(w) && !avoid.has(w) && !notKeys.has(w) && !keys.includes(w) && !taken.includes(w) && !ctx.named.includes(w)).filter(fits(i));
+    keys.push(drawKey(store, eligible, rand, [...keys, ...taken]));
   }
-  // The counter: not a word on battle 1's move pads, not a word fetched this
-  // episode (battle 1 shouts THE NET!). Every bag word is decodable (item 009;
+  // The counter: not a word fetched this episode. Every bag word is decodable (item 009;
   // the long-vowel KEY and YOYO too since item 048, and may be the counter: item 090).
   // Nor a thing its room's backdrop paints (hunt 12, M85).
-  const backdrop = new Set(withStems(input.notCounter ?? []));
-  const eligible = BAG_WORDS.filter((w) => !avoid.has(w) && !notKeys.has(w) && !backdrop.has(w) && !moves.has(w) && !keys.includes(w) && !taken.includes(w) && !pictured.includes(w)).filter(fits(2));
-  keys.push(drawKey(store, eligible, rand, [...keys, ...taken], (w) => (w === named ? NAMED_COUNTER_BOOST : 1) * softWeight(w)));
+  const backdrop = new Set(input.notCounter ?? []);
+  const eligible = BAG_WORDS.filter((w) => !avoid.has(w) && !notKeys.has(w) && !backdrop.has(w) && !keys.includes(w) && !taken.includes(w)).filter(fits(2));
+  keys.push(drawKey(store, eligible, rand, [...keys, ...taken], (w) => (w === named ? NAMED_COUNTER_BOOST : 1)));
 
   const slots = ['a', 'b', 'counter'] as const;
   const roomIds = [input.rooms[0], input.rooms[1], input.counterRoom];
@@ -411,6 +345,6 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
     const base = { slot, room: roomIds[i]!, game: game.id, scene: game.scene, key: keys[i]! };
     const o = own[i];
     if (o) return o.room(base);
-    return (plannerOf(game) as KeyPlanner).room(base, { ...ctx, keys, game });
+    return (plannerOf(game) as KeyPlanner).room(base, { ...ctx, game });
   }) as [RoomPlan, RoomPlan, RoomPlan];
 }

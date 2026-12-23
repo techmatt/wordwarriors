@@ -16,7 +16,7 @@ import { PICTURE_WORDS } from '../../content/phonics/words';
 import { wordLine } from '../../content/voice/ids';
 import { BAG_WORDS, LEGACY_BAG_WORDS, drawKey, favourWords } from '../../src/rules/bank';
 import type { EpisodeInput, SentencePlan } from '../../src/rules/rooms';
-import { distractors, frameIsSolid, saidEarly, skipsListening } from '../../src/rules/sentences';
+import { distractors, frameIsSolid, skipsListening } from '../../src/rules/sentences';
 import { sentencePlans } from './plans';
 import { withDifficulty } from './difficulty';
 import { memory, seeded, spread } from './seeds';
@@ -29,10 +29,8 @@ const HERO = EPISODE_DEFAULTS.hero;
 const FILL = { villain: VILLAIN, helper: HELPER, hero: HERO };
 
 function input(villain = VILLAIN, helper = HELPER, hero = HERO, gift = 'zap'): EpisodeInput {
-  return { fill: { villain, helper, hero }, ally: helper, gift, rooms: ['kitchen', 'garage'], counterRoom: 'attic' };
+  return { fill: { villain, helper, hero }, gift, rooms: ['kitchen', 'garage'], counterRoom: 'attic' };
 }
-
-const words = (s: string) => s.toLowerCase().split(/[^a-z]+/).filter(Boolean);
 
 test('sentence() is upper case, key word last, with the right prefix line', () => {
   for (const frame of FRAMES) {
@@ -106,41 +104,26 @@ test('KEY and YOYO can be the counter (item 048)', (t) => {
   assert.deepEqual([...seen].sort(), ['key', 'yoyo']);
 });
 
-test('the counter is random: any pictured, decodable word, under the 009 exclusions', () => {
-  // Item 009: 12 villains read SCARED OF THE CUP and then fought with a Frost
-  // Shield. Item 015: the counter word is drawn each episode, so the rule is
-  // now about the draw. The counter word is a pictured, decodable bag word;
-  // not a move word (battle 1's pads); not a word fetched this episode (battle
-  // 1's banners); not a word the villain's taunts or anything else the
-  // episode's characters say first; not a word any of the episode's sentences
-  // shows; not the gift word. The attic offers its picture, and battle 2 uses it.
+test('the counter is random: any pictured, decodable word but an action word, one read elsewhere this episode, or one its own sentence prints', () => {
+  // The attic offers its picture, and battle 2 uses it. A word somebody says or shows first is no matter (docs/rulings.md).
   const decodable = new Set(PICTURE_WORDS.filter((w) => w.decodable).map((w) => w.word));
   for (const v of ROSTER) {
-    const taunts = new Set(v.evil.taunts.flatMap((t) => [...words(t.text), ...words(t.say ?? '')]));
     for (const helper of ['elsa', 'ellie', v.id === 'jasmine' ? 'anna' : 'jasmine']) {
       if (helper === v.id) continue;
-      const early = new Set(saidEarly({ hero: HERO, ally: helper, villain: v.id, helper }));
       // 4 seeds a pairing (12 until item 202).
       for (let seed = 1; seed <= 4; seed++) {
         const plans = sentencePlans(new ProgressStore(memory()), input(v.id, helper, HERO, 'pop'), seeded(spread(seed)));
         const counter = plans[2];
         const key = counter.sentence.key;
         const fetched = plans.slice(0, 2).map((p) => p.sentence.key);
-        const shown = plans.flatMap((p) => p.sentence.tokens.slice(0, -1).map(tokenWord));
+        for (const p of plans) assert.ok(!p.sentence.tokens.slice(0, -1).map(tokenWord).includes(p.sentence.key), `${v.id}: ${p.sentence.tokens.join(' ')} prints its key`);
         assert.ok(decodable.has(key), `${v.id}: ${key} is a pictured, decodable word`);
         assert.ok(!ACTIONS.some((w) => w.word === key), `${v.id}: ${key} is an action word (a move pad)`);
         assert.ok(!fetched.includes(key), `${v.id}: ${key} was fetched this episode`);
-        // Item 178 (Matt): a word the characters say first (taunts, `saidEarly`) is only weighed down, so no check here.
-        void taunts;
-        void early;
-        assert.ok(!shown.includes(key), `${v.id}: ${key} is shown in a sentence`);
         assert.notEqual(key, 'pop');
         assert.ok(counter.objects.includes(key), `${v.id}: the attic offers ${counter.objects.join(', ')}, not ${key}`);
         // The fetch words keep the same rules, bar the move words and each other.
-        for (const f of fetched) {
-          assert.ok(!shown.includes(f), `${v.id}: fetch word ${f} is shown in a sentence`);
-          assert.notEqual(f, 'pop');
-        }
+        for (const f of fetched) assert.notEqual(f, 'pop');
       }
     }
   }
@@ -342,8 +325,8 @@ test("every frame token's word line is in allFrameTokens", () => {
   }
 });
 
-test('room objects: no look-alike of the key, no word of the sentence, not the gift word, no other key word', () => {
-  const check = (p: SentencePlan, avoid: string[]) => {
+test('room objects: no look-alike of the key, no word of the sentence', () => {
+  const check = (p: SentencePlan) => {
     const key = p.sentence.key;
     const others = p.objects.filter((o) => o !== key);
     assert.equal(others.length, 2);
@@ -351,14 +334,12 @@ test('room objects: no look-alike of the key, no word of the sentence, not the g
     for (const o of others) {
       assert.ok(!lookalikesOf(key).includes(o), `${o} looks like ${key}`);
       assert.ok(!ws.includes(o), `${o} is a word of "${p.sentence.tokens.join(' ')}"`);
-      assert.ok(!avoid.includes(o), `${o} is avoided`);
     }
   };
   for (const c of ROSTER) {
     for (let seed = 1; seed <= 20; seed++) {
       const plans = sentencePlans(new ProgressStore(memory()), input(c.id, 'elsa', HERO, 'fan'), seeded(spread(seed)));
-      const keys = plans.map((p) => p.sentence.key);
-      for (const p of plans) check(p, ['fan', ...keys.filter((k) => k !== p.sentence.key)]);
+      for (const p of plans) check(p);
     }
   }
   // WE CAN USE THE ...: CAN is a frame word, so never a picture in that room.
@@ -410,7 +391,7 @@ test('room objects for a firm key word (from difficulty 2, item 067): one shares
   });
 });
 
-test('moveWords: no room key word, the counter included, is on any of the episode\'s move pads; by default none is an action word', () => {
+test('moveWords: no room key word, the counter included, is one of the episode\'s right pads; by default none is an action word', () => {
   const actions = new Set(ACTIONS.map((w) => w.word));
   // NET and SUN are both pictures and actions: on a pad this episode, so no room may ask for them.
   const pads = ['net', 'sun', 'fan', 'web', 'zap', 'hop'];

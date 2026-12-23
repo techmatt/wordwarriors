@@ -23,8 +23,7 @@ Steps: title → (choice mode's picks) → bedroom → entry hall → house 1 �
 `chooseVillain`); `cast.ts` (`waker`, `helper`, `narrator`, `castArt` / `castFace`,
 `villainSpec`…); `plans.ts` (`giftWord`, `movePlan`, `housePlan`, `grabPlan`,
 `fightStyle`, `journeyStops`, `roomGames`, `debugPlan`, `rememberPlan`). `drawStory`
-gives `questSetupLine()` / `hubScene()`; `storyWords()` keeps their words out of every
-draw. Default episode `EPISODE_DEFAULTS`; parked kinds only by `jumpTo`. The four never
+gives `questSetupLine()` / `hubScene()`. Default episode `EPISODE_DEFAULTS`; parked kinds only by `jumpTo`. The four never
 import `Episode.ts` or Phaser, so draws run in node (`tests/unit/episodeDraws.test.ts`).
 
 ## Grown-ups page
@@ -72,8 +71,8 @@ still in a move choice. Player moves one axis at a time against the floor rectan
 - **Hub:** phases `intro → circle → doors → secret → front → leaving`. Part 1: story scene,
   its `prop` with the gift word, the `circle` spot (`src/world/giftSpot.ts`), doors `a` and `b`. Part 2: the attic's `counter` door. Backdrop
   `hubArt(episode.place)`; away from home the way out is `prop_portal`, lines `away_*`.
-- **Entry hall:** `grabPlan()` draws the word (`pickGrab`, clear of `saidBeforeBattle`),
-  then the house plan (the word in `saidBefore`), then the pictures (`hallObjects`).
+- **Entry hall:** `grabPlan()` draws the word (`pickGrab`, clear of the right pads and
+  the villain's named counter word), then the house plan, then the pictures (`hallObjects`).
   `clue(word, level, help)`: the sounds by unit (`show` writes letters on the board), never
   `word_<w>` nor a letter name; after `GRAB.helpAfter` misses, the sounds alone
   (`HELP_GAP_MS`). Right: `record('grabs')`, `setRampLevel('grab', …)` (`stepLevel`), onto `episode.fetched`.
@@ -90,9 +89,8 @@ games take the counter slot. `drawGames`: two fetch games and a counter game, no
 recent games (`recent.games`) weigh `VARIETY.gameWeight`, each kind leans by `LEAN`.
 `episodePlans` runs each planner (`PLANNERS`, `PLAN_ORDER`: machine, bridge, shifter,
 rhyme, charge) into a `RoomPlan`. Key words: three by `drawKey` from her word bag
-(`BAG_WORDS`), never the gift word, a pad word (`moveWords`), a word a sentence shows, or
-the warm-up's word (`saidBefore`); the cast's own lines only weigh a word down
-(`saidEarly`, `softSaid`). The counter word is never a fetched word.
+(`BAG_WORDS`), never one the episode asks for elsewhere (the gift, a right pad: `moveWords`,
+the warm-up's: `warmup`, another room's), nor one its own sentence prints.
 `Episode.counterWord` / `namedCounter` / `counterArt` read the attic's plan.
 `tests/unit/plansGolden.*` pins the seeded draws. Overrides: `?game=`, `?games=sentence`,
 `?room=<kind>`, `FORCE_PHONICS_ROOM` (`roomGames`).
@@ -125,8 +123,8 @@ the warm-up's word (`saidBefore`); the cast's own lines only weigh a word down
   `recent.chains`; `beatFor` makes each link read it (`wrongPictures`) or fix it
   (`stonesFor`). Misses through `soundLines`; right: `morph`. Hook `room.shifter`.
 - **Rhyme room:** weight `RHYME.weight`. `RHYME_FAMILIES` (`things` printable, `actions`
-  only shown). `planRhyme`: printed word, `shownFor` the cards, `wrongPictures`;
-  `rhymeShown` / `rhymeSays` kept out of later keys. Yellow `rhyme_listen` and the
+  only shown). `planRhyme`: printed word, `shownFor` the cards, `wrongPictures`.
+  Yellow `rhyme_listen` and the
   sound-out. Hook `room.rhyme`.
 
 ## Debug mode, dad lock, Dad's buttons
@@ -169,7 +167,7 @@ SHUTDOWN); DOM `#dad-buttons`, lit by `setDadAsking(true)`; tests `__ww.dad('yes
 - **Moves:** `drawGift`: an action word, the helper's own moves weighted double, not spent.
   `planMoves`: four choices, 2–3 pads, the gift first in each part, others from `moveBag`;
   `ownerFor`: the gift is her hero with the helper's move, a teammate's ability word that
-  teammate's move, else her hero with the word's effect. `battle1Words` feeds the counter.
+  teammate's move, else her hero with the word's effect. `rightPads` keeps the rooms off them.
 - **Difficulty:** `helpLevel(recorded, start)` for `grabLevel`, `bridgeLevel`,
   `shifterLevel`, `rhymeLevel`; `rampsAdvance()` gates `skipsListening` and `isFirm`.
 - **Recap:** nine cards; past nine, the gift, move words, counter and after, and each side
@@ -186,8 +184,8 @@ writing; under `hold` it replaces what `release` restores.
 
 ## Battle
 
-`BattleScene` owns the clock (`now`), phase, banner, move choice and give-away checks
-(`textGivesAway`), and implements every host (`BattleWorld`, `StageHost`, `ChoiceHost`,
+`BattleScene` owns the clock (`now`), phase, banner and move choice,
+and implements every host (`BattleWorld`, `StageHost`, `ChoiceHost`,
 `StoryHost`). `BattleSim`: `think()`, `hit()` the one damage path (`HEALTH_FLOORS`,
 `PART1_VILLAIN_FLOOR`), projectiles, taunts, `separate()`. `BattleVolleys`:
 `useAllFetched()`, `useCharged()`. `BattleBeats`: combo, `wordFx`, ultimate, `finish`.

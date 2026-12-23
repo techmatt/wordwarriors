@@ -17,12 +17,9 @@
  * level 1 at base, DIFFICULTY in src/config.ts). After GRAB.helpAfter misses the clue is the slow sound-out with
  * the letters shown, still never blended.
  *
- * The word is spoken once she has it (the confirmation), so it is kept out of the episode's
- * reading key words, the counter and the word machine (015's "said early"
- * rule: src/episode/plans.ts `housePlan` passes it into `saidBefore`), with the bank words heard inside
- * it as it plus a sound (`grabSays`, hunt 10, M57: CLOCK says LOCK). The other eight pictures are
- * drawn after the house plan and keep clear of every word she will read, so
- * the hall never shows one of them first. A grab is exposure, not a read:
+ * It is one of the episode's answers, so no room or pad asks for it again (src/episode/plans.ts
+ * `planInput`, `warmup`). The other eight pictures are any the hall can show: one she reads
+ * later is fine (Matt, 2026-12-22, docs/rulings.md). A grab is exposure, not a read:
  * ProgressStore `grabs`, never `words` or the word bag.
  */
 
@@ -49,10 +46,10 @@ export const GRAB_WORDS: string[] = THINGS.filter((w) => w.units.length <= GRAB.
 const HALL_WORDS: string[] = THINGS.map((w) => w.word);
 
 /**
- * What the hall says when it says `word` (hunt 10, M57 (a)): the word, and every bank word heard whole
+ * The bank words `word`'s sounds hold (hunt 10, M57): the word, and every bank word heard whole
  * inside it as the word plus one sound unit, before or after (CLOCK: LOCK; BRUSH: RUSH; TENT: TEN; BELT:
- * BELL; LEG: EGG; BLOCK: LOCK). The warm-up's word is spoken, so these count as said for the episode:
- * CLOCK in the hall, then LOCK on the bridge, gave LOCK away. A rule on sounds, not a list or letters:
+ * BELL; LEG: EGG; BLOCK: LOCK). The hall shows no picture holding the word it asks for (`hallObjects`):
+ * the clue's sounds fit both. A rule on sounds, not a list or letters:
  * KITE (K, long I, T, a silent E) holds no KIT, and a doubled letter is its single sound (BELL is B E L).
  */
 export function grabSays(word: string): string[] {
@@ -88,12 +85,11 @@ export function grabLevel(store: ProgressStore, word: string): GrabLevel {
  * least), never one in `avoid`, and none of her last RECENT_GRABS grabs while
  * another will do (across episodes: by when each was grabbed). Its shakiness
  * is her grabs', not her reads': a grab is exposure. Words she has hardly read
- * lead here too (`need`, item 198). Every level is in play (item 067). Nor one that says a word in `avoid` (`grabSays`, hunt 10, M57:
- * no CLOCK when LOCK is on a move pad, drawn first).
+ * lead here too (`need`, item 198). Every level is in play (item 067).
  */
 export function pickGrab(store: ProgressStore, avoid: Iterable<string> = [], rand: Rand = Math.random): string {
   const out = new Set(avoid);
-  const pool = GRAB_WORDS.filter((w) => !grabSays(w).some((s) => out.has(s)));
+  const pool = GRAB_WORDS.filter((w) => !out.has(w));
   const all = pool.length ? pool : GRAB_WORDS;
   const recent = new Set(
     GRAB_WORDS.filter((w) => store.stat('grabs', w).last > 0)
@@ -109,26 +105,16 @@ export function pickGrab(store: ProgressStore, avoid: Iterable<string> = [], ran
 
 /**
  * The hall's pictures, left to right and back to front: `word` and
- * `n - 1` others, none in `avoid` (every word the episode has her read) and
- * no look-alike of `word` (no MOP beside the MAP she is asked for). Chosen for
+ * `n - 1` others, no look-alike of `word` (no MOP beside the MAP she is asked for). Chosen for
  * reading (`distractorsFor`): while the grab word is new none starts with its
  * first letter; once her grabs of it are firm, one shares its first sound or
- * rime (HAT among CAT's neighbours), so she reads past the first letter. If
- * that leaves too few, the look-alike rule gives way, then `avoid`. A picture
- * whose word holds a word of `avoid` plus a sound is avoided too (hunt 11, M57's
- * rule: a miss on the CLOCK says "CLOCK", and LOCK is read later).
+ * rime (HAT among CAT's neighbours), so she reads past the first letter.
  */
-export function hallObjects(store: ProgressStore, word: string, avoid: Iterable<string> = [], rand: Rand = Math.random, n = GRAB.objects): string[] {
-  const said = new Set(avoid);
-  const out = [...said, ...HALL_WORDS.filter((w) => !said.has(w) && grabSays(w).some((s) => said.has(s)))];
+export function hallObjects(store: ProgressStore, word: string, rand: Rand = Math.random, n = GRAB.objects): string[] {
   // Never the grab word plus a sound (hunt 11: TENT by TEN, CLOCK by LOCK: a miss there says the word she is
-  // finding, and the clue's sounds fit both), at every tier.
+  // finding, and the clue's sounds fit both).
   const plus = HALL_WORDS.filter((w) => w !== word && grabSays(w).includes(word));
-  const like = lookalikesOf(word);
-  const others = HALL_WORDS.filter((w) => w !== word);
-  const tiers = [[...out, ...plus, ...like], [...out, ...plus], plus];
-  const banned = tiers.find((t) => others.filter((w) => !t.includes(w)).length >= n - 1) ?? [];
-  return shuffle([word, ...distractorsFor(store, word, others, n - 1, rand, banned, isFirm(store, word, 'grabs'))], rand);
+  return shuffle([word, ...distractorsFor(store, word, HALL_WORDS, n - 1, rand, [...plus, ...lookalikesOf(word)], isFirm(store, word, 'grabs'))], rand);
 }
 
 /**

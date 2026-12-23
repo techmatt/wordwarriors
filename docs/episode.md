@@ -24,9 +24,8 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
    appears. Wrong: "That's the... CAT! We need the..." and the clue again; from miss
    `GRAB.helpAfter` (3) a slow sound-out, letters shown, never blended. Levels start at
    `GRAB.startLevel` and step with first tries, capped by `DIFFICULTY`. Words up to
-   `GRAB.maxUnits` (4) units, never MOM or DAD. The word is said, so that episode no word
-   heard in it is read (`grabSays`: CLOCK says LOCK; by sound, so KITE not KIT), and the
-   other pictures are none of her reading words. A grab is exposure (store `grabs`).
+   `GRAB.maxUnits` (4) units, never MOM or DAD. No room or pad asks for the word
+   again that episode. A grab is exposure (store `grabs`).
 4. **The hub (quest place).** The helper's place (else the house), laid out like the
    house. The helper (ally, or the waking dad) plays a story scene
    (`content/house/scenes.ts`) giving her a **gift word**: its prop pops up with the word,

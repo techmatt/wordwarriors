@@ -123,7 +123,6 @@ Word pictures must contain no text or letters: the word is the reading answer.
 | `minion_mini_serpent` | 140×140 | Sea Snake: a small green sea snake with a curly tail. Small summoned creature, cartoon style, transparent background. |
 | `minion_teddy` | 140×140 | Teddy: a brave teddy bear with a cape. Small summoned creature, cartoon style, transparent background. |
 | `minion_dust_devil` | 140×140 | Dust Devil: a little spinning whirlwind of sand with a cheeky face. Small summoned creature, cartoon style, transparent background. |
-| `minion_joke_bot` | 140×140 | Pun Bot: a tiny robot holding a joke book. Small summoned creature, cartoon style, transparent background. |
 | `minion_imp` | 140×140 | Imp: a tiny cheeky purple imp with little horns, bat wings and a big grin, more silly than scary. Small summoned creature, cartoon style, transparent background. |
 | `minion_hen` | 140×140 | Brave Hen: a fluffy brave hen with a tiny red comb, puffed up and ready. Small summoned creature, cartoon style, transparent background. |
 | `minion_dog` | 140×140 | Family Dog: a big floppy-eared family dog, wagging and bounding. Small summoned creature, cartoon style, transparent background. |

@@ -16,9 +16,8 @@ import { episode } from '../../src/episode/state';
 import { seededRand } from '../../src/rules/random';
 import { progress } from '../../src/state/progress';
 import { fightStyle, giftWord, grabPlan, housePlan, movePlan } from '../../src/episode/plans';
-import { FRAME_BY_ID } from '../../content/phonics/sentences';
-import { favourWords, withStems } from '../../src/rules/bank';
-import { wordsOf } from '../../src/rules/sentences';
+import { favourWords } from '../../src/rules/bank';
+import { rightPads } from '../../src/rules/moves';
 import { withDrawnCast } from './plans';
 
 test('the default cast remembers no ally, form or variant; its fixed villain is not met', () => {
@@ -288,40 +287,28 @@ test('games rotate strictly (item 137): no side room plays a game either side ro
   });
 });
 
-test('frames (hunt 9, M40 (b), M41 (b)): a drawn frame holds no pad, gift or warm-up word, RUN comes up on a pad, and no fetch frame asks for MOM or DAD', () => {
+test('an episode asks for each word once (item 205): the warm-up, the gift, the right pads and the rooms; a word asked for elsewhere may be shown beside another', () => {
   // Item 178: seed 131, not 130: the live pool's 20-odd action words back in the move bag left RUN off seed 130's 60.
   // Item 194: 132, as Smaug and Jormungandr joining the allies and M86's places leaving the fetch keys left RUN off 131's.
   withDrawnCast(132, {}, () => {
     const pads = new Set<string>();
+    let shown = 0;
     for (let e = 0; e < 60; e++) {
       resetEpisode();
       rememberCast();
       const plan = housePlan();
-      const said = new Set(withStems([giftWord(), ...[...movePlan().part1, ...movePlan().part2].flatMap((c) => c.words), grabPlan().word]));
-      for (const c of [...movePlan().part1, ...movePlan().part2]) pads.add(c.right);
-      for (const p of plan) {
-        if (p.kind !== 'sentence') continue;
-        const own = withStems(wordsOf(FRAME_BY_ID[p.sentence.frame]!.text.replace(/\{\w+\}/g, ' ')));
-        assert.deepEqual(own.filter((w) => said.has(w)), [], `episode ${e + 1}: ${p.sentence.frame}`);
-        if (p.slot !== 'counter') assert.ok(p.key !== 'mom' && p.key !== 'dad', `episode ${e + 1}: ${p.sentence.frame} ${p.key}`);
-      }
+      const rights = rightPads(movePlan());
+      assert.ok(rights.includes(giftWord()));
+      for (const w of rights) pads.add(w);
+      const hall = grabPlan();
+      const asked = [hall.word, ...rights, ...plan.flatMap((p) => p.fetches)];
+      assert.equal(new Set(asked).size, asked.length, `episode ${e + 1}: ${asked.join(' ')}`);
+      if (hall.objects.some((w) => w !== hall.word && asked.includes(w))) shown++;
+      for (const p of plan) if (p.kind === 'sentence' && p.slot !== 'counter') assert.ok(p.key !== 'mom' && p.key !== 'dad', `episode ${e + 1}: ${p.sentence.frame} ${p.key}`);
       progress.episodeDone();
     }
     assert.ok(pads.has('run'), 'RUN a pad in 60 episodes');
-  });
-});
-
-test("pads (hunt 10): no pad is a word of the villain's named counter item (the attic's \"We found the Sunshine Bus!\" said SUN before a SUN pad)", () => {
-  withDrawnCast(135, { villain: 'dada_jason_warlock' }, () => {
-    const named = new Set(withStems(['sunshine', 'bus']));
-    assert.ok(named.has('sun'));
-    for (let e = 0; e < 40; e++) {
-      resetEpisode();
-      rememberCast();
-      const words = [...movePlan().part1, ...movePlan().part2].flatMap((c) => c.words);
-      assert.deepEqual(words.filter((w) => named.has(w)), [], `episode ${e + 1}`);
-      progress.episodeDone();
-    }
+    assert.ok(shown > 10, `the hall pictures a word she reads later in ${shown} of 60`);
   });
 });
 

@@ -58,8 +58,6 @@ import { SceneGen, isLeaving, markLeaving } from '../sceneGen';
 import { TEX } from '../fx/textures';
 import { Controls } from '../input/Controls';
 import { arrowLetters, superArrowLetters } from '../rules/arrowLetters';
-import { withStems } from '../rules/bank';
-import { wordsOf } from '../rules/sentences';
 import { isDad } from '../rules/cast';
 import { outfitTall } from '../rules/heights';
 import type { MoveOwner } from '../rules/moves';
@@ -551,7 +549,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     await this.wait(this.beat(1.5));
     await this.useAllFetched(this.beat(3.5));
     await this.useCharged(this.beat(RUNE_GAP));
-    // 2.5 s to 1.5 (hunt 11, M62): with Charge's runes, PICK A MOVE! under 26 s after the bag opens.
+    // 2.5 s to 1.5 (hunt 11, M62): with Charge's runes, PICK A MOVE! under 29 s after the bag opens (tests/opening.spec.ts).
     await this.wait(this.beat(1.5));
     await this.moveChoice();
     await this.wait(this.beat(7));
@@ -667,32 +665,11 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     return f && ab ? { f, ab } : null;
   }
 
-  /** Every word on a move pad still to come this episode. */
-  private upcomingPads(): Set<string> {
-    const plan = movePlan();
-    // The open choice's pads count until it closes (item 069: a hit floated ZAP! over a fighter beside the ZAP pad).
-    const from = this.choices.active ? this.choicesOpened - 1 : this.choicesOpened;
-    const ahead = [...plan.part1.slice(this.part === 1 ? from : plan.part1.length), ...plan.part2.slice(this.part === 2 ? from : 0)];
-    return new Set(ahead.flatMap((c) => c.words));
-  }
-
-  /**
-   * Whether printing `text` now would give a move choice away: it has a word
-   * on a pad still to come (a ROCKET HOP! banner before a HOP pad; item 030).
-   * Spoken lines are free of it (Matt, 2026-12-22, docs/rulings.md: a word heard
-   * in a line gives nothing away), and nobody taunts or calls out while a choice is open.
-   */
-  textGivesAway(text: string): boolean {
-    const upcoming = this.upcomingPads();
-    // A pad word inside a longer one counts too: SPINNY before SPIN, HUGS before HUG (item 039).
-    return withStems(wordsOf(text)).some((w) => upcoming.has(w));
-  }
-
-  /** The next word her letter arrows spell over her head: one she has read, on no pad still to come (item 172). */
+  /** The next word her letter arrows spell over her head: one she has read (item 172). */
   arrowLetters(): string[] {
     // A super's volley spells the word she just read (hunt 13: it spelt another beside SUPER ZAP!).
     if (this.superWord) return superArrowLetters(this.superWord);
-    return arrowLetters(episode.fetched, this.arrowVolleys++, (w) => this.textGivesAway(w));
+    return arrowLetters(episode.fetched, this.arrowVolleys++);
   }
 
   /** A fighter's taunts that fit now. */

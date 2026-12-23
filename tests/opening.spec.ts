@@ -17,7 +17,7 @@ import { PART1_VILLAIN_FLOOR } from '../src/config';
 import { SLOW, SPEED, boot, collectErrors, expectNoErrors, pickPad, until } from './harness';
 
 for (const seed of [1, 2]) {
-  test(`battle 1 with Charge (seed ${seed}): PICK A MOVE! under 26 s, and her first super bites`, SLOW, async ({ page }) => {
+  test(`battle 1 with Charge (seed ${seed}): PICK A MOVE! under 29 s, and her first super bites`, SLOW, async ({ page }) => {
     test.setTimeout(120_000);
     const errors = collectErrors(page);
     await boot(page, `?scene=battle&part=1&room=charge&games=all&warmup=1&seed=${seed}&nojourney=1`, SPEED, { voice: 'real' });
@@ -29,7 +29,8 @@ for (const seed of [1, 2]) {
     const took = b.t - first.battle!.t;
     console.log(`seed ${seed}: ${b.itemsUsed} things, ${b.runesFired} runes; PICK A MOVE! ${took.toFixed(1)} s after the first thing out of the bag; villain ${b.villains[0]!.hp}%`);
     expect(b.itemsUsed).toBe(s0.episode.fetched.length);
-    expect(took).toBeLessThan(26);
+    // 29 s (Matt, 2026-12-22): the opening stays as it is.
+    expect(took).toBeLessThan(29);
     // The opening rests on the start floor, never lower.
     expect(b.villains[0]!.hp).toBeGreaterThanOrEqual(Math.floor(PART1_VILLAIN_FLOOR.start * 100));
     await pickPad(page, b.choice!.right);

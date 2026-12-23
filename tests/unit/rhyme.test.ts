@@ -7,13 +7,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { ACTIONS, BANK_BY_WORD, LIVE, THINGS } from '../../content/phonics/bank';
+import { ACTIONS, BANK_BY_WORD, THINGS } from '../../content/phonics/bank';
 import { lookalikesOf } from '../../content/phonics/sentences';
 import { CHARACTER_BY_ID } from '../../content/battle/roster';
 import { narratorLine } from '../../content/voice/ids';
 import { RHYME } from '../../src/config';
 import { MINIGAMES, MINIGAME_BY_ID, RHYME_GAME, drawGames } from '../../src/rules/minigames';
-import { LAST_RHYMES, RHYME_FAMILIES, RHYME_WORDS, firstSound, nearRhyme, planRhyme, rhymeLevel, rhymeShown, rhymeSays, rhymeWords, rhymes, shownFor, wrongPictures } from '../../src/rules/rhyme';
+import { LAST_RHYMES, RHYME_FAMILIES, RHYME_WORDS, firstSound, nearRhyme, planRhyme, rhymeLevel, rhymeWords, rhymes, shownFor, wrongPictures } from '../../src/rules/rhyme';
 import { episodePlans } from '../../src/rules/rooms';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
@@ -96,10 +96,10 @@ test('planRhyme: three rounds, each a different family; no word or picture twice
   }
 });
 
-test('planRhyme: keeps clear of what it is told; fewer rounds where it must; none when not even RHYME.minRounds fit', () => {
+test('planRhyme: reads none of what it is told to avoid; fewer rounds where it must; none when not even RHYME.minRounds fit', () => {
   const avoid = ['cat', 'hat', 'van', 'pan', 'sun', 'bug'];
   const p = planRhyme(new ProgressStore(memory()), { avoid, taken: ['rock'] }, seeded(5))!;
-  for (const w of [...rhymeShown(p), ...rhymeWords(p)]) assert.ok(![...avoid, 'rock'].includes(w), w);
+  for (const w of rhymeWords(p)) assert.ok(![...avoid, 'rock'].includes(w), w);
   // Every family's things but one family's taken: one round fits, under minRounds.
   const keep = RHYME_FAMILIES[0]!;
   const allBut = RHYME_FAMILIES.filter((f) => f !== keep).flatMap((f) => f.things);
@@ -109,18 +109,16 @@ test('planRhyme: keeps clear of what it is told; fewer rounds where it must; non
 // Item 155: one greedy draw left no family free for a third round in about one visit in eleven where three
 // fitted (rhyme.spec drew two rounds); a short draw is drawn again (RHYME.redraws).
 test('planRhyme: three rounds where three fit, though one draw would leave no family for the last', () => {
-  // Item 191: the avoid list is built from the bank, every live word but the few the draw may use, so a
-  // word that goes live (a new word, a promoted picture) is avoided too and the draw stays as tight as it was.
-  // These are the family words items 155 to 190 left out of their hand-kept avoid list.
-  const free = new Set(['jam', 'ham', 'van', 'pan', 'cap', 'zap', 'cat', 'hat', 'bat', 'ten', 'net', 'vet', 'big', 'dig', 'pin', 'wing', 'mix',
-    'sock', 'rock', 'log', 'fog', 'mop', 'pop', 'pot', 'dot', 'cot', 'tub', 'cub', 'bug', 'rug', 'hug', 'yum', 'sun', 'bun', 'run']);
-  const avoid = LIVE.map((w) => w.word).filter((w) => !free.has(w));
+  // Three words she may still read, one a family: a round whose wrong pictures use another of them (a TOP by
+  // the DOG...) leaves that family no round.
+  const free = ['top', 'dog', 'lock'];
+  const avoid = RHYME_WORDS.filter((w) => !free.includes(w));
   const draw = (seed: number) => planRhyme(new ProgressStore(memory()), { avoid, taken: [] }, seeded(spread(seed)));
   const keep = RHYME.redraws;
   try {
     (RHYME as { redraws: number }).redraws = 0;
     const short = [...Array(30).keys()].filter((i) => draw(i + 1)?.rounds.length !== RHYME.rounds);
-    assert.ok(short.length > 0, 'the test bites: one draw comes out short on some seed (the bank changed? find another avoid list)');
+    assert.ok(short.length > 0, 'the test bites: one draw comes out short on some seed (the bank changed? find another three)');
   } finally {
     (RHYME as { redraws: number }).redraws = keep;
   }
@@ -149,12 +147,12 @@ test('the pool: the rhyme room is a fetch room, never the counter', () => {
   assert.ok(drawn > 0);
 });
 
-test('episodePlans with the rhyme room: its words are the fetches, its last the key; no other room reads a word it shows or says', () => {
+test('episodePlans with the rhyme room: its words are the fetches, its last the key; no other room reads one of them', () => {
   const counter = MINIGAMES.find((g) => g.frame && g.slots.includes('counter'))!;
   for (let seed = 1; seed <= 20; seed++) {
     const plans = episodePlans(
       new ProgressStore(memory()),
-      { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', moveWords: ['jump', 'splash', 'chomp', 'spin'], games: [MINIGAME_BY_ID.bridge!, RHYME_GAME, counter] },
+      { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', moveWords: ['jump', 'splash', 'chomp', 'spin'], games: [MINIGAME_BY_ID.bridge!, RHYME_GAME, counter] },
       seeded(spread(seed)),
     );
     const r = plans[1];
@@ -163,10 +161,9 @@ test('episodePlans with the rhyme room: its words are the fetches, its last the 
     const words = rhymeWords(r.rhyme);
     assert.deepEqual(r.fetches, words);
     assert.equal(r.key, words.at(-1));
-    const shown = new Set([...rhymeShown(r.rhyme), ...rhymeSays(r.rhyme)]);
-    assert.ok(!shown.has(CHARACTER_BY_ID.tiamat!.counter.word), `seed ${seed}`);
-    for (const w of ['zap']) assert.ok(!shown.has(w), `seed ${seed}: the gift ${w}`);
-    for (const p of [plans[0], plans[2]]) for (const w of p.fetches) assert.ok(!shown.has(w), `seed ${seed}: ${p.slot} reads ${w}, shown in the rhyme room`);
+    assert.ok(!words.includes(CHARACTER_BY_ID.tiamat!.counter.word), `seed ${seed}`);
+    assert.ok(!words.includes('zap'), `seed ${seed}: the gift`);
+    for (const p of [plans[0], plans[2]]) for (const w of p.fetches) assert.ok(!words.includes(w), `seed ${seed}: ${p.slot} reads ${w} again`);
   }
 });
 

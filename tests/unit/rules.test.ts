@@ -130,6 +130,10 @@ test('roster: every character is complete, good and evil', () => {
   }
 });
 
+test('roster: no move that fires every few seconds shouts (item 205, Matt)', () => {
+  for (const c of ROSTER) for (const f of [c.good, c.evil]) for (const a of f.abilities) if (a.shout) assert.ok(a.cooldown >= 3.5, `${c.id} ${a.id}: every ${a.cooldown} s`);
+});
+
 test("roster: each dad's good forms wear his colour (item 078)", () => {
   for (const [person, colour] of Object.entries(DAD_COLOURS)) {
     const forms = formsOf(person).filter((c) => !OWN_COLOURS.has(c.id));
@@ -141,16 +145,9 @@ test("roster: each dad's good forms wear his colour (item 078)", () => {
   }
 });
 
-test('roster: named counter words are pictured, and never in any name or ability', () => {
+test('roster: named counter words are pictured, and neither a move word nor a sentence word', () => {
   // Item 015 draws the counter word from her word bag; a villain's named
-  // counter item is flavour for when the draw lands on its word. Named words
-  // still stay out of every fighter's names (ability, ultimate and minion ones
-  // too), which are printed. Taunts and the threat may say one (Matt, 2026-12-22).
-  const said: string[] = Object.values(MINIONS).map((m) => m.name);
-  for (const c of ROSTER) {
-    for (const f of [c.good, c.evil]) said.push(f.displayName, f.sayName ?? '', f.ultimate.name, ...f.abilities.map((a) => a.name));
-  }
-  const words = (s: string) => s.toLowerCase().split(/[^a-z]+/);
+  // counter item is flavour for when the draw lands on its word.
   const pictured = new Set([...PICTURE_WORDS, ...SPECIAL_WORDS].map((w) => w.word));
   const frameTokens = new Set(allFrameTokens());
   for (const c of ROSTER) {
@@ -160,7 +157,6 @@ test('roster: named counter words are pictured, and never in any name or ability
     assert.ok(pictured.has(w) || Boolean(BANK_BY_WORD[w]?.stored), `${c.id}: counter word ${w} has a picture`);
     assert.ok(!(MOVE_WORDS as readonly string[]).includes(w), `${c.id}: counter word ${w} is a move word`);
     assert.ok(!frameTokens.has(w), `${c.id}: counter word ${w} is a sentence word`);
-    for (const s of said) assert.ok(!words(s).includes(w), `${c.id}: counter word ${w} is said in "${s}"`);
   }
 });
 
@@ -258,7 +254,7 @@ test('voice: every line id the game derives exists in lines.json and the manifes
 });
 
 test('speech rule: a line said while she is asked for a word is never that word', () => {
-  // Matt, 2026-12-22 (docs/rulings.md, *A word heard in a line gives nothing away*): any line may say a
+  // Matt, 2026-12-22 (docs/rulings.md, *Words are used broadly*): any line may say a
   // reading or move word but the very one she is being asked for. So only the lines a game says while its
   // word waits are held to that game's words; `leakIssues` (tests/qa/checks.ts) watches the rest in play.
   const words = (s: string) => s.toLowerCase().split(/[^a-z]+/);
@@ -303,7 +299,7 @@ test('speech rule: a line said while she is asked for a word is never that word'
       const fill = { villain: c.id, helper, hero: 'julia' };
       // 6 seeds a pairing, about 500 episodes in all (25 until item 202).
       for (let seed = 1; seed <= 6; seed++) {
-        const plans = sentencePlans(new ProgressStore(memory()), { fill, ally: helper, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic' }, seeded(spread(seed)));
+        const plans = sentencePlans(new ProgressStore(memory()), { fill, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic' }, seeded(spread(seed)));
         for (const p of plans) check(p.sentence);
       }
     }
@@ -350,7 +346,7 @@ test('BED (hunt 12): her bed in the bedroom shows it first (`notKeys`), so it is
   const keysOf = (notKeys?: string[]) => {
     const keys: string[] = [];
     for (let seed = 1; seed <= 400; seed++) {
-      const plans = sentencePlans(new ProgressStore(memory()), { fill, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', ...(notKeys ? { notKeys } : {}) }, seeded(spread(seed)));
+      const plans = sentencePlans(new ProgressStore(memory()), { fill, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', ...(notKeys ? { notKeys } : {}) }, seeded(spread(seed)));
       keys.push(...plans.map((p) => p.sentence.key));
     }
     return keys;

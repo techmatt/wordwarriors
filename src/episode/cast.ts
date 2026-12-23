@@ -12,14 +12,13 @@ import { CHARACTER_BY_ID, ROSTER, personOf } from '../../content/battle/roster';
 import type { CharacterSpec, Taunt } from '../../content/battle/types';
 import { HOME, PLACE_BY_ID } from '../../content/house/house';
 import { questSetup } from '../../content/house/quests';
-import { hubStory, storyTexts, type HubStory, type HubStoryIds } from '../../content/house/scenes';
+import { hubStory, type HubStory, type HubStoryIds } from '../../content/house/scenes';
 import { wakeCastKey, type SpokenLine } from '../../content/voice/ids';
 import { wakeVariant } from '../../content/voice/script';
 import { CAST_SCALE_MAX } from '../config';
 import { helperOf, mayBeVillain, wakerOf } from '../rules/cast';
 import { adultHeight, isGrownUp, outfitTall } from '../rules/heights';
 import { pick } from '../rules/random';
-import { wordsOf } from '../rules/sentences';
 import { BEDROOM_TAUNTS } from '../rules/story';
 import { currentStep, episode, type EpisodeState } from './state';
 
@@ -153,16 +152,6 @@ export function questSetupLine(state: EpisodeState = episode): string {
 /** The hub scene this episode (item 037, content/house/scenes.ts): the helper's lines that give her the gift word. */
 export function hubScene(state: EpisodeState = episode): { story: HubStory; ids: HubStoryIds } {
   return hubStory(helper(state), narrator(state), state.story.scene);
-}
-
-/**
- * Every word the helper's story says before the side rooms: the quest line
- * (the bedroom) and the hub scene. None may be a pad, the gift or
- * the warm-up's word; as key words they only weigh less (`softSaid`).
- */
-export function storyWords(state: EpisodeState = episode): string[] {
-  const q = questSetupOf(state).line;
-  return [q.text, q.say ?? '', ...storyTexts(hubScene(state).story)].flatMap((s) => wordsOf(s));
 }
 
 /** True when the episode trains somewhere other than the house. */

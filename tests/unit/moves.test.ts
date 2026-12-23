@@ -1,7 +1,7 @@
 /**
  * The battle's move choices (items 018, 037): the gift word, the plan, the
- * move bag, who fires each word, the counter keeping clear of battle 1's
- * pads (KEY and YOYO among its draws), every move word pictured and voiced, and the reformed villain's lines.
+ * move bag, who fires each word, the counter keeping clear of the
+ * right pads (KEY and YOYO among its draws), every move word pictured and voiced, and the reformed villain's lines.
  * `npx tsx --test tests/unit/moves.test.ts` (also part of `npm run test:unit`).
  */
 
@@ -17,9 +17,7 @@ import { ACTIONS, ALL_ACTIONS, BANK_BY_WORD } from '../../content/phonics/bank';
 import { PICTURE_WORDS, SPECIAL_WORDS } from '../../content/phonics/words';
 import { reformedLine, wordLine } from '../../content/voice/ids';
 import { EPISODE_DEFAULTS } from '../../src/config';
-import { ROOM_LINE_WORDS } from '../../src/episode/plans';
-import { withStems } from '../../src/rules/bank';
-import { CHOICES_PER_PART, battle1Words, drawGift, effectId, planMoves, teamMoveWords, type MoveInput, type MovePlan } from '../../src/rules/moves';
+import { CHOICES_PER_PART, drawGift, effectId, planMoves, rightPads, teamMoveWords, type MoveInput, type MovePlan } from '../../src/rules/moves';
 import { episodePlans, type EpisodeInput } from '../../src/rules/rooms';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import type { VoiceManifest } from '../../src/voice/manifest';
@@ -110,30 +108,17 @@ test('owners: a teammate whose move answers to the word fires it styled; any oth
   }
 });
 
-test('planMoves: no pad shows a word the episode has said before the battle', () => {
-  const avoid = ['zap', 'hop', 'pop', 'run', 'hug', 'dig'];
-  for (let seed = 1; seed <= 40; seed++) {
-    const p = planMoves(new ProgressStore(memory()), { ...input(PLAIN), avoid }, seeded(spread(seed)));
-    for (const c of choices(p)) for (const w of c.words) assert.ok(!avoid.includes(w), `seed ${seed}: ${w}`);
-  }
-});
-
-test("the side rooms' lines are said before the pads (hunt 6), and item 126 took FIX out of them (\"the letter that fixes it\"), so FIX can be read", () => {
-  assert.ok(!withStems(ROOM_LINE_WORDS).includes('fix'), 'a side room line says FIX');
-});
-
-test('drawGift: a bank action word, never one to avoid, leaning to the helper\'s own words, without spending the bag', () => {
+test('drawGift: a bank action word, leaning to the helper\'s own words, without spending the bag', () => {
   const store = new ProgressStore(memory());
   const rand = seeded(5);
-  const avoid = ['big', 'zap'];
   const ellie = new Set(teamMoveWords([ALLY]).keys());
   const counts = new Map<string, number>();
   // The first draw begins the bag's round (item 198).
-  drawGift(store, { helper: ALLY, avoid }, rand);
+  drawGift(store, { helper: ALLY }, rand);
   const before = store.bag('moves');
   for (let i = 0; i < 2000; i++) {
-    const w = drawGift(store, { helper: ALLY, avoid }, rand);
-    assert.ok(MOVE_WORDS.includes(w) && !avoid.includes(w), w);
+    const w = drawGift(store, { helper: ALLY }, rand);
+    assert.ok(MOVE_WORDS.includes(w), w);
     counts.set(w, (counts.get(w) ?? 0) + 1);
   }
   assert.deepEqual(store.bag('moves'), before, 'drawing the gift spends nothing');
@@ -236,31 +221,31 @@ test('spread: across episodes the pads cover many words, vowels and first sounds
   assert.ok(new Set(words.map((w) => w.charAt(0))).size >= 10, 'first letters');
 });
 
-test("the counter word is never on battle 1's pads, and the counter still varies", () => {
+test("the counter word is never a right pad, and the counter still varies", () => {
   const counters = new Set<string>();
   for (let seed = 1; seed <= 60; seed++) {
     const store = new ProgressStore(memory());
     const rand = seeded(spread(seed));
     const gift = drawGift(store, { helper: ALLY }, rand);
     const p = planMoves(store, input(gift), rand);
-    const pads = battle1Words(p);
-    const ep: EpisodeInput = { fill: { villain: EPISODE_DEFAULTS.villain, helper: ALLY, hero: HERO }, ally: ALLY, gift, rooms: ['kitchen', 'garage'], counterRoom: 'attic', battle1Moves: pads };
+    const pads = rightPads(p);
+    const ep: EpisodeInput = { fill: { villain: EPISODE_DEFAULTS.villain, helper: ALLY, hero: HERO }, gift, rooms: ['kitchen', 'garage'], counterRoom: 'attic', moveWords: pads };
     const key = episodePlans(store, ep, rand)[2].key;
-    assert.ok(!pads.includes(key), `seed ${seed}: ${key} is on battle 1's pads (${pads.join(', ')})`);
+    assert.ok(!pads.includes(key), `seed ${seed}: ${key} is a right pad (${pads.join(', ')})`);
     counters.add(key);
   }
   assert.ok(counters.size >= 10, `only ${[...counters].join(', ')}`);
 });
 
 test('a seeded episode can draw KEY or YOYO as its counter word (item 090: special words may be counters)', () => {
-  // The whole episode's draw, as the counter test above makes it: the gift, battle 1's pads, the rooms' games.
+  // The whole episode's draw, as the counter test above makes it: the gift, the right pads, the rooms' games.
   const seen = new Set<string>();
   for (let seed = 1; seed <= 600 && seen.size < 2; seed++) {
     const store = new ProgressStore(memory());
     const rand = seeded(spread(seed));
     const gift = drawGift(store, { helper: ALLY }, rand);
-    const pads = battle1Words(planMoves(store, input(gift), rand));
-    const ep: EpisodeInput = { fill: { villain: EPISODE_DEFAULTS.villain, helper: ALLY, hero: HERO }, ally: ALLY, gift, rooms: ['kitchen', 'garage'], counterRoom: 'attic', battle1Moves: pads };
+    const pads = rightPads(planMoves(store, input(gift), rand));
+    const ep: EpisodeInput = { fill: { villain: EPISODE_DEFAULTS.villain, helper: ALLY, hero: HERO }, gift, rooms: ['kitchen', 'garage'], counterRoom: 'attic', moveWords: pads };
     const key = episodePlans(store, ep, rand)[2].key;
     if (key === 'key' || key === 'yoyo') seen.add(key);
   }

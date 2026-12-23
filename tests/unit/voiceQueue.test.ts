@@ -103,3 +103,26 @@ test('a line asked for is not cancelled when its group is let go (item 150)', as
   assert.equal(bank.ready('nar_20'), true, 'decoded for the line, not cancelled with its group');
   assert.equal(bank.state('nar_19'), 'none', 'the rest of the group let go is still dropped');
 });
+
+test('a manifest of another version warns and still plays (item 205); this one is silent', async () => {
+  const { VoiceBank } = await import('../../src/voice/VoiceBank');
+  const { MANIFEST_VERSION } = await import('../../src/voice/manifest');
+  const real = console.warn;
+  const keep = MANIFEST.version;
+  const warned: string[] = [];
+  console.warn = (...a: unknown[]) => void warned.push(a.join(' '));
+  try {
+    for (const version of [MANIFEST_VERSION, MANIFEST_VERSION + 1]) {
+      MANIFEST.version = version;
+      const loaded = new VoiceBank().load('/');
+      await tick();
+      await answerAll();
+      assert.equal(await loaded, true, 'its lines are kept');
+      assert.equal(warned.length, version === MANIFEST_VERSION ? 0 : 1, warned.join('; '));
+    }
+    assert.match(warned[0]!, /version 3, the game reads 2/);
+  } finally {
+    console.warn = real;
+    MANIFEST.version = keep;
+  }
+});

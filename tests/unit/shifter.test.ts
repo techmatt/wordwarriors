@@ -17,7 +17,7 @@ import { SHIFTER } from '../../src/config';
 import { stepLevel } from '../../src/rules/difficulty';
 import { MINIGAMES, MINIGAME_BY_ID, SHIFTER_GAME, drawGames } from '../../src/rules/minigames';
 import { episodePlans } from '../../src/rules/rooms';
-import { SHIFT_WORDS, chainsOf, changedAt, pictureSiblings, placesOf, wrongPictures, stonesFor, orderBreaks, planShifter, positionsOf, shifterLevel, shifterShown, shifterWords } from '../../src/rules/shifter';
+import { SHIFT_WORDS, chainsOf, changedAt, pictureSiblings, placesOf, wrongPictures, stonesFor, orderBreaks, planShifter, positionsOf, shifterLevel, shifterWords } from '../../src/rules/shifter';
 import { soundLines } from '../../src/rules/soundOut';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
@@ -126,10 +126,10 @@ test('every chain the bank can draw (hunt 6, about 2000): pictured words, one le
   }
 });
 
-test('planShifter: keeps clear of what it is told; a shorter chain where it must; none when not even SHIFTER.minLinks fit', () => {
+test('planShifter: reads none of what it is told to avoid; a shorter chain where it must; none when not even SHIFTER.minLinks fit', () => {
   const avoid = SHIFT_WORDS.filter((w) => w.endsWith('at') || w.endsWith('an'));
   const p = planShifter(new ProgressStore(memory()), { avoid, taken: ['bug'] }, seeded(3))!;
-  for (const w of shifterShown(p)) assert.ok(!avoid.includes(w) && w !== 'bug', w);
+  for (const w of shifterWords(p)) assert.ok(!avoid.includes(w) && w !== 'bug', w);
   // Only PAN PEN TEN left: two links at most (PAN, PEN, TEN), no chain of four.
   const only = new Set(['pan', 'pen', 'ten']);
   const short = planShifter(new ProgressStore(memory()), { avoid: SHIFT_WORDS.filter((w) => !only.has(w)), taken: [] }, seeded(5))!;
@@ -155,12 +155,12 @@ test('the pool: the Shape-Shifter is a fetch room, never the counter', () => {
   for (let i = 0; i < 200; i++) assert.notEqual(drawGames(new ProgressStore(memory()), rand)[2].id, 'shifter');
 });
 
-test('episodePlans with the Shape-Shifter: its words are the fetches, its last the key; no other room reads one or shows one as its key', () => {
+test('episodePlans with the Shape-Shifter: its words are the fetches, its last the key; no other room reads one', () => {
   const counter = MINIGAMES.find((g) => g.frame && g.slots.includes('counter'))!;
   for (let seed = 1; seed <= 20; seed++) {
     const plans = episodePlans(
       new ProgressStore(memory()),
-      { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [MINIGAME_BY_ID.bridge!, SHIFTER_GAME, counter] },
+      { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [MINIGAME_BY_ID.bridge!, SHIFTER_GAME, counter] },
       seeded(spread(seed)),
     );
     const s = plans[1];
@@ -169,11 +169,10 @@ test('episodePlans with the Shape-Shifter: its words are the fetches, its last t
     const words = shifterWords(s.shifter);
     assert.deepEqual(s.fetches, words);
     assert.equal(s.key, words.at(-1));
-    const shown = shifterShown(s.shifter);
     const named = CHARACTER_BY_ID.tiamat!.counter.word;
-    assert.ok(!shown.includes(named), `seed ${seed}: ${named} in the chain`);
+    assert.ok(!words.includes(named), `seed ${seed}: ${named} in the chain`);
     for (const p of [plans[0], plans[2]]) {
-      for (const w of p.fetches) assert.ok(!shown.includes(w), `seed ${seed}: ${p.slot} reads ${w}, shown in the shifter room`);
+      for (const w of p.fetches) assert.ok(!words.includes(w), `seed ${seed}: ${p.slot} reads ${w} again`);
     }
   }
 });

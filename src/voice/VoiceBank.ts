@@ -12,7 +12,7 @@
 import { getAudioContext, unlockAudio } from '../audio/context';
 import { holdPlan, holdSamples, type HoldMode } from '../audio/holdSound';
 import { realTimeout } from '../realTime';
-import type { ManifestLine, VoiceManifest } from './manifest';
+import { MANIFEST_VERSION, type ManifestLine, type VoiceManifest } from './manifest';
 
 /** A built line, as the manifest gives it (`src/voice/manifest.ts`, the schema `voice:build` writes too). */
 export type VoiceLine = ManifestLine;
@@ -67,6 +67,8 @@ export class VoiceBank {
         const response = await fetch(`${base}voice-gen/manifest.json`);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const manifest = (await response.json()) as VoiceManifest;
+        // Played all the same: voice loading never stops the game.
+        if (manifest.version !== MANIFEST_VERSION) console.warn(`voice: the manifest is version ${manifest.version}, the game reads ${MANIFEST_VERSION}: run npm run voice:build`);
         for (const line of manifest.lines) this.lines.set(line.id, line);
         return true;
       } catch (error) {

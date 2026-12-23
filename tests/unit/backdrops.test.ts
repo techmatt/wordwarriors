@@ -39,7 +39,7 @@ test('M85: the counter word is never a thing its room\'s backdrop paints (`notCo
     for (let seed = 1; seed <= 10; seed++) {
       const store = new ProgressStore(memory());
       store.refillBag(pictures);
-      const plans = episodePlans(store, { fill, ally: 'ellie', gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: room, ...(notCounter ? { notCounter } : {}) }, seeded(spread(seed)));
+      const plans = episodePlans(store, { fill, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: room, ...(notCounter ? { notCounter } : {}) }, seeded(spread(seed)));
       out.push(plans[2].key);
     }
     return out;
@@ -73,8 +73,8 @@ test('M85: away at a place whose secret room is the hideout, the house plan neve
   });
 });
 
-for (const [villain, own] of [['tiamat', ['dragon', 'crown']], ['seraphina', ['dragon']], ['scar', ['robot']]] as const)
-  test(`hunt 13: the counter is never what the villain is (${villain.toUpperCase()} IS SCARED OF THE ${own[0].toUpperCase()})`, () => {
+for (const [villain, own] of [['kronos', ['clock']], ['ozymandias', ['rocket']], ['seraphina', ['dragon']], ['scar', ['robot']]] as const)
+  test(`the counter may be the villain's own thing (item 205, Matt): ${villain.toUpperCase()} IS SCARED OF THE ${own[0].toUpperCase()}`, () => {
   withDrawnCast(1313, {}, () => {
     const got: string[] = [];
     for (let e = 0; e < 12; e++) {
@@ -82,11 +82,11 @@ for (const [villain, own] of [['tiamat', ['dragon', 'crown']], ['seraphina', ['d
       rememberCast();
       episode.villain = villain;
       episode.house.plan = null;
-      // Her bag holds little but its own things: without the rule they come up.
+      // Her bag holds little but its own things, so they come up.
       progress.refillBag([...own, 'cat']);
       got.push(housePlan()[2]!.key);
       progress.episodeDone();
     }
-    assert.ok(!own.some((w) => got.includes(w)), got.join(' '));
+    assert.ok(own.some((w) => got.includes(w)), got.join(' '));
   });
 });

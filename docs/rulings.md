@@ -14,33 +14,22 @@ is a ruling too: do not "fix" it.
   is stored (`STORED_WHY`), not deleted. XRAY stays X's first word, live (item 182). MAT stays a
   bridge word, though it sounds like "Matt". Plural key words may come later. (He asked for item
   198's 29, SPIDER to ZIGZAG.)
-- **A word heard in a line gives nothing away** (Matt, 2026-12-22, item 200; it extends his ruling of
-  2026-11-16, item 178): Julia does not read that way. It holds for every line, old and new, a
-  character's or the narrator's: never check, reword or avoid a line because it holds a reading or
-  move word (Bavmorda may say WITCH and WAND; a `say` of "red" is fine). One thing stays: no line
-  says the very word she is being asked to read at that moment. The lines a game says while
-  its word waits are checked against that game's words (`tests/unit/rules.test.ts`), and the bug-hunt
-  checker watches play (`leakIssues`). Print is apart: banners and signs keep their own rules.
+- **Words are used broadly** (Matt, 2026-12-22, item 205: "I have no problems with vocab being used
+  broadly, these restrictions are unnecessary"). A word heard in any line, shown anywhere on screen
+  (a toy, a sign, a prop, a decal, a banner, another room's picture) or belonging to a character is no
+  reason to keep it out of a draw, weigh it down or reword a line: Evil Kronos may be scared of the
+  CLOCK. What stays, and nothing more: the exact word she is being asked to read at that moment is
+  neither said nor printed (`tests/unit/rules.test.ts`, `leakIssues`); an episode asks for each word
+  once (the warm-up, the gift, the right pads, the rooms); an action word is never a picture she
+  picks; two pictures that could both be right never stand together; frames that read wrong as
+  English; and by name BED (the bed she wakes in and presses green on: never a key word or the
+  counter, `notKeys`), a counter room's painted things (M85), a door sign's glyph (M84) and Charge's gestures (below).
 - **New words first** (Matt, 2026-12-22, item 198): new words come up more often and words she has
   seen a lot less often; the easy short words may be crowded out. A word she still misses, the
   short look-alikes (MAT CAT BAT MAP CAP) above all, keeps its full weight however often she has
   seen it. `NEW_FIRST` (`src/config.ts`).
 - **Difficulty 2** (Matt, 2026-12-22, item 198), for every ramp `DIFFICULTY` governs. The per-word
   protection stays: a word she struggles with keeps its help, and a miss brings help back.
-- **A bedroom toy is a live word** (Matt, 2026-11-16, item 184): a toy shown in the bedroom
-  never keeps its word out of play. ROBOT, DRUM, WIZARD, LAMP, DUCK and BLOCK are live,
-  and UNICORN or any other prop may be a word. This reverses hunt 9 and 10's M40 storing;
-  the bedroom itself is unchanged, and the toys carry no soft weight either (item 184's
-  call: the prompt allowed one).
-  Item 188 added the other toys, UNICORN, TEDDY, ROCKET and BALL, each on a picture card
-  unlike the bedroom's toy, stored until that card is promoted. Item 189 promoted Matt's picks
-  for UNICORN, TEDDY and ROCKET, item 190 BALL's black-and-white soccer ball: all four live.
-- **A glyph shown on screen never keeps its word out of play** (Matt, 2026-11-17, item 191),
-  like the bedroom toys and the cast's own lines (item 178): a door's sign, a journey-map stop
-  or the hub story's emoji prop (ROBOT at the Robot Workshop, ROCKET at the Rocket Pad, TEDDY
-  in the Playroom, HUG and BLAST likewise) carries no exclusion and no soft weight
-  (`planInput`, `src/episode/plans.ts`). Only the bed she wakes in and presses green on still
-  keeps BED out of the key words and the attic's counter (hunt 12, `notKeys`).
 - **A word waits for its picture by itself** (item 191): a word whose `pic_<word>` is still
   the painted placeholder, missing, or a stand-in shared with another word is stored
   (`content/art/waiting.ts`, derived from `public/art/`) until `art:pick` promotes its own
@@ -65,15 +54,9 @@ is a ruling too: do not "fix" it.
   keys (`NOT_FETCHED`); counter frames keep MOM and DAD as a joke. Nor are places and stuff
   (M86, Matt 2026-11-18): POND, CAVE, CASTLE, SHED, SMOKE, SAND, FROST, HUT, TENT, IGLOO
   (item 198: VOLCANO, PLANET, TORNADO), as ZOO. RAN AWAY FROM THE never
-  draws ZOO. RUN and CAN are readable (`framesClear`, M40).
-- **Kept** (hunt 13, Matt 2026-11-18): a villain's decal may picture a bank word (Smaug's
-  flame, the 🛡️ shield, ❄️, 🏹, the egg, 🚩) (M88); Evil Elsa's FROST CLASH! banner may
-  come before FROST as the attic's counter (M89; moot while her `own` words hold FROST).
+  draws ZOO.
 - **MOM and DAD never go in her bag** (M45, `NO_BAG_COPY`): read and recorded, never
   fired; the warm-up never draws them.
-- **Said counts as said** (M57, M11): the warm-up word less its first or last sound counts
-  as said (`grabSays`: CLOCK says LOCK); a compound head in a line (`COMPOUND_HEADS`:
-  LOLLI, M16) too.
 - **Lines are complete sentences, contracted as speech is** (M10, M12, M18, M31: "it's",
   "didn't"): no "Look!" at something not drawn; a
   reformed villain's line is a whole sentence ("I have gold coins for everybody!") and
@@ -85,7 +68,6 @@ is a ruling too: do not "fix" it.
   chain sharing a link with the last six waits (`SHIFTER.recentChains`, `CHAINS_KEPT`).
 - **Rhyme room** (M71, M66): a nasal near rhyme (CAT... ANT) is a lean against
   (`nasalNear`), not a rule; BUSH is stored (its U is PUT's).
-- **Pictures in battle may show a later word** (M51, kept): a picture is not the printed word.
 
 ## Play and pacing
 
@@ -124,8 +106,8 @@ is a ruling too: do not "fix" it.
 - **The word machine:** blend and digraph families wait until she reads blends. Later
   modes Matt wants: flip it, and real or silly.
 - **Charge's gesture texts stay** (`text` in `RUNES`) while a teaching mode is wanted;
-  they are not composed into `lines.json`, and unvoiced their words do not count as said
-  (`gestureWords`). What a gesture shows still counts.
+  they are not composed into `lines.json`. What a gesture shows (`gestureWords`) is no word she reads
+  after it that episode.
 - **Story-fight staging** is generalised only when a second story fight is written.
 - **The named-counter boost stays** at 6× (`NAMED_COUNTER_BOOST`).
 

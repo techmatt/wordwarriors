@@ -347,7 +347,6 @@ export class CookoffStage extends BaseStage {
       side.bonus = Math.min(0.25, side.bonus + 0.1);
       side.pop = 0.3;
       sfxGrow();
-      // Never a bank word (YUM was, item 039): it would show a move pad's word before she reads it.
       floatText(s, side.topX, side.topY - 40, 'MMM!', '#ffd23f', 64);
       shockwave(s, side.topX, side.topY, ab.color, 160);
       this.fountain(side, [ab.color, ab.color2 ?? 0xffffff, 0xffd23f, 0xff5ab4], 700);

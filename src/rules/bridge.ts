@@ -159,7 +159,7 @@ export function whereDiffers(word: string, picked: string): { where: 'start' | '
 }
 
 export interface BridgeInput {
-  /** Words the episode says or shows first, its move pads and its gift: never a bridge word or picture. */
+  /** Words she reads elsewhere this episode (the warm-up's, the gift, the right pads): never a bridge word. */
   avoid: string[];
   /** Words other rooms have planned already. */
   taken: string[];
@@ -178,7 +178,7 @@ export function planBridge(store: ProgressStore, input: BridgeInput, rand: Rand 
   // sound is never enough (THUMB stood beside a thumbs-up, a dad and a pen: TH alone picked it).
   // The visit's other words stand on no bank of its own, so each is checked against those drawn before it.
   const eligible = CROSS_WORDS.filter((w) => !avoid.has(w));
-  const sibling = (w: string, also: string[]) => startsLike(w).some((p) => !avoid.has(p) && !also.includes(p));
+  const sibling = (w: string, also: string[]) => startsLike(w).some((p) => !also.includes(p));
   const inBag = new Set(store.bag().left);
   const boost = (w: string) => (inBag.has(w) ? 2 : 1);
   const words: string[] = input.words ? [...input.words] : [];
@@ -197,10 +197,10 @@ export function planBridge(store: ProgressStore, input: BridgeInput, rand: Rand 
   return {
     rounds: ordered.map((word) => {
       const b = BANK_BY_WORD[word]!;
-      // The other pictures keep clear of the episode's words and of this visit's other words.
-      let others = bridgePictures(word, BRIDGE.pictures - 1, rand, [...avoid, ...ordered, ...shown]);
+      // The other pictures keep clear of this visit's other words.
+      let others = bridgePictures(word, BRIDGE.pictures - 1, rand, [...ordered, ...shown]);
       if (!others.some((p) => sharedStart(word, p) >= 1)) {
-        const again = bridgePictures(word, BRIDGE.pictures - 1, rand, [...avoid, ...ordered]);
+        const again = bridgePictures(word, BRIDGE.pictures - 1, rand, ordered);
         if (again.some((p) => sharedStart(word, p) >= 1)) others = again;
       }
       shown.push(...others);
@@ -211,9 +211,6 @@ export function planBridge(store: ProgressStore, input: BridgeInput, rand: Rand 
 
 /** Every word a visit reads, in order: its battle items. */
 export const bridgeWords = (p: BridgePlan): string[] => p.rounds.map((r) => r.word);
-
-/** Every picture a visit shows. */
-export const bridgeShown = (p: BridgePlan): string[] => [...new Set(p.rounds.flatMap((r) => r.pictures))];
 
 /** How shaky the words she can cross are, on average: the room's lean in the minigame pool. */
 export function bridgeShakiness(store: ProgressStore): number {
