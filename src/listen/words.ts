@@ -8,7 +8,7 @@
  * greedily (most new sounds first, then fewest units), then topped up so each
  * of the `HARD` sounds is heard in `HARD_TIMES` words. Each is played as the
  * game sounds it out (`soundOut`, a sound a unit) and then said whole. Sounds
- * with a line but in no live word (Q, voiced TH, long U, X's name) are listed
+ * with a line but in no live word (voiced TH) are listed
  * alone. Pure, so `tests/unit/listen.test.ts` checks the cover.
  */
 
@@ -24,10 +24,11 @@ import { soundOut, type SoundStep } from '../rules/soundOut';
 export const HARD = ['a', 'f', 'long_oo', 'schwa', 'ow', 'th', 'ng', 'x'];
 export const HARD_TIMES = 2;
 /**
- * The newest takes' words, heard first: item 163's S re-record (SUN, its card,
+ * The newest takes' words, heard first: the 2026-11-18 import (XRAY, SWORD,
+ * WIZARD, BALL), then item 163's S re-record (SUN, its card,
  * and CHIPS, where item 162 heard the old S wrong), then item 161's cards.
  */
-export const FIRST = ['sun', 'chips', 'cat', 'fan', 'zoo', 'zebra', 'cow'];
+export const FIRST = ['xray', 'sword', 'wizard', 'ball', 'sun', 'chips', 'cat', 'fan', 'zoo', 'zebra', 'cow'];
 
 export interface ListenWord {
   word: string;

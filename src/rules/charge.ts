@@ -7,8 +7,8 @@
  * runes charge in order, the helper saying each letter sound and she saying
  * it back (no presses, item 059), then she reads the whole word aloud for
  * Dad. Each
- * word is drawn through the bank's path (`drawWords`: shakiness × coverage,
- * last episode's words leaning back) from the familiar pictured words whose
+ * word is drawn through the bank's path (`drawWords`: `wordWeight`,
+ * new words first) from the familiar pictured words whose
  * every unit is a rune (`CHARGE_WORDS`: CHARGE.units long, no Q, X, CK, long
  * vowel, doubled letter or repeated sound), leaning to shaky sounds. Every
  * sound is in play from the start (item 067: no sound tiers). A later word

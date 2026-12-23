@@ -19,7 +19,7 @@
  * `--allow-short` (item 161, Matt's call): a held sound none of whose repeats
  * passes the hold check still goes in, as the repeat with the longest steady
  * part that the bridge does hold, rather than being skipped (Matt's F, 0.09 s
- * against MIN_STEADY_S's 0.1 s). He judges it by ear on `?scene=listen`.
+ * against MIN_STEADY_S's 0.1 s). He judges it by ear on `listen.html`.
  */
 
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -29,7 +29,7 @@ import { inflateRawSync } from 'node:zlib';
 import { bridgeMode } from '../../content/phonics/letters.js';
 import { letterSoundLine, wordLine } from '../../content/voice/ids.js';
 import { holdPlan, holdSamples, type HoldMode } from '../../src/audio/holdSound.js';
-import { describeMissing, writeMissing } from '../recorder/missing.js';
+import { describeMissing, SAME_AS, writeMissing } from '../recorder/missing.js';
 import { scratchArg, scratchPath } from '../scratch.js';
 import { readLines, runMain } from '../shared.js';
 import { mp3Bytes, readWav, wavBytes } from './audio.js';
@@ -40,8 +40,6 @@ import type { LineSpec } from './types.js';
 const FORMATS = ['phonics-recorder/1', 'phonics-recorder/2'];
 /** Format 1 had no required name; every format-1 zip so far is Matt's. */
 const DEFAULT_RECORDER = 'Matt';
-/** Sounds recorded once that the game has more lines for: the K card is the C-K sound too. */
-const ALSO = { k: ['ck'] } as Record<string, string[]>;
 const REVIEW_DIR = scratchPath('voice-import');
 const REVIEW = path.join(REVIEW_DIR, 'review.html');
 const REVIEW_AUDIO = path.join(REVIEW_DIR, 'review');
@@ -192,7 +190,7 @@ export function processTake(group: string, raw: Float32Array, rate: number, entr
       const r = repeats[pick]!;
       r.picked = true;
       r.id = letterSoundLine(e.sound);
-      targets.push(r.id, ...(ALSO[e.sound] ?? []).map(letterSoundLine));
+      targets.push(r.id, ...Object.keys(SAME_AS).filter((s) => SAME_AS[s] === e.sound).map(letterSoundLine));
       if (short) res.notes.push(`card ${card}: ${e.sound.toUpperCase()} holds only ${r.hold!.steadyS!.toFixed(2)} s (under ${MIN_STEADY_S} s); ${r.label.split(' ')[1]} is used anyway (--allow-short)`);
       else if (failed.length) res.notes.push(`card ${card}: ${e.sound.toUpperCase()} ${failed.join(', ')} fail the hold check; ${r.label.split(' ')[1]} is used${pick === order[0] ? '' : ' (not the closest repeat)'}`);
     }

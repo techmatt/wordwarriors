@@ -4,7 +4,8 @@
  * grab, bridge, shifter, charge, sentences and bank tests).
  *
  * Nothing steps up by itself. Each help ramp (the warm-up's, the Stretchy
- * Bridge's, the Shape-Shifter's; Charge the Spell has none since item 078) records her level as before, but the level a
+ * Bridge's, the Shape-Shifter's, the rhyme room's; Charge the Spell has none since
+ * item 078) records her level as before, but the level a
  * game gives is `helpLevel`: the ramp's start at base, else her recorded level
  * up to the knob. The other success ramps (a solid frame skipping its
  * listening pass, sound-alike distractors for a firm word) ask `rampsAdvance`.
@@ -14,7 +15,7 @@ import { DIFFICULTY } from '../config';
 
 export type Difficulty = 1 | 2 | 3;
 
-/** A help ramp's level (the warm-up's, the bridge's, the Shape-Shifter's): 1 the most help. */
+/** A help ramp's level (the warm-up's, the bridge's, the Shape-Shifter's, the rhyme room's): 1 the most help. */
 export type HelpLevel = 1 | 2 | 3;
 
 /** A stored level as a help level: 1 at most, 3 at least, anything between 2. */
@@ -23,13 +24,13 @@ export function clampLevel(l: number): HelpLevel {
 }
 
 /**
- * Every ramp's step: one level up (less help) when `up`, else one down from the
- * level the game gave, kept within 1..3. From the given level, not the recorded
- * one (item 198): at difficulty 2 a word recorded at 3 plays at 2, so 3 to 2
- * brought no help back.
+ * Every ramp's step from her recorded level, kept within 1..3: one up (less help)
+ * when `up`, else one down from what the game gave, which is `recorded` capped by
+ * the knob (item 198: at difficulty 2 a word recorded at 3 plays at 2, so 3 to 2
+ * brought no help back).
  */
-export function stepLevel(level: HelpLevel, up: boolean): HelpLevel {
-  return Math.max(1, Math.min(3, up ? level + 1 : Math.min(level, current) - 1)) as HelpLevel;
+export function stepLevel(recorded: HelpLevel, up: boolean): HelpLevel {
+  return Math.max(1, Math.min(3, up ? recorded + 1 : Math.min(recorded, current) - 1)) as HelpLevel;
 }
 
 let current: Difficulty = DIFFICULTY;

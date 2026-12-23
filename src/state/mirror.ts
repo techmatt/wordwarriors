@@ -13,11 +13,8 @@
 
 import { progress } from './progress';
 import { STORE_KEY } from './ProgressStore';
-import { chooseProgress, staleReplaced } from './saveFile';
+import { BASE_HEADER, chooseProgress, SAVE_URL, staleReplaced } from './saveFile';
 
-const URL = '/__ww/progress';
-/** `BASE_HEADER` in src/state/saveFileServer.ts (Node only, so not imported here). */
-const BASE_HEADER = 'X-WW-Base';
 /** How long boot waits for the dev server's answer. */
 const BOOT_WAIT_MS = 1500;
 
@@ -51,12 +48,12 @@ function send(raw: string): void {
   const next = pending;
   pending = null;
   const headers: Record<string, string> = { 'Content-Type': 'application/json', ...(base === null ? {} : { [BASE_HEADER]: String(base) }) };
-  void fetch(URL, { method: 'PUT', body: next, headers, keepalive: next.length < 60_000 })
+  void fetch(SAVE_URL, { method: 'PUT', body: next, headers, keepalive: next.length < 60_000 })
     .then(async (res) => {
       if (res.ok && base !== null) base = Math.max(base, stampOf(next));
       // Refused: another tab has saved since this one's copy was taken. Saves made meanwhile wait in `pending`
-      // (`sending` holds them) and go with the switch: they built on the stale copy, which is kept aside.
-      if (res.status === 409 && (await switchToFile())) pending = null;
+      // (`sending` holds them): the switch drops those built on the stale copy, and any made after it go next.
+      if (res.status === 409) await switchToFile(next);
     })
     .catch(() => undefined)
     .finally(() => {
@@ -97,14 +94,17 @@ async function adoptFile(file: string, local: string | null): Promise<boolean> {
     pruneReplaced(1); // Only the latest stays.
   }
   const took = progress.replace(file);
-  if (took) base = stampOf(file);
-  if (local) await timed(`${URL}/aside?origin=${encodeURIComponent(location.host)}`, { method: 'POST', body: local }).catch(() => undefined);
+  if (took) {
+    base = stampOf(file);
+    pending = null; // Waiting saves built on the stale copy, kept aside below; one made from here on builds on the file.
+  }
+  if (local) await timed(`${SAVE_URL}/aside?origin=${encodeURIComponent(location.host)}`, { method: 'POST', body: local }).catch(() => undefined);
   return took;
 }
 
-/** A save refused as stale: fetch the file and switch to it, this tab's latest copy kept aside. False (the tab as it was) when the file cannot be had. */
-async function switchToFile(): Promise<boolean> {
-  const res = await timed(URL);
+/** `refused`, a save turned down as stale: fetch the file and switch to it, this tab's latest copy kept aside. False (the tab as it was) when the file cannot be had. */
+async function switchToFile(refused: string): Promise<boolean> {
+  const res = await timed(SAVE_URL);
   const file = res.ok ? await res.text() : null;
   if (!file) return false;
   let local: string | null = null;
@@ -113,7 +113,7 @@ async function switchToFile(): Promise<boolean> {
   } catch {
     // Blocked storage: the latest save this tab tried is the copy kept.
   }
-  return adoptFile(file, local ?? pending);
+  return adoptFile(file, local ?? pending ?? refused);
 }
 
 async function timed(input: string, init?: RequestInit): Promise<Response> {
@@ -145,7 +145,7 @@ export async function syncSaveFile(): Promise<void> {
     } catch {
       // Blocked storage: the file still restores into this page's store.
     }
-    const res = await timed(URL);
+    const res = await timed(SAVE_URL);
     const file = res.ok ? await res.text() : null;
     if (res.ok || res.status === 404) base = Math.max(stampOf(file), seen);
     const pick = chooseProgress(local, file);

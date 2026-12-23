@@ -118,7 +118,7 @@ test('roster: every character is complete, good and evil', () => {
       assert.ok(f.ultimate, `${f.displayName} has an ultimate`);
       for (const ab of [...f.abilities, f.ultimate]) {
         if (ab.minion) assert.ok(MINIONS[ab.minion], `${ab.id} summons a known minion`);
-        // Flavour since item 037: a bank action word (stored ones too, item 127: they never come up), or POW / ICE, which she no longer reads.
+        // Flavour since item 037: a bank action word (stored ones too, item 127: they never come up), or POW / ICE, which are never on a pad.
         for (const w of abilityWords(ab)) assert.ok([...ALL_ACTIONS.map((a) => a.word), 'pow', 'ice'].includes(w), `${ab.id} word ${w} is a move word or flavour`);
       }
     }

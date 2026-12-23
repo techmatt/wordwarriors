@@ -17,7 +17,7 @@ import { startScene } from '../art/gate';
 import { FONT_HEAVY } from '../config';
 import { DEBUG_ROOMS, debugMode, onDebugChange, startDebug, stopDebug } from '../episode/debug';
 import { debugBack } from '../episode/Episode';
-import { isLeaving } from '../fx/sceneGen';
+import { isLeaving } from '../sceneGen';
 import { keyOf, type SceneKey } from '../scenes/keys';
 import { CornerTag } from '../ui/cornerTag';
 import { voiceBus } from '../voice/VoiceBus';

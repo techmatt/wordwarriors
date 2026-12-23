@@ -11,7 +11,7 @@
  * (`qa/<tag>/`, `QA_TAG=<tag>` or `` `<tag>` `` in a kept run's `summary.md` or in
  * the kept hunts' sections of `docs/qa-findings.md`); and a run with no hunt in its
  * tag (`087`, `look1`) no older than the oldest kept hunt's first run. Nothing else
- * reads an older run back: `report.ts` reads only its own tag. README, "The bug-hunt checker".
+ * reads an older run back: `report.ts` reads only its own tag. docs/tools.md, "The bug-hunt checker".
  *
  * Thinned (item 152): a kept hunt whose rulings have landed (`landed`: its section in
  * `docs/qa-findings.md` written and every row of its Matt's calls ruled) keeps each run's

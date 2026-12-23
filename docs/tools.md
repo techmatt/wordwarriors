@@ -36,8 +36,8 @@ healthy server shows none (about a minute an episode). `__ww.state()` carries th
   for four casts, and a battle to its first move choice, one shot shortly after every line
   starts, into `ui_shots/<tag>/` (about 5 minutes; `-g bedroom` for one scene). Without a
   file name it plays the battle shots too (long: about a minute a test).
-- `SHOTS_TAG=<tag> npm run shots -- polish.pw`: both battles for thirteen casts across every
-  fight style (`CASTS` in `tests/shots/polish.pw.ts`), a shot every 1.5 s and at each phase,
+- `SHOTS_TAG=<tag> npm run shots -- polish.pw`: both battles for each cast in `CASTS`
+  (`tests/shots/polish.pw.ts`; every fight style), a shot every 1.5 s and at each phase,
   into `polish_034/<tag>/`, with each battle's voice history and any line said twice running
   (`*_voice.json`), the dads' heights in each scene and Pig Curse's callout; clocks at
   `WW_SPEED=2` unless set, `-g <cast>` for one cast. Name the file
@@ -66,7 +66,7 @@ episodes, most drawn against the mean, never drawn. `--json=<file>` keeps the ro
 item's `counts`; `--only=<name,…>` narrows. Below: the Shape-Shifter's visits (short ones,
 ones changing all three places), episodes whose door a, door b or attic game came straight
 back, every action word shown as a picture to pick, and stored words drawn; any of the last
-three above 0 exits 1. `Math.random` is seeded, so a seed replays; any change to a draw or
+three above 0 exits 1. `Math.random` and the clock are replaced, so a seed replays; any change to a draw or
 the bank moves every later episode, so compare the same seeds before and after. A per-visit
 share is steadier than a raw count.
 
@@ -84,10 +84,9 @@ tries other `NEW_FIRST` knobs; the before run above works for it too (copy the s
 one-letter change between non-look-alikes), not draw weights. Before adding words, measure
 the graph's components, longest chains and which words the best four-link chains hold; a
 dense grid (CAN CAP CAT MAN MAP PAN) holds most chains. Per-word share: `--json=`, then a
-word's `counts` in "shifter words (start and links)" over `shifterLinks`. A bank word's
-`glyph` must not be a journey-map stop's (🌅 ⚔️ 🏆, 🏠 at home): `planInput` counts it as shown,
-so it is never a key word. BED is never a key word or the counter (her bed is in the
-bedroom, `notKeys`); other games read it.
+word's `counts` in "shifter words (start and links)" over `shifterLinks`. A glyph shown on
+screen keeps no word out (item 191), but BED is never a key word or the counter (her bed is
+in the bedroom, `notKeys`); other games read it.
 
 ## Listening through the sounds: `listen.html`
 
@@ -105,7 +104,7 @@ server. `tests/unit/listen.test.ts` checks the cover.
 ## The bug-hunt checker: `npm run qa`
 
 `QA_TAG=<tag> npm run qa` plays whole episodes at clock speed 5 across casts, dads' forms,
-places, every fight style, the word machine, wrong answers, dad lock, seeded progress and
+places, the fight styles up to hunt 13 (not Kronos's or item 199's five), the word machine, wrong answers, dad lock, seeded progress and
 episodes back to back (`SCENARIOS` in `tests/qa/qa.pw.ts`). It records, it does not test:
 about 1.5 minutes an episode, 26 minutes the first batch. Batches: `QA_SET=quick` (three),
 `more`, `new`, `lenses`, `recent`, `cast`, `hunt8` … `hunt13`, `all`; what each plays and

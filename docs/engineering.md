@@ -109,9 +109,8 @@ cannot be better (first measured in Seraphina's Secret,
   frame, the voice live).
 - **Test-only shortcuts** (instant voice, teleports, room parts at 5, battles at 10): the
   default whole episode takes about 36 s (bedroom 3.9, warm-up 2.4, hub scene 1.0, door a
-  2.9, door b 3.2, battle 1 7.0, hub part 2 4.2, battle 2 8.2). The slow lane's real-time
-  episode (real for the bedroom, warm-up, hub scene, door a and battle 1; the rest at 5,
-  battle 2 at 10) takes about 210 s and sets that lane's floor.
+  2.9, door b 3.2, battle 1 7.0, hub part 2 4.2, battle 2 8.2). Real pacing is
+  three separate tests at speed 1 (`docs/testing.md`, *Speed, GPU and workers*).
 - **Boot timings** (`npm run perf`, `tests/perf/boot.pw.ts`: one worker, clock speed 5, a
   fresh context each run, median of 5; art loads on demand):
   | | build | dev server (`PERF_DEV_SERVER=1`) |

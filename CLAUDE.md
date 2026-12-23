@@ -27,8 +27,8 @@ Spell, the alarm and the camp retreat.
 
 | Path | What |
 | --- | --- |
-| `src/` | `main.ts` boots Phaser; `config.ts` every size and tuning knob; `hookState.ts` / `testHooks.ts` the tests' `window.__ww` |
-| `src/scenes/` | One scene per episode step; the live side rooms (`SentenceRoom` … `RhymeRoom`); Wait, DebugRoom, Parent, Pick; parked: Alarm, Retreat, `minigames/`. "Minigame" means only a pool entry (`src/rules/minigames.ts`) |
+| `src/` | `main.ts` boots Phaser; `config.ts` every size and tuning knob; `hookState.ts` / `testHooks.ts` the tests' `window.__ww`; `sceneGen.ts` stops a scene's chains when it ends |
+| `src/scenes/` | One scene per episode step; the live side rooms (`SentenceRoom` … `RhymeRoom`); Wait, DebugRoom, Parent, Pick; parked ones in `parked/`. "Minigame" means only a pool entry (`src/rules/minigames.ts`) |
 | `src/battle/` | `BattleScene` (the director), `sim`, `abilities` (every ability kind), `moveChoice`; `stages/` fight styles; `story/` the story fight |
 | `src/episode/` | `Episode.ts` the flow (scenes call `advance()`; nothing else decides flow); the rest Phaser-free (`state.ts`, `draws.ts`, `plans.ts`, …) |
 | `src/input/` | `Controls` (pad, keys, virtual pad), `TextEntry` (A–Z), dad lock, Dad's buttons, debug key |
@@ -37,7 +37,7 @@ Spell, the alarm and the camp retreat.
 | `src/state/` | `ProgressStore` (localStorage, versioned); `progress.ts` the one instance; its save file (`saveFile*.ts`, `mirror.ts`; `docs/storage.md`) |
 | `src/rules/` | Phaser-free, unit-tested rules and draws: `rooms` (`episodePlans`), `recent` (rotations across episodes), `random` (seeded) |
 | `src/world/` | `RoomScene` (walk-to-answer rooms), `SideRoom.ts` (every side room's base), `Player`, `houseMood` |
-| `src/ui/`, `src/fx/`, `src/qa/` | Captions, bubbles, the sentence `banner`; particles, `sceneGen`; the bug-hunt checker's probe (`?qa=1`) |
+| `src/ui/`, `src/fx/`, `src/qa/` | Captions, bubbles, the sentence `banner`; particles; the bug-hunt checker's probe (`?qa=1`) |
 | `content/battle/` | `roster.ts` **every character** (group files in `roster/`; every one has an evil side, but no family member is ever drawn as a villain; the dads' forms have `person`); `fights.ts`, `outfits.ts`, `stories/` (`docs/content.md`) |
 | `content/house/` | `house.ts` rooms and quest places; `quests.ts`; `scenes.ts` hub scenes; `endings.ts` victory scenes |
 | `content/phonics/` | `bank.ts` **the word bank**; letter sounds, sentence frames, families, runes, battle effects, spelling (`docs/content-words.md`) |
@@ -70,20 +70,20 @@ plus the specs covering what changed (`npx playwright test <spec>`). `test:slow`
 | `npm run bank:audit` | The word bank's coverage table (README, *The word bank's coverage rule*) |
 | `npm run variety`, `perf`, `shots`, `qa` | Simulated episodes' variety, boot timings, screenshots, the bug-hunt checker (`docs/tools.md`) |
 
-**Faster tests over thorough tests where reasonable** (Matt): fewer seeds, a faster
-clock, one walk shared by several checks; Matt scales coverage up on problems. A new browser test over ~10 s gets `SLOW`. Test-only shortcuts and
-`WW_WORKERS`: `docs/testing.md`, *Speed, GPU and workers*.
+**Faster tests over thorough tests where reasonable** (Matt): fewer seeds, a faster clock, one
+walk shared by several checks; Matt scales coverage up on problems. A new browser test over
+~10 s gets `SLOW`. Shortcuts, `WW_WORKERS`: `docs/testing.md`, *Speed, GPU and workers*.
 
-**Content work:** adding a character, ability, word or line is editing `content/`, then
-"the three commands": `npm run voice:lines && npm run voice:build && npm run
-art:placeholders`. When Matt asks for a content or tuning change ("add a character",
-"make it harder", "for X I pick n"): `docs/content.md`, *Matt says X → run Y*.
+**Content work:** edit `content/`, then "the three commands": `npm run voice:lines && npm run
+voice:build && npm run art:placeholders`. Any content or tuning request from Matt ("make it
+harder", "for X I pick n"): `docs/content.md`, *Matt says X → run Y*; "add a character": its
+*A new roster character also needs*.
 
 **Art rounds:** a candidate round (`art:alts`) changes nothing tracked, so it may run as
 a **readonly** item; a new look is a `--brief` file in the scratch home, not an edit to
 `content/art/prompts.ts`. Its sheet, picker manifest and preview cuts go to
-`art-originals/picks/` (a junction, so `pick:` can name it). It never asks Matt which
-candidate to promote: it ends with `pick:` in the report's header; promotion (`art:pick`) rides a later, normal item.
+`art-originals/picks/` (a junction, so `pick:` can name it). It ends with `pick:` in the report's
+header, never by asking Matt; promotion (`art:pick`) rides a later, normal item.
 
 ## Standing contract
 
@@ -154,8 +154,8 @@ candidate to promote: it ends with `pick:` in the report's header; promotion (`a
     line, so no line can leak the key word. A name in a sentence is the bare character
     name, the villain's too.
   - Key words, the attic's counter word included, come from her word bag: without
-    replacement across episodes, leaning to shaky words, never one the episode says or
-    shows first.
+    replacement across episodes, leaning to new and shaky words, never the warm-up's word
+    or one the rooms show first; one the cast's lines say is only drawn less often.
 - **All text in the game is UPPER CASE**, upper-cased at display time; line texts in
   `lines.json` keep their case (changing them re-synthesises audio). The grown-ups page
   may stay mixed case.
@@ -168,9 +168,9 @@ candidate to promote: it ends with `pick:` in the report's header; promotion (`a
 - **Narrator** = the episode's ally, or with no ally the dad who woke her, in his own
   voice whatever his form. Picks before an ally exists are Dada Matt.
 - **Interjections** ("Ha!") are SFX, never `lines.json` lines.
-- **Letter sounds** are edge-tts placeholders by sound class (`content/phonics/letters.ts`;
-  why: `docs/engineering.md`), each its own line id, so Matt's recordings in
-  `content/voice/clips/` replace them.
+- **Letter sounds** are Matt's recordings (`content/voice/clips/`), each its own line id; one
+  not recorded yet plays an edge-tts placeholder (`content/phonics/letters.ts`; why:
+  `docs/engineering.md`).
 - **Spelling words are CVC**, so the letter-by-letter hint is right; spelling slips are
   recorded apart from reading (`spelling` in ProgressStore).
 - **Selection is walking, everywhere.** Her character is the cursor; every choice (room

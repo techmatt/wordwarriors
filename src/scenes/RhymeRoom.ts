@@ -40,7 +40,7 @@ import { readPraise } from '../episode/lineVariants';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxRight, sfxSelect, sfxSummon } from '../audio/sfx';
 import { DEPTH, FONT_COMIC, GAME_WIDTH, REACH, SOUND_GAP_MS } from '../config';
-import { episode, narrator, type Slot, type Step } from '../episode/Episode';
+import { narrator, type Slot, type Step } from '../episode/Episode';
 import { burst, fitImage, floatText, pictureSize, popIn, pulse, shockwave } from '../fx/juice';
 import { TEX } from '../fx/textures';
 import { stepLevel } from '../rules/difficulty';
@@ -51,7 +51,7 @@ import type { RoomInfo } from '../hookState';
 import { Bag } from '../ui/Bag';
 import type { KeepOut } from '../ui/Caption';
 import { voiceBank } from '../voice/VoiceBank';
-import { OPTIONS, PICTURE_SIZE, entryOf, rowKeepClear } from '../world/optionRow';
+import { entryOf, optionKeepOut, OPTIONS, PICTURE_SIZE, rowKeepClear } from '../world/optionRow';
 import { GIGGLE_BEAT_MS, type Spot } from '../world/RoomScene';
 import { PLAYER_HEIGHT } from '../world/Player';
 import { ARRIVE_MS, HouseSideRoom, INK, LIT, sidePlan } from '../world/SideRoom';
@@ -109,9 +109,7 @@ export class RhymeRoom extends HouseSideRoom {
     const p = sidePlan('RhymeRoom', this.slot, 'rhyme');
     this.plan = p.rhyme;
     this.roomId = p.room;
-    // Back from the parent page (F9) mid-visit: on from the first round not yet read
-    // (`read` too: MOM and DAD are read but never fetched, NO_BAG_COPY).
-    const next = this.plan.rounds.findIndex((r) => !episode.fetched.includes(r.word) && !episode.read.includes(r.word));
+    const next = this.firstUnread(this.plan.rounds.map((r) => r.word));
     this.index = next < 0 ? this.plan.rounds.length : next;
     this.finished = next < 0;
     this.phase = 'intro';
@@ -132,7 +130,7 @@ export class RhymeRoom extends HouseSideRoom {
   protected override keepOut(): KeepOut[] {
     const out = super.keepOut();
     CARDS.forEach(([x, y], i) => out.push({ x: x - CARD.w / 2, y: y - CARD.h / 2, w: CARD.w, h: CARD.h, weight: i === 2 ? 30 : 8 }));
-    for (const s of this.spots) if (s.obj.active) out.push({ x: s.x - 70, y: s.y - PICTURE_SIZE - 30, w: 140, h: PICTURE_SIZE + 40, weight: 40 });
+    for (const s of this.spots) if (s.obj.active) out.push(optionKeepOut(s));
     return out;
   }
 
@@ -149,7 +147,7 @@ export class RhymeRoom extends HouseSideRoom {
     // more of silence before several of them). An ensure goes to the front of the queue: the line needed
     // last is asked for first, so the cards' words, asked for last, come first.
     for (const r of this.plan.rounds) for (const s of soundOut(r.word)) if (s.id) void voiceBank.ensure(s.id);
-    for (const k of ['rhyme_listen', 'rhyme_which_2', 'rhyme_which']) void voiceBank.ensure(narratorLine(narrator(), k));
+    for (const k of ['rhyme_listen', 'rhyme_cue', 'rhyme_which_2', 'rhyme_which', 'rhyme_read']) void voiceBank.ensure(narratorLine(narrator(), k));
     for (const r of this.plan.rounds) for (const w of [...r.shown, r.word]) void voiceBank.ensure(wordLine(w));
     if (this.finished) {
       this.locked = true;
@@ -308,9 +306,7 @@ export class RhymeRoom extends HouseSideRoom {
     r.options.forEach((o, i) => {
       const [x, y] = OPTIONS[i] ?? OPTIONS[OPTIONS.length - 1]!;
       const shadow = this.add.ellipse(0, 0, 100, 22, 0x000000, 0.3);
-      const box = pictureSize(this, this.wordArt(o), PICTURE_SIZE, PICTURE_SIZE);
-      const pic = fitImage(this.add.image(0, -box.h / 2 - 4, this.wordArt(o)), box.w, box.h);
-      const spot = this.addSpot(o, x, y, [shadow, pic], o === r.word);
+      const spot = this.addSpot(o, x, y, [shadow, this.standingPicture(o, PICTURE_SIZE)], o === r.word);
       popIn(this, spot.obj, 1, i * 110);
     });
     for (const [x, y] of OPTIONS) burst(this, x, y - 50, { count: 14, speed: 180, colors: TUNE });

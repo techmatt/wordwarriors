@@ -47,7 +47,7 @@ import { DEPTH, DOOR_SPARKLE_MS, GAME_WIDTH, WAKE_WAIT_MS } from '../config';
 import { bedroomTaunt, episode, helper, questSetupLine, startChoice, wakeKey, walkArt, waker as wakerId, type Step } from '../episode/Episode';
 import { tauntsSaid } from '../episode/lineVariants';
 import { bob, burst, flash, popIn, shake, squash, wiggle } from '../fx/juice';
-import { isLeaving, markLeaving } from '../fx/sceneGen';
+import { isLeaving, markLeaving } from '../sceneGen';
 import { TEX } from '../fx/textures';
 import { openDadButtons, type DadAnswer } from '../input/dadButtons';
 import { applyHouseMood } from '../world/houseMood';

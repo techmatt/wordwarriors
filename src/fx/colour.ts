@@ -24,6 +24,12 @@ export function shade(c: number): number {
   return (r! << 16) | (g! << 8) | b!;
 }
 
+/** A colour three quarters of the way to white (a tinted snowball, still snow). */
+export function pale(c: number): number {
+  const [r, g, b] = rgb(c).map((v) => Math.round((v + 255 * 3) / 4));
+  return (r! << 16) | (g! << 8) | b!;
+}
+
 /** How far apart two colours are, roughly as the eye sees it. */
 export function colourGap(a: number, b: number): number {
   const [ar, ag, ab] = rgb(a);

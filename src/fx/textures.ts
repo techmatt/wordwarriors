@@ -27,6 +27,15 @@ export const TEX = {
   leaf: 'fx_leaf',
 } as const;
 
+/** A five-pointed star's outline round (x, y), its points `r` out and its notches `inner`; `turn` in radians. */
+export function starPoints(x: number, y: number, r: number, inner: number, turn = 0): Phaser.Math.Vector2[] {
+  return Array.from({ length: 10 }, (_, i) => {
+    const rr = i % 2 ? inner : r;
+    const a = (i / 10) * Math.PI * 2 - Math.PI / 2 + turn;
+    return new Phaser.Math.Vector2(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  });
+}
+
 export function makeTextures(scene: Phaser.Scene): void {
   const make = (key: string, w: number, h: number, draw: (g: Phaser.GameObjects.Graphics) => void) => {
     if (scene.textures.exists(key)) return;
@@ -59,13 +68,7 @@ export function makeTextures(scene: Phaser.Scene): void {
 
   make(TEX.star, 32, 32, (g) => {
     g.fillStyle(0xffffff, 1);
-    const pts: Phaser.Math.Vector2[] = [];
-    for (let i = 0; i < 10; i++) {
-      const r = i % 2 === 0 ? 15 : 6;
-      const t = (i / 10) * Math.PI * 2 - Math.PI / 2;
-      pts.push(new Phaser.Math.Vector2(16 + Math.cos(t) * r, 16 + Math.sin(t) * r));
-    }
-    g.fillPoints(pts, true);
+    g.fillPoints(starPoints(16, 16, 15, 6), true);
   });
 
   make(TEX.square, 10, 10, (g) => {

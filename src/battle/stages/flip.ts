@@ -25,7 +25,7 @@ import type { AbilitySpec } from '../../../content/battle/types';
 import { sfxBoing, sfxFanfare, sfxPoof, sfxSelect, sfxTwinkle, sfxWhoosh } from '../../audio/sfx';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { burst, fitImage, floatText, fxQuality, shockwave } from '../../fx/juice';
-import { TEX } from '../../fx/textures';
+import { TEX, starPoints } from '../../fx/textures';
 import { pick } from '../../rules/random';
 import { FLOOR_TOP, type Fighter } from '../Fighter';
 import { SpotStage } from './spots';
@@ -43,10 +43,8 @@ interface Item {
   owner: Owner;
   /** Being shot at for this side, so nobody else shoots at it. */
   aim: Owner | null;
-  /** 1 as it starts to turn over, 0 when it has. */
+  /** 1 as it starts to turn over, 0 when it has; its new face shows from the middle on. */
   turn: number;
-  /** What the turn shows from its middle on. */
-  next: Owner;
   /** A lamp's glow, its light on the floor, and how lit it is, 0..1. */
   glow: Phaser.GameObjects.Image | null;
   pool: Phaser.GameObjects.Image | null;
@@ -74,10 +72,8 @@ export class FlipStage extends SpotStage {
   private nextShot = 0.8;
   /** Seconds between flips; a beat's sweep runs quicker. */
   private gap = 0.55;
-  private flips = 0;
   private dark: Phaser.GameObjects.Rectangle | null = null;
   private flies: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
-  private trophyUp = false;
 
   private get lamps(): boolean {
     return this.host.fight.row === 'lamps';
@@ -111,7 +107,6 @@ export class FlipStage extends SpotStage {
     if (this.lamps) {
       this.items.forEach((it, i) => {
         it.owner = 'hero';
-        it.next = 'hero';
         it.lit = 1;
         // Part 1 opens on the versus cards (2.3 s); part 2 straight on the run-in.
         this.later((this.host.part === 1 ? 2700 : 700) + (N - 1 - i) * 130, () => this.flip(it, 'villain'));
@@ -121,7 +116,7 @@ export class FlipStage extends SpotStage {
 
   private makeTarget(x: number): Item {
     const img = this.prop('target_plain', x, TARGET.y, TARGET.w, TARGET.h, FLOOR_TOP - 2.5);
-    return { x, y: TARGET.y, img, scale: img.scale, owner: 'none', aim: null, turn: 0, next: 'none', glow: null, pool: null, lit: 0, wob: 0 };
+    return { x, y: TARGET.y, img, scale: img.scale, owner: 'none', aim: null, turn: 0, glow: null, pool: null, lit: 0, wob: 0 };
   }
 
   private makeLamp(x: number): Item {
@@ -130,7 +125,7 @@ export class FlipStage extends SpotStage {
     const glow = s.add.image(x, y + LAMP.h * 0.8, TEX.glow).setTint(0xffdf8a).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.floor + 5);
     const pool = s.add.image(x, FLOOR_TOP + 60, TEX.glow).setTint(0xffd27a).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.floor + 3);
     const img = fitImage(s.add.image(x, y, fightPropArt('factory_lamp')).setOrigin(0.5, 0), LAMP.w, LAMP.h).setDepth(DEPTH.floor + 6);
-    return { x, y, img, scale: img.scale, owner: 'villain', aim: null, turn: 0, next: 'villain', glow, pool, lit: 0, wob: 0 };
+    return { x, y, img, scale: img.scale, owner: 'villain', aim: null, turn: 0, glow, pool, lit: 0, wob: 0 };
   }
 
   /** Where a shot at `it` lands. */
@@ -171,7 +166,7 @@ export class FlipStage extends SpotStage {
       }
     }
     const fade = h.choosing ? 0.35 : 1;
-    const k = h.choosing ? 0.25 : Math.min(1, dt * 8);
+    const k = this.fadeStep(dt);
     for (const it of this.items) this.draw(it, dt, fade, k);
     if (this.dark) {
       const on = this.items.reduce((a, it) => a + it.lit, 0) / N;
@@ -207,20 +202,20 @@ export class FlipStage extends SpotStage {
     it.img.setScale(it.scale * flip * (1 + 0.08 * j), it.scale * (1 - 0.08 * j)).setX(it.x + j * 5);
   }
 
-  /** The face (a target) or the switch (a lamp) for its new owner. */
+  /** A target's face for its owner; a lamp's look is its `lit` (`draw`). */
   private face(it: Item): void {
     if (this.lamps) return;
-    it.img.setTexture(fightPropArt(it.next === 'hero' ? 'target_gold' : it.next === 'villain' ? 'target_soot' : 'target_plain'));
+    it.img.setTexture(fightPropArt(it.owner === 'hero' ? 'target_gold' : it.owner === 'villain' ? 'target_soot' : 'target_plain'));
     it.scale = fitImage(it.img, TARGET.w, TARGET.h).scale;
   }
 
-  /** One of `to`'s side shoots at it: an arrow at a target, a spark at a lamp. It turns over as the shot lands. */
-  private shoot(it: Item, to: Owner, tint: number | null = null): void {
+  /** One of `to`'s side (`shooter`, else any of them) shoots at it: an arrow at a target, a spark at a lamp. It turns over as the shot lands. */
+  private shoot(it: Item, to: Owner, tint: number | null = null, shooter?: Fighter): void {
     const h = this.host;
     it.aim = to;
-    const by = pick((to === 'hero' ? h.team() : [h.villain]).filter((f) => f.active), Math.random);
+    const by = shooter ?? pick((to === 'hero' ? h.team() : [h.villain]).filter((f) => f.active), Math.random);
     // Nobody to shoot (floored, or reformed): it turns by itself.
-    if (!by || by.floored) return this.flip(it, to);
+    if (!by?.active || by.floored) return this.flip(it, to);
     const s = this.scene;
     // All of it at or over DEPTH.fx - 1: a move choice veils that, so a shot in flight dims with the rest.
     const m = by.muzzle;
@@ -254,10 +249,8 @@ export class FlipStage extends SpotStage {
     it.aim = null;
     if (it.owner === to) return;
     it.owner = to;
-    it.next = to;
     it.turn = 1;
     it.wob = 1;
-    this.flips++;
     const { x, y } = this.mark(it);
     if (to === 'hero') {
       sfxTwinkle();
@@ -280,8 +273,9 @@ export class FlipStage extends SpotStage {
       const pop = 1 + 0.35 * it.turn;
       if (it.owner === 'hero') {
         g.fillStyle(GOLD, 0.35).fillCircle(x, METER_Y, 20 * pop);
-        g.fillStyle(GOLD, 1).fillPoints(star(x, METER_Y, 17 * pop), true);
-        g.lineStyle(2, 0xffffff, 0.9).strokePoints(star(x, METER_Y, 17 * pop), true);
+        const star = starPoints(x, METER_Y, 17 * pop, 17 * pop * 0.46);
+        g.fillStyle(GOLD, 1).fillPoints(star, true);
+        g.lineStyle(2, 0xffffff, 0.9).strokePoints(star, true);
       } else if (it.owner === 'villain') {
         g.fillStyle(this.lamps ? 0x3a4684 : 0x2a1a2e, 1).fillCircle(x, METER_Y, 13 * pop);
         g.lineStyle(3, this.lamps ? 0x8a94d8 : 0xc04a5a, 1).strokeCircle(x, METER_Y, 13 * pop);
@@ -303,7 +297,7 @@ export class FlipStage extends SpotStage {
     // The picker's own shot, in the move's colour, at the next one along.
     const it = this.items.find((x) => x.owner !== 'hero' && !x.aim);
     if (!it) return;
-    this.shoot(it, 'hero', ab.color);
+    this.shoot(it, 'hero', ab.color, f);
     this.later(420, () => {
       const p = this.mark(it);
       shockwave(this.scene, p.x, p.y, ab.color, 170);
@@ -376,7 +370,6 @@ export class FlipStage extends SpotStage {
       this.scene.tweens.add({ targets: warm, scaleX: 16, scaleY: 9, alpha: 0.55, duration: 420, ease: 'Quad.easeOut' });
       floatText(this.scene, GAME_WIDTH / 2, 420, 'GLOW TIME!', '#ffe9a8', 66);
     } else {
-      this.trophyUp = true;
       const cup = this.prop('trophy', GAME_WIDTH / 2, TARGET.y - TARGET.h - 6, 100, 110, FLOOR_TOP - 2);
       const full = cup.scale;
       cup.setScale(0);
@@ -393,15 +386,6 @@ export class FlipStage extends SpotStage {
   }
 
   override info(): Record<string, unknown> {
-    return { lead: Math.round(this.lead * 100) / 100, row: this.host.fight.row, hero: this.count('hero'), villain: this.count('villain'), none: this.count('none'), flips: this.flips, dark: this.dark ? Math.round(this.dark.alpha * 100) / 100 : 0, trophy: this.trophyUp };
+    return { lead: Math.round(this.lead * 100) / 100, row: this.host.fight.row, hero: this.count('hero'), villain: this.count('villain'), none: this.count('none'), dark: this.dark ? Math.round(this.dark.alpha * 100) / 100 : 0 };
   }
-}
-
-/** A five-pointed star's outline round (x, y). */
-function star(x: number, y: number, r: number): Phaser.Math.Vector2[] {
-  return Array.from({ length: 10 }, (_, i) => {
-    const rr = i % 2 ? r * 0.46 : r;
-    const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
-    return new Phaser.Math.Vector2(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-  });
 }

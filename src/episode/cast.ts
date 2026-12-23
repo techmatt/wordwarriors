@@ -157,7 +157,8 @@ export function hubScene(state: EpisodeState = episode): { story: HubStory; ids:
 
 /**
  * Every word the helper's story says before the side rooms: the quest line
- * (the bedroom) and the hub scene. None may be a key word, a pad or the gift.
+ * (the bedroom) and the hub scene. None may be a pad, the gift or
+ * the warm-up's word; as key words they only weigh less (`softSaid`).
  */
 export function storyWords(state: EpisodeState = episode): string[] {
   const q = questSetupOf(state).line;

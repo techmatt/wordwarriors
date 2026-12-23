@@ -45,8 +45,8 @@ export const DEPTH = {
 /**
  * Who is in an episode. The cast is drawn fresh every episode
  * (`castEpisode`, src/episode/draws.ts, drawing with `drawCast` in
- * src/rules/cast.ts): a villain from the whole roster, a random
- * ally, the dads in random forms and roles. The fixed cast below is the
+ * src/rules/cast.ts): a villain and an ally from `ACTIVE_CAST`,
+ * the dads in random forms and roles. The fixed cast below is the
  * "default episode": what `randomCast: false` plays, and what `?cast=default`
  * (the tests' default) plays.
  *
@@ -197,7 +197,9 @@ export const VARIETY = { rotations: 2, words: 24, wordWeight: 0.25, gameWeight: 
  *   more than `barelyReads` times and not missed lately, only this share comes
  *   back, those she has gone longest without. 1 brings every word back.
  *
- * `{ unread: 1, barely: 1, barelyReads: 2, least: 1, missed: 1, refill: 1 }` turns it off.
+ * `{ unread: 1, barely: 1, barelyReads: 2, least: 1, missed: 1, refill: 1 }` turns the weights off; a word missed
+ * lately still skips `VARIETY.wordWeight` and the wait for a new round, and a round still
+ * ends early for a barely-read word (`bagPool`, src/rules/bank.ts).
  */
 export const NEW_FIRST = { unread: 40, barely: 2.5, barelyReads: 2, least: 0.5, missed: 2, refill: 0.34 };
 
@@ -256,8 +258,8 @@ export const CHARGE = {
 
 /**
  * The Stretchy Bridge (item 054, src/scenes/BridgeRoom.ts): the word's
- * letters are stepping stones over a gap; while she stands on one its sound
- * is held, so how slowly she slides is how slowly she stretches the word.
+ * letters are stepping stones over a gap; stepping on one plays its sound,
+ * stretched once, so how slowly she slides is how slowly she stretches the word.
  * `words` per visit, `pictures` on the far bank (the word's included).
  * `slide`: her speed on the stones, a share of her walking speed. A held
  * sound (a vowel, M N L R V Z, S SH TH: `canHold`) is one short natural
@@ -507,7 +509,7 @@ export const SHIFTER = {
 /**
  * 3 episodes in 7 have a
  * Shape-Shifter behind door b, never two running (beside FORCE_PHONICS_ROOM's game behind door
- * a); the others a fetch sentence frame or the word machine there. `afterOne`
+ * a); the others a fetch sentence frame, the word machine or the rhyme room there. `afterOne`
  * is the chance in an episode after one that had it, `afterNone` after one
  * that did not. Item 137 (games rotate strictly): never twice running, so
  * `afterOne` is 0 and it is in 3 episodes of 7 in the long run. 0 and 0 turn it off (door b from the pool); 1 and 1 force it

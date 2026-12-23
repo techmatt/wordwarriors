@@ -27,7 +27,7 @@ sound (KEY: `[['k', 'k'], ['ey', 'long_e']]`):
   `letter_<key>_sound` line. A unit may be longer than two letters: BALL is B ALL (`all`,
   item 188), the -ALL chunk as one sound.
 - A `spelled` word with one short vowel and nothing long or silent (THUMB) is tagged
-  like any word.
+  like any word; one with two short vowels (HELMET) by its first, at level 2 or 3.
 
 **Level 2 blend order**: final s-blends (NEST, DESK) and initial l-blends (FLAG, CLAP,
 PLUM) first; final nasal blends (JUMP, HAND, SINK, TENT) last.
@@ -97,10 +97,12 @@ A `Frame` in `FRAMES`: `{ id, text, use, numbers?, not? }`.
   the attic (one, naming the villain). Both drawn weighted toward shaky frames.
 - `numbers`: a number word reads right as its key; `not`: key words that read wrong in it
   (`ran_away_from_the` takes no ZOO).
-- Keep to future sight words (IS, THE, A, OF, WE, CAN, NO, FOR); 3–5 frames of each kind.
+- Keep to future sight words (IS, THE, A, OF, WE, CAN, NO, FOR); few frames (5 fetch, 10 counter),
+  so the small words recur.
   A frame word that is a bank word is fine: the episode's three sentences' words never
   become its key words.
-- `NOT_FETCHED` (MOM, DAD, ZOO, HAND) read wrong as a fetch key; `NO_BAG_COPY` (MOM, DAD)
+- `NOT_FETCHED` (MOM, DAD, ZOO, HAND, places and stuff like POND) read wrong as a fetch
+  key: a new such word joins it; `NO_BAG_COPY` (MOM, DAD)
   never become battle items in any game.
 - The composer makes `sent_<id>` per frame, or `sent_<id>_<character>` per character for
   a name slot, plus `word_<token>` for a new token.

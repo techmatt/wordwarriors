@@ -9,11 +9,12 @@
 import { test, expect } from '@playwright/test';
 
 import { FIGHTS } from '../content/battle/fights';
+import { ROSTER } from '../content/battle/roster';
 import { BATTLE_SPEED, SLOW, boot, collectErrors, expectFightLength, expectNoErrors, playBattle, shotIn, state, until } from './harness';
 import { qaLayout } from './qa/probe';
 
-/** Each style against a villain it was not written for, so nothing leans on one villain. */
-const AGAINST: Record<string, string> = { brawl: 'tiamat', sky_race: 'smaug', sea_tug: 'jormungandr', spell_clash: 'bavmorda', cook_off: 'tiamat', frost_clash: 'elsa', space_race: 'ozymandias', carpet_race: 'jasmine', dragon_tug: 'seraphina', snowball_fight: 'anna', archery_contest: 'meryl', lights_out: 'scar' };
+/** Each style against its own villain, but the cook-off: its villain is family, so Evil Tiamat. */
+const AGAINST = (fight: string) => (fight === 'cook_off' ? 'tiamat' : (ROSTER.find((c) => c.fight === fight)?.id ?? 'tiamat'));
 
 /**
  * One battle part per style (item 083), the parts alternating across the styles: the race
@@ -48,7 +49,7 @@ for (const f of FIGHTS.filter((x) => x.kind !== 'brawl' && x.kind !== 'story')) 
     test.setTimeout(600_000);
     // Page errors, art drawn before it loaded (on since item 090), and voice lines asked for that are not there.
     const problems = collectErrors(page, { voice: true });
-    const villain = AGAINST[f.id] ?? 'tiamat';
+    const villain = AGAINST(f.id);
     const part: 1 | 2 = PART[f.id] ?? 1;
     await boot(page, `?scene=battle&part=${part}&villain=${villain}&fight=${f.id}&nojourney=1`, BATTLE_SPEED);
     const going = await until(page, (s) => s.scene === 'Battle' && (s.battle?.abilitiesFired ?? 0) >= 4, 60_000, `${f.id} part ${part} under way`);

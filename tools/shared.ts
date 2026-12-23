@@ -32,6 +32,11 @@ export function runMain(url: string, run: () => Promise<void>, prefix = ''): voi
 /** The game's committed art, `public/art/<id>.png`. */
 export const ART_DIR = path.join('public', 'art');
 
+/** The PNG text chunk the placeholder painter marks its files with: a file without it is somebody's art. */
+export const PLACEHOLDER_MARK = 'WordWarriors\0placeholder';
+/** Is this PNG still the placeholder painter's? */
+export const isPlaceholder = (png: Buffer): boolean => png.includes(Buffer.from(`tEXt${PLACEHOLDER_MARK}`, 'latin1'));
+
 /** Committed sprite art is this many times the display box, so it stays crisp when squashed bigger. */
 export const SPRITE_SCALE = 2;
 

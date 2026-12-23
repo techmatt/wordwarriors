@@ -27,23 +27,20 @@ export const fxQuality = { level: 1 };
 
 /**
  * The frame rate over half-second windows. The battle owns one, so a window
- * never spans two scenes. `adapt` also moves `fxQuality`: down when frames
+ * never spans two scenes. Each window moves `fxQuality`: down when frames
  * drop, back up when they recover.
  */
 export class FpsMeter {
   private acc = 0;
   private frames = 0;
-  private fps = 0;
 
-  sample(deltaMs: number, adapt = false): void {
+  sample(deltaMs: number): void {
     this.acc += deltaMs;
     this.frames++;
     if (this.acc <= 500) return;
-    this.fps = Math.round((this.frames * 1000) / this.acc);
-    if (adapt) {
-      if (this.fps < 40) fxQuality.level = Math.max(0.35, fxQuality.level - 0.15);
-      else if (this.fps > 55) fxQuality.level = Math.min(1, fxQuality.level + 0.05);
-    }
+    const fps = Math.round((this.frames * 1000) / this.acc);
+    if (fps < 40) fxQuality.level = Math.max(0.35, fxQuality.level - 0.15);
+    else if (fps > 55) fxQuality.level = Math.min(1, fxQuality.level + 0.05);
     this.acc = 0;
     this.frames = 0;
   }
@@ -219,6 +216,7 @@ export function backdrop(scene: Phaser.Scene, key: string, depth: number): Phase
   return scene.add.image(w / 2, h / 2, key).setDisplaySize(w, h).setDepth(depth);
 }
 
+/** A camera shake; `strength` is about 1 to 7 (0.004 of the screen each, at most 3%), not Phaser's raw intensity. */
 export function shake(scene: Phaser.Scene, strength: number, ms = 220): void {
   fxStats.shakes++;
   scene.cameras.main.shake(ms, Math.min(0.03, strength * 0.004));
@@ -303,15 +301,13 @@ export function slowmo(scene: Phaser.Scene, factor = 0.3, ms = 900): void {
   s.slowUntil = performance.now() + ms;
 }
 
-/** The current time scale (0 during hit-stop). Applies itself to tweens and the clock. */
+/** The current time scale (0.02 during hit-stop, never 0). The caller applies it to its tweens, clock and particles. */
 export function timeScale(scene: Phaser.Scene): number {
   const s = state(scene);
   const now = performance.now();
   let t = 1;
   if (now < s.hitstopUntil) t = 0.02;
   else if (now < s.slowUntil) t = s.slow;
-  scene.tweens.timeScale = t;
-  scene.time.timeScale = t;
   return t;
 }
 

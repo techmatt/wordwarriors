@@ -248,7 +248,7 @@ export class Caption {
     return null;
   }
 
-  /** The tracked position of the line's speaker (word confirmations count as the primary dad's). */
+  /** The tracked position of the line's speaker (word confirmations are Dada Matt's, and only when he is in the episode: `speakerOf`). */
   private trackerOf(u: Utterance): (() => Where) | undefined {
     const s = speakerOf(u);
     return s ? this.tracked.get(s.evil ? `${s.id}_evil` : s.id) : undefined;

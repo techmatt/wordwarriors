@@ -22,9 +22,9 @@ import { sfxBoing, sfxBoom, sfxFanfare, sfxGrow, sfxHeal, sfxPoof, sfxStep, sfxW
 import { DEPTH, FONT_HEAVY } from '../../config';
 import { shade } from '../../fx/colour';
 import { burst, fitImage, fitPicture, floatText, fxQuality, popIn, shockwave } from '../../fx/juice';
-import { TEX } from '../../fx/textures';
+import { TEX, starPoints } from '../../fx/textures';
 import type { Fighter } from '../Fighter';
-import { BaseStage } from './stage';
+import { BaseStage, type Pt } from './stage';
 import { pick } from '../../rules/random';
 
 /** One side of the contest: its station, its dish and the score the dish shows. */
@@ -72,11 +72,7 @@ const HERO_FOOD = ['🍓', '🥚', '🧈', '🍫', '🍌', '🧀', '🥕', '🍯
 const VILLAIN_FOOD = ['🌶️', '🍄', '🧅', '🫐', '🍇', '🍋', '🥦'];
 
 /** The heroes' meter icon, a five-pointed star: made once, not every frame. */
-const STAR_POINTS = Array.from({ length: 10 }, (_, i) => {
-  const r = i % 2 === 0 ? 20 : 9;
-  const th = (i / 10) * Math.PI * 2 - Math.PI / 2;
-  return new Phaser.Math.Vector2(278 + Math.cos(th) * r, 85 + Math.sin(th) * r);
-});
+const STAR_POINTS = starPoints(278, 85, 20, 9);
 
 /** The cook-off's staging: stations, growing dishes, flying food, judges and a trophy. */
 export class CookoffStage extends BaseStage {
@@ -89,11 +85,7 @@ export class CookoffStage extends BaseStage {
   private countered = false;
   /** The combo's two heroes are left where the battle put them until then. */
   private comboHold: { a: Fighter; b: Fighter; until: number } | null = null;
-  private trophyFor: 'hero' | 'villain' | null = null;
   private cup: { side: Side; img: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image } | null = null;
-  private toppled = false;
-  private judged = 0;
-  private foodFlown = 0;
 
   private get hero(): Side {
     return this.sides[0]!;
@@ -218,8 +210,7 @@ export class CookoffStage extends BaseStage {
       }
       // The stations step aside (see-through) while the move pads are out.
       const alpha = h.choosing ? 0.3 : 1;
-      // The clock is nearly frozen in a choice, so that fade goes by frames.
-      s.station.alpha += (alpha - s.station.alpha) * (h.choosing ? 0.25 : Math.min(1, dt * 8));
+      s.station.alpha += (alpha - s.station.alpha) * this.fadeStep(dt);
       s.dish.setAlpha(s.station.alpha);
       s.steam.setAlpha(s.station.alpha);
       this.drawDish(s);
@@ -290,32 +281,16 @@ export class CookoffStage extends BaseStage {
     if (!cook) return;
     const glyph = pick(s.food, Math.random);
     const item = this.scene.add.text(cook.x, cook.cy, glyph, { fontSize: '38px' }).setOrigin(0.5).setDepth(DEPTH.fx);
-    this.foodFlown++;
-    this.fling(item, cook.x, cook.cy, () => s.topX, () => s.topY, 140, 620, () => {
+    this.fling(item, { x: cook.x, y: cook.cy }, s, 140, 620, () => {
       s.pop = Math.max(s.pop, 0.1);
       burst(this.scene, s.topX, s.topY, { count: 10, speed: 180, gravity: 200, colors: [0xffffff, s.colours[0]!, 0xffd23f] });
     });
   }
 
-  /** Throw a thing in a tumbling arc onto a (moving) dish top, then land it. */
-  private fling(obj: Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Container, x0: number, y0: number, tx: () => number, ty: () => number, arc: number, ms: number, land: () => void): void {
+  /** Throw a thing in a tumbling arc onto a side's (moving) dish top, then land it. */
+  private fling(obj: Phaser.GameObjects.Image | Phaser.GameObjects.Text, from: Pt, s: Side, height: number, ms: number, land: () => void): void {
     const spin = (Math.random() < 0.5 ? -1 : 1) * 540;
-    this.scene.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: ms,
-      onUpdate: (tw) => {
-        if (!obj.active) return;
-        const v = tw.getValue() ?? 0;
-        obj.setPosition(x0 + (tx() - x0) * v, y0 + (ty() - y0) * v - Math.sin(v * Math.PI) * arc);
-        if (!(obj instanceof Phaser.GameObjects.Container)) obj.setAngle(spin * v);
-      },
-      onComplete: () => {
-        if (!obj.active) return;
-        obj.destroy();
-        land();
-      },
-    });
+    this.arc(obj, from, () => ({ x: s.topX, y: s.topY }), height, ms, land, (v) => obj.setAngle(spin * v));
   }
 
   override drawHud(g: Phaser.GameObjects.Graphics): boolean {
@@ -368,7 +343,7 @@ export class CookoffStage extends BaseStage {
       : s.add.text(f.x, f.cy, ab.glyph ?? '⭐', { fontSize: '80px' }).setOrigin(0.5).setDepth(DEPTH.fx + 5);
     sfxWhoosh();
     const side = this.hero;
-    this.fling(item, f.x, f.cy, () => side.topX, () => side.topY, 260, 750, () => {
+    this.fling(item, { x: f.x, y: f.cy }, side, 260, 750, () => {
       side.bonus = Math.min(0.25, side.bonus + 0.1);
       side.pop = 0.3;
       sfxGrow();
@@ -459,7 +434,6 @@ export class CookoffStage extends BaseStage {
     this.later(1150, () => {
       hs.override = 0.08;
       hs.topple = 0;
-      this.toppled = true;
       sfxWhoosh();
     });
     this.later(1400, () => this.trophy(vs));
@@ -575,7 +549,6 @@ export class CookoffStage extends BaseStage {
   /** Three judges hold up their cards, centred on `cx`: numbers only. */
   private judge(cx: number, scores: number[]): void {
     const sc = this.scene;
-    this.judged++;
     scores.forEach((n, i) => {
       const x = cx + (i - 1) * 88;
       const stick = sc.add.rectangle(0, 52, 10, 50, 0x8a5a2a);
@@ -591,7 +564,6 @@ export class CookoffStage extends BaseStage {
   /** The trophy pops onto the winning dish and stays there, bobbing and twinkling (update places it). */
   private trophy(s: Side): void {
     const sc = this.scene;
-    this.trophyFor = s.team;
     sfxPoof();
     const y = Math.max(160, s.topY - 50);
     const glow = sc.add.image(s.topX, y, TEX.glow).setTint(0xffd23f).setBlendMode(Phaser.BlendModes.ADD).setScale(2.2).setAlpha(0.8).setDepth(DEPTH.fx + 9);
@@ -619,10 +591,6 @@ export class CookoffStage extends BaseStage {
       heroTarget: this.targetOf(this.hero),
       villainTarget: this.targetOf(this.villainSide),
       monster: this.villainSide.monster,
-      toppled: this.toppled,
-      trophy: this.trophyFor,
-      judged: this.judged,
-      foodFlown: this.foodFlown,
     };
   }
 }

@@ -2,8 +2,10 @@
  * Which fight style an episode's showdown is (item 031): the villain's own
  * (`fight` on its roster entry, `brawl` when it has none), unless the ally
  * nudges it to another (`fightNudge`: chef Dada Jason makes a cook-off
- * likely, whoever the villain is). Drawn once per episode, so both battles
- * are the same contest. Pure: roster data and a random source.
+ * likely, whoever the villain is). A villain's story fight (`storyFight`,
+ * STORY_FIGHT) is drawn before this, in src/episode/plans.ts. Drawn once per
+ * episode, so both battles are the same contest. Pure: roster data and a
+ * random source.
  */
 
 import { FIGHT_BY_ID, type FightSpec } from '../../content/battle/fights';

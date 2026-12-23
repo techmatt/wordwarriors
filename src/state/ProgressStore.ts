@@ -13,6 +13,7 @@
  */
 
 import { SHAKINESS, VARIETY } from '../config';
+import { RECENT } from './saveFile';
 
 export const STORE_KEY = 'wordwarriors.progress';
 export const STORE_VERSION = 1;
@@ -120,8 +121,6 @@ export type BagKind = 'keys' | 'moves' | 'pads';
 
 export type ItemKind = 'sounds' | 'words' | 'spelling' | 'frames' | 'rimes' | 'onsets' | 'grabs';
 
-const RECENT = 6;
-
 function emptyStat(): Stat {
   return { seen: 0, right: 0, wrong: 0, recent: [], last: 0 };
 }
@@ -170,8 +169,8 @@ function defaultStorage(): StorageLike | null {
 export class ProgressStore {
   private data: ProgressData;
   private session: ProgressData = empty();
-  /** `reset`s so far: a `recentCopy` from before one is never put back. */
-  private erases = 0;
+  /** Times lifetime was replaced whole (an erase, another tab's store, the save file): a `recentCopy` from before one is never put back. */
+  private swaps = 0;
   /**
    * Minigame debug mode (item 086, src/episode/debug.ts): between `hold()` and
    * `release()` the store records as usual (the game under test reads it) but
@@ -232,7 +231,7 @@ export class ProgressStore {
     this.readOnly = false;
     // Hunt 13: another tab's store replaces this one's, so a `recentCopy` taken before it is stale: Dad's 2
     // in the bedroom must not write it back over the other tab's episode or erase (`restoreRecent`).
-    this.erases++;
+    this.swaps++;
     const erased = !raw || fresh.episodes < (this.held?.data ?? this.data).episodes;
     if (this.held) {
       this.held.data = fresh;
@@ -338,7 +337,7 @@ export class ProgressStore {
   replace(raw: string): boolean {
     const fresh = this.parse(raw);
     if (!fresh) return false;
-    this.erases++;
+    this.swaps++;
     // During a debug game (a stale tab switching to the file, item 194) it is what `release()` comes back to,
     // the game under test keeping its sandbox, as `reload` does.
     if (this.held) this.held = { data: fresh, session: empty() };
@@ -392,13 +391,13 @@ export class ProgressStore {
   }
 
   /** Every rotation as it stands, for `restoreRecent`. */
-  recentCopy(): { recent: Record<string, string[]>; erases: number } {
-    return { recent: structuredClone(this.data.recent), erases: this.erases };
+  recentCopy(): { recent: Record<string, string[]>; swaps: number } {
+    return { recent: structuredClone(this.data.recent), swaps: this.swaps };
   }
 
-  /** Put every rotation back as `recentCopy` found it (item 174: an episode dropped in the bedroom), unless the store was erased since. */
-  restoreRecent(copy: { recent: Record<string, string[]>; erases: number }): void {
-    if (copy.erases !== this.erases) return;
+  /** Put every rotation back as `recentCopy` found it (item 174: an episode dropped in the bedroom), unless the store was replaced since. */
+  restoreRecent(copy: { recent: Record<string, string[]>; swaps: number }): void {
+    if (copy.swaps !== this.swaps) return;
     this.data.recent = structuredClone(copy.recent);
     this.save();
   }
@@ -515,7 +514,7 @@ export class ProgressStore {
 
   /** Erase all progress: the grown-ups page's F8-twice (ParentScene) and the tests. */
   reset(): void {
-    this.erases++;
+    this.swaps++;
     this.data = empty();
     // Today's column too: an erase that left it showed counts for words with none (item 039).
     this.session = empty();

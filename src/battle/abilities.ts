@@ -101,8 +101,8 @@ export interface BattleWorld {
    * of carrying it over to the villain.
    */
   held(f: Fighter): boolean;
-  /** The next word her letter arrows spell, as sound units (item 172: `src/rules/arrowLetters.ts`). */
-  arrowLetters?(): string[];
+  /** The next word her letter arrows spell, its sound units upper-cased, one a letter box (item 172: `src/rules/arrowLetters.ts`); empty with none, or none short enough for a row. */
+  arrowLetters(): string[];
 }
 
 const MINION_CAP = 7;
@@ -252,7 +252,7 @@ type Cast = (w: BattleWorld, f: Fighter, ab: AbilitySpec, target: Fighter, mult:
 
 const bolt: Cast = (w, f, ab, target, mult) => {
   // A word still over her head stays: her next volley flies plain, so no row is cut off half-spelt.
-  const letters = ab.letters && !w.choosing && !f.overhead?.active ? arrowWord(w) : [];
+  const letters = ab.letters && !w.choosing && !f.overhead?.active ? w.arrowLetters() : [];
   // A word's letters each take an arrow, however long the word, and a big volley keeps its arrows.
   const n = Math.max(letters.length, Math.round((ab.count ?? 1) * (mult > 1.5 ? 2 : 1)));
   const row = letters.length ? letterRow(w, f, letters) : null;
@@ -265,11 +265,6 @@ const bolt: Cast = (w, f, ab, target, mult) => {
     fireBolt(w, f, ab, pickTargets(w, f, target, 1)[0] ?? target, mult, spread, i * gap, row ? () => row(i) : undefined);
   }
 };
-
-/** The next word for her arrows, its sound units upper-cased, one a letter box (`arrowLetters`); empty in a host with none. */
-function arrowWord(w: BattleWorld): string[] {
-  return w.arrowLetters?.() ?? [];
-}
 
 /**
  * The letters over `f`'s head for one volley (item 172): real text, as the game's letters always are,
@@ -360,7 +355,7 @@ const cone: Cast = (w, f, ab, target, mult) => {
     for (const e of w.enemiesOf(f)) {
       const a = Phaser.Math.RadToDeg(Phaser.Math.Angle.Between(f.cx, f.cy, e.cx, e.cy));
       const d = Phaser.Math.Distance.Between(f.cx, f.cy, e.cx, e.cy);
-      if (Math.abs(Phaser.Math.Angle.ShortestBetween(a, angle)) < 22 && d < 520 * Math.sqrt(mult)) w.hit(e, ab.power * mult * f.power * 0.5, ab.color, f);
+      if (Math.abs(Phaser.Math.Angle.ShortestBetween(a, angle)) < 22 && d < 520 * Math.sqrt(mult)) w.hit(e, ab.power * mult * f.power * 0.5, ab.color, f, ab.status ? { kind: ab.status, duration: ab.duration ?? 2 } : undefined);
     }
   };
   w.after(250, hitAll);
@@ -867,6 +862,12 @@ function drawSerpent(body: Phaser.GameObjects.Graphics, head: Phaser.GameObjects
   }
 }
 
+/** Where a coil lies: the middle of the enemies' feet, on the floor. */
+function coilMiddle(enemies: readonly Fighter[]): { x: number; y: number } {
+  const xs = enemies.map((e) => e.x);
+  return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: enemies.reduce((n, e) => n + e.y, 0) / enemies.length - 6 };
+}
+
 const coil: Cast = (w, f, ab, _target, mult) => {
   const s = w.stage;
   const enemies = w.enemiesOf(f);
@@ -875,15 +876,15 @@ const coil: Cast = (w, f, ab, _target, mult) => {
   // Round their feet, on the floor (hunt 12, M81: round their middles, at effect depth, its discs covered their faces
   // and speech bubbles).
   const xs = enemies.map((e) => e.x);
-  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-  const cy = enemies.reduce((n, e) => n + e.y, 0) / enemies.length - 6;
+  const { x: cx, y: cy } = coilMiddle(enemies);
   const rx = Math.max(190, (Math.max(...xs) - Math.min(...xs)) / 2 + 110);
   const ry = Math.min(80, rx * 0.36);
   // A serpent's own (Crushing Coil, Snake Snuggle): its colours and a head. A word's (TUG's rope, TWIST's
-  // tornado): the ability's colours and no head.
-  const serpent = !ab.id.startsWith('word_');
-  const skin = serpent ? f.init.palette[0] : ab.color;
-  const mark = serpent ? f.init.palette[1] : (ab.color2 ?? 0xffffff);
+  // tornado): the ability's colours and no head. The fetched SNAKE (`item_snake`): the ability's colours, with a head.
+  const own = !/^(word|item)_/.test(ab.id);
+  const serpent = own || ab.id === 'item_snake';
+  const skin = own ? f.init.palette[0] : ab.color;
+  const mark = own ? f.init.palette[1] : (ab.color2 ?? 0xffffff);
   const eye = f.team === 'villain' ? 0xff3a3a : 0xffd23f;
   // `choiceClear` (hunt 12): a move choice hides it.
   const body = s.add.graphics({ x: cx, y: cy }).setDepth(COIL_DEPTH).setName('coil_body').setData('choiceClear', true);
@@ -894,9 +895,7 @@ const coil: Cast = (w, f, ab, _target, mult) => {
   const follow = () => {
     const now = w.enemiesOf(f);
     if (!now.length || !body.active) return;
-    const nx = now.map((e) => e.x);
-    const x = (Math.min(...nx) + Math.max(...nx)) / 2;
-    const y = now.reduce((n, e) => n + e.y, 0) / now.length - 6;
+    const { x, y } = coilMiddle(now);
     for (const o of parts) o.setPosition(x, y);
   };
   s.events.on(Phaser.Scenes.Events.UPDATE, follow);

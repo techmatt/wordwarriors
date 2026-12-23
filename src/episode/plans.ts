@@ -200,33 +200,10 @@ function forcedBridge(plan: RoomPlan[]): RoomPlan[] {
  * `debugPlan`'s (item 088: a debug run keeps clear of the same words). Draws
  * the move plan and the warm-up's word if they are not drawn yet, in that order.
  */
-/**
- * Bank words naming what a villain is or carries (hunt 13, after item 178 added DRAGON, FROST, ICE, CROWN,
- * SHIELD, SWORD, BOW, SAND): never its counter, which the part-2 finish sends at it as a swarm of that thing.
- */
-const VILLAIN_OWN: Record<string, string[]> = {
-  tiamat: ['dragon', 'crown'],
-  smaug: ['dragon', 'treasure'],
-  // Item 198's words: her dark star wand, a sea snake, the witch queen, his penguins, the titan.
-  julia: ['wand'],
-  jormungandr: ['snake'],
-  bavmorda: ['witch'],
-  kronos: ['giant'],
-  // Item 199: her dragons, himself.
-  seraphina: ['dragon'],
-  scar: ['robot'],
-  elsa: ['frost', 'ice', 'crown'],
-  anna: ['sword', 'shield', 'frost', 'ice'],
-  jasmine: ['sand'],
-  ozymandias: ['ice', 'crown', 'penguin'],
-  meryl: ['fox', 'bow'],
-};
-
 function planInput(gift: string, rooms: [string, string], counterRoom: string): Omit<EpisodeInput, 'games' | 'pool'> {
   const fill = { villain: episode.villain, helper: helper(), hero: episode.hero };
   // The three key words come out of her word bag here; the counter keeps
-  // clear of battle 1's move pads, and none is a word of the helper's quest
-  // line or hub scene (item 037), both said before any room.
+  // clear of battle 1's move pads.
   const battle1Moves = battle1Words(movePlan());
   // The warm-up's word is said in the entry hall (item 033): drawn first, kept out too, with the bank
   // words heard inside it as it plus a sound (`grabSays`, hunt 10, M57: CLOCK says LOCK).
@@ -246,7 +223,7 @@ function planInput(gift: string, rooms: [string, string], counterRoom: string): 
   // The things the counter room's backdrop paints (hunt 12, M85: the hideout's treasure chest behind
   // ...DOES NOT LIKE THE CHEST): on screen while she reads the counter there, so never that word.
   // Nor what the villain itself is or carries (hunt 13: TIAMAT IS SCARED OF THE DRAGON, a swarm of dragons at a dragon).
-  const notCounter = [...(SIDE_ROOM_BY_ID[counterRoom]?.pictures ?? []), ...(VILLAIN_OWN[personOf(episode.villain)] ?? [])];
+  const notCounter = [...(SIDE_ROOM_BY_ID[counterRoom]?.pictures ?? []), ...(CHARACTER_BY_ID[personOf(episode.villain)]?.own ?? [])];
   return { fill, ally: episode.ally, gift, rooms, counterRoom, battle1Moves, moveWords: [...new Set(moveWords())], saidBefore, softSaid, notKeys, notCounter };
 }
 
@@ -317,7 +294,7 @@ export function grabPlan(): { word: string; objects: string[] } {
  * The Shape-Shifter (item 096; item 126): it is behind door b of
  * 3 episodes in 7, never two running (SHIFTER_ROOM, item 137; door a when
  * no phonics game is forced), on the same terms; else
- * door b is a fetch sentence frame or the word machine, never a second
+ * door b is a fetch sentence frame, the word machine or the rhyme room, never a second
  * phonics game. `?room=shifter` forces it whatever else is asked; `?room=charge`
  * and `?room=bridge` keep it behind door b. `?room=rhyme` (item 139) puts the
  * rhyme room behind door a as `?room=charge` does Charge; drawn, the rhyme room

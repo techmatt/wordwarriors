@@ -23,10 +23,9 @@ import { dirname, join, resolve } from 'node:path';
 
 import type { Plugin } from 'vite';
 
-export const SAVE_URL = '/__ww/progress';
+import { BASE_HEADER, SAVE_URL } from './saveFile';
+
 export const SAVE_FILE = 'progress.json';
-/** A PUT's header naming the file's stamp the page's copy builds on (`SaveFolder.write`'s `base`), lower case as Node reads it. */
-export const BASE_HEADER = 'x-ww-base';
 
 /** Local date as YYYY-MM-DD. */
 export function day(ms: number): string {

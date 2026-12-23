@@ -12,10 +12,10 @@
  * `<scenario>.json` (issues, counts, lock and frame stats), then
  * `npx tsx tests/qa/report.ts <tag>` for `summary.md` and contact sheets.
  * `QA_SET=quick` plays three scenarios, `QA_SET=<batch>` one later batch (each
- * scenario's `batch`; the list: README, "The bug-hunt checker"), `all` every
+ * scenario's `batch`; the list: docs/tools.md, "The bug-hunt checker"), `all` every
  * batch; the default plays the first.
  * A scenario that stalls records a `stall` issue with its last shot and the
- * next one runs. README, "The bug-hunt checker"; findings: docs/qa-findings.md.
+ * next one runs. docs/tools.md, "The bug-hunt checker"; findings: docs/qa-findings.md.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -1078,8 +1078,9 @@ if (LOOK) {
 }
 
 const set = process.env.QA_SET;
-// Any other `QA_SET` (none, or a typo) plays the first batch.
+// None plays the first batch; a name that is no batch stops here, not half an hour later.
 const batch = BATCHES.find((b) => b === set);
+if (set && set !== 'quick' && set !== 'all' && !batch) throw new Error(`QA_SET=${set}: one of quick, all, ${BATCHES.join(', ')}`);
 const inSet = (x: Scenario) => (set === 'quick' ? Boolean(x.quick) : set === 'all' ? true : x.batch === batch);
 for (const sc of SCENARIOS.filter((x) => !LOOK && inSet(x))) {
   test(`qa ${sc.name}`, async ({ page }) => {

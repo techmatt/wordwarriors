@@ -16,9 +16,9 @@ import { voiceBus } from '../voice/VoiceBus';
 import { startMusic } from '../audio/music';
 import { ENDING_PAUSE, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { startScene } from '../art/gate';
-import { castArt, castScale, drawEnding, episode, type Step } from '../episode/Episode';
+import { castArt, castScale, drawEnding, episode } from '../episode/Episode';
 import { burst, fitImage } from '../fx/juice';
-import { SceneGen } from '../fx/sceneGen';
+import { SceneGen } from '../sceneGen';
 import { Controls } from '../input/Controls';
 import { endingPeople, endingScript, standXs } from '../rules/endings';
 import { progress } from '../state/progress';
@@ -30,17 +30,15 @@ import { openParent } from './ParentScene';
 export class EndingScene extends Phaser.Scene {
   private controls!: Controls;
   private runs = new SceneGen(this);
-  private step: Step | undefined;
   private leaving = false;
 
   constructor() {
     super('Ending' satisfies SceneKey);
   }
 
-  create(data: { step?: Step }): void {
+  create(): void {
     const over = this.runs.begin();
     const gone = () => over() || this.leaving;
-    this.step = data?.step;
     this.leaving = false;
     hookState.scene = 'Ending';
     hookState.room = null;
@@ -142,14 +140,14 @@ export class EndingScene extends Phaser.Scene {
     this.leaving = true;
     voiceBus.hush();
     this.cameras.main.fadeOut(400, 255, 255, 255);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => startScene(this, 'Victory', { step: this.step }));
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => startScene(this, 'Victory'));
   }
 
   override update(): void {
     this.controls.update();
     if (this.controls.dev('F2')) this.onward();
     // Not while fading out to the recap: coming back would play the whole scene again.
-    if (this.controls.dev('F9') && !this.leaving) openParent(this, { back: 'Ending', data: { step: this.step } });
+    if (this.controls.dev('F9') && !this.leaving) openParent(this, { back: 'Ending' });
     this.controls.endFrame();
   }
 }

@@ -13,8 +13,8 @@
  * WORD_MACHINE.maxUnits sound units or fewer (item 067: a decoding game).
  *
  * The words come out of her word bag (item 015) like any key word: a word
- * still in the bag, never one in `avoid` (whatever the episode says or shows
- * before: the gift word, frame words, the cast's words). It is planned before
+ * still in the bag or missed lately (`inReach`), never one in `avoid` (the gift
+ * word, frame words, the warm-up's word, the move pads). It is planned before
  * the other rooms, which keep clear of its words. When no family has two words left in the bag, the machine uses
  * every eligible word instead (the bag, shared with the sentence rooms, refills
  * only when it is empty). A word the episode before had her read waits while a

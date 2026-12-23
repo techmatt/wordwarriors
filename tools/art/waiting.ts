@@ -18,11 +18,9 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { BANK } from '../../content/phonics/bank.js';
-import { ART_DIR, exists, runMain } from '../shared.js';
+import { ART_DIR, exists, isPlaceholder, runMain } from '../shared.js';
 
 export const WAITING_FILE = path.join('content', 'art', 'waiting.ts');
-
-const MARK = Buffer.from('tEXtWordWarriors\0placeholder', 'latin1');
 
 /** The bank words with no picture of their own, sorted, from the PNGs on disk. */
 export async function waitingWords(dir = ART_DIR): Promise<string[]> {
@@ -35,7 +33,7 @@ export async function waitingWords(dir = ART_DIR): Promise<string[]> {
       continue;
     }
     const png = await readFile(f);
-    if (png.includes(MARK)) waiting.add(w);
+    if (isPlaceholder(png)) waiting.add(w);
     const h = createHash('md5').update(png).digest('hex');
     byHash.set(h, [...(byHash.get(h) ?? []), w]);
   }

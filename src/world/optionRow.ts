@@ -13,10 +13,16 @@ import Phaser from 'phaser';
 
 import { SIDE_ROOM_BY_ID } from '../../content/house/house';
 import { REACH } from '../config';
+import type { KeepOut } from '../ui/Caption';
 
 /** The pictures (or stones) standing in the room (feet positions), left to right. */
 export const OPTIONS: readonly (readonly [number, number])[] = [[400, 640], [640, 655], [880, 640]];
 export const PICTURE_SIZE = 116;
+/**
+ * What the dialogue box keeps clear of an option: its full footprint, above all else (they pop in from nothing
+ * as the instruction starts, and "Find the letter that fixes it!" sat over all three, hunt 6).
+ */
+export const optionKeepOut = (s: { x: number; y: number }): KeepOut => ({ x: s.x - 70, y: s.y - PICTURE_SIZE - 30, w: 140, h: PICTURE_SIZE + 40, weight: 40 });
 /** Where she walks in when the room is not one of the house's (no `entry` to read): the far left. */
 const NO_ROOM_ENTRY = { x: 130, y: 610 };
 

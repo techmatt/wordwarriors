@@ -1,6 +1,6 @@
 /**
- * Held letter sounds (item 054, the Stretchy Bridge): while she stands on a
- * stone its sound goes on, so a slow slide is "mmm-aaa-t". Pure: samples in,
+ * Held letter sounds (item 054, the Stretchy Bridge): stepping on a
+ * stone plays its sound stretched once, so a slow slide is "mmm-aaa-t". Pure: samples in,
  * samples out, no Web Audio (tests/unit/holdSound.test.ts runs it on Node).
  *
  * It works from whatever clip is in place, the edge-tts placeholders now and

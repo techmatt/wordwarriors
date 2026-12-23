@@ -63,12 +63,12 @@ is a ruling too: do not "fix" it.
 - **Sentence frames** (M23, M41, M53, M49): a number word is a key only in a frame marked
   `numbers`, never after A nor in a counter frame. MOM, DAD, ZOO and HAND are never fetch
   keys (`NOT_FETCHED`); counter frames keep MOM and DAD as a joke. Nor are places and stuff
-  (M86, Matt 2026-11-18): POND, CAVE, CASTLE, SHED, SMOKE, SAND, FROST, HUT, TENT, IGLOO,
-  as ZOO. RAN AWAY FROM THE never
+  (M86, Matt 2026-11-18): POND, CAVE, CASTLE, SHED, SMOKE, SAND, FROST, HUT, TENT, IGLOO
+  (item 198: VOLCANO, PLANET, TORNADO), as ZOO. RAN AWAY FROM THE never
   draws ZOO. RUN and CAN are readable (`framesClear`, M40).
 - **Kept** (hunt 13, Matt 2026-11-18): a villain's decal may picture a bank word (Smaug's
   flame, the 🛡️ shield, ❄️, 🏹, the egg, 🚩) (M88); Evil Elsa's FROST CLASH! banner may
-  come before FROST as the attic's counter (M89).
+  come before FROST as the attic's counter (M89; moot while her `own` words hold FROST).
 - **MOM and DAD never go in her bag** (M45, `NO_BAG_COPY`): read and recorded, never
   fired; the warm-up never draws them.
 - **Said counts as said** (M57, M11): the warm-up word less its first or last sound counts

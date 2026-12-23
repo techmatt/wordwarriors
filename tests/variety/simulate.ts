@@ -13,8 +13,10 @@
  *
  *   npm run variety -- [--episodes=300] [--seed=1] [--right=0.85] [--json=<file>] [--only=<dim,…>]
  *
- * Pure node: Math.random is replaced by a seeded generator, so a seed replays.
+ * Pure node: Math.random is seeded and the clock ticks by calls (clock.ts), so a seed replays.
  */
+
+import './clock';
 
 import { writeFileSync } from 'node:fs';
 
@@ -28,7 +30,7 @@ import { ACTIONS, BANK_BY_WORD, LIVE, STORED, THINGS, VOWEL_LIST } from '../../c
 import { FAMILIES } from '../../content/phonics/families';
 import { FRAMES } from '../../content/phonics/sentences';
 import { RUNES } from '../../content/phonics/runes';
-import { ACTIVE_CAST, SHIFTER } from '../../src/config';
+import { ACTIVE_CAST, SHIFTER, VARIETY } from '../../src/config';
 import { helper, waker } from '../../src/episode/cast';
 import { rememberCast, resetEpisode, setCastOptions } from '../../src/episode/draws';
 import * as plans from '../../src/episode/plans';
@@ -42,6 +44,7 @@ import { RHYME_FAMILIES, RHYME_WORDS, nasalNear, rhymeWords } from '../../src/ru
 import { variantKeys } from '../../src/rules/story';
 import { progress } from '../../src/state/progress';
 import { seeded, spread } from '../unit/seeds';
+import { answerPads, answerReads } from './answer';
 
 const arg = (name: string, fallback: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const EPISODES = Number(arg('episodes', '300'));
@@ -188,7 +191,11 @@ for (let e = 0; e < EPISODES; e++) {
       saw(e, 'words', 'shifter words (start and links)', [p.shifter.start, ...p.shifter.links.map((l) => l.to)], SHIFT_WORDS);
       saw(e, 'pictures', 'shifter wrong pictures', p.shifter.links.filter((l) => l.beat === 'read').flatMap((l) => l.options.filter((o) => o !== l.to)));
       pictureChoice(e, 'shifter', [p.shifter.start, ...p.shifter.links.flatMap((l) => [l.to, ...(l.beat === 'read' ? l.options : [])])]);
-      for (const l of p.shifter.links) if (l.beat === 'fix') progress.record('spelling', l.to, true, 0);
+      for (const l of p.shifter.links) if (l.beat === 'fix') {
+        // As ShifterRoom's recordFixed.
+        progress.record('spelling', l.to, true, 0);
+        progress.remember('words', l.to, VARIETY.words);
+      }
     }
     if (p.kind === 'rhyme') {
       rhymeVisits.set(p.rhyme.rounds.length, (rhymeVisits.get(p.rhyme.rounds.length) ?? 0) + 1);
@@ -202,30 +209,17 @@ for (let e = 0; e < EPISODES; e++) {
         if (r.options.some((o) => o !== r.word && nasalNear(r.word, o))) nasalVowel[0]++;
       }
     }
-    // Every word read in a room: as SideRoom's recordRead (the Shape-Shifter's read beats only).
     const reads = p.kind === 'shifter' ? p.shifter.links.filter((l) => l.beat === 'read').map((l) => l.to) : p.fetches;
-    for (const w of reads) {
-      const ok = right();
-      progress.record('words', w, ok, ok ? 0 : 1);
-      if (ok) progress.takeFromBag(w);
-      else progress.returnToBag(w);
-    }
+    answerReads(reads, right);
   }
   saw(e, 'words', 'every word read (rooms, counter, pads, gift)', read, LIVE.map((w) => w.word));
   saw(e, 'words', 'every word read or shown (+ warm-up, pictures)', [...read, grab.word, ...grab.objects], LIVE.map((w) => w.word));
-  if (NEW_WORDS.length) saw(e, 'words', 'new words (items 121, 126, 157, 178, 184, 188), read', read.filter((w) => NEW_WORDS.includes(w)), NEW_WORDS);
+  if (NEW_WORDS.length) saw(e, 'words', 'new words (?words=new), read', read.filter((w) => NEW_WORDS.includes(w)), NEW_WORDS);
   saw(e, 'phonics', 'first sounds read', read.map((w) => bank(w)?.onset || '(vowel)'), [...new Set(LIVE.map((w) => w.onset || '(vowel)'))]);
   saw(e, 'phonics', 'short vowels read', read.map((w) => bank(w)?.vowel ?? 'long'), [...VOWEL_LIST, 'long']);
   saw(e, 'phonics', 'levels read', read.map((w) => String(bank(w)?.level ?? '?')), ['1', '2', '3']);
   saw(e, 'phonics', 'rimes read', read.map((w) => bank(w)?.rime));
-  // The battle's pads, as BattleScene records them.
-  for (const c of choices) {
-    const ok = right();
-    progress.record('words', c.right, ok, ok ? 0 : 1);
-    if (ok) progress.takeFromBag(c.right, 'moves');
-    else progress.returnToBag(c.right, 'moves');
-    for (const w of c.words) if (w !== c.right) progress.takeFromBag(w, 'pads');
-  }
+  answerPads(choices, right);
   progress.record('grabs', grab.word, right(), 0);
   const ending = plans.drawEnding();
   saw(e, 'places', 'victory scene', [ending], ENDINGS.map((x) => x.id));

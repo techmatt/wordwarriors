@@ -47,21 +47,21 @@ import { letterSoundLine, narratorLine, wordLine } from '../../content/voice/ids
 import { readPraise, variant } from '../episode/lineVariants';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxPoof, sfxRight, sfxSelect, sfxStep, sfxSummon, sfxWhoosh } from '../audio/sfx';
-import { DEPTH, FONT_COMIC, GAME_WIDTH, REACH, SOUND_GAP_MS, VARIETY } from '../config';
-import { episode, narrator, type Slot, type Step } from '../episode/Episode';
-import { burst, fitImage, fitPicture, floatText, pictureSize, popIn, shake, shockwave } from '../fx/juice';
+import { DEPTH, FONT_COMIC, GAME_WIDTH, REACH, VARIETY } from '../config';
+import { narrator, type Slot, type Step } from '../episode/Episode';
+import { burst, fitPicture, floatText, popIn, shake, shockwave } from '../fx/juice';
 import { TEX } from '../fx/textures';
 import { stepLevel } from '../rules/difficulty';
 import { recordedShifterLevel, shifterLevel, soundAt, type Position, type ShifterLevel, type ShifterLink, type ShifterPlan } from '../rules/shifter';
-import { soundLines, soundOut } from '../rules/soundOut';
+import { soundLines } from '../rules/soundOut';
 import { progress } from '../state/progress';
 import type { RoomInfo } from '../hookState';
 import { Bag } from '../ui/Bag';
 import type { KeepOut } from '../ui/Caption';
 import { voiceBank } from '../voice/VoiceBank';
-import { OPTIONS, PICTURE_SIZE, entryOf, rowKeepClear } from '../world/optionRow';
+import { entryOf, optionKeepOut, OPTIONS, PICTURE_SIZE, rowKeepClear } from '../world/optionRow';
 import { GIGGLE_BEAT_MS, type Spot } from '../world/RoomScene';
-import { ARRIVE_MS, HouseSideRoom, INK, LIT, sidePlan } from '../world/SideRoom';
+import { ARRIVE_MS, HouseSideRoom, INK, letterRowWidth, LIT, sidePlan } from '../world/SideRoom';
 import type { SceneKey } from './keys';
 
 /** `intro`: the spell is at work, she waits. `pick`: the pictures or stones are up. `check`: a pick plays out. `done`: back to the hub. */
@@ -118,9 +118,7 @@ export class ShifterRoom extends HouseSideRoom {
     const p = sidePlan('ShifterRoom', this.slot, 'shifter');
     this.plan = p.shifter;
     this.roomId = p.room;
-    // Back from the parent page (F9) mid-visit: on from the first link not yet read.
-    // `read` too: MOM and DAD are read but never fetched (NO_BAG_COPY, hunt 10, M45).
-    const read = this.plan.links.findIndex((l) => !episode.fetched.includes(l.to) && !episode.read.includes(l.to));
+    const read = this.firstUnread(this.plan.links.map((l) => l.to));
     this.index = read < 0 ? this.plan.links.length : read;
     this.finished = read < 0;
     this.phase = 'intro';
@@ -142,9 +140,7 @@ export class ShifterRoom extends HouseSideRoom {
   protected override keepOut(): KeepOut[] {
     const out = super.keepOut();
     out.push({ x: CREATURE.x - 170, y: CREATURE.y - CREATURE.size / 2 - 20, w: 340, h: LABEL.y - CREATURE.y + CREATURE.size / 2 + 70, weight: 8 });
-    // The pictures and stones above all, at their full footprint: they pop in from nothing as the
-    // instruction starts, and "Find the letter that fixes it!" sat over all three (hunt 6).
-    for (const s of this.spots) if (s.obj.active) out.push({ x: s.x - 70, y: s.y - PICTURE_SIZE - 30, w: 140, h: PICTURE_SIZE + 40, weight: 40 });
+    for (const s of this.spots) if (s.obj.active) out.push(optionKeepOut(s));
     return out;
   }
 
@@ -341,10 +337,7 @@ export class ShifterRoom extends HouseSideRoom {
       const [x, y] = OPTIONS[i] ?? OPTIONS[OPTIONS.length - 1]!;
       const shadow = this.add.ellipse(0, 0, 100, 22, 0x000000, 0.3);
       if (l.beat === 'read') {
-        // Its own shape for a standing person or a wide picture (M48), standing on its shadow.
-        const box = pictureSize(this, this.wordArt(o), PICTURE_SIZE, PICTURE_SIZE);
-        const pic = fitImage(this.add.image(0, -box.h / 2 - 4, this.wordArt(o)), box.w, box.h);
-        const spot = this.addSpot(o, x, y, [shadow, pic], o === l.to);
+        const spot = this.addSpot(o, x, y, [shadow, this.standingPicture(o, PICTURE_SIZE)], o === l.to);
         popIn(this, spot.obj, 1, i * 110);
       } else {
         const body = this.add.ellipse(0, -STONE.h / 2 + 6, STONE.w, STONE.h * 0.86, 0x7a7088).setStrokeStyle(4, 0x2a2430, 0.8);
@@ -517,9 +510,7 @@ export class ShifterRoom extends HouseSideRoom {
 
   /** A word's units over (x, y), each lit while its sound plays. */
   private async soundOutOver(word: string, x: number, y: number): Promise<void> {
-    const f = this.flow;
-    const steps = soundOut(word);
-    const rowW = steps.length * 62 + 30;
+    const rowW = letterRowWidth(word);
     // Clear of the label's plate (hunt 12: over the left picture, PAN's row sat on the corner of CAN's plate):
     // beside it where the row is level with it, on the picture's side; over the middle picture, just under it.
     const plate = { l: LABEL.x - (LABEL.gap * 3 + 40) / 2 - 10, r: LABEL.x + (LABEL.gap * 3 + 40) / 2 + 10, t: LABEL.y - LABEL_PLATE_H / 2, b: LABEL.y + LABEL_PLATE_H / 2 };
@@ -527,23 +518,8 @@ export class ShifterRoom extends HouseSideRoom {
       if (Math.abs(x - LABEL.x) < rowW / 2) y = plate.b + 39 + 4;
       else x = x < LABEL.x ? plate.l - rowW / 2 : plate.r + rowW / 2;
     }
-    const row = this.add.container(Phaser.Math.Clamp(x, rowW / 2 + 12, GAME_WIDTH - rowW / 2 - 12), y).setDepth(DEPTH.sparkles);
-    row.add(this.add.rectangle(0, 0, rowW, 78, 0xffffff, 0.9).setStrokeStyle(4, 0x1a1030, 0.8));
-    const texts = steps.map((s, i) => {
-      const t = this.add.text((i - (steps.length - 1) / 2) * 62, 0, s.unit.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: s.unit.length > 1 ? '40px' : '52px', color: INK }).setOrigin(0.5);
-      row.add(t);
-      return t;
-    });
-    popIn(this, row, 1);
-    for (let i = 0; i < steps.length; i++) {
-      texts[i]!.setColor(LIT);
-      if (steps[i]!.id) await this.say(steps[i]!.id);
-      texts[i]!.setColor(INK);
-      if (f !== this.flow) break;
-      // The hall's, Charge's and the rhyme room's gap (hunt 12, fix 176's kind: at 160 ms her picture's word ran
-      // together, P-A-N 120 to 195 ms clip to clip, the checker's `sound-gap`).
-      if (i < steps.length - 1) await this.wait(SOUND_GAP_MS);
-    }
+    const { row, letters, steps } = this.letterRow(word, Phaser.Math.Clamp(x, rowW / 2 + 12, GAME_WIDTH - rowW / 2 - 12), y);
+    await this.soundRow(letters, steps);
     this.tweens.add({ targets: row, alpha: 0, duration: 300, onComplete: () => row.destroy() });
   }
 

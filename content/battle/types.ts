@@ -61,7 +61,7 @@ export const ABILITY_KINDS = [
 export type AbilityKind = (typeof ABILITY_KINDS)[number];
 
 /** `bubble`: caught in a giant bubble that floats up and away, then pops and drops it. `tiny`: shrunk small, then back (item 198, SHRINK). */
-export type Status = 'freeze' | 'pig' | 'stun' | 'burn' | 'bubble' | 'tiny';
+export type Status = 'freeze' | 'pig' | 'stun' | 'bubble' | 'tiny';
 
 export interface AbilitySpec {
   id: string;
@@ -156,10 +156,9 @@ export interface FighterSpec {
   glyph: string;
   style: MoveStyle;
   /**
-   * What it rides when airborne, drawn under the card: `carpet` or `broom` (drawn), or an
-   * emoji ('🐉'). Placeholder until real art draws the mount in.
+   * What it rides when airborne, drawn under the card.
    */
-  mount?: string;
+  mount?: 'carpet' | 'broom';
   /**
    * A signature trail of particles that follows the fighter: its colours and
    * shape. Defaults to sparks in the palette colours.
@@ -237,6 +236,11 @@ export interface CharacterSpec {
   reformed: { sorry: Taunt[]; ending: Taunt[] };
   /** What beats the evil version's ultimate. */
   counter: CounterItem;
+  /**
+   * Bank words naming what the villain is or carries (hunt 13): never its counter, which the
+   * part-2 finish sends at it as a swarm of that thing. A bank word added later may belong here too.
+   */
+  own?: string[];
   /** The arena the evil version fights in. ARENAS key. */
   arena: string;
   /**

@@ -58,6 +58,7 @@ export const DRAGONS: CharacterSpec[] = [
         { key: 'green', text: 'I am a happy green noodle now!' },
       ],
     },
+    own: ['snake'],
     counter: {
       id: 'tickle_fox', name: 'Tickle Fox', glyph: '🦊', look: 'a cheeky red-orange fox with a big bushy white-tipped tail, just right for tickling a serpent\'s nose until he sneezes',
       how: 'restore', word: 'fox',
@@ -129,6 +130,7 @@ export const DRAGONS: CharacterSpec[] = [
         { key: 'warm', text: 'I will keep you nice and warm!' },
       ],
     },
+    own: ['dragon', 'treasure'],
     counter: {
       id: 'gold_bag', name: 'Gold Bag', glyph: '👜', look: 'a magic pink handbag with a curved handle and a clasp, wide open, that gobbles up a whole avalanche of gold',
       how: 'block', word: 'bag',
@@ -204,6 +206,7 @@ export const DRAGONS: CharacterSpec[] = [
         { key: 'hooray', text: 'Hip hip hooray for the team!' },
       ],
     },
+    own: ['dragon', 'crown'],
     counter: {
       id: 'magic_hat', name: 'Magic Hat', glyph: '🎩', look: "a magician's tall black top hat with a red band, tipped upside down with a golden swirl glowing in its open top, sucking a whole storm of grey clouds, raindrops and lightning bolts down inside it like a magic trick",
       how: 'swallow', word: 'hat',

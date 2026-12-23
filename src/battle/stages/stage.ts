@@ -21,8 +21,9 @@
 
 import type Phaser from 'phaser';
 
-import type { FightSpec } from '../../../content/battle/fights';
+import { fightPropArt, type FightSpec } from '../../../content/battle/fights';
 import type { AbilitySpec } from '../../../content/battle/types';
+import { fitImage } from '../../fx/juice';
 import type { BattleWorld } from '../abilities';
 import type { Fighter } from '../Fighter';
 import type { Box } from '../padPlace';
@@ -147,6 +148,40 @@ export class BaseStage implements FightStage {
   protected later(ms: number, fn: () => void): void {
     this.host.after(ms, () => {
       if (this.scene.sys.isActive()) fn();
+    });
+  }
+
+  /** The share of a prop's fade to cover this frame: by frames in a move choice, whose clock is nearly frozen. */
+  protected fadeStep(dt: number): number {
+    return this.host.choosing ? 0.25 : Math.min(1, dt * 8);
+  }
+
+  /** A prop's picture, fitted to its box, its bottom middle at (x, y). */
+  protected prop(id: string, x: number, y: number, w: number, h: number, depth: number): Phaser.GameObjects.Image {
+    return fitImage(this.scene.add.image(x, y, fightPropArt(id)).setOrigin(0.5, 1), w, h).setDepth(depth);
+  }
+
+  /** Send `obj` `height` px high in an arc to a place that may move, over `ms` of the fight's clock; then `land`. `step` turns it on its way. */
+  protected arc(obj: Phaser.GameObjects.Image | Phaser.GameObjects.Text, from: Pt, to: () => Pt, height: number, ms: number, land: () => void, step?: (v: number, at: Pt) => void): void {
+    obj.setPosition(from.x, from.y);
+    this.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: ms,
+      onUpdate: (tw) => {
+        if (!obj.active) return;
+        const v = tw.getValue() ?? 0;
+        const b = to();
+        const at = { x: from.x + (b.x - from.x) * v, y: from.y + (b.y - from.y) * v - Math.sin(v * Math.PI) * height };
+        step?.(v, at);
+        obj.setPosition(at.x, at.y);
+      },
+      onComplete: () => {
+        if (!obj.active) return;
+        this.scene.tweens.killTweensOf(obj);
+        obj.destroy();
+        land();
+      },
     });
   }
 

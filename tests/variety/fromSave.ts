@@ -13,6 +13,8 @@
  * Reads a file only: the store has no storage here, so nothing is ever saved.
  */
 
+import './clock';
+
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -23,6 +25,7 @@ import * as plans from '../../src/episode/plans';
 import { chargeRunes } from '../../src/rules/charge';
 import { progress } from '../../src/state/progress';
 import { seeded, spread } from '../unit/seeds';
+import { answerPads, answerReads } from './answer';
 
 const arg = (name: string, fallback: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const SAVE = arg('save', '');
@@ -76,26 +79,20 @@ function play(): Record<string, string[]> {
     if (p.kind === 'machine') for (const r of p.machine.rounds) progress.record('onsets', r.onset, true, 0);
     if (p.kind === 'rhyme') for (const r of p.rhyme.rounds) progress.record('rimes', r.rime, true, 0);
     // As ShifterRoom's recordFixed: a fixed word is spelling, no read, but leans back like one.
-    if (p.kind === 'shifter') for (const l of p.shifter.links) if (l.beat !== 'read' && right(l.to)) progress.remember('words', l.to, config.VARIETY.words);
-    // As SideRoom's recordRead: the Shape-Shifter's read beats only.
+    if (p.kind === 'shifter') for (const l of p.shifter.links) {
+      if (l.beat === 'read') continue;
+      const ok = right(l.to);
+      progress.record('spelling', l.to, ok, ok ? 0 : 1);
+      if (ok) progress.remember('words', l.to, config.VARIETY.words);
+    }
     const reads = p.kind === 'shifter' ? p.shifter.links.filter((l) => l.beat === 'read').map((l) => l.to) : p.fetches;
     if (p.slot !== 'counter') out[p.kind === 'sentence' ? 'key words' : 'side games']!.push(...reads);
-    for (const w of reads) {
-      const ok = right(w);
-      progress.record('words', w, ok, ok ? 0 : 1);
-      if (ok) progress.takeFromBag(w);
-      else progress.returnToBag(w);
-    }
+    answerReads(reads, right);
   }
-  // As BattleScene records the pads; the gift opens both parts.
-  for (const c of [...moves.part1, ...moves.part2]) {
-    out[c.right === gift ? 'gift' : 'pads']!.push(c.right);
-    const ok = right(c.right);
-    progress.record('words', c.right, ok, ok ? 0 : 1);
-    if (ok) progress.takeFromBag(c.right, 'moves');
-    else progress.returnToBag(c.right, 'moves');
-    for (const w of c.words) if (w !== c.right) progress.takeFromBag(w, 'pads');
-  }
+  // The gift opens both parts.
+  const choices = [...moves.part1, ...moves.part2];
+  for (const c of choices) out[c.right === gift ? 'gift' : 'pads']!.push(c.right);
+  answerPads(choices, right);
   progress.record('grabs', grab.word, Math.random() < 0.7, 0);
   progress.remember('ending', plans.drawEnding());
   progress.episodeDone();
@@ -122,11 +119,8 @@ const NOW: Record<string, (w: string) => boolean> = {
 };
 const standing: Record<string, [number, number]> = Object.fromEntries(Object.keys(NOW).map((k) => [k, [0, 0]]));
 
-let clock = 0;
 function playRun(run: number): void {
   Math.random = seeded(spread(SEED + run) % 2147483647 || 1);
-  // `last` orders the refill and the grabs: a clock that ticks, whatever the machine's speed.
-  Date.now = () => 1_900_000_000_000 + ++clock * 1000;
   progress.replace(RAW);
   setCastOptions({ fixed: false, rand: Math.random, overrides: {} });
   const left = new Set(unread);
@@ -199,13 +193,17 @@ for (const [k, [r, w]] of Object.entries(standing)) console.log(`| ${k} | ${((10
 console.log(`\nWords the episode before also had her read: ${((100 * again[0]!) / again[1]!).toFixed(1)}%.`);
 const at = (e: number) => (metBy.reduce((s, c) => s + (c[Math.min(e, c.length) - 1] ?? 0), 0) / RUNS).toFixed(1);
 console.log(`\nOf the ${unread.length} never read, read by episode: ${[1, 2, 3, 5, 10, 15, 20, 30, 50].filter((e) => e <= MEET).map((e) => `${e}: ${at(e)}`).join(', ')}.`);
-const slow = [...allMet].sort((a, b) => a - b);
-console.log(`Every one read: median episode ${median(allMet)}, nine runs in ten by ${slow[Math.floor(RUNS * 0.9)]} (${NEVER}: not within ${MEET}).`);
-const rows = unread.map((w) => ({ w, at: median(firstRead.get(w)!) })).sort((a, b) => a.at - b.at);
-console.log(`Median first read: ${rows.map((r) => `${r.w.toUpperCase()} ${r.at}`).join(', ')}.`);
-const since = unread.filter((w) => BANK_BY_WORD[w]!.since === '198');
-if (since.length) {
-  const each = everyone(since).sort((a, b) => a - b);
-  console.log(`Item 198's ${since.length} words: median first read ${median(since.map((w) => rows.find((r) => r.w === w)!.at))}. All read: median episode ${median(each)}, nine runs in ten by ${each[Math.floor(RUNS * 0.9)]}.`);
+if (unread.length) {
+  const slow = [...allMet].sort((a, b) => a - b);
+  console.log(`Every one read: median episode ${median(allMet)}, nine runs in ten by ${slow[Math.floor(RUNS * 0.9)]} (${NEVER}: not within ${MEET}).`);
+  const rows = unread.map((w) => ({ w, at: median(firstRead.get(w)!) })).sort((a, b) => a.at - b.at);
+  console.log(`Median first read: ${rows.map((r) => `${r.w.toUpperCase()} ${r.at}`).join(', ')}.`);
+  // The newest item's words still unread.
+  const newest = String(Math.max(...LIVE.map((w) => Number(w.since ?? 0))));
+  const since = unread.filter((w) => BANK_BY_WORD[w]!.since === newest);
+  if (since.length) {
+    const each = everyone(since).sort((a, b) => a - b);
+    console.log(`Item ${newest}'s ${since.length} words: median first read ${median(since.map((w) => rows.find((r) => r.w === w)!.at))}. All read: median episode ${median(each)}, nine runs in ten by ${each[Math.floor(RUNS * 0.9)]}.`);
+  }
 }
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ save: SAVE, runs: RUNS, episodes: EPISODES, seed: SEED, reads, byPlace, groups: GROUPS, metBy, allMet, firstRead: Object.fromEntries(firstRead) }, null, 1) + '\n');

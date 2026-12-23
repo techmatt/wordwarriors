@@ -12,7 +12,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { castFace, episode } from '../episode/Episode';
 import { TEX } from '../fx/textures';
 import { bob, fitImage } from '../fx/juice';
-import { SceneGen } from '../fx/sceneGen';
+import { SceneGen } from '../sceneGen';
 import { hookState } from '../hookState';
 import { realNow } from '../realTime';
 import type { SceneKey } from './keys';

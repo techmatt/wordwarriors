@@ -20,6 +20,7 @@ import { fightPropArt } from '../../../content/battle/fights';
 import type { AbilitySpec } from '../../../content/battle/types';
 import { sfxBoing, sfxBoom, sfxGrow, sfxPoof, sfxStep, sfxWhoosh } from '../../audio/sfx';
 import { DEPTH } from '../../config';
+import { pale } from '../../fx/colour';
 import { burst, fitImage, floatText, fxQuality, popIn, shake, shockwave } from '../../fx/juice';
 import { TEX } from '../../fx/textures';
 import { pick } from '../../rules/random';
@@ -36,6 +37,8 @@ interface Fort {
   /** The floor line it stands on. */
   y: number;
   img: Phaser.GameObjects.Image;
+  /** The picture's own scale, under a shudder's squash. */
+  scale: number;
   state: FortState;
   /** How much of it is left, 0..1, eased; `fixed` is a beat's own. */
   left: number;
@@ -61,7 +64,6 @@ export class FortStage extends SpotStage {
   protected override readonly villainSpot: Pt = { x: 985, y: 555 };
 
   private forts: Fort[] = [];
-  private thrown = 0;
   /** Loose snow left on the villain and the heroes after a burying, falling off. */
   private flurry!: Phaser.GameObjects.Particles.ParticleEmitter;
 
@@ -84,7 +86,7 @@ export class FortStage extends SpotStage {
   private makeFort(team: Fort['team'], x: number, y: number): Fort {
     // In front of whoever stands behind it, and behind nobody else's feet.
     const img = this.prop(team === 'hero' ? 'snow_fort' : 'ice_fort', x, y, FORT_W, FORT_H, y - 40);
-    return { team, x, y, img, state: 'whole', left: 1, fixed: null, wob: 0, nextThrow: 0.6 + Math.random() };
+    return { team, x, y, img, scale: img.scale, state: 'whole', left: 1, fixed: null, wob: 0, nextThrow: 0.6 + Math.random() };
   }
 
   /** The texture for a fort's state, popped in with a squash when it changes. */
@@ -93,7 +95,7 @@ export class FortStage extends SpotStage {
     f.state = state;
     const art = state === 'heap' ? 'snow_heap' : f.team === 'hero' ? 'snow_fort' : state === 'cracked' ? 'ice_fort_cracked' : 'ice_fort';
     fitImage(f.img.setTexture(fightPropArt(art)), FORT_W, state === 'heap' ? HEAP_H : FORT_H);
-    f.img.setData('scale', f.img.scale);
+    f.scale = f.img.scale;
     f.wob = 1;
   }
 
@@ -116,13 +118,11 @@ export class FortStage extends SpotStage {
       // Cracked is cracked: a push that fades never mends it.
       if (f.team === 'villain' && f.state === 'whole' && f.fixed === null && f.left < 0.66) this.setFort(f, 'cracked');
       f.wob *= Math.exp(-5 * dt);
-      const s = (f.img.getData('scale') as number | undefined) ?? f.img.scale;
-      f.img.setData('scale', s);
       const j = Math.sin(this.t * 34) * f.wob;
-      f.img.setPosition(f.x + j * 8, f.y).setScale(s * (1 + 0.05 * j), s * (1 - 0.05 * j));
-      // See-through while the pads are out; the clock is nearly frozen then, so by frames.
+      f.img.setPosition(f.x + j * 8, f.y).setScale(f.scale * (1 + 0.05 * j), f.scale * (1 - 0.05 * j));
+      // See-through while the pads are out.
       const a = h.choosing ? 0.3 : 1;
-      f.img.alpha += (a - f.img.alpha) * (h.choosing ? 0.25 : Math.min(1, dt * 8));
+      f.img.alpha += (a - f.img.alpha) * this.fadeStep(dt);
       this.trade(f, dt);
     }
   }
@@ -148,11 +148,10 @@ export class FortStage extends SpotStage {
   private throwAt(by: Fighter, at: Fort, size: number, tint: number | null = null, onLand?: () => void): void {
     const s = this.scene;
     const ball = fitImage(s.add.image(0, 0, fightPropArt('snowball')), size, size).setDepth(DEPTH.fx - 1); // in a move choice's veil
-    if (tint !== null) ball.setTint(Phaser.Display.Color.GetColor(...mix(tint)));
+    if (tint !== null) ball.setTint(pale(tint));
     const spin = by.team === 'hero' ? 1 : -1;
     s.tweens.add({ targets: ball, angle: 360 * spin, duration: 900, repeat: -1 });
     by.squash(size > 60 ? 0.22 : 0.08);
-    this.thrown++;
     const dx = (Math.random() - 0.5) * FORT_W * 0.65;
     const dy = 60 + Math.random() * 90;
     const from = { x: by.x + spin * by.height * 0.25, y: by.top + by.height * 0.25 };
@@ -284,8 +283,8 @@ export class FortStage extends SpotStage {
     // Shaken by the ultimate, their fort pops up again, taller than before.
     hf.fixed = 1;
     hf.wob = 1;
-    const s0 = hf.img.scale;
-    this.scene.tweens.addCounter({ from: 0, to: 1, duration: 420, onUpdate: (tw) => hf.img.active && hf.img.setData('scale', s0 * (1 + 0.12 * Math.sin((tw.getValue() ?? 0) * Math.PI * 0.5))) });
+    const s0 = hf.scale;
+    this.scene.tweens.addCounter({ from: 0, to: 1, duration: 420, onUpdate: (tw) => (hf.scale = s0 * (1 + 0.12 * Math.sin((tw.getValue() ?? 0) * Math.PI * 0.5))) });
     this.villainFort.fixed = 0.3;
     this.setFort(this.villainFort, 'cracked');
     sfxPoof();
@@ -322,12 +321,6 @@ export class FortStage extends SpotStage {
 
   override info(): Record<string, unknown> {
     const r = (n: number) => Math.round(n * 100) / 100;
-    return { lead: r(this.lead), hero: r(this.hero.left), villain: r(this.villainFort.left), heroFort: this.hero.state, villainFort: this.villainFort.state, thrown: this.thrown };
+    return { lead: r(this.lead), hero: r(this.hero.left), villain: r(this.villainFort.left), heroFort: this.hero.state, villainFort: this.villainFort.state };
   }
-}
-
-/** A colour most of the way to white, as red, green and blue: a snowball tinted, still snow. */
-function mix(c: number): [number, number, number] {
-  const pale = (v: number) => Math.round((v + 255 * 3) / 4);
-  return [pale((c >> 16) & 255), pale((c >> 8) & 255), pale(c & 255)];
 }

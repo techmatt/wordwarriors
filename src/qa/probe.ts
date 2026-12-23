@@ -259,7 +259,6 @@ export function installProbe(game: Phaser.Game): void {
   });
 
   (window as unknown as { __wwqa: unknown }).__wwqa = {
-    log: () => log,
     /** Everything since game-clock `t` (the checker drains it as it goes). */
     since: (t: number): QaSince => ({
       voice: log.voice.filter((v) => v.t > t),

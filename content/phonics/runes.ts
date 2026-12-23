@@ -13,7 +13,8 @@
  * reads it as "ess").
  *
  * The gesture texts may say any word (docs/rulings.md), but no glyph is a bank
- * word's own picture (tests/unit/charge.test.ts) (a 🥁
+ * word's own picture, except S's SNAKE, R's TIGER and D's DINOSAUR, which count
+ * as gesture words (tests/unit/charge.test.ts) (a 🥁
  * would show DRUM before she reads it; a mouse reads as RAT, a plane as JET, a
  * ladybird as BUG). A glyph close to one (M's cake slice, E's hatching chick)
  * makes that word a gesture word (`GLYPH_LOOKS_LIKE`, src/rules/charge.ts), so
@@ -36,8 +37,8 @@
  * knows only letter names. Its art is `runeArt(sound)`, its brief `look`. The
  * picture word counts as a gesture word (`gestureWords` in src/rules/charge.ts):
  * when it is a bank word, an episode whose Charge uses the rune keeps it out
- * of reading. Every rune Charge can teach has one (Y and Z start no
- * chargeable word, so they have none).
+ * of reading. Every rune Charge can teach has one; Y and Z have
+ * none, so Charge never teaches them.
  */
 
 import type { AbilitySpec } from '../battle/types.js';
@@ -130,7 +131,7 @@ export const RUNES: RuneSound[] = [
  * Each taught rune's picture letter. The rune's own gesture is the thing where it
  * draws well (S's snake, F's fire, D's dinosaur, J's jelly as a jellyfish); short
  * vowels take a short-vowel word (Ant, not Apron). A bank word here (ANT, NEST,
- * IGLOO, OCTOPUS, UMBRELLA, VASE, SNAKE, SHARK, DINOSAUR) is kept out of reading as a gesture word is.
+ * IGLOO, OCTOPUS, UMBRELLA, VASE, ROBOT, SNAKE, SHARK, DINOSAUR) is kept out of reading as a gesture word is.
  * Item 146 (hunt 11's art calls, M67): N a NEST, not a NOODLE (noodles on a fork
  * read as SPAGHETTI), A one ANT, not an ALLIGATOR (often a CROCODILE).
  */

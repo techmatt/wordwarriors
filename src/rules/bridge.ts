@@ -10,8 +10,8 @@
  * word. Only where the bank has no such picture do they share its rime
  * (CAT, HAT, BAT).
  *
- * The draw is the bank's (src/rules/bank.ts `drawWords`: shakiness ×
- * coverage, last episode's words leaning back) over every short word
+ * The draw is the bank's (src/rules/bank.ts `drawWords`: `wordWeight`,
+ * new words first) over every short word
  * (BRIDGE.maxUnits sound units at most; item 067: no tier or level gate, so
  * every one is in play from the start). Words still in her word bag lean
  * ahead, a word the episode before had her read is drawn only when no other

@@ -10,20 +10,20 @@
 
 import Phaser from 'phaser';
 
-import { personOf } from '../../content/battle/roster';
-import { fighterId, heroKey, narratorLine, tauntLine, villainKey } from '../../content/voice/ids';
-import { startMusic } from '../audio/music';
-import { voiceBus } from '../voice/VoiceBus';
-import { sfxBoom, sfxSiren, sfxUltimate } from '../audio/sfx';
-import { DEPTH, GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { advance, castArt, episode, narrator, villainSpec } from '../episode/Episode';
-import { bob, burst, fitImage, flash, floatText, shake } from '../fx/juice';
-import { SceneGen } from '../fx/sceneGen';
-import { Controls } from '../input/Controls';
-import { hookState } from '../hookState';
-import { Bubbles } from '../ui/Bubbles';
-import { Caption } from '../ui/Caption';
-import type { SceneKey } from './keys';
+import { personOf } from '../../../content/battle/roster';
+import { fighterId, heroKey, narratorLine, tauntLine, villainKey } from '../../../content/voice/ids';
+import { startMusic } from '../../audio/music';
+import { voiceBus } from '../../voice/VoiceBus';
+import { sfxBoom, sfxSiren, sfxUltimate } from '../../audio/sfx';
+import { DEPTH, GAME_HEIGHT, GAME_WIDTH } from '../../config';
+import { advance, castArt, episode, narrator, villainSpec } from '../../episode/Episode';
+import { bob, burst, fitImage, flash, floatText, shake } from '../../fx/juice';
+import { SceneGen } from '../../sceneGen';
+import { Controls } from '../../input/Controls';
+import { hookState } from '../../hookState';
+import { Bubbles } from '../../ui/Bubbles';
+import { Caption } from '../../ui/Caption';
+import type { SceneKey } from '../keys';
 
 export class AlarmScene extends Phaser.Scene {
   private controls!: Controls;

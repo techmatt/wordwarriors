@@ -76,7 +76,7 @@ export interface SideRoomSpec {
   entry: { x: number; y: number };
   /**
    * Bank words its backdrop art plainly paints (hunt 12, M85: the hideout's treasure chest behind
-   * JORMUNGANDR DOES NOT LIKE THE CHEST). As the doors' signs: never the attic's counter word when this
+   * JORMUNGANDR DOES NOT LIKE THE CHEST). Never the attic's counter word when this
    * is the counter room (`planInput`'s `notCounter`), since the picture is on screen while she reads it.
    * Listed for the counter rooms (the attic and every place's secret room) from their art; hunt 13 re-read
    * them for item 178's words (a cave, a pond, torches as FLAME, a sword in a stone, castles out of windows), item 198 for its own (heaps of gold, ringed globes).

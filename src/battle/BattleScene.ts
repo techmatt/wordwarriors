@@ -17,9 +17,10 @@
  *   Part 1: charge → the things she fetched in the house pop out of her bag
  *   and are used → move choice → team combo → move choice → the villain's
  *   ultimate floors the heroes → "Too strong! Retreat!" (never "you lost").
- *   Part 2: round two → the fetched things again → move choice → combo → the
- *   ultimate starts, the counter-item visibly blocks, reverses or scares it
- *   off → the villain is stunned → everyone's finisher → victory.
+ *   Part 2: round two → the fetched things again → move choice → combo → move
+ *   choice → the ultimate starts, the counter-item visibly blocks, reverses or
+ *   scares it off → the villain is stunned → everyone's finisher → victory.
+ *   Charge the Spell's runes fire straight after the fetched things.
  *
  * The move choice pauses the fight in near-freeze: 2–3 move words appear as
  * glowing pads on the arena floor, each with its word on a sign. The partner
@@ -53,7 +54,7 @@ import { fightLineKey, type FightSpec } from '../../content/battle/fights';
 import { hex } from '../fx/colour';
 import { backdrop, burst, fitImage, flash, FpsMeter, fxQuality, punch, shake, shockwave, slowmo, speedLines, timeScale } from '../fx/juice';
 import { FreePlay } from '../fx/freePlay';
-import { SceneGen, isLeaving, markLeaving } from '../fx/sceneGen';
+import { SceneGen, isLeaving, markLeaving } from '../sceneGen';
 import { TEX } from '../fx/textures';
 import { Controls } from '../input/Controls';
 import { arrowLetters, superArrowLetters } from '../rules/arrowLetters';
@@ -896,7 +897,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
 
   private publish(): void {
     // Thin the particles when frames drop; restore them when they recover.
-    this.fps.sample(this.game.loop.delta, true);
+    this.fps.sample(this.game.loop.delta);
     const info = (f: Fighter) => {
       const b = f.sprite.getBounds();
       return { id: f.init.id, hp: Math.round((100 * f.hp) / f.maxHp), status: f.floored ? 'floored' : (f.status?.kind ?? null), art: f.init.art, drawn: Math.round(f.sprite.height * f.baseScale), box: [b.left, b.top, b.right, b.bottom].map(Math.round), onStage: f.onStage };

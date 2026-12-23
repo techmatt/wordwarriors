@@ -18,7 +18,7 @@ import { DEPTH, FONT_COMIC, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH } from '../confi
 import { castArt, castFace, castScale, counterWord, episode, narrator, podiumCheer, podiumCheerRight, podiumSecond, villainSpec } from '../episode/Episode';
 import { variant } from '../episode/lineVariants';
 import { burst, fitImage, fitPicture, shockwave } from '../fx/juice';
-import { SceneGen } from '../fx/sceneGen';
+import { SceneGen } from '../sceneGen';
 import { TEX } from '../fx/textures';
 import { Controls } from '../input/Controls';
 import { startScene } from '../art/gate';

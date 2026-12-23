@@ -25,17 +25,15 @@ export abstract class ParkedGame extends SideRoom {
   /**
    * The parked v0.1 games put names and words up as reading targets the
    * dialogue box does not know about (Word to Picture reads ELLIE beside her
-   * face card), so there the box stays along the bottom and prints no name.
+   * face card), so the box stays along the bottom and prints no name.
    * Every live room tells the box what to keep clear (`HouseSideRoom`).
    */
-  protected dialogueAware = false;
-
   protected override keepOut(): KeepOut[] {
-    return this.dialogueAware ? super.keepOut() : [];
+    return [];
   }
 
-  protected override showSpeakerName(s: Speaker): boolean {
-    return this.dialogueAware && super.showSpeakerName(s);
+  protected override showSpeakerName(_s: Speaker): boolean {
+    return false;
   }
 
   protected itemIndex = 0;

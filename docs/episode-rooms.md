@@ -125,8 +125,9 @@ zero crossings per second, not per sample (the browser decodes at 48 kHz, usuall
 `src/scenes/ShifterRoom.ts`, `src/rules/shifter.ts`, `SHIFTER` in `src/config.ts`. She reads
 every letter of a word, not just the first, alone: walking and green only, no Dad buttons.
 The villain's spell walks a creature down a chain of pictured CVC words, one letter changed
-a link (CAT BAT BAG BUG MUG), `SHIFTER.links` (4) links. Chains changing all three places
-come first (then the first letter, then the last, the vowel last), going back once at most.
+a link (CAT BAT BAG BUG MUG), `SHIFTER.links` (4) links. Chains changing two or three
+places come first (all three twice as likely in the draw), in the order first letter, last,
+vowel, going back once at most.
 A link with no familiar pictured word is left out (at least `minLinks`). No word of the
 last `wordsOut` (3) chains appears where any chain fits (Matt's call), a shorter chain
 first.
@@ -205,6 +206,6 @@ CONTINUED!"); in part 2 the counter-item stops the dive. A dodge's window is 7 s
 on by itself after 30 s; dad lock holds both, F4 answers them. Hooks: `battle.story`
 (`beat`, `walk`); `__ww.place` lands her on the spot.
 
-A giant villain (roster `size` 2+: Tiamat) holds her own half of the arena (`stomp`,
-`src/battle/movement.ts`), steps forward for her ultimate to fill the screen, and the
+A giant villain (roster `size` 2+: Tiamat, Kronos) holds its own half of the arena (`stomp`,
+`src/battle/movement.ts`), steps forward for its ultimate to fill the screen, and the
 ultimate sweeps the arena (`giantSweep`).

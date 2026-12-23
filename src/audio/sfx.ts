@@ -91,7 +91,7 @@ function playNotes(notes: Note[]): void {
 
 const noiseCache = new Map<number, AudioBuffer>();
 
-function playNoise(seconds: number, from: number, to: number, peak: number, type: BiquadFilterType = 'bandpass', at = 0): void {
+function playNoise(seconds: number, from: number, to: number, peak: number, type: BiquadFilterType = 'bandpass'): void {
   const c = getAudioContext();
   if (!c || unheard(c)) return;
   try {
@@ -109,7 +109,7 @@ function playNoise(seconds: number, from: number, to: number, peak: number, type
     const filter = c.createBiquadFilter();
     filter.type = type;
     filter.Q.value = 1.2;
-    const now = c.currentTime + at;
+    const now = c.currentTime;
     filter.frequency.setValueAtTime(from, now);
     filter.frequency.exponentialRampToValueAtTime(to, now + seconds);
     const gain = c.createGain();

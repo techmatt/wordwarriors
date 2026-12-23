@@ -66,8 +66,7 @@ export interface ChoiceHost {
   guard<T>(p: Promise<T>): Promise<T>;
   /** No free-play charge, jump or shot carries into the choice. */
   stopPlay(): void;
-  /** A fighter done with: it poofs away. */
-  /** `quiet`: gone at once, no burst (its sparks hung on the frozen clock over a pad, hunt 12). */
+  /** A fighter done with: it poofs away. `quiet`: gone at once, no burst (its sparks hung on the frozen clock over a pad, hunt 12). */
   killFighter(f: Fighter, quiet?: boolean): void;
 }
 

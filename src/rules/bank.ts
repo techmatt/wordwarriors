@@ -77,7 +77,7 @@ export function coverage(store: ProgressStore, word: string, m: Met = met(store)
     (w.vowel ? factor(m.vowel, w.vowel, VOWEL_LIST) : 1) *
     factor(m.onset, w.onset, ONSETS) *
     factor(m.level, String(w.level), LEVELS.map(String));
-  // The cube root keeps it one term of three, not a cube of small numbers.
+  // The cube root keeps it one term of four, not a cube of small numbers.
   return Math.cbrt(f);
 }
 
@@ -88,15 +88,16 @@ export function recentWords(store: ProgressStore): Set<string> {
 
 /**
  * Words a grown-up asked to see in play this session (item 121: `?words=new`
- * is the words item 121 added, `?words=tree,bee` those): each weighs
+ * is `NEW_WORDS`, `?words=tree,bee` those): each weighs
  * FAVOURED_WEIGHT times as much in every draw, so the next episodes show them
  * wherever a game can use them (the bag still spends a word once read).
  */
 let favoured = new Set<string>();
-/** The words items 121, 126, 157, 178, 184, 188 and 198 added (familiar things she knows: the farm, dragons, Dad's bedtime stories, home and school; COW, MOM, DAD; the Shape-Shifter's PUP CUB COT KID; 178's FROST to WIZARD; ROBOT; 188's UNICORN TEDDY ROCKET, live since item 189, and BALL; 198's SPIDER to ZIGZAG, each once its picture is promoted): `?words=new`, and NEW on the grown-ups page. */
-// Not a stored one (hunt 9: `npm run variety` listed SACK DASH SWISH GATE as new words that never came up).
-const NEW_SINCE = new Set(['121', '126', '157', '178', '184', '188', '198']);
-export const NEW_WORDS: string[] = BANK.filter((w) => w.since && NEW_SINCE.has(w.since) && !w.stored).map((w) => w.word);
+/**
+ * The words added since item 121 (`since`, content/phonics/bank.ts): `?words=new`, and NEW on the grown-ups page.
+ * Not a stored one (hunt 9: `npm run variety` listed SACK DASH SWISH GATE as new words that never came up).
+ */
+export const NEW_WORDS: string[] = BANK.filter((w) => Number(w.since ?? 0) >= 121 && !w.stored).map((w) => w.word);
 export const FAVOURED_WEIGHT = 40;
 export function favourWords(words: Iterable<string>): void {
   favoured = new Set(words);

@@ -24,7 +24,7 @@ import { sfxBoom, sfxPoof, sfxShield, sfxSummon, sfxWhoosh, sfxZap } from '../..
 import { DEPTH } from '../../config';
 import { bright, colourGap, hex } from '../../fx/colour';
 import { burst, fitImage, floatText, fxQuality, shake, shockwave } from '../../fx/juice';
-import { TEX } from '../../fx/textures';
+import { TEX, starPoints } from '../../fx/textures';
 import { FLOOR_BOTTOM, FLOOR_TOP, type Fighter } from '../Fighter';
 import { ARENA_RIGHT } from '../movement';
 import type { Box } from '../padPlace';
@@ -217,7 +217,7 @@ export class ClashStage extends BaseStage {
     if (f.team === 'villain') {
       if (this.villainOut) return 0;
       if (this.heroesDown) return 0.55;
-      return st && st !== 'burn' ? 0.35 : 1;
+      return st ? 0.35 : 1;
     }
     if (this.heroesDown) return 0;
     if (st === 'freeze' || st === 'bubble' || st === 'stun') return 0.3;
@@ -436,13 +436,7 @@ export class ClashStage extends BaseStage {
     const cy = y + h / 2;
     const r = 17 + 3 * Math.sin(this.t * 18);
     g.fillStyle(GOLD, 0.55).fillCircle(split, cy, r + 8);
-    const pts: Pt[] = [];
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 - Math.PI / 2 + this.t * 2;
-      const rr = i % 2 === 0 ? r : r * 0.45;
-      pts.push({ x: split + Math.cos(a) * rr, y: cy + Math.sin(a) * rr });
-    }
-    g.fillStyle(0xffffff, 1).fillPoints(pts, true);
+    g.fillStyle(0xffffff, 1).fillPoints(starPoints(split, cy, r, r * 0.45, this.t * 2), true);
     return true;
   }
 

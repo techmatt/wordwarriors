@@ -41,7 +41,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Audio context | `src/audio/context.ts` | The one `AudioContext` (`getAudioContext`, `unlockAudio`, `holdAudio` / `releaseAudio`, `whenAudible()`); its `currentTime` drives the word highlight. |
 | SFX | `src/audio/sfx.ts` | Synthesised; one master gain, ducked under voice. |
 | Music | `src/audio/music.ts` | Step sequencer: `startMusic('title' \| 'room' \| 'battle')`, ducked under speech. |
-| Held sounds | `src/audio/holdSound.ts` | Pure: cuts a letter-sound clip to its steady part so a bridge stone's sound goes on while she stands on it. Unit test `tests/unit/holdSound.test.ts`. |
+| Held sounds | `src/audio/holdSound.ts` | Pure: cuts a letter-sound clip to its steady part and stretches it once (`BRIDGE.stretchMs`) for a bridge stone; no loop. Unit test `tests/unit/holdSound.test.ts`. |
 | Line ids | `content/voice/ids.ts` | Every id built by a builder (`wordLine`, `narratorLine`, `moveKey`, `villainKey`, `coreLine`, `fightKey`…): grep a builder, not an id. |
 | Line variants | `src/episode/lineVariants.ts` | `variant(key)`, taunt rotation (`pickTaunt`). |
 
@@ -75,10 +75,10 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Sentence game | `src/scenes/SentenceRoom.ts` | Passes `listen` → `read` → `find` → `done`. |
 | Word machine | `src/scenes/WordMachine.ts`, `src/rules/wordMachine.ts`, `content/phonics/families.ts` | Build words from onset tiles and a rime. |
 | Charge the Spell | `src/scenes/ChargeRoom.ts`, `src/rules/charge.ts`, `content/phonics/runes.ts` | Runes per sound, then Dad's yes / no on her read; charged sounds fire in battle. |
-| Stretchy Bridge | `src/scenes/BridgeRoom.ts`, `src/rules/bridge.ts` | A stone per sound unit, its sound held while she stands on it. |
+| Stretchy Bridge | `src/scenes/BridgeRoom.ts`, `src/rules/bridge.ts` | A stone per sound unit, its sound stretched once as she steps on. |
 | Shape-Shifter | `src/scenes/ShifterRoom.ts`, `src/rules/shifter.ts`, `src/world/optionRow.ts` | A word chain, one letter changed a link. |
 | Rhyme room | `src/scenes/RhymeRoom.ts`, `src/rules/rhyme.ts`, `src/world/optionRow.ts` | Find the picture that rhymes with the printed word. |
-| Parked games | `src/scenes/minigames/` (`SoundToLetter`, `BlendPath`, `WordToPicture`, `Spelling`, base `ParkedGame`), `src/scenes/AlarmScene.ts`, `RetreatScene.ts` | Out of the episode, code kept: `?scene=sound`, `blend`, `picture`, `spell`, `alarm`, `retreat`. Rounds: `src/rules/rounds.ts`. |
+| Parked games | `src/scenes/parked/` (`SoundToLetter`, `BlendPath`, `WordToPicture`, `Spelling`, base `ParkedGame`; `AlarmScene`, `RetreatScene`) | Out of the episode, code kept: `?scene=sound`, `blend`, `picture`, `spell`, `alarm`, `retreat`. Rounds: `src/rules/rounds.ts`. |
 
 ## Rules (pure, unit-tested) and content
 
@@ -118,10 +118,10 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Test hooks | `src/testHooks.ts`, `src/hookState.ts`, `src/displayList.ts` | `window.__ww`, dev builds or `?hooks=1`. Scenes write `hookState`; `WWHooks` is its type. |
 | Voice build | `tools/voice/compose.ts` → `tools/voice/build.ts` | `lines.json` from data, then audio and manifest; clips override. |
 | Voice import | `tools/voice/import.ts`, `split.ts`, `tools/recorder/phonics-recorder.html` | `voice:import -- <zip>` (flags, the split, install: `docs/voice-art-pipeline.md`). |
-| Listen-through page | `listen.html` → `src/listen/main.ts`, `words.ts` | Its own Vite entry (`rollupOptions.input`, `vite.config.ts`). README, *Listening through the sounds*. |
-| Art | `tools/art/placeholders.ts`, `generate.ts`, `alts.ts`, `chroma.ts` | `art:placeholders`, `art:gen`, `art:alts` / `art:pick`. README, *Real art*. |
+| Listen-through page | `listen.html` → `src/listen/main.ts`, `words.ts` | Its own Vite entry (`rollupOptions.input`, `vite.config.ts`). `docs/tools.md`. |
+| Art | `tools/art/placeholders.ts`, `generate.ts`, `alts.ts`, `chroma.ts` | `art:placeholders`, `art:gen`, `art:alts` / `art:pick`. `docs/voice-art-pipeline.md`. |
 | Bank audit | `tools/phonics/audit.ts`, `src/rules/bankAudit.ts` | `npm run bank:audit`. README, *The word bank's coverage rule*. |
-| Variety simulator | `tests/variety/simulate.ts` | `npm run variety -- --episodes=300 --seed=1`. README, *Not tests*. |
+| Variety simulator | `tests/variety/simulate.ts` | `npm run variety -- --episodes=300 --seed=1`. `docs/tools.md`. |
 
 ## Fight styles: each villain's
 

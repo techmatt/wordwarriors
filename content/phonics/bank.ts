@@ -60,7 +60,7 @@ export interface BankEntry {
   role: Role;
   glyph?: string;
   say?: string;
-  /** The item that added it: 037, 040, 054, 056, 058, 059, 121, 126, 157, 178, 184, 188 or 198 (unset for older words). `?words=new` and the grown-ups page's NEW read 121's and every later one's. */
+  /** The item that added it (unset for older words). `?words=new` and the grown-ups page's NEW read 121's and every later one's. */
   since?: '037' | '040' | '054' | '056' | '058' | '059' | '121' | '126' | '157' | '178' | '184' | '188' | '198';
   /** It sounds like a spell (ZAP, HEX, POP; not MUD or NAP): a caster's gift leans to it (item 038, `drawGift`). */
   spell?: true;
@@ -267,7 +267,7 @@ const ENTRIES: BankEntry[] = [
   // Cool words with sounds she has not been taught, `late` like ZEBRA and COW. SWORD's W is silent
   // and its OR a new untaught sound (`or`); BOW's OW is long O, not COW's OW; CASTLE's T is silent
   // (ST says S) and its L carries the "ul" as APPLE's does; DRAGON's O is a schwa.
-  // SWORD has no glyph: ⚔️ is the journey map's battle stop, shown every episode (`planInput`'s signs).
+  // SWORD has no glyph: ⚔️ is the journey map's battle stop, shown every episode.
   T('sword', undefined, { ...NEW_178, late: true, spelled: [['s', 's'], ['w', ''], ['or', 'or'], ['d', 'd']] }),
   T('shield', '🛡️', { ...NEW_178, late: true, spelled: [['sh', 'sh'], ['ie', 'long_e'], ['l', 'l'], ['d', 'd']] }),
   T('bow', '🏹', { ...NEW_178, late: true, say: 'boh', spelled: [['b', 'b'], ['ow', 'long_o']] }),
@@ -473,7 +473,7 @@ export const COVERAGE = {
     q: { target: 2, why: 'QUEEN, QUILT (live again, item 178); no other Q picture she knows' },
     x: { target: 1, why: 'X-RAY only (live, item 182: the one letter-name exception); no word starts with the KS sound' },
     y: { target: 2, why: 'YOYO, YAK; YAWN, YARN and YOLK need sounds the bank has not got' },
-    z: { target: 2, why: 'ZOO, ZEBRA (untaught OO, schwa); ZAP and ZIP are move words, ZIGZAG and ZERO no picture she knows' },
+    z: { target: 2, why: 'ZOO, ZEBRA (untaught OO, schwa); ZAP, ZIP and ZIGZAG are move words, ZERO no picture she knows' },
     th: { target: 2, why: 'THUMB, THREE; THORN and THIMBLE she would not know' },
     th_voiced: { target: 0, why: 'THIS, THAT, THE: no picture' },
     ck: { target: 0, why: 'never first' },
@@ -487,7 +487,7 @@ export const COVERAGE = {
     sh: { target: 2, why: 'FISH, BRUSH; BUSH is stored (hunt 11, M66: its U is not SUN\'s), DISH and CASH no picture yet' },
     f: { target: 1, why: 'ELF; CLIFF and LEAF are no clear picture or need a long vowel' },
     z: { target: 1, why: 'CHEESE; QUIZ and FIZZ are no picture' },
-    ch: { target: 0, why: 'WITCH is said in a hub scene; PEACH and BENCH want sounds to come' },
+    ch: { target: 2, why: 'BENCH, WITCH; PEACH to come' },
     th: { target: 2, why: 'BATH, MOTH; TEETH to come' },
   } as Record<string, CoverageTarget>,
   /** Familiar pictures per short vowel. */
@@ -508,7 +508,7 @@ export const COVERAGE = {
     long_o: { target: 2 },
     long_a: { target: 2 },
     long_i: { target: 2 },
-    long_u: { target: 0, why: 'for later: CUBE and MULE are no picture she knows' },
+    long_u: { target: 0, why: 'UNICORN has it; no target yet: CUBE and MULE are no picture she knows' },
   } as Record<string, CoverageTarget>,
 };
 

@@ -11,7 +11,6 @@
 
 import { getAudioContext, unlockAudio } from '../audio/context';
 import { holdPlan, holdSamples, type HoldMode } from '../audio/holdSound';
-import { BRIDGE } from '../config';
 import { realTimeout } from '../realTime';
 import type { ManifestLine, VoiceManifest } from './manifest';
 
@@ -281,7 +280,7 @@ export class VoiceBank {
    * by its own shape. A held sound is `heldMs` long in all (the bridge
    * passes BRIDGE.stretchMs). Null until the line is decoded.
    */
-  held(id: string, mode: HoldMode, heldMs = BRIDGE.stretchMs): HeldClip | null {
+  held(id: string, mode: HoldMode, heldMs: number): AudioBuffer | null {
     const ctx = getAudioContext();
     const buffer = this.buffers.get(id);
     if (!ctx || !buffer) return null;
@@ -295,12 +294,11 @@ export class VoiceBank {
     const data = holdSamples(x, plan, buffer.sampleRate, heldMs);
     const out = ctx.createBuffer(1, data.length, buffer.sampleRate);
     out.copyToChannel(data, 0);
-    const clip: HeldClip = { buffer: out };
-    cuts[key] = clip;
-    return clip;
+    cuts[key] = out;
+    return out;
   }
 
-  private readonly cuts = new WeakMap<AudioBuffer, Record<string, HeldClip>>();
+  private readonly cuts = new WeakMap<AudioBuffer, Record<string, AudioBuffer>>();
 
   /** Start a clip; null when there is nothing to play (callers time the caption themselves). */
   play(id: string): VoicePlayback | null {
@@ -314,11 +312,6 @@ export class VoiceBank {
     source.start();
     return new VoicePlayback(ctx, source, buffer.duration);
   }
-}
-
-/** A letter sound cut to hold or play once (`VoiceBank.held`). */
-export interface HeldClip {
-  buffer: AudioBuffer;
 }
 
 export class VoicePlayback {

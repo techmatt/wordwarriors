@@ -1,7 +1,7 @@
 /**
  * Generates the particle textures, loads the title's art (the rest loads on
- * demand, item 065: src/art/), reads the voice manifest and decodes the core group, then hands over to the title, or, with
- * `?scene=<step>`, straight into a step of a plausible episode (tests, and
+ * demand, item 065: src/art/), reads the voice manifest (the core group decodes
+ * in the background), then hands over to the title, or, with `?scene=<step>`, straight into a step of a plausible episode (tests, and
  * Matt wanting to look at one thing).
  *
  *   ?scene=bedroom
@@ -205,7 +205,7 @@ export class BootScene extends Phaser.Scene {
     if (target === 'theend') {
       // The victory step, at its last screen (item 085).
       episode.stepIndex = steps().findIndex((s) => s.kind === 'victory');
-      startScene(this, 'TheEnd', { step: steps()[episode.stepIndex] });
+      startScene(this, 'TheEnd');
       return;
     }
     if (!isStepKind(target)) {

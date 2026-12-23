@@ -22,7 +22,9 @@ after the news, the hub and every side room; no room art is per-villain):
 
 The attic's sentence is drawn fresh each episode: a counter frame (`use: 'counter'`,
 weighted toward shaky frames) and a counter word from her word bag. Any pictured bank
-word can beat any villain. The picture she finds flies into her bag, and in battle 2 a
+word can beat a villain, but what it is or carries (`own` in the roster: no DRAGON for Evil
+Tiamat; a new villain or word adds its own) and what the counter room's art paints
+(`pictures`). The picture she finds flies into her bag, and in battle 2 a
 swarm of it scurries at the villain, who leaps up ("NOT THE MOP!") while the ultimate
 fizzles; the narrator says `got_counter_any`, which fits every word.
 
@@ -43,8 +45,7 @@ reveal | restore | shutdown | calm | scare` (`swallow`: the item sucks the ultim
 with `scare` the swarm is the item's `glyph`). A new item `id` needs `item_<id>` art
 (`npm run art:gen -- item_<id>`). `tests/unit/namedCounters.test.ts` lists the items
 that can never come up and why: MICE is not decodable (Wind-up Mice), and BED shows on
-her bed before any room, so it is never a key word or the counter (`notKeys`). A bank
-word's `glyph` must not be a journey-map stop's (🌅 ⚔️ 🏆, 🏠 at home).
+her bed before any room, so it is never a key word or the counter (`notKeys`).
 
 | Villain | Word | Battle-2 item | `how` |
 | --- | --- | --- | --- |
@@ -75,13 +76,14 @@ word's `glyph` must not be a journey-map stop's (🌅 ⚔️ 🏆, 🏠 at home)
 ## A quest and a quest place (`content/house/quests.ts`, `PLACES` in `content/house/house.ts`)
 
 `QUESTS[<roster id>] = { place, lines }`: where the helper takes her, and setup lines
-(`{ text, say? }`, three each), one said in the bedroom after the bad news in the
+(`{ text, say? }`, two to four), one said in the bedroom after the bad news in the
 helper's voice (`quest_<id>_<n>`). Drawn with the cast (`src/rules/story.ts`;
 `?cast=default` says the first). Any word may be in it; no interjection,
-commas rather than a mid-line "!" or "."; its words never become keys, pads or the gift
-(`storyWords`). No entry: `HOME_QUEST` (train at home, `nar_<narrator>_quest_home_<n>`).
+commas rather than a mid-line "!" or "."; its words stay off the pads, the gift and the warm-up, and
+are drawn less often as keys (`storyWords`). No entry: `HOME_QUEST` (train at home, `nar_<narrator>_quest_home_<n>`).
 
-A place is `{ id, name, glyph, look, palette, rooms: [two side rooms], secret }`, plus
+A place is `{ id, name, glyph, look, palette, rooms: [two side rooms], secret, gap }`
+(`gap`: what the Stretchy Bridge crosses there, `lava river chasm`), plus
 optional `outdoor: true` (open sky: decals all lie on the floor; hub only, an open-air
 side room goes in `OUTDOOR_ROOMS`) and `moodFloor: [x, y, w, h]` (where floor decals lie
 when the floor is not the house hub's). Art `room_place_<id>` (laid out like the house
@@ -92,7 +94,7 @@ glyph is the journey map's stop and the secret door's plaque. View: `?place=<id>
 ## A hub scene (`HUB_SCENES`, `content/house/scenes.ts`)
 
 How the helper gives her the gift word: a caster's spell (`CASTERS`; only theirs may say
-"spell"), a dish, a gadget, a toy. `HUB_SCENES[<roster id>]` lists 2–3 scenes (each dad
+"spell"), a dish, a gadget, a toy. `HUB_SCENES[<roster id>]` lists 2–4 scenes (each dad
 form its own); one is drawn per episode (`src/rules/story.ts`). A scene is
 `S(prop, lines, circle, done)`:
 
@@ -117,7 +119,7 @@ without scenes plays `ANY_SCENES` (`nar_<narrator>_hub_any_<n>_<key>`). View:
 
 Each episode draws three games, one per room (two fetch, then the counter), weighted,
 never the same entry twice, apart from the quest; a recent game (`recent.games`) weighs
-`VARIETY.gameWeight`. An entry is `{ id, kind, scene, weight, slots, frame? }`, `kind`
+`VARIETY.gameWeight`. An entry is `{ id, kind, scene, glyph, name, weight, slots, frame? }`, `kind`
 one of `sentence machine charge bridge shifter rhyme`. Each sentence frame is an entry
 (`sentence:<frame>`, weight × the frame's shakiness); `word_machine` weighs
 `WORD_MACHINE.weight` × family shakiness; `charge`, `bridge`, `shifter`, `rhyme`
@@ -211,8 +213,8 @@ second needs a choice in `BedroomScene`. A `BedroomObject` is `{ id, glyph, look
 w, h, reaction, sound }` (`wiggle pop alive bounce glow squeak`; `ReactionSound`), no
 words; art `obj_<id>`, ids unique.
 
-`SIDE_ROOMS`: `{ id, name, look, glyph, palette, spots, entry }` (three pedestals, the
-entry), art `room_side_<id>`. All but `attic` (`COUNTER_ROOM`) are `FETCH_ROOMS`, two
+`SIDE_ROOMS`: `{ id, name, look, glyph, palette, spots, entry, pictures? }` (three pedestals,
+the entry; `pictures`: the bank words a counter room's art paints), art `room_side_<id>`. All but `attic` (`COUNTER_ROOM`) are `FETCH_ROOMS`, two
 drawn per episode for doors a and b (`HUB.doors`).
 
 ## Narrator lines (`content/voice/script.ts`)

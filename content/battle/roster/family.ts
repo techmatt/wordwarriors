@@ -60,6 +60,7 @@ export const FAMILY: CharacterSpec[] = [
         { key: 'sit', text: 'Can I sit next to you?' },
       ],
     },
+    own: ['wand'],
     counter: {
       id: 'cozy_bed', name: 'Cozy Bed', glyph: '🛏️', look: 'a child\'s bed with a puffy blue duvet and a white pillow, glowing softly, a sleepy moon and stars above it',
       how: 'calm', word: 'bed',
@@ -209,6 +210,7 @@ export const FAMILY: CharacterSpec[] = [
         { key: 'parties', text: 'My dragons love parties!' },
       ],
     },
+    own: ['dragon'],
     counter: {
       id: 'golden_nut', name: 'Golden Nut', glyph: '🥜', look: 'a giant shiny golden hazelnut in its shell, the snack every dragon loves best',
       how: 'calm', word: 'nut',

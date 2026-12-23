@@ -2,7 +2,8 @@
  * Fight styles (item 031): not every showdown is a brawl. Each villain has
  * one (`fight` on the roster entry; absent is `brawl`), and an ally can make
  * another likelier (`fightNudge`: chef Dada Jason makes a cook-off likely).
- * src/rules/fights.ts draws it once per episode; `?fight=<id>` fixes it.
+ * src/episode/plans.ts draws it once per episode (a villain's `storyFight`
+ * first, then src/rules/fights.ts); `?fight=<id>` fixes it.
  *
  * Every style keeps the episode's shape, so nothing about reading changes:
  * part 1 ends with the villain's ultimate winning the round and the heroes
@@ -290,6 +291,7 @@ export const FIGHTS: FightSpec[] = [
       { id: 'target_soot', look: 'one round archery target seen exactly from the front on a small three-legged wooden stand, a thick disc blackened all over with charcoal soot, dark purple and black rings, two small grey smoke puffs and one black arrow stuck in the very middle', glyph: '⚫', w: 150, h: 190 },
       { id: 'arrow_sparkle', look: 'one single arrow lying exactly horizontal and pointing right, a glowing golden star-shaped tip, a white shaft, pink and turquoise feathers at the left end, no bow', glyph: '➡️', w: 130, h: 40 },
       { id: 'arrow_soot', look: 'one single arrow lying exactly horizontal and pointing left, a smouldering dark red tip, a sooty black shaft, ragged dark purple feathers at the right end, no bow', glyph: '⬅️', w: 130, h: 40 },
+      TROPHY,
     ],
   },
   {

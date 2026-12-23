@@ -53,22 +53,21 @@ import { letterSoundLine, narratorLine, wordLine } from '../../content/voice/ids
 import { readPraise } from '../episode/lineVariants';
 import { voiceBus, type HeldSound } from '../voice/VoiceBus';
 import { sfxPoof, sfxRight, sfxSelect, sfxStep, sfxSummon } from '../audio/sfx';
-import { BRIDGE, DEPTH, FONT_COMIC, GAME_HEIGHT, GAME_WIDTH, SOUND_GAP_MS } from '../config';
+import { BRIDGE, DEPTH, FONT_COMIC, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { episode, narrator, type Slot, type Step } from '../episode/Episode';
-import { burst, fitImage, floatText, pictureSize, popIn, pulse, shockwave } from '../fx/juice';
+import { burst, floatText, popIn, pulse, shockwave } from '../fx/juice';
 import { TEX } from '../fx/textures';
 import { dadPress, setDadAsking, type DadAnswer } from '../input/dadButtons';
 import { bridgeLevel, recordedBridgeLevel, whereDiffers, type BridgeLevel, type BridgePlan, type BridgeRound } from '../rules/bridge';
 import { stepLevel } from '../rules/difficulty';
 import { mixColor } from '../rules/freePlay';
-import { soundOut } from '../rules/soundOut';
 import { progress } from '../state/progress';
 import type { RoomInfo } from '../hookState';
 import { Bag } from '../ui/Bag';
 import type { KeepOut } from '../ui/Caption';
 import { voiceBank } from '../voice/VoiceBank';
 import { GIGGLE_BEAT_MS, type Spot } from '../world/RoomScene';
-import { ARRIVE_MS, HouseSideRoom, INK, LIT, sidePlan } from '../world/SideRoom';
+import { ARRIVE_MS, HouseSideRoom, INK, letterRowWidth, LIT, sidePlan } from '../world/SideRoom';
 import type { SceneKey } from './keys';
 
 /**
@@ -160,9 +159,7 @@ export class BridgeRoom extends HouseSideRoom {
     const p = sidePlan('BridgeRoom', this.slot, 'bridge');
     this.plan = p.bridge;
     this.roomId = p.room;
-    // Back from the parent page (F9) mid-visit: on from the first word not yet read.
-    // `read` too: MOM and DAD are read but never fetched (NO_BAG_COPY, hunt 10, M45).
-    const crossed = this.plan.rounds.findIndex((r) => !episode.fetched.includes(r.word) && !episode.read.includes(r.word));
+    const crossed = this.firstUnread(this.plan.rounds.map((r) => r.word));
     this.index = crossed < 0 ? this.plan.rounds.length : crossed;
     this.finished = crossed < 0;
     this.phase = 'intro';
@@ -426,10 +423,7 @@ export class BridgeRoom extends HouseSideRoom {
     r.pictures.forEach((word, i) => {
       const [x, y] = PICTURES[i] ?? PICTURES[PICTURES.length - 1]!;
       const shadow = this.add.ellipse(0, 0, PICTURE_SIZE * 0.8, 22, 0x000000, 0.3);
-      // Its own shape for a standing person or a wide picture (M48), standing on its shadow.
-      const box = pictureSize(this, this.wordArt(word), PICTURE_SIZE, PICTURE_SIZE);
-      const pic = fitImage(this.add.image(0, -box.h / 2 - 4, this.wordArt(word)), box.w, box.h);
-      const spot = this.addSpot(word, x, y, [shadow, pic], word === r.word);
+      const spot = this.addSpot(word, x, y, [shadow, this.standingPicture(word, PICTURE_SIZE)], word === r.word);
       spot.obj.setDepth(y);
       spot.obj.setVisible(false);
       spot.enabled = false;
@@ -695,30 +689,11 @@ export class BridgeRoom extends HouseSideRoom {
     await this.narrate('bridge_picked');
     if (f !== this.flow) return;
     // Her pick's letters over its picture, each lit while its sound plays.
-    // By sound unit, one line each (src/rules/soundOut.ts): SH is one sound, never S then H.
-    const steps = soundOut(picked);
-    const units = steps.map((s) => s.unit);
     // Over its picture, kept on the screen (the rightmost picture's row would run off it).
-    const rowW = units.length * 62 + 30;
-    const row = this.add.container(Math.min(spot.x, GAME_WIDTH - rowW / 2 - 12), spot.y - PICTURE_SIZE - 50).setDepth(DEPTH.sparkles);
-    const plate = this.add.rectangle(0, 0, rowW, 78, 0xffffff, 0.9).setStrokeStyle(4, 0x1a1030, 0.8);
-    row.add(plate);
-    const letters = units.map((u, i) => {
-      const t = this.add.text((i - (units.length - 1) / 2) * 62, 0, u.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: u.length > 1 ? '40px' : '52px', color: INK }).setOrigin(0.5);
-      row.add(t);
-      return t;
-    });
-    popIn(this, row, 1);
-    for (let i = 0; i < units.length; i++) {
-      letters[i]!.setColor(LIT);
-      if (steps[i]!.id) await this.say(steps[i]!.id);
-      letters[i]!.setColor(INK);
-      if (f !== this.flow) {
-        row.destroy();
-        return;
-      }
-      // SOUND_GAP_MS, as every sound-out (hunt 12: at 160 ms the picked picture's W-I-NG ran nearly together).
-      if (i < units.length - 1) await this.wait(SOUND_GAP_MS);
+    const { row, letters, steps } = this.letterRow(picked, Math.min(spot.x, GAME_WIDTH - letterRowWidth(picked) / 2 - 12), spot.y - PICTURE_SIZE - 50);
+    if (!(await this.soundRow(letters, steps))) {
+      row.destroy();
+      return;
     }
     // Where the bridge differs: that stone flashes while its sound plays.
     const d = whereDiffers(r.word, picked);

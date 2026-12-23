@@ -24,7 +24,7 @@ import { advance, castArt, castScale, episode, narrator, walkArt, type Slot, typ
 import { outfitFor } from '../../content/battle/outfits';
 import { FreePlay } from '../fx/freePlay';
 import { backdrop, fitPicture, floatText, pulse, wiggle } from '../fx/juice';
-import { SceneGen, isLeaving, markLeaving } from '../fx/sceneGen';
+import { SceneGen, isLeaving, markLeaving } from '../sceneGen';
 import { TEX } from '../fx/textures';
 import type { DebugOrigin } from '../episode/debug';
 import { variant } from '../episode/lineVariants';

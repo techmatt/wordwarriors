@@ -14,7 +14,7 @@ import Phaser from 'phaser';
 import { ROSTER } from '../../content/battle/roster';
 import { cardArt, charArt } from '../../content/art/assets';
 import { currentStep, episode, planFor, sceneForStep, steps, type Slot, type Step } from '../episode/Episode';
-import { markLeaving } from '../fx/sceneGen';
+import { markLeaving } from '../sceneGen';
 import type { SceneKey } from '../scenes/keys';
 import type { WaitData } from '../scenes/WaitScene';
 import { voiceBank } from '../voice/VoiceBank';

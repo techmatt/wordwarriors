@@ -21,9 +21,9 @@
  * comes twice in an episode.
  *
  * A key word is never spoken or shown before its room asks for it, so the
- * draw keeps out every word the episode says or shows earlier: its sentences'
- * own frame words and names, the gift word, and everything the hero, ally
- * and villain say or show (`saidEarly`). The counter word also keeps out the
+ * draw keeps out its sentences' own frame words and names, the gift word and
+ * the warm-up's word; what the cast's own lines say (`saidEarly`, `softSaid`)
+ * only weighs less (SOFT_SAID_WEIGHT, item 178). The counter word also keeps out the
  * words on battle 1's move pads (planned up front, src/rules/moves.ts) and the
  * episode's fetch words (battle 1's item banners).
  */
@@ -156,7 +156,8 @@ export interface EpisodeInput {
   notKeys?: string[];
   /**
    * Words the counter room's backdrop paints (`SideRoomSpec.pictures`, hunt 12, M85: the hideout's treasure
-   * chest behind ...DOES NOT LIKE THE CHEST): never the attic's counter word there, as the doors' signs.
+   * chest behind ...DOES NOT LIKE THE CHEST): never the attic's counter word there. The villain's
+   * `own` words with them (what it is or carries).
    */
   notCounter?: string[];
 }

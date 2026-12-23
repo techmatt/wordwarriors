@@ -35,7 +35,7 @@ import { BAG_WORDS, NEW_WORDS, coverageTable, type CoverageRow } from '../rules/
 import { GRAB_WORDS, recordedGrabLevel } from '../rules/grab';
 import { recordedBridgeLevel } from '../rules/bridge';
 import { SHIFT_WORDS, recordedShifterLevel } from '../rules/shifter';
-import { RHYME_FAMILIES, recordedRhymeLevel } from '../rules/rhyme';
+import { RHYME_FAMILIES, RHYME_WORDS, recordedRhymeLevel } from '../rules/rhyme';
 import { RUNE_BY_SOUND } from '../../content/phonics/runes';
 import { CHARGE_SOUNDS } from '../rules/charge';
 import { difficulty } from '../rules/difficulty';
@@ -65,6 +65,15 @@ interface ParentData {
 /** Open the grown-ups page from `from` (F9, the title's held shoulders): straight, no art gate, it draws none. */
 export function openParent(from: Phaser.Scene, data: ParentData): void {
   from.scene.start('Parent' satisfies SceneKey, data);
+}
+
+/** Words by help level, ten a level and how many more. */
+function levelRows(met: string[], level: (w: string) => number): string {
+  return [1, 2, 3].map((l) => {
+    const ws = met.filter((w) => level(w) === l);
+    const more = ws.length > 10 ? ` +${ws.length - 10} more` : '';
+    return `${l}: ${ws.slice(0, 10).join(' ') || '–'}${more}`;
+  }).join('   ');
 }
 
 export class ParentScene extends Phaser.Scene {
@@ -125,13 +134,11 @@ export class ParentScene extends Phaser.Scene {
       return;
     }
 
-    // The digraphs' sounds (SH CH TH CK) sit with the letters': each is one sound unit.
+    // The digraphs' sounds (SH CH TH) sit with the letters': each is one sound unit.
     // Five full columns, narrow enough to stay left of the warm-up's levels.
-    // Item 056's NG and voiced TH are left out: no rune drills them alone, and a sixth column would run into the warm-up's levels.
-    const drilled = DIGRAPH_SOUNDS.filter((l) => l.letter !== 'ng' && l.letter !== 'th_voiced');
-    // Only the sounds a rune drills (hunt 11: Q, X and CK, which none does, sat grey as "never tried" for good),
+    // Only the sounds a rune drills (hunt 11: Q, X, CK, NG and voiced TH, which none does, sat grey as "never tried" for good),
     // in a word Charge the Spell can draw (hunt 12: Z and Y have runes, but no charge word has either).
-    this.grid('Letter sounds', 'sounds', [...LETTERS, ...drilled].map((l) => l.letter).filter((s) => RUNE_BY_SOUND[s] && CHARGE_SOUNDS.has(s)), 30, 90, 6, 162, 30);
+    this.grid('Letter sounds', 'sounds', [...LETTERS, ...DIGRAPH_SOUNDS].map((l) => l.letter).filter((s) => RUNE_BY_SOUND[s] && CHARGE_SOUNDS.has(s)), 30, 90, 6, 162, 30);
     // Since item 096 the Shape-Shifter's fix-it links fill this (a letter found for a sound), Spell the Spell
     // being parked: the latest first, and how many more (hunt 6: it showed the first three ever, as typing).
     const spelled = Object.entries(snap.spelling ?? {})
@@ -190,9 +197,7 @@ export class ParentScene extends Phaser.Scene {
       // Not how many she has read of it: since item 198 a round leaves most well-read words out.
       `Word bag, round ${bag.round}: ${bag.round ? left.length : BAG_WORDS.length} left`,
       `Shaky: ${shaky.slice(0, 8).join(' ') || 'none yet'}`,
-      // The word machine (item 026): per family, tries and first-try right (recent).
-      // The word machine's families and the rhyme room's, which share the record (hunt 11: -IG, -OP and -OT, the
-      // rhyme room's own, never showed).
+      // Per family, tries and first-try right (recent): the word machine's and the rhyme room's, which share the record (hunt 11).
       // Item 178: the live pool brought five more families, so the twelve shakiest met ones are listed, the rest counted.
       ((rimes) => {
         const met = rimes.filter((rime) => progress.stat('rimes', rime).seen > 0).sort((a, b) => progress.shakiness('rimes', b) - progress.shakiness('rimes', a));
@@ -215,24 +220,14 @@ export class ParentScene extends Phaser.Scene {
   private shifterLines(): string[] {
     // Live Shifter words only (hunt 11: an old store listed stored words, levels that can never change).
     const met = Object.keys(progress.snapshot().shifterLevels ?? {}).filter((w) => SHIFT_WORDS.includes(w)).sort();
-    const rows = ([1, 2, 3] as const).map((l) => {
-      const ws = met.filter((w) => recordedShifterLevel(progress, w) === l);
-      const more = ws.length > 10 ? ` +${ws.length - 10} more` : '';
-      return `${l}: ${ws.slice(0, 10).join(' ') || '–'}${more}`;
-    });
-    return [`Shape-Shifter levels (1 letter lit + stones sound, 2 lit, 3 nothing lit${difficulty() === 1 ? '; difficulty 1 gives 1' : ''}):  ${rows.join('   ')}`];
+    return [`Shape-Shifter levels (1 letter lit + stones sound, 2 lit, 3 nothing lit${difficulty() === 1 ? '; difficulty 1 gives 1' : ''}):  ${levelRows(met, (w) => recordedShifterLevel(progress, w))}`];
   }
 
   /** The rhyme room's help level per word she has met there (item 139, ProgressStore `rhymeLevels`), as the Shape-Shifter's. */
   private rhymeLines(): string[] {
-    const met = Object.keys(progress.snapshot().rhymeLevels ?? {}).sort();
+    const met = Object.keys(progress.snapshot().rhymeLevels ?? {}).filter((w) => RHYME_WORDS.includes(w)).sort();
     if (!met.length) return [];
-    const rows = ([1, 2, 3] as const).map((l) => {
-      const ws = met.filter((w) => recordedRhymeLevel(progress, w) === l);
-      const more = ws.length > 10 ? ` +${ws.length - 10} more` : '';
-      return `${l}: ${ws.slice(0, 10).join(' ') || '–'}${more}`;
-    });
-    return [`Rhyme room levels (1 sounded out for her, 2-3 on yellow${difficulty() === 1 ? '; difficulty 1 gives 1' : ''}):  ${rows.join('   ')}`];
+    return [`Rhyme room levels (1 sounded out for her, 2-3 on yellow${difficulty() === 1 ? '; difficulty 1 gives 1' : ''}):  ${levelRows(met, (w) => recordedRhymeLevel(progress, w))}`];
   }
 
   /**
@@ -290,7 +285,7 @@ export class ParentScene extends Phaser.Scene {
     if (DROPPED.length) fitText(this.add.text(30, y, `Out of play (odd: a picture she would not know): ${DROPPED.map((w) => w.word.toUpperCase()).join(' ')}`, { ...font, color: '#555' }), GAME_WIDTH - 60, Math.max(22, 690 - y - 4));
   }
 
-  /** A column grid of items; `badge` puts a short mark (a help level) in an item's dot, `tag` a word after its name. */
+  /** A column grid of items; `badge` puts a short mark (a help level) in an item's dot, `isNew` prints it in blue. */
   private grid(title: string, kind: ItemKind, ids: string[], x0: number, y0: number, perCol: number, colW: number, rowH = 30, badge?: (id: string) => string | null, isNew?: (id: string) => boolean): void {
     const dot = kind === 'words' ? '·' : ' · ';
     this.add.text(x0, y0, title, { fontFamily: 'Segoe UI, sans-serif', fontSize: '20px', color: '#333', fontStyle: 'bold' });

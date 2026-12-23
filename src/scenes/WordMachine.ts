@@ -36,7 +36,7 @@ import { readPraise, variant } from '../episode/lineVariants';
 import { voiceBus, type Utterance } from '../voice/VoiceBus';
 import { sfxBoing, sfxPoof, sfxRight, sfxSelect, sfxSummon } from '../audio/sfx';
 import { DEPTH, FONT_COMIC, GAME_WIDTH, REACH } from '../config';
-import { episode, narrator, type Slot, type Step } from '../episode/Episode';
+import { narrator, type Slot, type Step } from '../episode/Episode';
 import { bob, burst, fitImage, floatText, popIn, pulse, shockwave, squash } from '../fx/juice';
 import type { MachineMode, MachinePlan, MachineRound, MachineTile } from '../rules/wordMachine';
 import { progress } from '../state/progress';
@@ -102,9 +102,7 @@ export class WordMachine extends HouseSideRoom {
     const p = sidePlan('WordMachine', this.slot, 'machine');
     this.plan = p.machine;
     this.roomId = p.room;
-    // Back from the parent page (F9) mid-visit: on from the first word not yet built.
-    // `read` too: MOM and DAD are read but never fetched (NO_BAG_COPY, hunt 10, M45).
-    const built = this.plan.rounds.findIndex((r) => !episode.fetched.includes(r.word) && !episode.read.includes(r.word));
+    const built = this.firstUnread(this.plan.rounds.map((r) => r.word));
     this.index = built < 0 ? this.plan.rounds.length - 1 : built;
     this.finished = built < 0;
     this.phase = 'intro';

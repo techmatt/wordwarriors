@@ -87,7 +87,7 @@ export const DAD_FORMS: CharacterSpec[] = [
       palette: [0x1a1a3a, 0x3ae0ff], glyph: '💻', style: 'hover', speed: 180, size: 1.2, hp: 120,
       abilities: [
         ab('hologram_tools', 'Hologram Tools', 'bolt', 12, 0x3ae0ff, 2, { count: 3, glyph: '🔧', homing: true, words: ['zip', 'jet'] }),
-        ab('hologram_grid', 'Hologram Grid', 'grid', 8, 0xff4ad8, 2, { duration: 2, words: ['zap', 'net'] }),
+        ab('hologram_grid', 'Hologram Grid', 'grid', 8, 0xff4ad8, 2, { words: ['zap', 'net'] }),
         ab('gauntlet_shield', 'Gauntlet Shield', 'shield', 10, 0x3ae0ff, 1, { duration: 4, words: ['fix', 'top'] }),
         ab('gauntlet_blast', 'Gauntlet Blast', 'bolt', 2.4, 0x3ae0ff, 1, { count: 4, glyph: '🔩', homing: true, words: ['run', 'pop'] }),
       ],
@@ -107,7 +107,7 @@ export const DAD_FORMS: CharacterSpec[] = [
       abilities: [
         ab('virus_blast', 'Computer Virus', 'bolt', 2.6, 0xff2a4a, 2, { count: 3, glyph: '👾', status: 'stun', duration: 1.5 }),
         ab('glitch_jump', 'Glitch Teleport', 'teleport', 6, 0xff2a4a, 2),
-        ab('red_grid', 'Laser Grid', 'grid', 8, 0xff2a4a, 3, { duration: 2 }),
+        ab('red_grid', 'Laser Grid', 'grid', 8, 0xff2a4a, 3),
         ab('glitch_tools', 'Glitch Tools', 'bolt', 12, 0xff2a4a, 2, { count: 4, glyph: '🔧', homing: true }),
       ],
       ultimate: ult('system_crash', 'Mega Glitch', 'wave',0xff2a4a, 3, { color2: 0x1a1a2a }),

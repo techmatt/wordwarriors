@@ -70,7 +70,6 @@ rebuilt by `voice:build` without `--force`.
 
 ## What to record first
 
-The letter sounds (`letter_a_sound` … `letter_z_sound`, the digraphs and the long
-vowels; `npm run voice:status` lists the ones still on placeholders) as pure phonemes.
-They matter most, because edge-tts cannot say an unvoiced consonant (it says "ess" for
-/s/), so today's placeholders are "Suh", "Fuh", "Huh"…
+The sounds still on placeholders, as pure phonemes: `npm run voice:status` lists them, and the
+recorder's `?missing` shows a card for each. They matter most, because edge-tts cannot say an
+unvoiced consonant (it says "ess" for /s/).

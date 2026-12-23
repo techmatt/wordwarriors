@@ -8,8 +8,6 @@
 
 import Phaser from 'phaser';
 
-import { fightPropArt } from '../../../content/battle/fights';
-import { fitImage } from '../../fx/juice';
 import { FLOOR_BOTTOM, type Fighter } from '../Fighter';
 import { ARENA_LEFT, ARENA_RIGHT } from '../movement';
 import { BaseStage, ease, type Pt } from './stage';
@@ -96,34 +94,12 @@ export abstract class SpotStage extends BaseStage {
     this.lead += (want - this.lead) * ease(this.lock === null ? 2 : this.leadRate, dt);
   }
 
-  /** A prop's picture, fitted to its box, its bottom middle at (x, y). */
-  protected prop(id: string, x: number, y: number, w: number, h: number, depth: number): Phaser.GameObjects.Image {
-    return fitImage(this.scene.add.image(x, y, fightPropArt(id)).setOrigin(0.5, 1), w, h).setDepth(depth);
-  }
-
-  /** Throw `obj` in an arc to a place that may move, over `ms` of the fight's clock; then `land`. `turn`: point it along its path (0 for art facing right). */
-  protected lob(obj: Phaser.GameObjects.Image, from: Pt, to: () => Pt, arc: number, ms: number, land: () => void, turn: number | null = null): void {
+  /** An `arc` whose thing points along its path when `turn` is given (0 for art facing right). */
+  protected lob(obj: Phaser.GameObjects.Image, from: Pt, to: () => Pt, height: number, ms: number, land: () => void, turn: number | null = null): void {
     let last = from;
-    obj.setPosition(from.x, from.y);
-    this.scene.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: ms,
-      onUpdate: (tw) => {
-        if (!obj.active) return;
-        const v = tw.getValue() ?? 0;
-        const b = to();
-        const at = { x: from.x + (b.x - from.x) * v, y: from.y + (b.y - from.y) * v - Math.sin(v * Math.PI) * arc };
-        if (turn !== null && (at.x !== last.x || at.y !== last.y)) obj.setRotation(Math.atan2(at.y - last.y, at.x - last.x) + turn);
-        last = at;
-        obj.setPosition(at.x, at.y);
-      },
-      onComplete: () => {
-        if (!obj.active) return;
-        this.scene.tweens.killTweensOf(obj);
-        obj.destroy();
-        land();
-      },
+    this.arc(obj, from, to, height, ms, land, (_v, at) => {
+      if (turn !== null && (at.x !== last.x || at.y !== last.y)) obj.setRotation(Math.atan2(at.y - last.y, at.x - last.x) + turn);
+      last = at;
     });
   }
 }

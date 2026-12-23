@@ -132,7 +132,7 @@ export class FlockStage extends TugStage {
       // Wingbeats: a stretch up and a squash down, never a turn of the art.
       const beat = Math.sin(this.t * (Math.abs(vx) > 60 ? 19 : 11) + d.phase);
       d.img.setPosition(d.x, d.y).setScale(d.scale * flip * (1 - 0.06 * beat), d.scale * (1 + 0.1 * beat));
-      d.img.alpha += (fade - d.img.alpha) * (h.choosing ? 0.25 : Math.min(1, dt * 8));
+      d.img.alpha += (fade - d.img.alpha) * this.fadeStep(dt);
       if (this.round) d.img.setDepth(Math.sin(this.t * 2.1 + (i / COUNT) * Math.PI * 2) > 0 ? this.round.y + 3 : FLOOR_TOP - 1);
       else d.img.setDepth(FLOOR_TOP - 1 + i * 0.05);
       d.shadow.setPosition(d.x, 470 + (i % 3) * 26).setAlpha(0.22 * d.img.alpha);
@@ -181,11 +181,6 @@ export class FlockStage extends TugStage {
   protected override letGo(): void {
     // Nothing drops: turned good (or with the round won), they hover on.
     this.slackAt = this.t;
-  }
-
-  override drawHud(g: Phaser.GameObjects.Graphics): boolean {
-    super.drawHud(g);
-    return true;
   }
 
   protected override drawMarker(_g: Phaser.GameObjects.Graphics, x: number, y: number): void {

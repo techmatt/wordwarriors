@@ -19,7 +19,7 @@ the rest is a human look (contact sheet, `lines.json`, a played round).
 | Clipped or incomplete lines instead of complete, natural sentences. | TOO STRONG, LET GO (meant: let's go). | `clipped-line` (look; a heuristic, battle shouts excluded) |
 | Words or phrases that feel odd in their moment. | SUPER POWER. | human look: read each line where it plays |
 | Missing voice lines: a caption shows and nothing is said. | Item 062: clips not decoded in time played silent. | `voice-silent` (bug: a line played with no clip, with why: `queued`, `decoding`, `failed`, `none`, `suspended`); `voice-unbuilt`, `voice-stale`, `voice-no-clip` (bug: a line in `lines.json` with no manifest entry, a clip for old text, or no mp3); `voice-no-line`; `tests/unit/qacategories.test.ts` and `rules.test.ts` hold every line built |
-| Pacing: anything slow, repetitive, or asking for presses that don't teach; every minigame snappy for an impatient four-year-old. | Charge the Spell asked a press per rune and more; it frustrated her. Now about 20 s, one press. | `slow-room` (look; per-room budgets in `ROOM_BUDGET_MS`), `locked-long`, `locked-silent` |
+| Pacing: anything slow, repetitive, or asking for presses that don't teach; every minigame snappy for an impatient four-year-old. | Charge the Spell asked a press per rune and more; it frustrated her. Now one press a word, two words in at most 40 s. | `slow-room` (look; per-room budgets in `ROOM_BUDGET_MS`), `locked-long`, `locked-silent` |
 
 ## Writing up a hunt
 
@@ -40,7 +40,7 @@ the rest is a human look (contact sheet, `lines.json`, a played round).
 
 ## The checker's issue kinds
 
-Beyond the README's per-shot checks and the categories above (bug unless marked look):
+Beyond the per-shot checks in `docs/tools.md` and the categories above (bug unless marked look):
 
 | Area | Kinds |
 | --- | --- |
@@ -91,7 +91,6 @@ Left as they are, each for its reason; a hunt does not re-report them.
 | W21, W42 | Move choice | The partner's face card grazes a ring (15 px); a lit sign's frame touches its neighbour. |
 | W22, W62, W45 | Picks | A picked picture grows into the banner, or she stands on it as it flies to the bag: the answer is made. |
 | W23 | Debug mode | A restarted room says its opening line's next variant. |
-| W24 | Variety | With four allies and four villains, pairings repeat a few episodes apart. |
 | W26 | Taunts | A taunt cut off counts as said (the cap is about what she hears begin). |
 | W27 | Shape-Shifter | `clipped-line` flags "A shape-shifting spell!": a known false alarm. |
 | W28, W41 | Shape-Shifter | The three-row fix-it instruction over the creature's top; the closing line's box over her. |

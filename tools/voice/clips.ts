@@ -92,7 +92,9 @@ export async function readClipIndex(file = CLIP_INDEX): Promise<ClipIndex> {
     const index = JSON.parse(await readFile(file, 'utf8')) as ClipIndex;
     index.clips ??= {};
     return index;
-  } catch {
+  } catch (e) {
+    // Only a missing index is an empty one: a broken one must not lose the recordings.
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
     return { version: 1, clips: {} };
   }
 }

@@ -66,6 +66,7 @@ export const ODDBALLS: CharacterSpec[] = [
         { key: 'dance', text: "Let's do a happy robot dance!" },
       ],
     },
+    own: ['robot'],
     counter: {
       id: 'glitch_bug', name: 'Glitch Bug', glyph: '🐞', look: 'a cute round red ladybird with black spots that crawls inside robots and switches them off',
       how: 'shutdown', word: 'bug',
@@ -212,6 +213,7 @@ export const ODDBALLS: CharacterSpec[] = [
         { key: 'dance', text: "Let's dance around the cauldron!" },
       ],
     },
+    own: ['witch'],
     counter: {
       id: 'bounce_cap', name: 'Bounce Cap', glyph: '🧢', look: 'a shiny blue baseball cap with a curved peak that bounces any spell straight back',
       how: 'reflect', word: 'cap',
@@ -371,6 +373,7 @@ export const ODDBALLS: CharacterSpec[] = [
         { key: 'arrows', text: 'My arrows are all party sparkles now!' },
       ],
     },
+    own: ['fox', 'bow'],
     counter: {
       id: 'calm_bell', name: 'Calm Bell', glyph: '🔔', look: 'a round shiny gold bell with a soft ring that makes everybody feel calm and sleepy',
       how: 'calm', word: 'bell',
@@ -452,6 +455,7 @@ export const ODDBALLS: CharacterSpec[] = [
         { key: 'carry', text: 'Climb up, I can carry everybody!' },
       ],
     },
+    own: ['giant'],
     counter: {
       id: 'clockwork_key', name: 'Clockwork Key', glyph: '🔑', look: 'a big shiny gold wind-up key with a heart-shaped handle, the kind that winds every clock back to the right time',
       how: 'restore', word: 'key',

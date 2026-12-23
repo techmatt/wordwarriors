@@ -91,7 +91,7 @@ Drawn fresh each time (`src/rules/cast.ts`):
 **`EPISODE_DEFAULTS`** (`src/config.ts`): `randomCast: true` draws as above; `false` plays
 the fixed default (Julia, Ellie, Tiamat, Dada Matt the builder waking), which
 `?cast=default` also plays and the tests use. `pickScreens: true` brings back the parked
-pick screens. Matt dictates the values; a prompt applies them.
+pick screens.
 
 ### Choice mode
 
@@ -152,16 +152,15 @@ memory restored. Leaving by the door is not sandboxed.
 
 Wherever she can move and no answer is open, green jumps and blue (3), red (Esc) and
 yellow (Tab) cast; a button that means something there keeps its meaning. Pure play; dad
-lock silences it; knobs `FREE_PLAY`. Blue is a number key because five Shift presses open
-Sticky Keys. `src/fx/freePlay.ts` (`docs/systems.md`, *Free play*).
+lock silences it; knobs `FREE_PLAY` (`src/fx/freePlay.ts`).
 
 ## No letter names
 
 No clue or hint says a letter's name (Matt: names beside sounds confused her). The
 warm-up's clues and the Shape-Shifter's hints and misses say the plain sound (`soundLines`,
 `src/rules/soundOut.ts`). A long vowel's sound (`letter_long_e_sound`) is a sound, not a
-name. X-RAY's `x_name` ("ecks") is the letter's name: the one exception, live because X-RAY
-is the only X word (Matt, item 182; `docs/rulings.md`).
+name. X-RAY's `x_name` ("ecks") is the letter's name: the one exception
+(`docs/rulings.md`).
 
 ## Dev keys and URLs
 
@@ -171,11 +170,11 @@ gets the episode it would have had by then (gift given, rooms done, bag filled).
 
 | URL | Opens |
 | --- | --- |
-| `?scene=bedroom` | The wake-up |
+| `?scene=bedroom` / `grab` | The wake-up / the entry hall's warm-up |
 | `?scene=house` / `&part=2` | The hub; part 2 has the attic door |
 | `?scene=room&slot=a` (`b`, `counter`) | A side room; `counter` is the attic |
 | `...&game=word_machine` | `game=` puts that game behind door a, in any URL |
-| `...&room=charge` | `room=charge` / `bridge` / `shifter` / `rhyme` forces that room behind door a (b when `game=` holds a), in any URL |
+| `...&room=charge` | `room=charge` / `bridge` / `shifter` / `rhyme` forces that room behind door a (b when `game=` holds a; `shifter` takes a and moves the game to b), in any URL |
 | `...&solo=1` | Solo mode for the session |
 | `?scene=battle&part=1` (or `2`) | A battle; `&charged=m,s,a` fires those runes (default: the plan's Charge room's) |
 | `?scene=victory&read=cat,sun,julia` | Victory scene, then the recap of those words |
@@ -184,13 +183,13 @@ gets the episode it would have had by then (gift given, rooms done, bag filled).
 | `?scene=pick`, `?scene=parent` | The parked hero pick; the grown-ups page |
 | `?scene=sound` / `blend` / `picture` / `spell` / `alarm` / `retreat` | Parked steps |
 
-Extras: `fetched=net,fan` (battle items; the default); `warmup=1` (the warm-up's word
+Extras: `fetched=net,fan` (battle items; default: the plan's rooms'); `warmup=1` (the warm-up's word
 fetched too); `nojourney`; `difficulty=2`; `grab=king` (the warm-up's word);
 `sentence=no_match_for_the:octopus` (frame and key word: the attic's for a counter frame,
 door a's with `game=sentence:<frame>`); `bridge=mom,dad` (door a's bridge words, with
 `room=bridge`); `prep=sound,blend`; `games=sentence` / `all` (the pool; tests default to
-`sentence`). Test-only (`voice=instant`, `battle=short`, `hooks=1`, `qa=1`): README,
-*Speed, GPU and workers*, *The bug-hunt checker*, *Operational facts*.
+`sentence`). Test-only (`voice=instant`, `battle=short`, `hooks=1`): `docs/testing.md`;
+`qa=1`: `docs/tools.md`, *The bug-hunt checker*.
 
 ## Difficulty and variety
 
@@ -200,7 +199,7 @@ none) for the grown-ups page, but the game gives at most **`DIFFICULTY`** (`src/
 
 - **1, base:** every ramp at its most helpful start; solid frames still play the
   listening pass; firm words' distractors start with other letters.
-- **2 (now; Matt, 2026-12-22):** recorded levels up to 2; solid frames skip listening; firm words get a
+- **2 (now):** recorded levels up to 2; solid frames skip listening; firm words get a
   sound-alike distractor (CAT beside HAT).
 - **3:** the ramps go all the way.
 
@@ -221,16 +220,15 @@ family words.
 ### Variety across episodes
 
 Each rotation keeps recent picks in the store (`recent`, `src/rules/recent.ts`; counts in
-`VARIETY`) and avoids them while two choices are left: the ally, each dad's form, the
+`VARIETY`) and avoids them while two choices are left (one, for forms and line variants): the ally, each dad's form, the
 villain (last 4), quest line, hub scene and line variants (so a line of three goes round),
 the victory scene, the side rooms, the games, the warm-up's last 3 words. Games rotate
 strictly: no side room plays a game either played last episode while another fits (fetch
 frames count as one), and the attic never repeats last episode's frame (`repeatsLast`,
-`recent.last_games`). So door a alternates Charge and the Bridge, and the Shape-Shifter is
-never behind door b twice running. A game of her last two episodes weighs
+`recent.last_games`). So door a alternates Charge and the Bridge. A game of her last two episodes weighs
 `VARIETY.gameWeight`; her latest right-first-time reads (`VARIETY.words`) weigh
 `VARIETY.wordWeight` in every word draw (a missed word keeps full weight). **New words
-lead** (`NEW_FIRST`, item 198): a word she has never or barely read weighs more in every
+lead** (`NEW_FIRST`): a word she has never or barely read weighs more in every
 draw, one she has read a lot and reads right weighs less and mostly sits out a bag's new
 round, and one she still misses never steps back. The cast is
 remembered as she walks into the bedroom, rooms and games once the plan is made; a fixed

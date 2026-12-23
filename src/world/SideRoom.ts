@@ -1,14 +1,14 @@
 /**
  * What every side room's game shares (item 072: was `Minigame`, a name now kept
  * for the pool's entries, `src/rules/minigames.ts`), the parked v0.1 games
- * (src/scenes/minigames/) and the six live rooms alike: the miss count
+ * (src/scenes/parked/) and the six live rooms alike: the miss count
  * (`wrongTries`), the no-fail `wrong()` (a fizzle-and-giggle, a wiggle, a
  * funny line, the same item again; no penalty, nothing lost), the sparkle on
  * the answer after two misses (`sparkleAnswer`), `ARRIVE_MS`, the words' INK
  * and LIT, and free play closed.
  *
  * The piece meter and `right()` belong to the parked games alone, in their own
- * base (`ParkedGame`, src/scenes/minigames/ParkedGame.ts). The six live rooms
+ * base (`ParkedGame`, src/scenes/parked/ParkedGame.ts). The six live rooms
  * (the sentence game, the word machine, Charge the Spell, the Stretchy Bridge,
  * the Shape-Shifter, the rhyme room) extend `HouseSideRoom` below: their slot,
  * the room's art and mood, the arrival and the way back to the hub, the read
@@ -24,21 +24,26 @@ import { narratorLine } from '../../content/voice/ids';
 import { variant } from '../episode/lineVariants';
 import { sfxWhoosh } from '../audio/sfx';
 import { voiceBus } from '../voice/VoiceBus';
-import { DAD_AWAY_MS, DEPTH, REACH } from '../config';
+import { DAD_AWAY_MS, DEPTH, FONT_COMIC, REACH, SOUND_GAP_MS } from '../config';
 import { backToHub, castFace, episode, narrator, planFor, type Slot, type Step } from '../episode/Episode';
-import { burst } from '../fx/juice';
+import { burst, fitImage, pictureSize, popIn } from '../fx/juice';
 import { TEX } from '../fx/textures';
 import { openDadButtons, setDadAsking, type DadAnswer } from '../input/dadButtons';
 import { dadLock } from '../input/dadLock';
-import { isLeaving } from '../fx/sceneGen';
+import { isLeaving } from '../sceneGen';
 import type { RoomPlan } from '../rules/rooms';
+import { soundOut, type SoundStep } from '../rules/soundOut';
 import { progress } from '../state/progress';
+import { INK, LIT } from '../ui/banner';
 import { Bag } from '../ui/Bag';
 import { applyHouseMood, roomSeed } from './houseMood';
 import { GIGGLE_BEAT_MS, RoomScene, type Spot } from './RoomScene';
 
 /** The side rooms' words' ink and lit colours: the banner's (src/ui/banner.ts). */
 export { INK, LIT } from '../ui/banner';
+/** A sounded-out word's row of letters (`letterRow`): px a letter, and its plate's width. */
+const LETTER_PITCH = 62;
+export const letterRowWidth = (word: string): number => soundOut(word).length * LETTER_PITCH + 30;
 /** A moment to look round a side room she has just walked into, before anyone talks. */
 export const ARRIVE_MS = 800;
 
@@ -187,6 +192,52 @@ export abstract class HouseSideRoom extends SideRoom {
   protected wordArt(word: string): string {
     const w = WORD_BY_ID[word];
     return w ? pictureFor(w, castFace) : `pic_${word}`;
+  }
+
+  /** A word's picture by its own shape (M48: a standing person, a wide picture), standing just above the shadow at a spot's feet. */
+  protected standingPicture(word: string, size: number): Phaser.GameObjects.Image {
+    const key = this.wordArt(word);
+    const box = pictureSize(this, key, size, size);
+    return fitImage(this.add.image(0, -box.h / 2 - 4, key), box.w, box.h);
+  }
+
+  /**
+   * Back from the parent page (F9) mid-visit: the first of `words` not yet read, -1 with all of them done
+   * (`read` too: MOM and DAD are read but never fetched, NO_BAG_COPY, hunt 10, M45).
+   */
+  protected firstUnread(words: readonly string[]): number {
+    return words.findIndex((w) => !episode.fetched.includes(w) && !episode.read.includes(w));
+  }
+
+  /**
+   * A wrong picture's word, its letters on a plate at (x, y) for `soundRow` to light: one a sound unit (SH is one
+   * sound, never S then H). The room keeps it on the screen (`letterRowWidth`) and takes it down.
+   */
+  protected letterRow(word: string, x: number, y: number): { row: Phaser.GameObjects.Container; letters: Phaser.GameObjects.Text[]; steps: SoundStep[] } {
+    const steps = soundOut(word);
+    const row = this.add.container(x, y).setDepth(DEPTH.sparkles);
+    row.add(this.add.rectangle(0, 0, letterRowWidth(word), 78, 0xffffff, 0.9).setStrokeStyle(4, 0x1a1030, 0.8));
+    const letters = steps.map((s, i) => {
+      const t = this.add.text((i - (steps.length - 1) / 2) * LETTER_PITCH, 0, s.unit.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: s.unit.length > 1 ? '40px' : '52px', color: INK }).setOrigin(0.5);
+      row.add(t);
+      return t;
+    });
+    popIn(this, row, 1);
+    return { row, letters, steps };
+  }
+
+  /** A `letterRow` sounded out, each letter lit while its sound plays; false once a newer flow has taken over. */
+  protected async soundRow(letters: Phaser.GameObjects.Text[], steps: SoundStep[]): Promise<boolean> {
+    const f = this.flow;
+    for (let i = 0; i < steps.length; i++) {
+      letters[i]!.setColor(LIT);
+      if (steps[i]!.id) await this.say(steps[i]!.id);
+      letters[i]!.setColor(INK);
+      if (f !== this.flow) return false;
+      // SOUND_GAP_MS, as every sound-out (hunt 12: at 160 ms W-I-NG ran nearly together).
+      if (i < steps.length - 1) await this.wait(SOUND_GAP_MS);
+    }
+    return true;
   }
 
   /**

@@ -27,7 +27,7 @@ import { sfxSelect, sfxSummon } from '../audio/sfx';
 import { FONT_HEAVY, GAME_WIDTH } from '../config';
 import { castEpisode, chooseAlly, chooseVillain, episode, pickBack, randomVillain, type Step } from '../episode/Episode';
 import { bob, burst, flash, shockwave } from '../fx/juice';
-import { isLeaving } from '../fx/sceneGen';
+import { isLeaving } from '../sceneGen';
 import type { KeepOut } from '../ui/Caption';
 import { RoomScene, type Spot } from '../world/RoomScene';
 import type { SceneKey } from './keys';

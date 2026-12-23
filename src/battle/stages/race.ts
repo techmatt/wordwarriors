@@ -111,15 +111,14 @@ export class RaceStage extends BaseStage {
   private pack = 0.05;
   /** The shared rainbow trail of the combo. */
   private slip: { a: Fighter; b: Fighter; fx: Emitter; until: number } | null = null;
-  private beat = 'race';
   private tumbleAt = -1;
   private rocketAt = -1;
   private zoomAt = -1;
   private villainWon = false;
   private heroesWon = false;
   private loopAt = -1;
-  private flag: Phaser.GameObjects.Image | Phaser.GameObjects.Text | null = null;
-  private trophy: { obj: Phaser.GameObjects.Image | Phaser.GameObjects.Text; on: Fighter } | null = null;
+  private flag: Phaser.GameObjects.Image | null = null;
+  private trophy: { obj: Phaser.GameObjects.Image; on: Fighter } | null = null;
   private lastCoins = 0;
   private startLabel: Phaser.GameObjects.Text | null = null;
   /** What sweeps past: the treasure cave, space (item 115) or the desert (item 199). */
@@ -610,7 +609,6 @@ export class RaceStage extends BaseStage {
 
   override async ultimate1(v: Fighter, ult: AbilitySpec): Promise<void> {
     const h = this.host;
-    this.beat = 'ultimate1';
     this.override = -1;
     this.speedUp(2, 1.2);
     // The ultimate lands on the heroes' lanes; they tumble back (a card flip, never a turn).
@@ -635,7 +633,6 @@ export class RaceStage extends BaseStage {
   }
 
   override async counter2(): Promise<void> {
-    this.beat = 'counter';
     // TURBO! keeps the heroes ahead (hunt 11: 0.3 dropped their lead, and the villain caught up after it).
     this.override = Math.max(0.6, this.lead);
     this.speedUp(2.4, 1.4);
@@ -659,7 +656,6 @@ export class RaceStage extends BaseStage {
 
   override async finish(_v: Fighter): Promise<void> {
     const h = this.host;
-    this.beat = 'finish';
     this.override = 1;
     this.speedUp(2.8, 1.5);
     this.sweepFlag();
@@ -695,7 +691,7 @@ export class RaceStage extends BaseStage {
 
   override info(): Record<string, unknown> {
     const prog = (team: 'hero' | 'villain') => this.racers.filter((r) => r.f.team === team).map((r) => Math.round(r.prog * 100) / 100);
-    return { lead: Math.round(this.lead * 100) / 100, beat: this.beat, speed: Math.round(this.speed * 100) / 100, heroes: prog('hero'), villain: prog('villain')[0] ?? 0, winner: this.heroesWon ? 'heroes' : this.villainWon ? 'villain' : null, flag: Boolean(this.flag) };
+    return { lead: Math.round(this.lead * 100) / 100, speed: Math.round(this.speed * 100) / 100, heroes: prog('hero'), villain: prog('villain')[0] ?? 0, winner: this.heroesWon ? 'heroes' : this.villainWon ? 'villain' : null, flag: Boolean(this.flag) };
   }
 
   // -- the beats' pieces --------------------------------------------------------------
@@ -739,18 +735,10 @@ export class RaceStage extends BaseStage {
     this.scene.tweens.add({ targets: band, alpha: 0.6, duration: 160, yoyo: true, repeat: 2, onComplete: () => band.destroy() });
   }
 
-  /** A prop's art, or its glyph if the art has not loaded. */
-  private prop(id: string, glyph: string, w: number, h: number): Phaser.GameObjects.Image | Phaser.GameObjects.Text {
-    const key = fightPropArt(id);
-    if (this.scene.textures.exists(key)) return fitImage(this.scene.add.image(0, 0, key), w, h);
-    return this.scene.add.text(0, 0, glyph, { fontSize: `${Math.round(h * 0.8)}px` });
-  }
-
   /** The finish banner sweeps in from the right and plants itself on the floor. */
   private sweepFlag(): void {
     if (this.flag || !this.scene.sys.isActive()) return;
-    const flag = this.prop('finish_flag', '🏁', 240, 340).setOrigin(0.5, 1).setDepth(FLOOR_TOP - 3);
-    flag.setPosition(GAME_WIDTH + 200, 668);
+    const flag = this.prop('finish_flag', GAME_WIDTH + 200, 668, 240, 340, FLOOR_TOP - 3);
     this.flag = flag;
     this.scene.tweens.add({ targets: flag, x: this.flagX(), duration: 480, ease: 'Back.easeOut' });
     sfxWhoosh();
@@ -764,8 +752,7 @@ export class RaceStage extends BaseStage {
     burst(s, x, 330, { count: 60, speed: 500, texture: TEX.star, colors: RAINBOW });
     shockwave(s, x, 400, 0xffd23f, 260);
     if (!this.trophy) {
-      const obj = this.prop('trophy', '🏆', 110, 120).setOrigin(0.5, 1).setDepth(DEPTH.fx + 3);
-      obj.setPosition(f.x, Math.max(f.top - 70, 140));
+      const obj = this.prop('trophy', f.x, Math.max(f.top - 70, 140), 110, 120, DEPTH.fx + 3);
       popIn(s, obj, obj.scale, 0, 420);
       this.trophy = { obj, on: f };
     }

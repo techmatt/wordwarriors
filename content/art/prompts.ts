@@ -13,6 +13,8 @@
  */
 
 import { FIGHTS, fightPropArt } from '../battle/fights.js';
+import { OUTFITS } from '../battle/outfits.js';
+import { personOf, ROSTER } from '../battle/roster.js';
 import { ENDINGS, endingPropArt } from '../house/endings.js';
 import { BANK_BY_WORD } from '../phonics/bank.js';
 import { RUNES, runeArt } from '../phonics/runes.js';
@@ -31,13 +33,13 @@ export const spriteStyle = (id: string) => (id.startsWith('rune_') ? LETTER_STYL
 
 export const BACKGROUND_STYLE =`${STYLE} A full-bleed background painting filling the whole frame edge to edge, no border, no characters.`;
 
-// Item 046: Dada Jason's good forms and their face cards wear forest green, which
-// the no-green keying (NO_GREEN, below) would fade to see-through grey-teal; his
-// evil forms stay in.
-const GREEN_JASON = ['dada_jason', 'dada_jason_warrior', 'dada_jason_warlock'].flatMap((c) => [`char_${c}_good`, `face_${c}`]);
-const FAMILY_ART = ['julia', 'ellie', 'dada_matt', 'dada_jason', 'dada_matt_lifter', 'dada_matt_cyber', 'dada_matt_blade', 'dada_jason_warrior', 'dada_jason_warlock'].flatMap((c) => [`char_${c}_good`, `char_${c}_evil`, `face_${c}`]).filter((id) => !GREEN_JASON.includes(id));
+// The family's cards, straight from the roster. Item 046: Dada Jason's good forms and their face cards wear
+// forest green, which the no-green keying (NO_GREEN, below) would fade to see-through grey-teal; his evil forms stay in.
+const FAMILY = ROSTER.filter((c) => ['julia', 'ellie', 'dada_matt', 'dada_jason'].includes(personOf(c.id))).map((c) => c.id);
+const GREEN_JASON = FAMILY.filter((c) => personOf(c) === 'dada_jason').flatMap((c) => [`char_${c}_good`, `face_${c}`]);
+const FAMILY_ART = FAMILY.flatMap((c) => [`char_${c}_good`, `char_${c}_evil`, `face_${c}`]).filter((id) => !GREEN_JASON.includes(id));
 // Item 025's counters and decals: glows and metal, no green of their own.
-const COUNTER_ITEMS_AND_DECALS = ['item_juice_box', 'item_magic_pen', 'item_shiny_pot', 'item_slippy_mop', 'item_sunshine_bus', 'decal_dada_matt_lifter_dumbbell', 'decal_dada_matt_cyber_cable', 'decal_dada_matt_blade_rune', 'decal_dada_jason_warrior_shield', 'decal_dada_jason_warlock_flame', 'minion_imp', 'prop_portal', 'char_julia_knight', 'face_julia_knight'];
+const COUNTER_ITEMS_AND_DECALS = ['item_juice_box', 'item_magic_pen', 'item_shiny_pot', 'item_slippy_mop', 'item_sunshine_bus', 'decal_dada_matt_lifter_dumbbell', 'decal_dada_matt_cyber_cable', 'decal_dada_matt_blade_rune', 'decal_dada_jason_warrior_shield', 'decal_dada_jason_warlock_flame', 'minion_imp', 'prop_portal'];
 // The counter items of item 009 came back with a green-tinted glow round them.
 const GLOWING_ITEMS = ['cozy_bed', 'golden_nut', 'giant_log', 'cocoa_cup', 'cuddly_cat', 'flappy_bat', 'tickle_fox', 'gold_bag', 'glitch_bug', 'bounce_cap'].map((i) => `item_${i}`);
 // Tiamat (item 013) is purple and silver with a glow: no green of her own.
@@ -68,8 +70,8 @@ const NO_GREEN_PICTURES = [
 ].map((w) => `pic_${w}`);
 // Julia's outfits beside the allies, Seraphina's pink dragon, and Ozymandias's
 // penguins, snow bot, fish bucket and cards: no green of their own.
-const NO_GREEN_OUTFITS_AND_MINIONS = ['keeper', 'snow', 'explorer', 'astronaut', 'puzzler', 'gorilla']
-  .flatMap((o) => [`char_julia_${o}`, `face_julia_${o}`])
+const NO_GREEN_OUTFITS_AND_MINIONS = OUTFITS.julia!
+  .flatMap((o) => [o.art, o.face])
   .concat('minion_pink_dragon', 'minion_penguin', 'minion_penguin_trooper', 'minion_snow_bot', 'item_fish_bucket', 'char_ozymandias_good', 'char_ozymandias_evil', 'face_ozymandias', 'decal_ozymandias_penguin', 'decal_ozymandias_snowpile')
   // Item 195: Kronos's hourglass glass and his key's glow came out green-tinted.
   .concat('char_kronos_good', 'char_kronos_evil', 'face_kronos', 'item_clockwork_key', 'minion_ticktock', 'decal_kronos_gear', 'decal_kronos_hourglass', 'decal_kronos_clock');
@@ -79,7 +81,7 @@ const NO_GREEN_OUTFITS_AND_MINIONS = ['keeper', 'snow', 'explorer', 'astronaut',
  * the screen showing through (a cage's faint back bars), not just the edges.
  * Leave out anything meant to have green in it (a leaf, a dragon).
  */
-const NO_GREEN = new Set(['item_calm_bell', ...NO_GREEN_OUTFITS_AND_MINIONS, ...NO_GREEN_PICTURES, ...FAMILY_ART, ...TIAMAT_ART, ...COUNTER_ITEMS_AND_DECALS, 'char_julia_chef', 'face_julia_chef', 'prop_silver_sword', ...GLOWING_ITEMS, 'item_bubble_bath', 'item_cleanup_van', 'char_rilla_evil', 'char_rilla_good', 'face_rilla', 'char_elsa_good', 'pic_mice', 'pic_net', 'prop_magic_circle', 'prop_ice_block', 'prop_bubble', 'prop_medal', 'prop_dragon_scale', 'prop_word_machine', 'prop_machine_tile', 'prop_rune_altar', 'prop_rune_stone', ...ENDING_PROPS, ...SCAR_ART, ...FIGHT_PROPS]);
+const NO_GREEN = new Set(['item_calm_bell', ...NO_GREEN_OUTFITS_AND_MINIONS, ...NO_GREEN_PICTURES, ...FAMILY_ART, ...TIAMAT_ART, ...COUNTER_ITEMS_AND_DECALS, 'prop_silver_sword', ...GLOWING_ITEMS, 'item_bubble_bath', 'item_cleanup_van', 'char_rilla_evil', 'char_rilla_good', 'face_rilla', 'char_elsa_good', 'pic_mice', 'pic_net', 'prop_magic_circle', 'prop_ice_block', 'prop_bubble', 'prop_medal', 'prop_dragon_scale', 'prop_word_machine', 'prop_machine_tile', 'prop_rune_altar', 'prop_rune_stone', ...ENDING_PROPS, ...SCAR_ART, ...FIGHT_PROPS]);
 
 /**
  * Sprites in dark green of their own (item 049): keying takes out only the

@@ -34,7 +34,6 @@ export interface Utterance {
   priority: Priority;
   /** Who is talking, for the follow-the-speaker bubble. Opaque to the bus. */
   anchor?: unknown;
-  startedAt: number;
   /** Seconds since start, on the audio clock when there is audio. */
   time(): number;
   duration: number;
@@ -67,7 +66,8 @@ const HOLD_FADE_S = 0.04;
  * The decode carries on; the line never starts its audio late. Item 062: a
  * line went past it when its fetch queued behind its groups' (70-odd at once,
  * a busy dev server taking 1-2 s each); VoiceBank's one decode queue now puts
- * the line being said first, so it waits for at most twelve others.
+ * the line being said first, and keeps slots free of background clips for it
+ * (`BACKGROUND_SLOTS`).
  */
 export const ENSURE_TIMEOUT_MS = 4000;
 
@@ -170,8 +170,8 @@ class Bus {
   }
 
   /**
-   * Hold a letter sound (item 054, the Stretchy Bridge): it plays while she
-   * stands on its stone and stops, with a short fade, on `release()`. A `hold`
+   * Hold a letter sound (item 054, the Stretchy Bridge): it plays once as she
+   * steps on its stone, cut short with a fade on `release()`. A `hold`
    * sound is its steady part stretched once to `heldMs` in all; a `once` sound
    * plays its cut, never with a schwa (VoiceBank `held`, src/audio/holdSound.ts).
    * Either plays once and ends by itself (item 090: no silent loop). It is
@@ -194,7 +194,7 @@ class Bus {
       const gain = ctx.createGain();
       gain.connect(ctx.destination);
       const source = ctx.createBufferSource();
-      source.buffer = clip.buffer;
+      source.buffer = clip;
       source.connect(gain);
       source.start();
       ended = new Promise((resolve) => (source.onended = () => resolve()));
@@ -212,14 +212,13 @@ class Bus {
     const line = voiceBank.get(id);
     const startedAt = performance.now();
     // With no audio a held sound is as long, silent, as it would have sounded.
-    const length = clip ? clip.buffer.duration : mode === 'hold' ? heldMs / 1000 : 0.15;
+    const length = clip ? clip.duration : mode === 'hold' ? heldMs / 1000 : 0.15;
     const u: Utterance = {
       id,
       line,
       text: line?.text ?? '',
       speaker: line?.speaker ?? '',
       priority: 'instruction',
-      startedAt,
       duration: length,
       time: () => (performance.now() - startedAt) / 1000,
     };
@@ -307,9 +306,8 @@ class Bus {
     const text = line?.text ?? '';
     const words = text.split(/\s+/).length;
     const duration = playback ? playback.length : line ? Math.max(0.8, line.duration + 0.3) : Math.max(0.6, words * WORD_S);
-    const startedAt = performance.now();
     // A line with no clip runs on this clock; a hidden tab starts it again (below).
-    let clock = startedAt;
+    let clock = performance.now();
     const u: Utterance = {
       id,
       line,
@@ -317,7 +315,6 @@ class Bus {
       speaker: line?.speaker ?? '',
       priority,
       anchor,
-      startedAt,
       duration,
       time: () => (playback ? playback.time : (performance.now() - clock) / 1000),
     };

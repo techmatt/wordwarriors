@@ -118,7 +118,8 @@ async function draw(argv: string[]): Promise<void> {
   const briefArg = argv.find((a) => a.startsWith('--brief='))?.slice('--brief='.length);
   const brief = briefArg ? await readBrief(scratchArg(briefArg)) : undefined;
   if (brief && ids.length !== 1) throw new Error('--brief draws one id: one run per brief');
-  const design = argv.find((a) => a.startsWith('--ref='))?.slice('--ref='.length);
+  const designArg = argv.find((a) => a.startsWith('--ref='))?.slice('--ref='.length);
+  const design = designArg && scratchArg(designArg);
   if (design && !(await exists(design))) throw new Error(`--ref: ${design} not found`);
   const prompt = (id: string, withRef = false) => codexPrompt(id, withRef, brief?.text, !!design);
   for (const id of ids) prompt(id); // fail before spending anything on a bad id

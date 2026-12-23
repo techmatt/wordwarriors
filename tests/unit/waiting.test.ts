@@ -12,6 +12,7 @@ import { test } from 'node:test';
 import { WAITING_FOR_ART } from '../../content/art/waiting';
 import { BANK, BANK_BY_WORD, LIVE, STORED, WAITING_WHY } from '../../content/phonics/bank';
 import { waitingSource, waitingWords } from '../../tools/art/waiting';
+import { isPlaceholder } from '../../tools/shared';
 
 test('waiting for art: content/art/waiting.ts is what public/art/ says (run `npx tsx tools/art/waiting.ts` if not)', async () => {
   const words = await waitingWords();
@@ -24,13 +25,12 @@ test('waiting for art: every waiting word is stored for it, and no live word lac
     assert.ok(BANK_BY_WORD[w], `${w} is a bank word`);
     assert.ok(STORED.includes(BANK_BY_WORD[w]!), `${w} waits for art, so it is stored`);
   }
-  const mark = Buffer.from('tEXtWordWarriors\0placeholder', 'latin1');
   const byHash = new Map<string, string>();
   for (const w of LIVE) {
     const f = `public/art/pic_${w.word}.png`;
     assert.ok(existsSync(f), `${w.word} is live with no ${f}`);
     const png = readFileSync(f);
-    assert.ok(!png.includes(mark), `${w.word} is live on its painted placeholder`);
+    assert.ok(!isPlaceholder(png), `${w.word} is live on its painted placeholder`);
     const h = createHash('md5').update(png).digest('hex');
     assert.ok(!byHash.has(h), `${w.word} is live on ${byHash.get(h)}'s picture`);
     byHash.set(h, w.word);

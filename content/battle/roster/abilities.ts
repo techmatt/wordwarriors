@@ -13,8 +13,8 @@ import type { AbilitySpec } from '../types.js';
  * Since item 037 an ability's `words` no longer limit what she reads:
  * they are flavour. When a pad's word is one a teammate's ability answers to,
  * that teammate fires the styled version (Ellie's Giant Bubbles for BIG);
- * otherwise her hero fires the word's own effect. POW and ICE are not bank
- * words: they stay on abilities as flavour and are never on a pad.
+ * otherwise her hero fires the word's own effect. POW (not a bank word) and ICE
+ * (a thing, not an action) stay on abilities as flavour and are never on a pad.
  */
 export const MOVE_WORDS: string[] = ACTIONS.map((w) => w.word);
 

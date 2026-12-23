@@ -5,12 +5,13 @@ battles between her favourite characters. Phaser 3 + TypeScript + Vite.
 
 | Doc | What |
 | --- | --- |
-| [`docs/episode.md`](docs/episode.md) | Every step of an episode, the cast draw, dad lock, dev keys, `?scene=` URLs |
-| [`docs/systems.md`](docs/systems.md) | Each system's entry point |
-| [`docs/content.md`](docs/content.md) | Adding content; *Matt says X → run Y* |
+| [`docs/episode.md`](docs/episode.md), [`episode-rooms.md`](docs/episode-rooms.md) | Every step of an episode, the cast draw, dad lock, dev keys, `?scene=` URLs / the side rooms and fights |
+| [`docs/systems.md`](docs/systems.md), [`systems-detail.md`](docs/systems-detail.md) | Each system's entry point / its inside |
+| [`docs/content.md`](docs/content.md), [`content-words.md`](docs/content-words.md), [`content-reference.md`](docs/content-reference.md) | *Matt says X → run Y*, a new character / words and phonics rooms / house, scenes, games, fights |
 | [`docs/testing.md`](docs/testing.md) | How the suite works, writing tests, speed, ports |
 | [`docs/tools.md`](docs/tools.md) | Perf, shots, variety, `listen.html`, the bug-hunt checker |
 | [`docs/voice-art-pipeline.md`](docs/voice-art-pipeline.md) | Recordings and `voice:import`, voice build facts, real art, candidates |
+| [`docs/recording.md`](docs/recording.md) | How Matt records |
 | [`docs/storage.md`](docs/storage.md) | Where every file lives, the Drive junctions, the scratch home, disk |
 | [`docs/engineering.md`](docs/engineering.md) | Measured facts |
 | [`docs/qa-findings.md`](docs/qa-findings.md), [`docs/rulings.md`](docs/rulings.md) | Known issues and Matt's calls |
@@ -80,7 +81,7 @@ Times on this machine (the GPU, three workers); how the suite works: `docs/testi
 | `npm run typecheck` | | `src`, `tests`, `content`, `tools` (~2 s). The test runs do not typecheck |
 | `npm run test:browser` | Before a commit (~3 min) | Every browser test not tagged `@slow`, plus the specs covering what changed (`npx playwright test <spec>`). Stops itself at 6 minutes |
 | `npm run test:slow` / `test:all` | Not by default (Matt): only for a change touching every scene | The `@slow` lane (~5 min) / everything (~6 min) |
-| `npm run test:pairs` | When asked | Every ally × villain pair (~1 h; `docs/testing.md`) |
+| `npm run test:pairs` | When asked | Every ally × villain pair (~2.5 h; `docs/testing.md`) |
 
 `npx playwright test --list` (with `--grep @slow` or `--grep-invert @slow`) gives the counts.
 The suite serves a build made as the run starts, so edits mid-run reach no page under test.
@@ -166,18 +167,19 @@ removing, storing or marking a word `odd`, or retiring a family, can go red. Low
 only with its reason.
 
 **Sound units:** QU and NG are units like SH (QU sounds as Q's "Kwuh"); doubled letters (FF
-LL SS ZZ GG) are one unit sounding as the letter, without raising the level. A hand-`spelled`
-word with one short vowel (THUMB: TH U MB, MB saying M) is tagged like any word; a long-vowel
-one marked `late` is level 3; a silent letter (KITE's E) has the sound `''`, lit and unsaid.
+LL SS ZZ GG BB) are one unit sounding as the letter, without raising the level. A hand-`spelled`
+word with one short vowel (THUMB: TH U MB, MB saying M) is tagged like any word, one with two
+(HELMET) by its first, at level 2 or 3; a long-vowel one marked `late` is level 3; a silent letter (KITE's E) has the sound `''`, lit and unsaid.
 
 **Untaught sounds** (Matt's ruling): a familiar picture word may hold a sound she has not
 been taught, spelled by hand, each such sound its own placeholder line (`UNTAUGHT_SOUNDS` in
-`content/phonics/letters.ts`): `long_oo` (ZOO, IGLOO), `schwa` (ZEBRA, OCTOPUS, UMBRELLA),
-`ow` (COW), `x_name` (X-RAY). Such a word is level 3 (`late`), never in a family or on the
+`content/phonics/letters.ts`): such as `long_oo` (ZOO), `schwa` (ZEBRA), `er` (TIGER), `ar`
+(SHARK), `x_name` (X-RAY). Such a word is level 3 (`late`), never in a family or on the
 bridge.
 
-A word said in a narrator line, threat, quest line, hub scene or rune gesture cannot join
-the bank until that line is reworded (the unit tests name it).
+Any line may say a bank word (`docs/rulings.md`, *A word heard in a line gives nothing
+away*), but a game's own lines never say the word it is asking for (`tests/unit/rules.test.ts`); a key
+draw only weighs down what the cast's lines say (`tests/unit/castSaid.test.ts`).
 
 ### Stored words
 
@@ -195,10 +197,6 @@ run variety` (which exits 1 if a stored word is drawn). A stored word stays in a
 ability's `words` and a story beat's `answers` (both filtered when drawn); a villain's named
 counter waits while its word is stored (`tests/unit/namedCounters.test.ts`). An `odd` thing is
 out of play, but an odd `both` word keeps its move pad.
-
-A word a cast's own lines say first (Elsa's ICE, Smaug's DRAGON) is only weighed down in that
-episode's key draws (`softSaid`, `SOFT_SAID_WEIGHT`; Matt: hearing it in a character line
-first is no problem), never kept out (`tests/unit/castSaid.test.ts`).
 
 ## Storage
 

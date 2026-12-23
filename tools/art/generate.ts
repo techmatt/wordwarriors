@@ -33,9 +33,8 @@ import sharp from 'sharp';
 import { ART_BY_ID } from '../../content/art/assets.js';
 import { ART_PROMPTS, BACKGROUND_STYLE, keyMode, NOTES, REFS, refFor, spriteStyle, type KeyMode } from '../../content/art/prompts.js';
 import { scratchArg, scratchPath } from '../scratch.js';
-import { ART_DIR, blankPage, exists, fromDataUrl, isBackgroundKind, pngDataUrl, runMain, SPRITE_SCALE } from '../shared.js';
+import { ART_DIR, blankPage, exists, fromDataUrl, isBackgroundKind, isPlaceholder, pngDataUrl, runMain, SPRITE_SCALE } from '../shared.js';
 import { keyGreen } from './chroma.js';
-import { isPlaceholder } from './placeholders.js';
 import { writeWaiting } from './waiting.js';
 
 export const ORIGINALS = 'art-originals';
@@ -359,6 +358,11 @@ export async function generate(argv: string[]): Promise<void> {
   try {
     if (shrink) {
       for (const id of ids) {
+        // Shrinking drops the placeholder mark, so a painted one would pass as real art.
+        if (!(await isReal(id))) {
+          console.log(`art: ${id} is missing or a placeholder, skipped`);
+          continue;
+        }
         const f = path.join(ART_DIR, `${id}.png`);
         const before = await readFile(f);
         const after = await shrinkPng(before);

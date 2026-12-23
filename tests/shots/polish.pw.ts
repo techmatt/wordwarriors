@@ -52,6 +52,8 @@ const CASTS: { name: string; query: string }[] = [
   { name: 'archery_meryl_rilla', query: 'villain=meryl&ally=rilla' },
   { name: 'lights_scar_ellie', query: 'villain=scar&ally=ellie' },
   { name: 'lights_scar_smaug', query: 'villain=scar&ally=smaug' },
+  // Item 195: Evil Kronos, the giant, in the fight of his own.
+  { name: 'titan_kronos_ellie', query: 'villain=kronos&ally=ellie' },
   // Hunt 7, M35: Moriarty as ally, 1.3 tall beside her and Dad.
   { name: 'ally_moriarty_tiamat', query: 'villain=tiamat&ally=moriarty' },
 ];

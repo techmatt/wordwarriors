@@ -9,7 +9,7 @@ Playwright's server (`tests/vite.test.config.ts`, started by `tests/servers.ts`)
 `vite build` (about 5 s) into `node_modules/.ww-test-dist`, leaving `public/` in place, then
 `vite preview`, which serves `/art/` and `/voice-gen/` straight from `public/`. The build is
 skipped when nothing it is built from changed (`tests/testBuild.ts`): `src/`, `content/`,
-`index.html`, the vite configs, `tsconfig.json` and the lockfile are hashed into a stamp
+`index.html`, `listen.html`, the vite configs, `tsconfig.json` and the lockfile are hashed into a stamp
 beside the build (`.inputs`); the same hash next run reuses the build (about 0.3 s to
 check). `WW_REBUILD=1` builds anyway. The server starts with `node`, not `npx` (every `npx`
 costs about 2 s here, `node --import tsx` 0.3 s).
@@ -90,14 +90,14 @@ red back), `dadLock(page, on?)`, `seedSolidFrames(page, extra)` (before `boot`),
 `playEpisode` checks each battle part's length (40-120 s of simulation time) for whatever
 fight style the cast drew. `tests/fights.spec.ts` (slow lane, about 10 s a style at speed
 10, `-g cook_off` for one) plays each contest one part; the brawl is the default episode's
-own. Evil Moriarty's `magic_show` brawl is left to `villains.spec`: booted straight into
-part 2 it runs under the floor. `tests/storyFight.spec.ts` plays the story fight against Evil
+own. The other two brawls, `magic_show` and `titan_showdown`, are left to `villains.spec`,
+which plays their villains' whole episodes. `tests/storyFight.spec.ts` plays the story fight against Evil
 Smaug (about 10 s a part, plus no ally and a dad ally); its walks are answered with
 `__ww.place` onto `battle.story.walk.spot`. Shots land in `tests/screenshots/fights_*`,
 `story_*` and `pairs_*` (ignored).
 
-**Every ally × villain pair:** `npm run test:pairs` (about 35 s a pair on three workers;
-about 1 h for all). Off unless run by that script or with `WW_PAIRS` set; otherwise
+**Every ally × villain pair:** `npm run test:pairs` (about 35 s a pair, one at a time without
+`--fully-parallel`; by that rate about 2.5 h for all 261). Off unless run by that script or with `WW_PAIRS` set; otherwise
 `pairs.spec.ts` shows one skipped test. An npm script cannot set `WW_PAIRS` under cmd, so the
 spec reads `npm_lifecycle_event` (`test:pairs`) as `WW_PAIRS=+`. `WW_PAIRS` is a substring of
 `<ally>+<villain>` (`WW_PAIRS=scar+ npm run test:pairs` one ally, `+elsa` one villain); add

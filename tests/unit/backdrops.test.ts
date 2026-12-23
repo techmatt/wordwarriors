@@ -2,22 +2,21 @@
  * The side rooms' backdrops (`SideRoomSpec.pictures`): what a room's art plainly paints. Hunt 12, M85: the
  * hideout, the shared secret room of the places after the first eight, paints a treasure chest, and its
  * counter sentence asked for CHEST (JORMUNGANDR DOES NOT LIKE THE CHEST) with the answer on screen. Matt's
- * call (a): a counter room's pictured things are never the attic's counter there, as the doors' signs.
+ * call (a): a counter room's pictured things are never the attic's counter there.
  */
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ALL_SIDE_ROOMS, COUNTER_ROOM, PLACES, SIDE_ROOM_BY_ID } from '../../content/house/house';
 import { BANK_BY_WORD } from '../../content/phonics/bank';
-import { EPISODE_DEFAULTS } from '../../src/config';
-import { rememberCast, resetEpisode, setCastOptions } from '../../src/episode/draws';
+import { rememberCast, resetEpisode } from '../../src/episode/draws';
 import { housePlan } from '../../src/episode/plans';
 import { episode } from '../../src/episode/state';
 import { BAG_WORDS } from '../../src/rules/bank';
-import { seededRand } from '../../src/rules/random';
 import { episodePlans } from '../../src/rules/rooms';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { progress } from '../../src/state/progress';
+import { withDrawnCast } from './plans';
 import { memory, seeded, spread } from './seeds';
 
 const COUNTER_ROOMS = [COUNTER_ROOM, ...PLACES.map((p) => p.secret.id)];
@@ -54,11 +53,7 @@ test('M85: the counter word is never a thing its room\'s backdrop paints (`notCo
 });
 
 test('M85: away at a place whose secret room is the hideout, the house plan never draws CHEST as the counter', () => {
-  const random = Math.random;
-  Math.random = seededRand(85);
-  try {
-    progress.reset();
-    setCastOptions({ fixed: false, rand: Math.random, overrides: {} });
+  withDrawnCast(85, {}, () => {
     const places = PLACES.filter((p) => p.secret.id === 'secret_hideout').map((p) => p.id);
     assert.ok(places.length > 0);
     const got: string[] = [];
@@ -75,19 +70,12 @@ test('M85: away at a place whose secret room is the hideout, the house plan neve
       progress.episodeDone();
     }
     for (const w of SIDE_ROOM_BY_ID.secret_hideout!.pictures!) assert.ok(!got.includes(w), `${w} in ${got.join(' ')}`);
-  } finally {
-    Math.random = random;
-    setCastOptions({ overrides: {}, fixed: !EPISODE_DEFAULTS.randomCast });
-  }
+  });
 });
 
 for (const [villain, own] of [['tiamat', ['dragon', 'crown']], ['seraphina', ['dragon']], ['scar', ['robot']]] as const)
   test(`hunt 13: the counter is never what the villain is (${villain.toUpperCase()} IS SCARED OF THE ${own[0].toUpperCase()})`, () => {
-  const random = Math.random;
-  Math.random = seededRand(1313);
-  try {
-    progress.reset();
-    setCastOptions({ fixed: false, rand: Math.random, overrides: {} });
+  withDrawnCast(1313, {}, () => {
     const got: string[] = [];
     for (let e = 0; e < 12; e++) {
       resetEpisode();
@@ -100,8 +88,5 @@ for (const [villain, own] of [['tiamat', ['dragon', 'crown']], ['seraphina', ['d
       progress.episodeDone();
     }
     assert.ok(!own.some((w) => got.includes(w)), got.join(' '));
-  } finally {
-    Math.random = random;
-    setCastOptions({ overrides: {}, fixed: !EPISODE_DEFAULTS.randomCast });
-  }
+  });
 });

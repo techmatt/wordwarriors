@@ -69,9 +69,8 @@ export const WORDS: Word[] = [...PICTURE_WORDS, ...SIGHT_WORDS, ...SPECIAL_WORDS
 export const MOVE_PICTURES: Word[] = BANK.filter((w) => !THINGS.includes(w)).map(asWord);
 
 /**
- * Pictures kept for roster flavour words that left the reading pool in item
- * 037: POW and ICE are not one-short-vowel words, so she no longer reads them,
- * but abilities still carry them as their own name.
+ * Pictures kept for roster flavour words outside the bank: POW, which abilities
+ * still carry as their own name.
  */
 export const FLAVOUR_PICTURES: Word[] = [
   { word: 'pow', glyph: '🥊', decodable: false },

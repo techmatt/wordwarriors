@@ -21,11 +21,8 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 
 import { ART_ASSETS, type ArtAsset } from '../../content/art/assets.js';
-import { ART_DIR, blankPage, exists, fromDataUrl, isBackgroundKind, runMain, SPRITE_SCALE } from '../shared.js';
+import { ART_DIR, blankPage, exists, fromDataUrl, isBackgroundKind, isPlaceholder, PLACEHOLDER_MARK, runMain, SPRITE_SCALE } from '../shared.js';
 import { writeWaiting } from './waiting.js';
-
-const MARK_KEY = 'WordWarriors';
-const MARK_VALUE = 'placeholder';
 
 // -- PNG tEXt chunk -----------------------------------------------------------
 
@@ -47,7 +44,7 @@ function crc32(buf: Buffer): number {
 
 /** Insert a tEXt chunk straight after IHDR (8-byte signature + 25-byte IHDR). */
 function withMark(png: Buffer): Buffer {
-  const data = Buffer.from(`${MARK_KEY}\0${MARK_VALUE}`, 'latin1');
+  const data = Buffer.from(PLACEHOLDER_MARK, 'latin1');
   const type = Buffer.from('tEXt', 'latin1');
   const len = Buffer.alloc(4);
   len.writeUInt32BE(data.length);
@@ -55,10 +52,6 @@ function withMark(png: Buffer): Buffer {
   crc.writeUInt32BE(crc32(Buffer.concat([type, data])));
   const at = 8 + 25;
   return Buffer.concat([png.subarray(0, at), len, type, data, crc, png.subarray(at)]);
-}
-
-export function isPlaceholder(png: Buffer): boolean {
-  return png.includes(Buffer.from(`tEXt${MARK_KEY}\0${MARK_VALUE}`, 'latin1'));
 }
 
 // -- painting (runs inside the page) ------------------------------------------

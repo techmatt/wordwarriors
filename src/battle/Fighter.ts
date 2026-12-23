@@ -54,7 +54,7 @@ export interface FighterInit {
   ultimate: AbilitySpec | null;
   palette: [number, number];
   kind: 'main' | 'minion' | 'clone';
-  mount?: string;
+  mount?: FighterSpec['mount'];
   trail?: FighterSpec['trail'];
   taunts?: string[];
   /** How tall it is drawn, when not its `size` (a grown-up, item 034; her in an outfit, hunt 6 M32); `size` still drives the fight. */
@@ -201,7 +201,7 @@ export class Fighter {
   get isMain(): boolean {
     return this.init.kind === 'main';
   }
-  /** A giant (Evil Tiamat): size 2 or more, which several moves and stages handle apart. */
+  /** A giant (Evil Tiamat, Evil Kronos): size 2 or more, which several moves and stages handle apart. */
   get giant(): boolean {
     return this.init.size >= 2;
   }
@@ -241,7 +241,7 @@ export class Fighter {
   /** Can it act (move, cast) right now? */
   canAct(now: number): boolean {
     if (!this.alive || this.floored) return false;
-    if (this.status && this.status.until > now && this.status.kind !== 'burn') return false;
+    if (this.status && this.status.until > now) return false;
     return now >= this.busyUntil;
   }
 
@@ -309,7 +309,7 @@ export class Fighter {
       this.clearOverlay();
     }
     // Bubbled: rise and drift away from the fight, wobbling; popped: drop back down.
-    // A giant (Evil Tiamat) only bobs up a little and stays in her half, so her
+    // A giant (Evil Tiamat, Evil Kronos) only bobs up a little and stays in her half, so her
     // head stays on screen and she does not snap back when it pops.
     if (this.status?.kind === 'bubble') {
       this.float += ((this.giant ? 45 : 110) - this.float) * (1 - Math.pow(0.15, dt));
@@ -335,7 +335,7 @@ export class Fighter {
     const depth = this.depthOver ?? this.y;
     this.root.setDepth(depth);
     if (this.trailFx) {
-      this.trailFx.setPosition(this.x, this.y - this.lift - this.height * 0.5);
+      this.trailFx.setPosition(this.x, this.cy);
       // Just above its own card: an aura, not hidden behind the art.
       this.trailFx.setDepth(depth + 1);
       this.trailFx.emitting = !this.floored && this.alive;
@@ -373,9 +373,9 @@ export class Fighter {
 
   /**
    * The thing it rides, under its feet, inside the body so it bobs and lifts
-   * with it: a drawn flying carpet with tassels, a drawn broomstick, or an emoji.
+   * with it: a drawn flying carpet with tassels, or a drawn broomstick.
    */
-  private addMount(mount: string): void {
+  private addMount(mount: 'carpet' | 'broom'): void {
     const w = this.height * 0.95;
     if (mount === 'carpet') {
       const [main, accent] = this.init.palette;
@@ -388,7 +388,7 @@ export class Fighter {
       this.body.addAt(g, 0);
       this.drawnCarpet = g;
       this.scene.tweens.add({ targets: g, scaleY: { from: 1, to: 0.8 }, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    } else if (mount === 'broom') {
+    } else {
       // Under her feet, the bristles trailing behind her (Segoe's broom emoji showed only a yellow box).
       const g = this.scene.add.graphics();
       const back = -w * 0.38;
@@ -405,9 +405,6 @@ export class Fighter {
       g.fillStyle(this.init.palette[1], 1).fillRect(back - 2, 0, 7, 16);
       if (this.team === 'villain') g.setScale(-1, 1);
       this.body.addAt(g, 0);
-    } else {
-      const t = this.scene.add.text(0, 6, mount, { fontSize: `${Math.round(w * 0.6)}px` }).setOrigin(0.5, 0.75);
-      this.body.addAt(t, 0);
     }
   }
 

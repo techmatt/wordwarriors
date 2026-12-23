@@ -11,15 +11,15 @@
 
 import Phaser from 'phaser';
 
-import { fighterId, narratorLine, tauntLine, villainKey } from '../../content/voice/ids';
-import { voiceBus } from '../voice/VoiceBus';
-import { sfxSelect } from '../audio/sfx';
-import { GAME_WIDTH } from '../config';
-import { castArt, episode, narrator, villainSpec } from '../episode/Episode';
-import { bob, burst } from '../fx/juice';
-import { TEX } from '../fx/textures';
-import { RoomScene, type Spot } from '../world/RoomScene';
-import type { SceneKey } from './keys';
+import { fighterId, narratorLine, tauntLine, villainKey } from '../../../content/voice/ids';
+import { voiceBus } from '../../voice/VoiceBus';
+import { sfxSelect } from '../../audio/sfx';
+import { GAME_WIDTH } from '../../config';
+import { castArt, episode, narrator, villainSpec } from '../../episode/Episode';
+import { bob, burst } from '../../fx/juice';
+import { TEX } from '../../fx/textures';
+import { RoomScene, type Spot } from '../../world/RoomScene';
+import type { SceneKey } from '../keys';
 
 export class RetreatScene extends RoomScene {
   constructor() {

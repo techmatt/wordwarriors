@@ -106,7 +106,7 @@ export const FETCH_BY_WORD: Record<string, WordEffect> = Object.fromEntries(FETC
  * Pictures a four-year-old could take for each other. A room never shows a
  * look-alike of its key word as a wrong answer (a RAT beside MICE would be a
  * fair pick, then told it is wrong). Groups may overlap; a word's look-alikes
- * are every other word in any group it is in.
+ * are every other word in any group it is in. The order feeds the seeded draws.
  */
 export const LOOKALIKES: string[][] = [
   ['kit', 'box', 'bag'],
@@ -115,13 +115,11 @@ export const LOOKALIKES: string[][] = [
   ['mice', 'rat', 'bat'],
   ['cat', 'rat', 'bat'],
   ['dog', 'fox'],
-  ['hat', 'cap'],
   ['bus', 'van', 'jet'],
   ['cup', 'pot', 'can'],
   ['cup', 'mug', 'jug'],
   ['pen', 'pin'],
   ['net', 'web'],
-  ['bag', 'box'],
   // Item 037's words.
   ['box', 'gift'],
   ['ship', 'sub', 'raft'],
@@ -129,7 +127,6 @@ export const LOOKALIKES: string[][] = [
   ['fin', 'fish', 'crab'],
   ['hut', 'tent', 'shed'],
   ['log', 'twig', 'rod'],
-  ['fig', 'plum'],
   ['bug', 'slug', 'ant', 'moth'],
   ['moth', 'bat'],
   // Hunt 11: NAP's picture is the orange tabby of CAT's, asleep in a nightcap.
@@ -175,7 +172,6 @@ export const LOOKALIKES: string[][] = [
   ['desk', 'bench', 'chest'],
   ['bin', 'can', 'pot'],
   ['gate', 'stump', 'log'],
-  ['hen', 'chick'],
   ['ice', 'igloo', 'frost'],
   ['cave', 'igloo', 'hut', 'tent'],
   ['castle', 'hut', 'shed'],
@@ -198,11 +194,8 @@ export const LOOKALIKES: string[][] = [
   ['cape', 'dress', 'flag'],
   ['fang', 'thumb', 'lip'],
   // Item 040's words.
-  ['bath', 'tub'],
-  ['truck', 'van', 'bus'],
   ['stick', 'log'],
   ['chest', 'box', 'gift'],
-  ['bin', 'can', 'pot'],
   ['rock', 'nut'],
   ['plant', 'nest'],
   ['crib', 'bed'],
@@ -210,7 +203,7 @@ export const LOOKALIKES: string[][] = [
   ['yoyo', 'top'],
   // Item 092's: LEG's picture is a leg in a striped sock and a shoe.
   ['leg', 'sock'],
-  // Item 121's: a sack is a cloth bag, a stump a cut log, hay dried grass; a bee is a bug.
+  // Item 121's: a sack is a cloth bag, a stump a cut log, hay dried grass.
   ['sack', 'bag', 'kit'],
   ['stump', 'log', 'stick', 'twig'],
   ['hay', 'grass', 'bush'],

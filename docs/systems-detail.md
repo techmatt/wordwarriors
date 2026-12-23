@@ -60,8 +60,8 @@ visible texts with `offscreen`.
 
 `RoomScene` is the base for the bedroom, entry hall, hub, Debug, Pick, retreat and every
 side room. A room's await chain stops when its scene ends (`guard()`, SceneGen); a room
-whose yellow or green can interrupt its own chain keeps a `flow` token, bumped per chain
-and checked after awaits (Shifter, Bridge, Rhyme). Shared: `giggle()`, `doorGlow()` /
+whose yellow, green or Dad's buttons can interrupt its own chain keeps a `flow` token,
+bumped per chain and checked after awaits (Charge, Shifter, Bridge, Rhyme). Shared: `giggle()`, `doorGlow()` /
 `sparkleSpot()`, `nearestSpot()` (use it, not a copied reach loop). A spot with `correct:
 true` is what F4 walks to. Stick hint: before she first moves, and after `STICK_HINT_MS`
 still in a move choice. Player moves one axis at a time against the floor rectangle.
@@ -91,7 +91,8 @@ recent games (`recent.games`) weigh `VARIETY.gameWeight`, each kind leans by `LE
 `episodePlans` runs each planner (`PLANNERS`, `PLAN_ORDER`: machine, bridge, shifter,
 rhyme, charge) into a `RoomPlan`. Key words: three by `drawKey` from her word bag
 (`BAG_WORDS`), never the gift word, a pad word (`moveWords`), a word a sentence shows, or
-one said before (`saidBefore`, `saidEarly`); the counter word never a fetched word.
+the warm-up's word (`saidBefore`); the cast's own lines only weigh a word down
+(`saidEarly`, `softSaid`). The counter word is never a fetched word.
 `Episode.counterWord` / `namedCounter` / `counterArt` read the attic's plan.
 `tests/unit/plansGolden.*` pins the seeded draws. Overrides: `?game=`, `?games=sentence`,
 `?room=<kind>`, `FORCE_PHONICS_ROOM` (`roomGames`).
@@ -148,7 +149,7 @@ SHUTDOWN); DOM `#dad-buttons`, lit by `setDadAsking(true)`; tests `__ww.dad('yes
   `CAST_ODDS`. Heights: `adultHeight`, `outfitTall` / `outfitFill` (`DRESS_FILL`). Outfits
   (`outfitFor`, first match wins) feed `castArt` / `castFace`.
 - **Story:** `drawStory`: quest line and hub scene variants (always 1 for
-  `?cast=default`; the last sits out). Ids `hub_<owner>_<n>_<key>`, `quest_<owner>_<n>`; a
+  `?cast=default`; the last two sit out while one is left). Ids `hub_<owner>_<n>_<key>`, `quest_<owner>_<n>`; a
   helper without its own uses `ANY_SCENES` / `HOME_QUEST` in the narrator's voice.
 - **Variety:** `fresh(pool, recent)` (recent picks sit out while two are left),
   `leastRecent`, `lastRead`, `unreadFirst`. `rememberCast` and `rememberPlan` write
@@ -195,7 +196,8 @@ word)`; `ambience()` (`ARENAS`).
 
 - **Fight styles:** `makeStage(kind)`; `BaseStage` (brawl) does nothing; `RaceStage`,
   `TugStage` (`FlockStage`: dragons for the rope), `ClashStage`, `CookoffStage`, `FortStage`,
-  `FlipStage` (a row turned over one by one: targets or lamps) place fighters (`steer`), dress the arena, draw
+  `FlipStage` (a row turned over one by one: targets or lamps; both extend `SpotStage`, `spots.ts`:
+  each side held to a spot) place fighters (`steer`), dress the arena, draw
   their meter (`drawHud`), stage `ultimate1`, `counter2`, `finish`. Hooks `battle.fight` /
   `.stage`.
 - **Story fight:** the script's beats in order (`storyLine` ids); `StoryStage` holds
@@ -213,7 +215,7 @@ word)`; `ambience()` (`ARENAS`).
   (`EDGE_TTS_PIN`); `align.ts` puts word timings on the shown text, strictly (a misalignment
   fails the build); `carrier.ts` cuts a sound out of a carrier word. `voice:lines` refuses
   duplicate ids; `tests/unit/rules.test.ts` checks the game's ids exist.
-- **Voice import:** README, *Matt's recordings*. The recorder page ports `SPLIT` /
+- **Voice import:** `docs/voice-art-pipeline.md`. The recorder page ports `SPLIT` /
   `countTake` / `countReason` between `detector:begin` and `detector:end`;
   `tests/unit/voiceImport.test.ts` runs both. Clips install through `installClip`.
 - **Listen-through:** its own Vite entry; `listenWords()` covers every live sound (`HARD`

@@ -31,8 +31,8 @@ export const RECORDER_PAGE = path.join('tools', 'recorder', 'phonics-recorder.ht
 const HOSTED_DIR = 'C:\\Code\\techmatt.github.io';
 const BLOCK = /(\/\/ missing:begin[^\n]*\n)[\s\S]*?(\/\/ missing:end)/;
 const CARDS = /\/\/ cards:begin\n([\s\S]*?)\/\/ cards:end/;
-/** The recorder's card for a sound fills another's line too (voice:import's ALSO: the K card is CK). */
-const SAME_AS: Record<string, string> = { ck: 'k' };
+/** The recorder's card for a sound fills another's line too (the K card is CK). The page has its own copy. */
+export const SAME_AS: Record<string, string> = { ck: 'k' };
 
 export interface RecorderEntry {
   id: string;

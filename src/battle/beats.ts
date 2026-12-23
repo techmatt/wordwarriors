@@ -207,7 +207,7 @@ export class BattleBeats {
     // The villain winds up as itself, not as a pig or an ice block.
     v.status = null;
     v.clearOverlay();
-    // A giant (Tiamat) steps to the front of her half, so growing for the
+    // A giant (Tiamat, Kronos) steps to the front of her half, so growing for the
     // ultimate fills the screen from the floor to near the top, head still in view.
     const giant = v.giant;
     // A contest's stage keeps everybody where its contest has them.
@@ -356,7 +356,7 @@ export class BattleBeats {
     // Over the HUD (hunt 12): rising to the top band, the space race's track drew over its middle (NOT ... NEST!).
     if (!named) b.after(350, () => floatText(scene, v.cx - 40, v.top - 130, `NOT THE ${word.toUpperCase()}!`, '#ffd23f', 56, DEPTH.hud + 2));
     shake(scene, 3, 300);
-    // A giant (Evil Tiamat, standing at the front) only hops and stretches a
+    // A giant (Evil Tiamat or Kronos, standing at the front) only hops and stretches a
     // little, so her head stays on screen (she now takes this branch whenever
     // the counter is not her Magic Hat).
     const leap = giant ? 50 : 190;
@@ -552,8 +552,7 @@ export class BattleBeats {
     burst(scene, v.cx, v.cy, { count: 200, speed: 900, life: 1500, colors: [0xffd23f, 0xff5ab4, 0x7ad9ff, 0xffffff] });
     b.banner(b.fight.win, 0xffd23f, true);
     for (const f of b.fighters) if (f.team === 'villain' && !f.isMain && f.active) b.sim.kill(f);
-    // The villain stretches up and squashes into a puff, and comes back as the good version.
-    // A stretch up, then a squash to nothing: scale only.
+    // The villain stretches up and squashes into a puff, and comes back as the good version: scale only.
     v.alive = false;
     scene.tweens.add({ targets: v.body, scaleX: 0.4, scaleY: 1.6, duration: 350, ease: 'Quad.easeOut' });
     scene.tweens.add({ targets: v.body, scaleX: 1.8, scaleY: 0, duration: 500, delay: 350, ease: 'Back.easeIn' });

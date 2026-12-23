@@ -11,6 +11,7 @@ import type { QaLayout, QaSince, Rect } from '../../src/qa/probe';
 import type { VoiceManifest } from '../../src/voice/manifest';
 import type { WWState } from '../harness';
 import { wordLine } from '../../content/voice/ids';
+import { isPlaceholder } from '../../tools/shared';
 import { SOLO_CHARGE_BUDGET_MS } from './wording';
 
 export interface Issue {
@@ -178,15 +179,13 @@ const inside = (x: number, y: number, b: Box) => x >= b[0] && x <= b[2] && y >= 
 
 /** Art ids whose PNG is still the placeholder painter's (its tEXt mark). */
 export function placeholderArt(dir = 'public/art'): Set<string> {
-  const mark = Buffer.from('tEXtWordWarriors\0placeholder', 'latin1');
   const out = new Set<string>();
   for (const f of readdirSync(dir)) {
-    if (f.endsWith('.png') && readFileSync(`${dir}/${f}`).subarray(0, 4096).includes(mark)) out.add(f.slice(0, -4));
+    if (f.endsWith('.png') && isPlaceholder(readFileSync(`${dir}/${f}`).subarray(0, 4096))) out.add(f.slice(0, -4));
   }
   return out;
 }
 
-/** Text off screen, text over text, lower case, tiny text; targets under the dialogue; placeholder art. */
 /**
  * The villain's decals (`decal_<id>`, src/world/houseMood.ts) beside a picture she picks from (hunt 11: a
  * question mark in line with the rhyme room's pictures; fix 150's bone pile between the hall's pictures read
@@ -207,6 +206,7 @@ export function decalIssues(l: Pick<Layout, 'images' | 'targets'>, scene: string
   return out;
 }
 
+/** Text off screen, text over text, lower case, tiny text; targets under the dialogue; placeholder art. */
 export function layoutIssues(l: Layout, scene: string, placeholders: Set<string>): Issue[] {
   const out: Issue[] = [];
   const grown = scene === 'Parent';

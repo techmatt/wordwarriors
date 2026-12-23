@@ -19,6 +19,7 @@ import { fightStyle, giftWord, grabPlan, housePlan, movePlan } from '../../src/e
 import { FRAME_BY_ID } from '../../content/phonics/sentences';
 import { favourWords, withStems } from '../../src/rules/bank';
 import { wordsOf } from '../../src/rules/sentences';
+import { withDrawnCast } from './plans';
 
 test('the default cast remembers no ally, form or variant; its fixed villain is not met', () => {
   progress.reset();
@@ -270,11 +271,7 @@ test("bedroom toys (item 184, Matt): a toy shown in the bedroom never keeps its 
 });
 
 test('games rotate strictly (item 137): no side room plays a game either side room played last episode (every fetch frame the one sentence game), nor the attic its last frame', () => {
-  const random = Math.random;
-  Math.random = seededRand(137);
-  try {
-    progress.reset();
-    setCastOptions({ fixed: false, rand: Math.random, overrides: {} });
+  withDrawnCast(137, {}, () => {
     const side = (g: string) => (g.startsWith('sentence:') ? 'sentence' : g);
     let last: string[] | null = null;
     for (let e = 0; e < 40; e++) {
@@ -288,20 +285,13 @@ test('games rotate strictly (item 137): no side room plays a game either side ro
       last = games;
       progress.episodeDone();
     }
-  } finally {
-    Math.random = random;
-    setCastOptions({ overrides: {}, fixed: !EPISODE_DEFAULTS.randomCast });
-  }
+  });
 });
 
 test('frames (hunt 9, M40 (b), M41 (b)): a drawn frame holds no pad, gift or warm-up word, RUN comes up on a pad, and no fetch frame asks for MOM or DAD', () => {
-  const random = Math.random;
   // Item 178: seed 131, not 130: the live pool's 20-odd action words back in the move bag left RUN off seed 130's 60.
   // Item 194: 132, as Smaug and Jormungandr joining the allies and M86's places leaving the fetch keys left RUN off 131's.
-  Math.random = seededRand(132);
-  try {
-    progress.reset();
-    setCastOptions({ fixed: false, rand: Math.random, overrides: {} });
+  withDrawnCast(132, {}, () => {
     const pads = new Set<string>();
     for (let e = 0; e < 60; e++) {
       resetEpisode();
@@ -318,18 +308,11 @@ test('frames (hunt 9, M40 (b), M41 (b)): a drawn frame holds no pad, gift or war
       progress.episodeDone();
     }
     assert.ok(pads.has('run'), 'RUN a pad in 60 episodes');
-  } finally {
-    Math.random = random;
-    setCastOptions({ overrides: {}, fixed: !EPISODE_DEFAULTS.randomCast });
-  }
+  });
 });
 
 test("pads (hunt 10): no pad is a word of the villain's named counter item (the attic's \"We found the Sunshine Bus!\" said SUN before a SUN pad)", () => {
-  const random = Math.random;
-  Math.random = seededRand(135);
-  try {
-    progress.reset();
-    setCastOptions({ fixed: false, rand: Math.random, overrides: { villain: 'dada_jason_warlock' } });
+  withDrawnCast(135, { villain: 'dada_jason_warlock' }, () => {
     const named = new Set(withStems(['sunshine', 'bus']));
     assert.ok(named.has('sun'));
     for (let e = 0; e < 40; e++) {
@@ -339,9 +322,6 @@ test("pads (hunt 10): no pad is a word of the villain's named counter item (the 
       assert.deepEqual(words.filter((w) => named.has(w)), [], `episode ${e + 1}`);
       progress.episodeDone();
     }
-  } finally {
-    Math.random = random;
-    setCastOptions({ overrides: {}, fixed: !EPISODE_DEFAULTS.randomCast });
-  }
+  });
 });
 

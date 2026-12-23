@@ -1,7 +1,7 @@
 /**
  * The bug-hunt checker's summary (item 039):
  *   npx tsx tests/qa/report.ts <tag> [--no-sheets]
- * reads `qa/<tag>/<scenario>.json` in the scratch home (`tools/scratch.ts`) and writes `qa/<tag>/summary.md`
+ * reads `qa/<tag>/<scenario>.json` and `qa/<tag>/flags/*.json` in the scratch home (`tools/scratch.ts`) and writes `qa/<tag>/summary.md`
  * (issues merged across scenarios, most frequent first, each with a shot),
  * and a contact sheet per scenario, `qa/<tag>/sheets/<scenario>_<n>.jpg`
  * (six shots a row at a quarter size, 48 a sheet, each labelled by its file name).
@@ -16,22 +16,27 @@ import type { Issue } from './checks';
 const [tag = 'now', ...flags] = process.argv.slice(2);
 const dir = scratchPath('qa', tag);
 
-/** A scenario's JSON; the `devkeys_<mode>.json` runs carry no seconds, cast, heap or frames. */
+/** A scenario's JSON; the `devkeys_<mode>.json` and `flags/` runs carry no seconds, cast, heap or frames. */
 interface Run {
   scenario: { name: string; query: string };
+  /** Its folder of shots (set here, not in the JSON). */
+  shotDir: string;
   seconds?: number;
-  stalled: string | null;
+  stalled?: string | null;
   shots: number;
   cast?: { ally: string | null; villain: string; fight?: string; read: string[] } | null;
   heapMB?: number[];
   frames?: Record<string, { n: number; over50: number; over100: number; max: number }>;
-  locks: { scene: string; round: string; ms: number; silentMs: number }[];
   issues: (Issue & { count: number })[];
 }
 
-const runs: Run[] = readdirSync(dir)
-  .filter((f) => f.endsWith('.json'))
-  .map((f) => JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')) as Run);
+/** The scenarios, then the flag probes (`qa flags`), which write one folder down. */
+const runs: Run[] = [dir, `${dir}/flags`].filter((d) => existsSync(d)).flatMap((d) =>
+  readdirSync(d)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(readFileSync(`${d}/${f}`, 'utf8')) as Omit<Run, 'shotDir'>)
+    .map((r) => ({ ...r, shotDir: `${d}/${r.scenario.name}` })),
+);
 
 const merged = new Map<string, { i: Issue; count: number; in: Set<string> }>();
 for (const r of runs) {
@@ -70,7 +75,7 @@ if (!flags.includes('--no-sheets')) {
   const PER = 48;
   mkdirSync(`${dir}/sheets`, { recursive: true });
   for (const r of runs) {
-    const sd = `${dir}/${r.scenario.name}`;
+    const sd = r.shotDir;
     if (!existsSync(sd)) continue;
     // Shots are `.jpg` from item 185 (`.png` before); sheets are JPEG too.
     const files = readdirSync(sd).filter((f) => /\.(png|jpg)$/.test(f)).sort();

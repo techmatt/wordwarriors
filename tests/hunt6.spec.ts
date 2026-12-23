@@ -50,6 +50,17 @@ async function pickRight(page: Page, i: number): Promise<void> {
   throw new Error(`link ${i}: green on the right pick never taken`);
 }
 
+/** Each link read until a fix-it link opens (since M29 the first link can be fix it too). */
+async function toFixLink(page: Page): Promise<WWState> {
+  const opening = (st: WWState) => sh(st)?.beat === 'fix' && sh(st)!.phase === 'intro' && st.room!.spots.length === 3;
+  let s = await until(page, (st) => opening(st) || ready(0)(st), 60_000, 'a fix-it link opening, or the first link');
+  for (let i = 0; !opening(s); i++) {
+    await pickRight(page, i);
+    s = await until(page, (st) => opening(st) || ready(i + 1)(st), 60_000, 'a fix-it link opening');
+  }
+  return s;
+}
+
 
 test('Shape-Shifter: the lit letter on a read-it label pulses at full size, never blinking out', async ({ page }) => {
   test.setTimeout(90_000);
@@ -190,13 +201,7 @@ test('Shape-Shifter level 1: a stone she reaches while the instruction plays sou
   test.setTimeout(90_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=room&slot=a&room=shifter&seed=604');
-  // Each link read until a fix-it link opens (since M29 the first link can be fix it too).
-  const opening = (st: WWState) => sh(st)?.beat === 'fix' && sh(st)!.phase === 'intro' && st.room!.spots.length === 3;
-  let s = await until(page, (st) => opening(st) || ready(0)(st), 60_000, 'a fix-it link opening, or the first link');
-  for (let i = 0; !opening(s); i++) {
-    await pickRight(page, i);
-    s = await until(page, (st) => opening(st) || ready(i + 1)(st), 60_000, 'a fix-it link opening');
-  }
+  const s = await toFixLink(page);
   expect(sh(s)!.level).toBe(1);
   const stone = s.room!.spots.find((sp) => sp.correct === false)!;
   await place(page, stone.x, stone.y + 12);
@@ -219,12 +224,7 @@ test('Shape-Shifter level 1: come at the middle stone from above, its lifted let
   test.setTimeout(90_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=room&slot=a&room=shifter&seed=604');
-  const opening = (st: WWState) => sh(st)?.beat === 'fix' && sh(st)!.phase === 'intro' && st.room!.spots.length === 3;
-  let s = await until(page, (st) => opening(st) || ready(0)(st), 60_000, 'a fix-it link opening, or the first link');
-  for (let i = 0; !opening(s); i++) {
-    await pickRight(page, i);
-    s = await until(page, (st) => opening(st) || ready(i + 1)(st), 60_000, 'a fix-it link opening');
-  }
+  let s = await toFixLink(page);
   await until(page, ready(sh(s)!.index), 60_000, 'the link open');
   s = await state(page);
   const middle = s.room!.spots.reduce((a, b) => (Math.abs(b.x - 640) < Math.abs(a.x - 640) ? b : a));
@@ -267,12 +267,7 @@ test('Shape-Shifter: a wrong stone sounds with its letter lifted beside her, at 
   test.setTimeout(90_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=room&slot=a&room=shifter&seed=604');
-  const opening = (st: WWState) => sh(st)?.beat === 'fix' && sh(st)!.phase === 'intro' && st.room!.spots.length === 3;
-  let s = await until(page, (st) => opening(st) || ready(0)(st), 60_000, 'a fix-it link opening, or the first link');
-  for (let i = 0; !opening(s); i++) {
-    await pickRight(page, i);
-    s = await until(page, (st) => opening(st) || ready(i + 1)(st), 60_000, 'a fix-it link opening');
-  }
+  let s = await toFixLink(page);
   await until(page, ready(sh(s)!.index), 60_000, 'the link open');
   s = await state(page);
   const wrong = s.room!.spots.find((sp) => sp.correct === false)!;

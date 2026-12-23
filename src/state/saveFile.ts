@@ -6,6 +6,13 @@
 
 import type { ProgressData, Stat, WordBag } from './ProgressStore';
 
+/** Where the dev server answers for the save file. */
+export const SAVE_URL = '/__ww/progress';
+/** A PUT's header naming the file's stamp the page's copy builds on (`SaveFolder.write`'s `base`), lower case as Node reads it. */
+export const BASE_HEADER = 'x-ww-base';
+/** How many of an item's latest tries a `Stat` keeps. */
+export const RECENT = 6;
+
 /**
  * Of a browser's storage keys, the replaced copies (`<prefix><ms>`) to drop so only the newest `keep` stay (item
  * 196: each ~35 KB, and the aside file beside the save file holds every one).
@@ -42,8 +49,6 @@ export function chooseProgress(local: string | null, file: string | null): 'file
   if (f.episodes !== l.episodes) return f.episodes > l.episodes ? 'file' : 'local';
   return f.savedAt > l.savedAt ? 'file' : 'local';
 }
-
-const RECENT = 6;
 
 function mergeStat(a: Stat | undefined, b: Stat | undefined): Stat {
   if (!a) return structuredClone(b!);
