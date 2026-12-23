@@ -48,7 +48,7 @@ Beyond the per-shot checks in `docs/tools.md` and the categories above (bug unle
 | Choices | `spawn-in-reach` (a choice appearing within her reach); a pad that never takes green stops the run naming her position |
 | Speech | `letter-name` (a line naming a letter); `sound-gap` (two letter sounds under 200 ms apart, the battle's runes included, the bridge not); `variant-repeat` (look); `taunt-over-cap` (over two an episode); `debug-restart-line` (look) |
 | Rotation | `repeat` (the villain or victory scene of the episode before; ally or rooms a look), `repeat-word`, `chain-repeat` (look), `door-b-streak` (look) |
-| Probes | `reload-store`; `dadlock-leak`, `dadlock-badge`, `dadlock-flow`; `parent-return`, `parent-store`; `debug-leak`, `debug-return`, `debug-check`, `debug-tag`; `end-leak`, `end-store`; `erase-return`; `solo-lost`; `flag-stuck` (`qa flags`) |
+| Probes | `status-missed` (`qa status`: a super left nothing on the villain); `no-help` (`qa help`: yellow or a miss that sounds nothing out); `green-ignored` (look: a green the room never took); `reload-store`; `dadlock-leak`, `dadlock-badge`, `dadlock-flow`; `parent-return`, `parent-store`; `debug-leak`, `debug-return`, `debug-check`, `debug-tag`; `end-leak`, `end-store`; `erase-return`; `solo-lost`; `flag-stuck` (`qa flags`) |
 | Free play | `shots-over-cap`, `mash-dead` |
 
 **Left out on purpose:** `spawn-in-reach` skips doors and a lone answer (the bed, the secret
@@ -157,9 +157,31 @@ Shots kept with the runs (a scenario and its numbers on one line, as `citesShot`
 `choice_erase` 011; `choice_reload` 009; `choice_lock` 109; `meryl_cook` 133, 134; `words178_all` 194, 200, 210;
 `words178_charge` 064; `words178_machine` 255; `words178_rhyme` 177.
 
+## Hunt 14 (2026-12-22 to 23)
+
+`QA_SET=hunt14` (`docs/tools.md`), then the `lenses` batch, most of `hunt12` and two episodes at real speed: items 194 to 202 (difficulty 2,
+the draw weights from a copy of her save, item 198's words, item 199's five fights and Evil Kronos's, choice mode).
+Its fixes are in git; two answers from Matt's planner stand in `docs/rulings.md` (help on the level 2 bridge; a word she
+read always shows what it does). No shots are kept: none is needed for the calls below.
+
+### Matt's calls
+
+| # | Call | Ruling |
+| --- | --- | --- |
+| M93 | A word she misses comes back late. From her save (8 runs of 40 episodes, `npm run variety:save`): a median 8 to 9 episodes, within 3 for about a quarter, within 5 for about a third. About 78 words count as missed lately and compete with the unread ones. A bigger `NEW_FIRST.missed` is no cure: at 6 and at 12 the median is 7, and item 198's words come up later (median first read episode 14 and 17, not 11). (a) a due date: a word just missed is drawn within 5 episodes, one such word an episode at most; (b) keep. Pick (a) | |
+| M94 | One move word can feed on its own misses. Over 300 simulated episodes from an empty save the top move word (PAN, RED, YUM, ZIGZAG by seed) is the right pad 50 to 68 times, 3 to 4 times its share: any miss among its last six tries keeps its full weight and keeps it out of the bag's wait, and being drawn often keeps a miss in the six. (a) after three right reads in a row it counts as read well again; (b) keep, as item 198 ruled. Pick (a), with M93 | |
+| M95 | "These stones are quiet. Read them yourself!" opens every level 2 bridge, three a visit. (a) once a visit, then the usual slide line; (b) keep. Pick (a) | |
+
+### Judged fine
+
+- A game's share of the rooms is its weight: Charge the Spell and the bridge 5 rooms in 10 episodes each, the
+  Shape-Shifter 4.3, sentences 2.7, the machine and the rhyme room about 1.5 (longest waits 13 to 23 episodes).
+- About 4% of the words she reads were in the episode before too.
+
 ### Where the next hunt resumes
 
-- **Item 199's five fights** (`carpet_race`, `dragon_tug`, `snowball_fight`, `archery_contest`, `lights_out`): new,
-  and never driven by the checker.
-- **Never driven:** two tabs with choice mode (fixed by reading, unit-tested in `storeTabs.test`); F2 and F4
-  inside the Pick screens; `QA_SET=hunt12` and `lenses` as regression; `perf`; `variety`.
+- **Not run again:** `hunt12`'s eight-episode draw (`drawn8_h12`) and hunts 8 to 11's batches.
+- A `hero could not reach` stall under a loaded machine is the test driver overshooting (one of 100-odd runs): run it
+  again alone before looking for a bug.
+- Hunt 12's list above still stands: letters mashed in the reading rooms, a Shape-Shifter visit in two tabs, a pad-only
+  start with a hidden tab.

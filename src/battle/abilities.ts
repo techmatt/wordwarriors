@@ -40,6 +40,13 @@ import { ARENA_LEFT, ARENA_RIGHT } from './movement';
 import { pick } from '../rules/random';
 import { INK } from '../ui/banner';
 
+/** A status a hit leaves, in seconds; `sure`: from a word she read (`AbilitySpec.sure`). */
+export interface StatusHit {
+  kind: Status;
+  duration: number;
+  sure?: boolean;
+}
+
 export interface Projectile {
   obj: Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform;
   x: number;
@@ -51,7 +58,7 @@ export interface Projectile {
   homing: boolean;
   power: number;
   color: number;
-  status?: { kind: Status; duration: number };
+  status?: StatusHit;
   life: number;
   from: Fighter;
   trail?: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -82,7 +89,7 @@ export interface BattleWorld {
   now: number;
   enemiesOf(f: Fighter): Fighter[];
   alliesOf(f: Fighter): Fighter[];
-  hit(target: Fighter, power: number, color: number, from: Fighter | null, status?: { kind: Status; duration: number }): void;
+  hit(target: Fighter, power: number, color: number, from: Fighter | null, status?: StatusHit): void;
   addProjectile(p: Projectile): void;
   addTrap(t: Trap): void;
   spawn(init: FighterInit, x: number, y: number): Fighter;
@@ -106,6 +113,11 @@ export interface BattleWorld {
 }
 
 const MINION_CAP = 7;
+
+/** The status a move leaves, for `seconds` when it names no time of its own. */
+function statusOf(ab: AbilitySpec, seconds: number): StatusHit | undefined {
+  return ab.status ? { kind: ab.status, duration: ab.duration ?? seconds, ...(ab.sure ? { sure: true } : {}) } : undefined;
+}
 
 /** How long an arrow is drawn in flight, px, at normal power (item 172). */
 const ARROW_LENGTH = 110;
@@ -236,7 +248,7 @@ function fireBolt(w: BattleWorld, f: Fighter, ab: AbilitySpec, target: Fighter, 
       homing: Boolean(ab.homing) || mult > 1.5,
       power: ab.power * mult * f.power,
       color: ab.color,
-      ...(ab.status ? { status: { kind: ab.status, duration: ab.duration ?? 3 } } : {}),
+      ...(ab.status ? { status: statusOf(ab, 3)! } : {}),
       life: 2.2,
       from: f,
       trail: t,
@@ -337,9 +349,15 @@ const cone: Cast = (w, f, ab, target, mult) => {
   w.busy(f, 800);
   sfxFire();
   const angle = Phaser.Math.RadToDeg(Phaser.Math.Angle.Between(f.cx, f.cy, target.cx, target.cy));
+  // A super, a combo or a fetched thing (`mult` over 1) blows all the way to the one it is aimed at (hunt 14: in the
+  // two row fights, and across a wide brawl, SUPER HOT and THE MONSTER! died out short of the villain).
+  const usual = 520 * Math.sqrt(mult);
+  const across = mult > 1 ? Phaser.Math.Distance.Between(f.cx, f.cy, target.cx, target.cy) + 60 : 0;
+  const reach = Math.max(usual, across);
+  const blow = Math.sqrt(mult) * (reach / usual);
   const em = s.add
     .particles(f.cx, f.cy, TEX.smoke, {
-      speed: { min: 450 * Math.sqrt(mult), max: 750 * Math.sqrt(mult) },
+      speed: { min: 450 * blow, max: 750 * blow },
       angle: { min: angle - 16, max: angle + 16 },
       scale: { start: 0.3, end: 2.2 * Math.sqrt(mult) },
       alpha: { start: 0.9, end: 0 },
@@ -355,7 +373,10 @@ const cone: Cast = (w, f, ab, target, mult) => {
     for (const e of w.enemiesOf(f)) {
       const a = Phaser.Math.RadToDeg(Phaser.Math.Angle.Between(f.cx, f.cy, e.cx, e.cy));
       const d = Phaser.Math.Distance.Between(f.cx, f.cy, e.cx, e.cy);
-      if (Math.abs(Phaser.Math.Angle.ShortestBetween(a, angle)) < 22 && d < 520 * Math.sqrt(mult)) w.hit(e, ab.power * mult * f.power * 0.5, ab.color, f, ab.status ? { kind: ab.status, duration: ab.duration ?? 2 } : undefined);
+      // ...and catches it wherever it has gone meanwhile (hunt 14: side by side in a race, the villain bobbed out of
+      // the cone and SUPER SKUNK did nothing).
+      const inCone = Math.abs(Phaser.Math.Angle.ShortestBetween(a, angle)) < 22 && d < reach;
+      if (inCone || (e === target && mult > 1)) w.hit(e, ab.power * mult * f.power * 0.5, ab.color, f, statusOf(ab, 2));
     }
   };
   w.after(250, hitAll);
@@ -384,7 +405,7 @@ const lightning: Cast = (w, f, ab, target, mult) => {
       sfxZap();
       flash(s, ab.color, 60);
       burst(s, t.cx, t.cy, { count: 30, speed: 420, colors: [ab.color, 0xffffff] });
-      w.hit(t, ab.power * mult * f.power, ab.color, f, ab.status ? { kind: ab.status, duration: ab.duration ?? 2 } : undefined);
+      w.hit(t, ab.power * mult * f.power, ab.color, f, statusOf(ab, 2));
     });
   });
 };
@@ -426,7 +447,7 @@ const slam: Cast = (w, f, ab, target, mult) => {
     groundRing(s, f.x, f.y, ab.color2 ?? ab.color, 130 * mult, 320);
     dustPuff(s, f.x, f.y, 130 * mult, [0xc8b89a, 0x8a7a5a, ab.color], 16);
     burst(s, f.x, f.y - 20, { count: 40, speed: 460, colors: [ab.color, ab.color2 ?? ab.color, 0xc8b89a], gravity: 700 });
-    const status = ab.status ? { kind: ab.status, duration: ab.duration ?? 2 } : undefined;
+    const status = statusOf(ab, 2);
     if (held) {
       // Held in a contest: the stomp's tremor runs along the floor to the target.
       const fx = f.x;
@@ -602,7 +623,7 @@ const statusBolt = (kind: Status): Cast => (w, f, ab, target, mult) => {
           if (kind === 'pig') sfxOink();
           else if (kind === 'freeze') sfxFreeze();
           else sfxZap();
-          w.hit(v, ab.power * mult * f.power * 0.4, ab.color, f, { kind, duration: (ab.duration ?? 3) * (mult > 1.5 ? 1.3 : 1) });
+          w.hit(v, ab.power * mult * f.power * 0.4, ab.color, f, { kind, duration: (ab.duration ?? 3) * (mult > 1.5 ? 1.3 : 1), ...(ab.sure ? { sure: true } : {}) });
         },
       });
     });
@@ -979,6 +1000,7 @@ const wave: Cast = (w, f, ab, _target, mult) => {
       )
     : [];
   const hitDone = new Set<number>();
+  let lastX = wall.x;
   s.tweens.add({
     targets: wall,
     x: GAME_WIDTH / 2 + dir * (GAME_WIDTH / 2 + 200),
@@ -987,12 +1009,15 @@ const wave: Cast = (w, f, ab, _target, mult) => {
     onUpdate: () => {
       riders.forEach((r, i) => r.setX(wall.x + dir * (60 + 30 * i)));
       for (const e of w.enemiesOf(f)) {
-        if (!hitDone.has(e.uid) && Math.abs(e.x - wall.x) < 90) {
+        // All it crossed since the last frame: a dropped frame carried it clean over a fighter (hunt 14).
+        const past = dir * (wall.x - e.x);
+        if (!hitDone.has(e.uid) && past > -90 && past < 90 + Math.abs(wall.x - lastX)) {
           hitDone.add(e.uid);
-          w.hit(e, ab.power * mult * f.power, ab.color, f, ab.status ? { kind: ab.status, duration: ab.duration ?? 2 } : undefined);
+          w.hit(e, ab.power * mult * f.power, ab.color, f, statusOf(ab, 2));
           e.x = Phaser.Math.Clamp(e.x + dir * 90, ARENA_LEFT, ARENA_RIGHT);
         }
       }
+      lastX = wall.x;
     },
     onComplete: () => {
       em.stop();

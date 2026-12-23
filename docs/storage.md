@@ -63,7 +63,8 @@ copies, the later write wins (so the grown-ups page's erase sticks); a copy from
 than the file's is refused (409), and so (item 194) is one whose page missed a later save: each
 save names the file's stamp its page's copy builds on (`X-WW-Base`: the file at boot, then each
 save taken, or another tab's on the same origin), so a stale tab on an old port cannot write over
-newer play however new its own stamp. The refused tab switches to the file at once and plays on
+newer play however new its own stamp. A boot that never heard the server builds on the browser's own
+copy (hunt 14), so it too is refused when the file is newer. The refused tab switches to the file at once and plays on
 from it, its own copy kept aside like a boot's (Matt, 2026-11-17, `docs/rulings.md`).
 
 **Where it is on:** only the main checkout's dev server (`.git` a folder). A worktree's dev server,

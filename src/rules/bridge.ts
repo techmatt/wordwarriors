@@ -23,7 +23,7 @@
  *
  * Each word has a help level on a ramp, like the warm-up's:
  *   1. the stones sound themselves as she slides; the pictures show from the start;
- *   2. the stones are silent unless Dad presses 2 for a hint;
+ *   2. the stones are silent until a hint (Dad's 2, her yellow) or a wrong picture;
  *   3. she says the whole word aloud and Dad presses 2, and only then do the
  *      pictures show; his 1 replays the slide with sounds.
  * Right first time with no help moves it up a level; a hint, a replay or a

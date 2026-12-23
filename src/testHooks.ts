@@ -28,6 +28,7 @@ import { walkObjects } from './displayList';
 import { cast as castAbility, type BattleWorld } from './battle/abilities';
 import { EFFECT_BY_WORD } from '../content/phonics/effects';
 import type { Fighter } from './battle/Fighter';
+import { ARENA_LEFT, ARENA_RIGHT } from './battle/movement';
 import { keyOf, type SceneKey } from './scenes/keys';
 import { hookState, type BattleInfo, type EndingInfo, type RecapCard, type RoomInfo, type TheEndInfo, type WaitShown } from './hookState';
 
@@ -185,18 +186,32 @@ function makeHooks(game: Phaser.Game) {
     /**
      * Fire a standing fighter's ability now, by its id (hunt 12, M81: the Crushing Coil's look is tested without
      * waiting on the AI's draw), or any word's effect by its word, from her hero (item 198: a word still waiting
-     * for its picture included). The fighters' depths, or null when no running scene has a fighter holding it.
+     * for its picture included), at `mult` times its power (hunt 14: a rune's 1.3; a super's 2.4 lands as one, `sure`). The fighters' depths, or null when no running scene has a fighter holding it.
      */
-    cast: (id: string): number[] | null => {
+    cast: (id: string, mult = 1): number[] | null => {
       for (const s of game.scene.getScenes(true)) {
         const fighters = (s as unknown as { fighters?: Fighter[] }).fighters;
         const word = EFFECT_BY_WORD[id]?.ability;
         const f = fighters?.find((x) => x.alive && (word ? x.team === 'hero' : x.init.abilities.some((a) => a.id === id)));
         if (!fighters || !f) continue;
-        castAbility(s as unknown as BattleWorld, f, word ?? f.init.abilities.find((a) => a.id === id)!, null);
+        // At the villain, as a super goes, not the nearest of its helpers.
+        const at = f.team === 'hero' ? fighters.find((x) => x.isMain && x.team === 'villain' && x.alive) ?? null : null;
+        const ab = word ?? f.init.abilities.find((a) => a.id === id)!;
+        // A super drops the villain's shield first, as the move choice does.
+        if (mult >= 2.4) (s as unknown as { sim: { openVillain(): void } }).sim.openVillain();
+        castAbility(s as unknown as BattleWorld, f, mult >= 2.4 ? { ...ab, sure: true } : ab, at, mult);
         return fighters.map((x) => x.root.depth);
       }
       return null;
+    },
+    /** Her hero and the main villain at the two ends of the arena (hunt 14: a super reaches right across). */
+    farApart: (): void => {
+      for (const s of game.scene.getScenes(true)) {
+        for (const f of (s as unknown as { fighters?: Fighter[] }).fighters ?? []) {
+          if (f.alive && f.isMain && f.team === 'villain') f.x = ARENA_RIGHT;
+          else if (f.alive && f.team === 'hero') f.x = ARENA_LEFT;
+        }
+      }
     },
     /** The running scenes' objects with this name (hunt 12, M81): each one's type, depth, place and whether it shows. */
     named: (name: string) => {

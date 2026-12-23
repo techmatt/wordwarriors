@@ -107,6 +107,8 @@ export interface AbilitySpec {
    */
   letters?: boolean;
   status?: Status;
+  /** Set by the battle on a super or a fetched thing, never in content: a word she read, so its status always lands (Matt, hunt 14). */
+  sure?: boolean;
   /** For `summon`: which minion (MINIONS key). */
   minion?: string;
   /** Seconds a status, shield, growth or field lasts. */

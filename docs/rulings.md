@@ -104,6 +104,8 @@ is a ruling too: do not "fix" it.
   In battle the runes fire as one volley, `RUNE_GAP` apart, with a 250 ms beat between one
   rune's sound and the next (`RUNE_SOUND_BEAT_MS`), so the sounds never run together.
   Checker budgets: 42 s, solo 68 s (M38).
+- **Stretchy Bridge, level 2** (Matt, 2026-12-22, hunt 14): after a miss the stones sound on the
+  retry, and yellow plays the same hint as Dad's 2; both count as help.
 - **Rhyme room keeps three rounds** (M64), dead time cut; long instructions on round 1 only.
 - **Shape-Shifter** (M26, M30, M42, M46): the full instruction the first time each beat
   comes, then "Read it!" / "Fix it!". Fix-it praise "You made it match!" / "You got the
@@ -111,6 +113,10 @@ is a ruling too: do not "fix" it.
   beside her head. The read praise before a fix-it link stays.
 - **Battle opening** (M28, M63): a room's earlier words fly as one volley; part 1's villain
   floor starts at 75% and steps down 12 points per super and the combo, to 45%.
+- **A word she read always shows what it does** (the planner for Matt, 2026-12-22, hunt 14; he may
+  reverse it): its status (frozen, floating, small, dizzy, a pig) always lands on the villain, in
+  both battles, from a super, a fetched thing or the gift. An ordinary move's is still shrugged
+  off half the time in battle 1. Her word also drops the villain's own shield.
 - **Fight style is the villain's own** (`fight` on his roster entry, `brawl` with none),
   with two exceptions, in order: Evil Smaug drawn freely plays his story fight about half
   his episodes (`STORY_FIGHT`); otherwise chef Dada Jason as ally brings a cook-off 70% of

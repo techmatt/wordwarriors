@@ -77,7 +77,8 @@ share is steadier than a raw count.
 **From her own save: `npm run variety:save -- --save=<copy>`** (`tests/variety/fromSave.ts`;
 under a minute) plays many short runs on from a **copy** of her `progress.json` (never the
 live file) and prints how often words she has never read, barely read, reads right and still
-misses come up, by game, and the episode each unread word is first read. `--new-first='{"unread":8}'`
+misses come up, by game, the episode each unread word is first read, how many episodes until a word
+she misses is read again, and each game's rooms and longest wait. `--new-first='{"unread":8}'`
 tries other `NEW_FIRST` knobs; the before run above works for it too (copy the script in).
 
 **The Shape-Shifter's words:** a word's share follows the word graph (`SHIFT_WORDS`, a link a
@@ -104,16 +105,27 @@ server. `tests/unit/listen.test.ts` checks the cover.
 ## The bug-hunt checker: `npm run qa`
 
 `QA_TAG=<tag> npm run qa` plays whole episodes at clock speed 5 across casts, dads' forms,
-places, the fight styles up to hunt 13 (not Kronos's or item 199's five), the word machine, wrong answers, dad lock, seeded progress and
+places, every fight style, the word machine, wrong answers, dad lock, seeded progress and
 episodes back to back (`SCENARIOS` in `tests/qa/qa.pw.ts`). It records, it does not test:
 about 1.5 minutes an episode, 26 minutes the first batch. Batches: `QA_SET=quick` (three),
-`more`, `new`, `lenses`, `recent`, `cast`, `hunt8` … `hunt13`, `all`; what each plays and
+`more`, `new`, `lenses`, `recent`, `cast`, `hunt8` … `hunt14`, `all`; what each plays and
 the checks each hunt added: `docs/qa-findings.md`. A scenario outside the first batch needs
 its set (or `QA_SET=all`) even with `-g` (`QA_SET=recent -- -g "qa variants6$"`), else "No
 tests found"; its batch is its `batch` field (none: the first batch; `quick: true` adds it to
 the quick three), and a new hunt's batch is a new name in `BATCHES` plus an entry in
 `docs/qa-findings.md`. Known issues and Matt's calls are in `docs/qa-findings.md`; a hunt
 reads it first and does not re-report them.
+
+**Hunt 14's batch** (`QA_SET=hunt14`) adds three probes and two kinds of progress:
+
+- `-g "qa help"`: every room at difficulty 2 with every ramp recorded at level 2, alone (no Dad).
+  Each round's yellow and a wrong answer must sound something out, else `no-help`.
+- `-g "qa fight"`: each of the six newest villains' fights against small, grown-up, giant, flying,
+  riding and snake allies and nobody, both parts, a shot every 700 ms. `-g "qa fight anna"` for one.
+- `-g "qa status"`: every word whose effect leaves a status, cast at a super's power in every fight style;
+  none may leave nothing on the villain (`status-missed`).
+- `progress: 'level2'` (every ramp at 2, every frame solid) and `'save'`: several episodes on from a
+  copy of her save, `QA_SAVE=<copy of progress.json>` (skipped without it; never the live file).
 
 **Running it**
 
@@ -129,10 +141,8 @@ reads it first and does not re-report them.
   Find the server with `Get-NetTCPConnection -LocalPort <port> -State Listen` and the workers
   by command line (`node_modules\playwright\lib\worker\workerProcess` under this worktree);
   `taskkill /PID <pid> /T /F` those. Other items' browsers are not yours.
-- **A game controller plugged in can play along:** the GPU browser reads a real pad, and a
-  drifting stick walks her off where the driver put her. `choose` walks her back before green
-  (up to three times when 80 px or more off) and `hubGo` presses a door again; still, sweep
-  with the pad unplugged.
+- **A game controller plugged in** no longer plays along: `boot` hides every real pad from the
+  page (hunt 14: a drifting stick walked her into the wall); a test's own stand-in pad stays.
 - **A busy child and the driver:** the mash scenarios' yellow waits while the driver answers
   (`driver.busy`).
 - **Silent lines at speed 5 are a look, not a bug:** lines still `queued` or `decoding` play

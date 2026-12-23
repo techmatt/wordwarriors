@@ -102,7 +102,8 @@ words, then the bank's blends and digraphs. `?bridge=mom,dad` names door a's wor
 
 Help per word (`bridgeLevels`; shown in the word's dot on page 2 of the grown-ups page;
 base difficulty: always 1): **1** stones sound and pictures show from the start; **2**
-silent stones, Dad's 2 is a hint (the stones sound in turn, then as she slides); **3**
+silent stones; Dad's 2 or her yellow is a hint (the stones sound in turn, then as she slides),
+and after a wrong picture they sound on the retry, both counting as help; **3**
 silent stones, she says the word aloud, Dad's 2 shows the pictures, his 1 replays the slide
 with sounds (after `BRIDGE.replays` replays the pictures come anyway); 8 s without him goes
 solo. Right first time with no help is one level less help next time; a hint, replay or

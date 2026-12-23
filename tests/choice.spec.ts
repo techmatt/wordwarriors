@@ -7,7 +7,8 @@
 import { test, expect } from '@playwright/test';
 
 import { ACTIVE_CAST } from '../src/config';
-import { boot, choose, collectErrors, dad, expectNoErrors, leaveBedroom, place, press, shotIn, until, type WWState } from './harness';
+import { STORE_KEY } from '../src/state/ProgressStore';
+import { boot, choose, collectErrors, dad, expectNoErrors, leaveBedroom, place, press, shotIn, state, until, type WWState } from './harness';
 
 const shot = shotIn('174');
 
@@ -89,5 +90,49 @@ test("Dad's 2 in the bedroom: the drawn episode goes, her rotations with it; her
   await dad(page, 'yes');
   s = await pick(page, 'ally');
   expect(s.progress.recent).toEqual({});
+  expectNoErrors(errors);
+});
+
+// Hunt 14: hunt 13 left these undriven. F2 takes the draw at each pick and stays in choice mode; F4 is a card or nothing.
+test('F2 and F4 on the pick screens never strand her: the bedroom comes, with a whole cast', async ({ page }) => {
+  const errors = collectErrors(page);
+  await boot(page, '?seed=6');
+  await until(page, (s) => s.scene === 'Title', 30_000, 'the title');
+  await press(page, 'blue');
+  await pick(page, 'ally');
+  await page.keyboard.press('F2');
+  await pick(page, 'villain');
+  await page.keyboard.press('F4');
+  await page.waitForTimeout(500);
+  if ((await state(page)).scene === 'Pick') await page.keyboard.press('F2');
+  const s = await until(page, (x) => x.scene === 'Bedroom', 30_000, 'the bedroom');
+  expect(s.episode.villain).toBeTruthy();
+  expect(s.episode.ally).not.toBe(s.episode.villain);
+  await leaveBedroom(page);
+  await until(page, (x) => x.scene === 'Hub', 30_000, 'the hub');
+  expectNoErrors(errors);
+});
+
+test("choice mode with a second tab: Dad's 2 keeps what the other tab wrote", async ({ page, context }) => {
+  const errors = collectErrors(page);
+  await boot(page, '?seed=4');
+  await until(page, (s) => s.scene === 'Title', 30_000, 'the title');
+  await press(page, 'green');
+  await until(page, (x) => x.scene === 'Bedroom' && Boolean(x.progress.recent.villain?.length), 30_000, 'the bedroom');
+  const other = await context.newPage();
+  const blank = new URL('/__other_tab__', page.url()).href;
+  await other.route(blank, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>other tab</title>' }));
+  await other.goto(blank);
+  await other.evaluate(([key]) => {
+    const blob = JSON.parse(localStorage.getItem(key!)!) as { recent: Record<string, string[]> };
+    localStorage.setItem(key!, JSON.stringify({ ...blob, episodes: 7, recent: { ...blob.recent, villain: ['tiamat'], ending: ['boat'] } }));
+  }, [STORE_KEY]);
+  await until(page, (s) => s.progress.episodes === 7, 10_000, "the other tab's store");
+  await page.bringToFront();
+  await dad(page, 'yes');
+  const s = await pick(page, 'ally');
+  expect(s.progress.recent.ending).toEqual(['boat']);
+  expect(s.progress.recent.villain).toEqual(['tiamat']);
+  expect(s.progress.episodes).toBe(7);
   expectNoErrors(errors);
 });

@@ -1,7 +1,8 @@
 /**
  * What her next episodes would have her read, from a copy of her own save (item
  * 198): how soon the words she has never read come up, and how often the
- * well-read ones and the ones she still misses do. Many short runs from the
+ * well-read ones and the ones she still misses do, how soon a word she misses comes back, and how often each game
+ * does (hunt 14). Many short runs from the
  * same save, each its own seed, through the episode's own draws, answered as
  * the scenes record it.
  *
@@ -62,6 +63,10 @@ const GROUPS: Record<string, string[]> = {
   'MAT CAT BAT MAP CAP': MATT,
 };
 
+/** The words missed in the episode `play` just played, and the games it played. */
+let missedNow = new Set<string>();
+let gamesNow: string[] = [];
+
 /** One episode, planned and answered; the words read in it, by where. */
 function play(): Record<string, string[]> {
   resetEpisode();
@@ -70,7 +75,13 @@ function play(): Record<string, string[]> {
   const house = plans.housePlan();
   const moves = plans.movePlan();
   const gift = plans.giftWord();
-  const right = (w: string) => Math.random() < (odds.get(w) ?? AVERAGE);
+  missedNow = new Set();
+  gamesNow = house.filter((p) => p.slot !== 'counter').map((p) => p.kind);
+  const right = (w: string) => {
+    const ok = Math.random() < (odds.get(w) ?? AVERAGE);
+    if (!ok) missedNow.add(w);
+    return ok;
+  };
   const out: Record<string, string[]> = { 'key words': [], counter: [house[2]!.key], 'side games': [], gift: [], pads: [], 'warm-up': [grab.word] };
   for (const p of house) {
     if (p.kind === 'sentence') progress.record('frames', p.sentence.frame, Math.random() < 0.9, 0);
@@ -108,6 +119,10 @@ const allMet: number[] = [];
 /** Reads of a word the episode before also had her read, and all reads (runs' first episodes apart). */
 const again = [0, 0];
 const metBy: number[][] = [];
+/** Episodes from a miss until the word is read again; one not read again by the run's end counts as NEVER. */
+const back: number[] = [];
+/** Rooms a game had in the first EPISODES, and the longest wait between two, over the runs. */
+const games: Record<string, { rooms: number; gap: number }> = {};
 
 /** As the words stand when each episode starts, not in the save: [reads, words that stood so], summed over episodes. */
 const NOW: Record<string, (w: string) => boolean> = {
@@ -126,6 +141,8 @@ function playRun(run: number): void {
   const left = new Set(unread);
   const curve: number[] = [];
   let before: Set<string> | null = null;
+  const waiting = new Map<string, number>();
+  const last: Record<string, number> = {};
   for (let e = 1; e <= MEET && (e <= EPISODES || left.size); e++) {
     const stood = new Map(words.map((w) => [w, Object.keys(NOW).find((k) => NOW[k]!(w))!]));
     const got = play();
@@ -135,6 +152,18 @@ function playRun(run: number): void {
     if (e > EPISODES) continue;
     if (before) for (const w of new Set(read)) { again[1]! += 1; if (before.has(w)) again[0]! += 1; }
     before = new Set(read);
+    for (const w of before) {
+      if (waiting.has(w)) back.push(e - waiting.get(w)!);
+      waiting.delete(w);
+    }
+    // Missed in the first half only, so each has the other half to come back in.
+    for (const w of missedNow) if (e <= EPISODES / 2) waiting.set(w, e);
+    for (const k of gamesNow) {
+      const g = (games[k] ??= { rooms: 0, gap: 0 });
+      g.rooms++;
+      g.gap = Math.max(g.gap, e - (last[k] ?? 0));
+      last[k] = e;
+    }
     for (const k of stood.values()) standing[k]![1] += 1;
     for (const w of read) if (stood.has(w)) standing[stood.get(w)!]![0] += 1;
     for (const [g, ws] of Object.entries(GROUPS)) {
@@ -142,6 +171,7 @@ function playRun(run: number): void {
       for (const [k, v] of Object.entries(got)) (byPlace[k] ??= {})[g] = (byPlace[k]![g] ?? 0) + v.filter((w) => ws.includes(w)).length;
     }
   }
+  back.push(...[...waiting].map(() => NEVER));
   for (const w of left) firstRead.get(w)!.push(NEVER);
   metBy.push(curve);
 }
@@ -150,10 +180,10 @@ function playRun(run: number): void {
 const NEVER = 9999;
 if (PART) {
   for (let run = Number(PART); run < RUNS; run += JOBS) playRun(run);
-  console.log(`PART ${JSON.stringify({ reads, byPlace, standing, again, metBy, firstRead: Object.fromEntries(firstRead) })}`);
+  console.log(`PART ${JSON.stringify({ reads, byPlace, standing, again, metBy, back, games, firstRead: Object.fromEntries(firstRead) })}`);
   process.exit(0);
 }
-interface Part { reads: typeof reads; byPlace: typeof byPlace; standing: typeof standing; again: number[]; metBy: number[][]; firstRead: Record<string, number[]> }
+interface Part { reads: typeof reads; byPlace: typeof byPlace; standing: typeof standing; again: number[]; metBy: number[][]; back: number[]; games: typeof games; firstRead: Record<string, number[]> }
 const parts = await Promise.all(Array.from({ length: JOBS }, (_, i) => new Promise<Part>((done, fail) => {
   const child = spawn(process.execPath, ['--import', 'tsx', ...process.argv.slice(1), `--part=${i}`], { stdio: ['ignore', 'pipe', 'inherit'] });
   let out = '';
@@ -170,6 +200,8 @@ for (const p of parts) {
   for (const [k, [r, w]] of Object.entries(p.standing)) { standing[k]![0] += r; standing[k]![1] += w; }
   for (const [w, at] of Object.entries(p.firstRead)) firstRead.get(w)!.push(...at);
   metBy.push(...p.metBy);
+  back.push(...p.back);
+  for (const [k, g] of Object.entries(p.games)) games[k] = { rooms: (games[k]?.rooms ?? 0) + g.rooms, gap: Math.max(games[k]?.gap ?? 0, g.gap) };
   again[0]! += p.again[0]!;
   again[1]! += p.again[1]!;
 }
@@ -191,6 +223,10 @@ for (const [k, row] of Object.entries(byPlace)) {
 console.log('\n| Words, as they stand that episode | Reads per word per 10 episodes |\n| --- | --- |');
 for (const [k, [r, w]] of Object.entries(standing)) console.log(`| ${k} | ${((10 * r) / Math.max(1, w)).toFixed(2)} |`);
 console.log(`\nWords the episode before also had her read: ${((100 * again[0]!) / again[1]!).toFixed(1)}%.`);
+back.sort((a, b) => a - b);
+const within = (e: number) => `${((100 * back.filter((x) => x <= e).length) / Math.max(1, back.length)).toFixed(0)}%`;
+console.log(`\nA word she misses is read again after ${median(back)} episodes (median); within 3: ${within(3)}, 5: ${within(5)}, 10: ${within(10)}, ${EPISODES / 2}: ${within(EPISODES / 2)}.`);
+console.log(`Games, rooms per 10 episodes (longest wait, episodes): ${Object.entries(games).sort((a, b) => b[1].rooms - a[1].rooms).map(([k, g]) => `${k} ${((10 * g.rooms) / n).toFixed(1)} (${g.gap})`).join(', ')}.`);
 const at = (e: number) => (metBy.reduce((s, c) => s + (c[Math.min(e, c.length) - 1] ?? 0), 0) / RUNS).toFixed(1);
 console.log(`\nOf the ${unread.length} never read, read by episode: ${[1, 2, 3, 5, 10, 15, 20, 30, 50].filter((e) => e <= MEET).map((e) => `${e}: ${at(e)}`).join(', ')}.`);
 if (unread.length) {

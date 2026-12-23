@@ -14,7 +14,6 @@
 import Phaser from 'phaser';
 
 import { abilityCallout } from '../../content/battle/roster';
-import type { Status } from '../../content/battle/types';
 import { moveLine, tauntLine } from '../../content/voice/ids';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxHit, sfxPoof } from '../audio/sfx';
@@ -23,7 +22,7 @@ import { unsayTaunt } from '../episode/lineVariants';
 import { hex } from '../fx/colour';
 import { burst, floatText, hitstop, shake, shockwave } from '../fx/juice';
 import type { Controls } from '../input/Controls';
-import { cast, type BattleWorld, type Projectile, type Trap } from './abilities';
+import { cast, type BattleWorld, type Projectile, type StatusHit, type Trap } from './abilities';
 import { Fighter, FLOOR_BOTTOM, FLOOR_TOP, type FighterInit } from './Fighter';
 import { ARENA_LEFT, ARENA_RIGHT, integrate, STEER, STICK_AT_REST_SQ } from './movement';
 import type { FightStage, Phase } from './stages/stage';
@@ -35,6 +34,8 @@ const DAMAGE_PER_POWER = 2.6;
 const SAME_DEPTH = 70;
 /** Hit words (BAM!, BLOCK!) float under the move pads' signs: a sign's word is never covered (item 034). */
 export const HIT_FLOAT = DEPTH.prompt - 20;
+/** How long the villain casts nothing once her word is fired, ms of the fight's clock (`openVillain`): past the slowest shot's flight. */
+const OPEN_VILLAIN_MS = 1500;
 /**
  * A trap goes off on a fighter within this box of it (px either way), and `defuseNear` clears the
  * same box (hunt 11): she must never stand on a trap the defuse misses.
@@ -159,7 +160,7 @@ export class BattleSim {
    * Every hit goes through here: shields, invulnerability, the director's
    * health floors, hit flash, knockback, numbers-free feedback, statuses.
    */
-  hit(target: Fighter, power: number, color: number, from: Fighter | null, status?: { kind: Status; duration: number }): void {
+  hit(target: Fighter, power: number, color: number, from: Fighter | null, status?: StatusHit): void {
     const b = this.b;
     const scene = b.stage;
     if (!target.active || target.floored) return;
@@ -204,10 +205,24 @@ export class BattleSim {
       const words = ['POW!', 'BAM!', 'ZAP!', 'BOOM!', 'WHAM!'].filter((w) => !b.textGivesAway(w));
       floatText(scene, target.cx, target.top, pick(words, Math.random), hex(color), 34, HIT_FLOAT);
     }
-    // Part 1's villain shrugs off half of them, but never SHRINK (`tiny`): the change of size is all that word shows (item 198).
-    if (status && !(status.kind !== 'tiny' && target.isMain && target.team === 'villain' && b.part === 1 && Math.random() < 0.5)) target.setStatus(status.kind, status.duration, b.now);
+    // Part 1's villain shrugs off half of them, but never SHRINK (`tiny`): the change of size is all that word shows (item
+    // 198), nor any from a word she read, a super or a fetched thing (`sure`): what she sees is what she read (Matt, hunt 14).
+    const shrugs = target.isMain && target.team === 'villain' && b.part === 1 && !status?.sure && status?.kind !== 'tiny';
+    // Nor does a teammate's lesser one (dizzy stars) take its place while it lasts.
+    const holds = !status?.sure && target.status?.sure === true && target.status.until > b.now;
+    if (status && !holds && !(shrugs && Math.random() < 0.5)) target.setStatus(status.kind, status.duration, b.now, status.sure);
     b.show.onHit(target, power);
     if (!target.isMain && target.hp <= 0) this.kill(target);
+  }
+
+  /**
+   * Her word is on its way (a super, a combo, a fetched thing): the villain's own shield drops, and it casts nothing
+   * for a moment, so none is up again before the word lands (hunt 14: Evil Anna's Ice Wall and Evil Scar's Spike
+   * Shield swallowed a right SHRINK whole).
+   */
+  openVillain(): void {
+    this.b.villain.shieldUntil = 0;
+    this.teamNextCast.villain = Math.max(this.teamNextCast.villain, this.b.now + OPEN_VILLAIN_MS);
   }
 
   /** `quiet` (hunt 12: a move choice clearing the floor): gone at once, no burst to hang on the frozen clock. */
@@ -413,6 +428,8 @@ export class BattleSim {
       // Collide with the first enemy whose body it is inside.
       for (const e of this.fighters) {
         if (!e.active || e.team === p.team || e.floored) continue;
+        // A word she read flies past the villain's helpers (hunt 14: now and then a baby dragon took one of SUPER PIG's pigs for it).
+        if (p.status?.sure && p.target?.active && e !== p.target) continue;
         if (Math.abs(e.cx - p.x) < e.height * 0.3 && Math.abs(e.cy - p.y) < e.height * 0.45) {
           this.hit(e, p.power, p.color, p.from, p.status);
           p.life = 0;

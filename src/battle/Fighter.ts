@@ -139,7 +139,8 @@ export class Fighter {
   /** Busy with an ability animation; movement pauses. */
   busyUntil = 0;
   cooldowns = new Map<string, number>();
-  status: { kind: Status; until: number } | null = null;
+  /** `sure`: from a word she read (`AbilitySpec.sure`), so nobody's lesser one replaces it. */
+  status: { kind: Status; until: number; sure?: boolean } | null = null;
   /** Height the `bubble` status has floated it up to; drops back to 0 when it pops. */
   private float = 0;
   shieldUntil = 0;
@@ -245,8 +246,8 @@ export class Fighter {
     return now >= this.busyUntil;
   }
 
-  setStatus(kind: Status, seconds: number, now: number): void {
-    this.status = { kind, until: now + seconds * 1000 };
+  setStatus(kind: Status, seconds: number, now: number, sure = false): void {
+    this.status = { kind, until: now + seconds * 1000, ...(sure ? { sure } : {}) };
     this.clearOverlay();
     if (kind === 'pig') {
       this.sprite.setVisible(false);

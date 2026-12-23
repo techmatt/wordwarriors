@@ -256,6 +256,9 @@ export const LOOKALIKES: string[][] = [
   ['trumpet', 'bell'],
   ['cactus', 'plant'], ['cactus', 'tree'], ['cactus', 'bush'],
   ['treasure', 'chest'], ['treasure', 'sack'], ['treasure', 'crown'], ['treasure', 'ring'],
+  // Hunt 14: a picture that holds another word's thing, as VET's holds a puppy: the witch's cat, the giant's house, the
+  // tornado's cow and house.
+  ['witch', 'cat'], ['giant', 'hut'], ['tornado', 'cow'], ['tornado', 'hut'],
 ];
 
 /** Each word's look-alikes, worked out once (item 202: the draws ask for the same words thousands of times). */

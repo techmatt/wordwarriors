@@ -137,6 +137,11 @@ export async function setSpeed(page: Page, k: number): Promise<void> {
  */
 export async function boot(page: Page, query = '', speed = SPEED, opts: { voice?: 'real' } = {}): Promise<void> {
   await page.addInitScript(warpClocks, speed);
+  // No real pad plays along (hunt 14: a drifting stick on this machine walked her off to the wall mid-test);
+  // a test's own stand-in pad, defined before `boot`, stays.
+  await page.addInitScript(() => {
+    if (!Object.hasOwn(navigator, 'getGamepads')) Object.defineProperty(navigator, 'getGamepads', { value: () => [], configurable: true });
+  });
   const cast = /[?&](seed|cast)=/.test(query) ? '' : 'cast=default&';
   // The rooms play the sentence game unless the query asks for a game (`game=word_machine`) or the whole pool (`games=all`).
   const games = /[?&]games?=/.test(query) ? '' : 'games=sentence&';
@@ -224,13 +229,28 @@ export async function walkTo(page: Page, x: number, y: number, close = 22): Prom
 async function steer(page: Page, x: number, y: number, close: number, at: (s: WWState) => { x: number; y: number } | null, edge: boolean, who: string): Promise<void> {
   const start = Date.now();
   let last = { x: NaN, y: NaN, at: Date.now() };
+  // How far a hop at full stick really carried her: on a busy machine a hop is long, and at 5x speed she ran past the
+  // spot and back until the time ran out (hunt 14: five of a sweep's eight stalls).
+  let stride = 0;
+  let was: { x: number; y: number; k: number } | null = null;
   for (;;) {
     const p = at(await state(page));
     if (!p) break;
+    if (was) stride = Math.max(stride * 0.6, Math.hypot(p.x - was.x, p.y - was.y) / was.k);
     const dx = x - p.x;
     const dy = y - p.y;
     const d = Math.hypot(dx, dy);
-    if (d < close) break;
+    if (d < close) {
+      // There, and still there once the stick is let go: she walks on until the release lands, far on a busy
+      // machine (hunt 14: a screenshot held it up, and green was pressed at another pad or picture).
+      await stick(page, 0, 0);
+      await page.waitForTimeout(80);
+      const q = at(await state(page));
+      if (!q || Math.hypot(x - q.x, y - q.y) < close * 2) return;
+      if (Date.now() - start > 20_000) throw new Error(`${who}could not stop at ${x},${y}, only ${q.x},${q.y}`);
+      was = null;
+      continue;
+    }
     // Pressed against the edge of the floor and near enough: that is arrival.
     if (edge) {
       // The first reading starts the clock (NaN never compares).
@@ -239,7 +259,8 @@ async function steer(page: Page, x: number, y: number, close: number, at: (s: WW
     }
     if (Date.now() - start > 20_000) throw new Error(`${who}could not reach ${x},${y} from ${p.x},${p.y}`);
     // Slow down when close so a low frame rate does not overshoot.
-    const k = d < 80 ? 0.35 : 1;
+    const k = Math.max(0.1, Math.min(d < 80 ? 0.35 : 1, stride ? (0.8 * d) / stride : 1));
+    was = { x: p.x, y: p.y, k };
     await stick(page, (dx / d) * k, (dy / d) * k);
     await page.waitForTimeout(40);
   }
@@ -343,7 +364,10 @@ export async function pickPad(page: Page, word: string): Promise<void> {
     // Taken: the choice closed (right) or counted a miss (wrong). Anything
     // else was the idle re-prompt closing it first: press again.
     const taken = await until(page, (st) => !st.battle?.choice || st.battle.choice.misses !== misses, 2_000, 'green taken').catch(() => null);
-    if (taken) return;
+    // The right word meant, and a miss counted: walking, she had strayed onto another pad (hunt 14: a screenshot held
+    // up the stick's release, and the driver took SWIM's miss for SWISH and waited for ever). Back, and again.
+    const strayed = driver.walk && taken?.battle?.choice?.right === word;
+    if (taken && !strayed) return;
     if (tries > 4) {
       // Where she stood against the pad (item 092: a sea tug's choice stalled here).
       const b = (await state(page)).battle;
@@ -522,9 +546,11 @@ export async function slideAcross(page: Page, speed = 1): Promise<void> {
   for (;;) {
     const s = await state(page);
     const b = s.room?.bridge;
-    if (!b || b.phase !== 'slide' || (s.room?.player.x ?? 0) > 935) break;
+    // A hint or a repeat asked for on the way (yellow, a busy child): she stands, then walks on.
+    const waits = b?.phase === 'replay';
+    if (!b || (b.phase !== 'slide' && !waits) || (s.room?.player.x ?? 0) > 935) break;
     if (Date.now() - start > 30_000) throw new Error(`could not cross the bridge from ${s.room?.player.x}`);
-    await stick(page, speed, 0);
+    await stick(page, waits ? 0 : speed, 0);
     await page.waitForTimeout(60);
   }
   await stick(page, 0, 0);

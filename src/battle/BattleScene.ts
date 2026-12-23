@@ -40,7 +40,7 @@
 import Phaser from 'phaser';
 
 import { ARENAS, CHARACTER_BY_ID, personOf } from '../../content/battle/roster';
-import type { AbilitySpec, Status } from '../../content/battle/types';
+import type { AbilitySpec } from '../../content/battle/types';
 import { wordEffect } from '../../content/phonics/effects';
 import { fighterId, moveKeyWord, moveLine, narratorLine, tauntLine, type MoveKind } from '../../content/voice/ids';
 import { startMusic } from '../audio/music';
@@ -69,7 +69,7 @@ import { voiceBank } from '../voice/VoiceBank';
 import { Bubbles } from '../ui/Bubbles';
 import { Caption } from '../ui/Caption';
 import { fitText } from '../ui/fitText';
-import { cast, type Projectile, type Trap } from './abilities';
+import { cast, type Projectile, type StatusHit, type Trap } from './abilities';
 import { BattleBeats, type WindUp } from './beats';
 import { type Fighter, FLOOR_TOP, initFromSpec, NO_AFTERIMAGES, type FighterInit } from './Fighter';
 import { restLift } from './movement';
@@ -384,7 +384,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   }
 
   /** Every hit: the sim's one damage path (`BattleSim.hit`, the health floors). */
-  hit(target: Fighter, power: number, color: number, from: Fighter | null, status?: { kind: Status; duration: number }): void {
+  hit(target: Fighter, power: number, color: number, from: Fighter | null, status?: StatusHit): void {
     this.sim.hit(target, power, color, from, status);
   }
 
@@ -772,9 +772,10 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     f.setShield(1, 0xffd23f, this.now);
     // Part 1's villain floor a step down first, so the super takes a visible bite (hunt 11, M63).
     this.sim.stepVillainFloor();
+    this.sim.openVillain();
     this.superWord = right;
     try {
-      cast(this, f, ab, this.villain, 2.4, true);
+      cast(this, f, { ...ab, sure: true }, this.villain, 2.4, true);
     } finally {
       this.superWord = null;
     }

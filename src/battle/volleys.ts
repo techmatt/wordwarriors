@@ -21,7 +21,7 @@ import { TEX } from '../fx/textures';
 import { fetchBeats } from '../rules/volleys';
 import { cast, type BattleWorld } from './abilities';
 import { FLOOR_TOP, type Fighter } from './Fighter';
-import type { BattleStats } from './sim';
+import type { BattleSim, BattleStats } from './sim';
 
 /** A volley of fetched things (hunt 6, M28): its pictures this far apart over the bag, px, and this far apart in time, s. */
 const VOLLEY_SPREAD = 130;
@@ -33,6 +33,7 @@ export interface VolleyHost extends BattleWorld {
   readonly heroes: readonly Fighter[];
   readonly villain: Fighter;
   readonly fighters: readonly Fighter[];
+  readonly sim: BattleSim;
   readonly stats: BattleStats;
   /** A story fight is playing: its own beats say what she found. */
   readonly inStory: boolean;
@@ -222,7 +223,8 @@ export class BattleVolleys {
       // A volley's next picture takes over as the bolts' source; its own clears it.
       const from = { x, y };
       h.castFrom = from;
-      cast(b, h, item.ability, b.villain, 1.8);
+      b.sim.openVillain();
+      cast(b, h, { ...item.ability, sure: true }, b.villain, 1.8);
       b.after(900, () => h.castFrom === from && (h.castFrom = null));
       b.stats.abilitiesFired++;
       b.stats.itemsUsed++;

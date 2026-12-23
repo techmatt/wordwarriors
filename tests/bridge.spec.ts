@@ -274,6 +274,41 @@ test("Stretchy Bridge, level 2: silent stones until Dad's 2, a hint that sounds 
   expectNoErrors(errors);
 });
 
+test('Stretchy Bridge, level 2 (hunt 14): help without Dad: after a miss the stones sound on the retry, and yellow is his hint; both count as help', SLOW, async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = collectErrors(page);
+  await seedLevels(page, 2);
+  await boot(page, '?scene=room&slot=a&room=bridge');
+  const s0 = await until(page, (st) => bridge(st)?.phase === 'slide' && !st.room!.locked, 60_000, 'first bridge');
+  const b0 = bridge(s0)!;
+  expect([b0.level, b0.voiced]).toEqual([2, false]);
+  await slideAcross(page);
+  await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'far bank');
+  await choose(page, b0.pictures.find((w) => w !== b0.word)!);
+  const retry = await until(page, (st) => bridge(st)?.phase === 'slide' && !st.room!.locked && bridge(st)!.misses === 1, 60_000, 'the retry');
+  expect([bridge(retry)!.voiced, bridge(retry)!.aided]).toEqual([true, true]);
+  await slideAcross(page);
+  const far = await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'far bank again');
+  expect(far.voice.history.slice(retry.voice.history.length).filter((id) => id.startsWith('letter_'))).toEqual(soundLines(b0));
+  await choose(page, b0.word);
+  // The next word: her yellow, on the near bank.
+  const s1 = await until(page, (st) => bridge(st)?.index === 1 && bridge(st)?.phase === 'slide' && !st.room!.locked, 60_000, 'second bridge');
+  const b1 = bridge(s1)!;
+  expect(levels(s1)[b0.word]).toBe(1);
+  expect(b1.voiced).toBe(false);
+  await press(page, 'yellow');
+  const hinted = await until(page, (st) => bridge(st)?.phase === 'slide' && !st.room!.locked && bridge(st)!.voiced, 60_000, 'yellow hint given');
+  const since = hinted.voice.history.slice(s1.voice.history.length);
+  expect(since[0]).toMatch(/_bridge_hint$/);
+  expect(since.filter((id) => id.startsWith('letter_'))).toEqual(soundLines(b1));
+  await slideAcross(page);
+  await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'far bank');
+  await choose(page, b1.word);
+  const s2 = await until(page, (st) => bridge(st)?.index === 2, 60_000, 'third bridge');
+  expect(levels(s2)[b1.word]).toBe(1);
+  expectNoErrors(errors);
+});
+
 test('the beta: every drawn episode has a phonics room behind door a, Charge the Spell or the Stretchy Bridge', SLOW, async ({ page }) => {
   test.setTimeout(60_000);
   const seen = new Set<string>();

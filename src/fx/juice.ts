@@ -319,7 +319,9 @@ export function floatText(scene: Phaser.Scene, x: number, y: number, text: strin
     .setDepth(depth);
   // Wrapped and shrunk to the screen, and kept inside it (it rises 70 px).
   fitText(t, GAME_WIDTH - 40, GAME_HEIGHT / 3);
-  t.setPosition(Phaser.Math.Clamp(x, t.width / 2 + 10, GAME_WIDTH - t.width / 2 - 10), Phaser.Math.Clamp(y, t.height / 2 + 80, GAME_HEIGHT - t.height / 2 - 10));
+  // Its pop overshoots its own size by a tenth, so a wide one needs that much room (hunt 14: THEY FLEW AWAY! ran 8 px off).
+  const room = Math.min(t.width * 0.55 + 10, GAME_WIDTH / 2);
+  t.setPosition(Phaser.Math.Clamp(x, room, GAME_WIDTH - room), Phaser.Math.Clamp(y, t.height / 2 + 80, GAME_HEIGHT - t.height / 2 - 10));
   y = t.y;
   t.setScale(0.3);
   scene.tweens.add({ targets: t, scale: 1, duration: 200, ease: 'Back.easeOut' });

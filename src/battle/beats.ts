@@ -113,6 +113,7 @@ export class BattleBeats {
     punch(scene, 0.06, 180);
     // Part 1's villain floor a step down first, so the combo takes a visible bite (hunt 11, M63).
     host.sim.stepVillainFloor();
+    host.sim.openVillain();
     cast(host, a, comboPart(a.init.id, b.init.id), host.villain, 2.2);
     cast(host, b, comboPart(b.init.id, a.init.id), host.villain, 1.4);
     host.show.combo(a, b);

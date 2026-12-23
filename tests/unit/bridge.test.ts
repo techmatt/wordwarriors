@@ -94,6 +94,10 @@ test('held sounds: played once, starting and ending in silence', () => {
   assert.deepEqual(holdPlan(new Float32Array(4800), RATE, 'hold'), { mode: 'hold', start: 0, end: 4800 });
 });
 
+test('a hint on the bridge says its sounds one by one: at least 200 ms of quiet after a held sound (hunt 14)', () => {
+  assert.ok(BRIDGE.replayMs - BRIDGE.stretchMs >= 200);
+});
+
 test('held sounds: the cut is the same at 48 kHz as at 24 kHz (the browser decodes at its own rate)', () => {
   // The same sound at twice the rate: linear interpolation keeps its spectrum,
   // as decoding a clip at 48 kHz does. Per-sample crossings would halve (item 057).

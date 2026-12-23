@@ -28,7 +28,9 @@ let sending = false;
 let pending: string | null = null;
 /**
  * The file's stamp this tab's copy builds on: the file at boot, then each save it took, or another tab's on this
- * origin. Null while unknown (boot never heard the server): saves then go without one, judged by their own stamp.
+ * origin. Boot that never heard the server (hunt 14) builds on this browser's own copy: a file saved since then
+ * refuses the first save, and the tab switches to it. Without one, an old or empty browser's first save, stamped
+ * now, wrote over newer progress.
  */
 let base: number | null = null;
 
@@ -138,13 +140,13 @@ export async function syncSaveFile(): Promise<void> {
     seen = Math.max(seen, stampOf(e.newValue));
     if (base !== null) base = Math.max(base, seen);
   });
+  let local: string | null = null;
   try {
-    let local: string | null = null;
-    try {
-      local = localStorage.getItem(STORE_KEY);
-    } catch {
-      // Blocked storage: the file still restores into this page's store.
-    }
+    local = localStorage.getItem(STORE_KEY);
+  } catch {
+    // Blocked storage: the file still restores into this page's store.
+  }
+  try {
     const res = await timed(SAVE_URL);
     const file = res.ok ? await res.text() : null;
     if (res.ok || res.status === 404) base = Math.max(stampOf(file), seen);
@@ -164,5 +166,6 @@ export async function syncSaveFile(): Promise<void> {
   } catch {
     // The dev server went away mid-boot: play from the browser's copy.
   }
+  base ??= Math.max(stampOf(local), seen);
   progress.onWrite = send;
 }

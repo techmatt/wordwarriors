@@ -271,9 +271,10 @@ export const CHARGE = {
  * F (Matt's "fuh", item 162) plays its whole clip.
  * Each word has its own help level: 1 = the
  * stones sound themselves and the pictures show from the start; 2 = silent
- * stones, Dad's 2 is a hint (they sound); 3 = she says the word aloud first,
+ * stones, Dad's 2 or her yellow is a hint (they sound), as does a miss; 3 = she says the word aloud first,
  * Dad's 2 brings the pictures, his 1 replays the slide with sounds (each
- * stone `replayMs`). Nothing from Dad for DAD_AWAY_MS turns on solo mode
+ * stone `replayMs`, a stop sound's `replayOnceMs`: each 250 ms or so longer than its sound, since a hint
+ * says the sounds one by one, hunt 14; it was 100 ms). Nothing from Dad for DAD_AWAY_MS turns on solo mode
  * (item 106): the pictures come, no help counted, and while solo level 3
  * skips the say step; after `replays` the pictures come anyway. `startLevel` is a word she has never
  * crossed (DIFFICULTY caps the ramp). `maxUnits`: the longest word she
@@ -290,7 +291,8 @@ export const BRIDGE = {
   weight: 1,
   slide: 0.55,
   stretchMs: 600,
-  replayMs: 700,
+  replayMs: 850,
+  replayOnceMs: 560,
   replays: 2,
 };
 

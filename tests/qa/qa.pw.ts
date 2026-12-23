@@ -18,14 +18,16 @@
  * next one runs. docs/tools.md, "The bug-hunt checker"; findings: docs/qa-findings.md.
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 import { test, type Page } from '@playwright/test';
 
-import { BANK } from '../../content/phonics/bank';
+import { BANK, BANK_BY_WORD } from '../../content/phonics/bank';
+import { EFFECT_BY_WORD } from '../../content/phonics/effects';
+import { FRAMES } from '../../content/phonics/sentences';
 import { FREE_PLAY, GAME_WIDTH, REACH, SHIFTER } from '../../src/config';
 import type { ProgressData } from '../../src/state/ProgressStore';
-import { SPEED, boot, choose, collectErrors, debugTagShown, driver, hubGo, leaveBedroom, playBattle, playAgain, playEntry, playRoom, playSentenceRoom, press, seedProgress, setHidden, state, storedBlob, toTheEnd, until, type RoomPlay, type WWState, VOICE } from '../harness';
+import { SPEED, boot, choose, collectErrors, debugTagShown, driver, hubGo, leaveBedroom, place, playBattle, playAgain, playEntry, playRoom, playSentenceRoom, press, seedProgress, setHidden, slideAcross, state, storedBlob, toTheEnd, until, type RoomPlay, type WWState, VOICE } from '../harness';
 import { fighterIssues, layoutIssues, leakIssues, logIssues, onlyLineVariants, padReachIssues, placeholderArt, soundGapIssues, spawnIssues, storeChanges, voiceBuildIssues, type Issue, type Since } from './checks';
 import { qaLayout, qaSince } from './probe';
 import { clippedIssues, giveawayIssues, letterNameIssues, pacingIssues, repeatedLines, spellingIssues, tauntIssues, variantIssues } from './wording';
@@ -56,8 +58,12 @@ interface Scenario {
   wrong?: boolean;
   /** Episodes back to back (counts compared between them). */
   episodes?: number;
-  /** Progress to start from: `firm` makes the level-1 words solid, so blends and digraphs come up. */
-  progress?: 'firm' | 'all';
+  /**
+   * Progress to start from: `firm` makes the level-1 words solid, so blends and digraphs come up; `level2` (hunt 14)
+   * every word firm, every help ramp recorded at 2 and every frame solid, so all of DIFFICULTY 2 shows at once;
+   * `save` a **copy** of her progress.json, named by `QA_SAVE` (skipped without it; never the live file).
+   */
+  progress?: Seeded;
   /** Toggle dad lock in each room and check green does nothing. */
   dadLock?: boolean;
   /** Stand still for `IDLE_MS` at each choice first (the stick hint, the re-prompts). */
@@ -73,7 +79,9 @@ interface Scenario {
    * `hunt8` the eighth hunt's (item 125): items 119-123's changes; `hunt9` the ninth hunt's
    * (item 129): items 126-128's changes; `hunt10` the tenth's (item 135): items 130-134's;
    * `hunt11` the eleventh's (item 142): items 137-141's; `hunt12` the twelfth's (item 164): items 147-163's;
-   * `hunt13` the thirteenth's (item 181): choice mode (174), Meryl (171-175), item 178's words.
+   * `hunt13` the thirteenth's (item 181): choice mode (174), Meryl (171-175), item 178's words;
+   * `hunt14` the fourteenth's (item 203): difficulty 2 and item 198's words, items 194-200's cast, with
+   * `qa help <room>`, `qa fight <villain> <ally>` and `qa status <fight>` beside its scenarios.
    */
   batch?: Batch;
   /** Item 080: reload the page at each of these points, one per episode started from the title. */
@@ -109,7 +117,7 @@ interface Scenario {
 }
 
 /** A scenario batch past the first, named as `QA_SET` names it. */
-const BATCHES = ['more', 'new', 'lenses', 'recent', 'cast', 'hunt8', 'hunt9', 'hunt10', 'hunt11', 'hunt12', 'hunt13'] as const;
+const BATCHES = ['more', 'new', 'lenses', 'recent', 'cast', 'hunt8', 'hunt9', 'hunt10', 'hunt11', 'hunt12', 'hunt13', 'hunt14'] as const;
 type Batch = (typeof BATCHES)[number];
 
 /** Where in an episode the item-080 probes act (`episode` calls `at` at each); `pick` is choice mode's ally cards (hunt 13). */
@@ -344,6 +352,24 @@ const SCENARIOS: Scenario[] = [
   { name: 'keys_shifter', query: 'seed=1340&room=shifter', mash: true, keys: true, batch: 'hunt13' },
   { name: 'keys_bridge', query: 'seed=1341&room=bridge', mash: true, keys: true, wrong: true, batch: 'hunt13' },
   { name: 'keys_rhyme', query: 'seed=1342&room=rhyme', mash: true, keys: true, batch: 'hunt13' },
+  // Hunt 14 (item 203): difficulty 2 from her own save (QA_SAVE) and with every ramp at level 2; item 198's words;
+  // the new villains in choice mode; the new allies.
+  { name: 'save_right', query: 'cast=random&games=all', progress: 'save', episodes: 4, batch: 'hunt14' },
+  { name: 'save_wrong', query: 'cast=random&games=all', progress: 'save', episodes: 3, wrong: true, dadAway: true, batch: 'hunt14' },
+  { name: 'd2_bridge', query: 'seed=1401&room=bridge&games=all', progress: 'level2', wrong: true, batch: 'hunt14' },
+  { name: 'd2_shifter', query: 'seed=1402&room=shifter&games=all', progress: 'level2', wrong: true, batch: 'hunt14' },
+  { name: 'd2_rhyme', query: 'seed=1403&room=rhyme&games=all', progress: 'level2', batch: 'hunt14' },
+  { name: 'd2_idle', query: 'seed=1404&games=all', progress: 'level2', idle: true, batch: 'hunt14' },
+  { name: 'd2_mash', query: 'seed=1405&room=bridge&games=all', progress: 'level2', mash: true, keys: true, batch: 'hunt14' },
+  { name: 'd2_parent', query: 'seed=1406&room=bridge&games=all', progress: 'level2', parentAll: true, batch: 'hunt14' },
+  { name: 'words198', query: 'cast=random&games=all&words=spider,tiger,shark,snake,penguin,dolphin,rabbit,dinosaur,witch,ghost,giant,pirate,mermaid,monster,ninja,wand,volcano,tornado,planet,magnet,pumpkin,trumpet,cactus,treasure,freeze,vanish,shrink,crunch,zigzag', episodes: 4, batch: 'hunt14' },
+  { name: 'words198_wrong', query: 'seed=1408&games=all&words=spider,tiger,shark,snake,penguin,dolphin,rabbit,dinosaur,witch,ghost,giant,pirate,mermaid,monster,ninja,wand,volcano,tornado,planet,magnet,pumpkin,trumpet,cactus,treasure,freeze,vanish,shrink,crunch,zigzag', progress: 'level2', wrong: true, batch: 'hunt14' },
+  { name: 'pick_jasmine', query: 'seed=1410&games=all', choice: { via: 'title', ally: 'meryl', villain: 'jasmine', back: true }, batch: 'hunt14' },
+  { name: 'pick_seraphina', query: 'seed=1411&games=all', choice: { via: 'bedroom', ally: 'smaug', villain: 'seraphina' }, wrong: true, batch: 'hunt14' },
+  { name: 'pick_anna', query: 'seed=1412&games=all', choice: { via: 'title', ally: 'kronos', villain: 'anna' }, mash: true, batch: 'hunt14' },
+  { name: 'pick_meryl', query: 'seed=1413&games=all', choice: { via: 'bedroom', ally: 'jormungandr', villain: 'meryl' }, batch: 'hunt14' },
+  { name: 'pick_scar', query: 'seed=1414&games=all', choice: { via: 'title', ally: 'bavmorda', villain: 'scar', back: true }, parentAll: true, batch: 'hunt14' },
+  { name: 'pick_kronos', query: 'seed=1415&games=all', choice: { via: 'title', ally: 'ellie', villain: 'kronos' }, lockAll: true, batch: 'hunt14' },
 ];
 
 /**
@@ -358,8 +384,18 @@ const MASH_MS = 650;
 /** Hunt 13's keyboard masher (`keys`): every letter, the digits a child's peck may reach that are hers, Shift, Tab. */
 const KEYS_MASHED = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((c) => `Key${c}`).concat(['Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Shift', 'Tab']);
 
-/** Every level-1 word solid (`firm`), or every word (`all`): six right first tries each. */
-function seededProgress(kind: 'firm' | 'all'): Partial<ProgressData> {
+/** What a scenario's store may start from (`Scenario.progress`). */
+type Seeded = 'firm' | 'all' | 'level2' | 'save';
+
+/** Every level-1 word solid (`firm`), or every word (`all`): six right first tries each; `level2` and `save`: `Scenario.progress`. */
+function seededProgress(kind: Seeded): Partial<ProgressData> {
+  if (kind === 'save') return JSON.parse(readFileSync(process.env.QA_SAVE!, 'utf8')) as Partial<ProgressData>;
+  if (kind === 'level2') {
+    const { words } = seededProgress('all');
+    const two = Object.fromEntries(BANK.map((w) => [w.word, 2]));
+    const frame = { seen: 6, right: 6, wrong: 0, recent: [true, true, true, true, true, true], last: 1 };
+    return { words, grabs: words, frames: Object.fromEntries(FRAMES.map((f) => [f.id, frame])), grabLevels: two, bridgeLevels: two, shifterLevels: two, rhymeLevels: two, episodes: 6 } as Partial<ProgressData>;
+  }
   const stat = { seen: 6, right: 6, wrong: 0, recent: [true, true, true, true, true, true], last: 1 };
   const words = Object.fromEntries(BANK.filter((w) => kind === 'all' || w.level === 1).map((w) => [w.word, stat]));
   return { words, episodes: 6 };
@@ -382,6 +418,9 @@ class Recorder {
   private qaT = 0;
   last: WWState | null = null;
   lastShot = '';
+  /** Hunt 14: in a battle, a shot at least this often (real ms; 0: only at the usual moments). */
+  beatMs = 0;
+  private shotAt = 0;
   /** The episode's victory scene and fight style, kept as they pass (the variety check, item 069). */
   endingId = '';
   fight = '';
@@ -470,7 +509,10 @@ class Recorder {
     const why = (Object.keys(sig) as (keyof typeof sig)[]).find((k) => sig[k] !== this.sig[k] && sig[k] !== '');
     if (sig.round !== this.sig.round) this.roundStart = q.now;
     this.sig = sig;
-    if (!why) return;
+    if (!why) {
+      if (this.beatMs && s.battle && !s.battle.choice && Date.now() - this.shotAt > this.beatMs) await this.capture(`beat_${s.battle.phase}`);
+      return;
+    }
     // A line: shoot a moment in, so the box and the karaoke are up.
     if (why === 'voice') await this.page.waitForTimeout(Math.max(120, 600 / SPEED));
     await this.capture(why === 'voice' ? `v_${sig.voice}` : `${why}_${String(sig[why]).replace(/[^\w-]+/g, '-').slice(0, 40)}`);
@@ -481,6 +523,7 @@ class Recorder {
     const l = await qaLayout(this.page);
     const q = await qaSince(this.page, 0);
     let shot: string | undefined;
+    this.shotAt = Date.now();
     if (this.shots < this.max) {
       this.shots++;
       // JPEG at 75 (item 185): ~150 KB a shot against PNG's ~1 MB, captions and pad words as legible.
@@ -519,7 +562,8 @@ class Recorder {
     // under its praise while the hooks already name the next round's, hunt 11).
     // In a battle her fetched things too: read in the house, or put there by a `fetched=` boot (hunt 7: "THE BUN!").
     const done = [...s.episode.read, ...(s.scene === 'Battle' ? (s.episode.fetched ?? []) : []), ...(s.episode.grab && (s.scene !== 'Entry' || !['intro', 'find'].includes(s.room?.grab?.phase ?? 'intro')) ? [s.episode.grab.word] : []), ...(s.episode.gift ? [s.episode.gift] : []), ...(s.room?.shifter ? [s.room.shifter.start] : []), ...(s.room?.rhyme?.shown ?? []), ...(s.room?.rhyme?.onCards ?? [])];
-    this.add(giveawayIssues(l, s.scene, done), shot);
+    // Not in `qa fight`'s battles booted alone (`beatMs`): nothing was read in a house there.
+    if (!this.beatMs) this.add(giveawayIssues(l, s.scene, done), shot);
   }
 
   /** After a reload (item 080): the probe's clock starts again from nothing. */
@@ -1084,6 +1128,7 @@ if (set && set !== 'quick' && set !== 'all' && !batch) throw new Error(`QA_SET=$
 const inSet = (x: Scenario) => (set === 'quick' ? Boolean(x.quick) : set === 'all' ? true : x.batch === batch);
 for (const sc of SCENARIOS.filter((x) => !LOOK && inSet(x))) {
   test(`qa ${sc.name}`, async ({ page }) => {
+    test.skip(sc.progress === 'save' && !process.env.QA_SAVE, 'QA_SAVE=<a copy of her progress.json>');
     const errors = collectErrors(page);
     if (sc.progress) await seedProgress(page, seededProgress(sc.progress));
     // Before boot, which loads the manifest (item 092: after it, `voiceless` played with every voice).
@@ -1197,6 +1242,189 @@ for (const sc of SCENARIOS.filter((x) => !LOOK && inSet(x))) {
         1,
       ),
     );
+  });
+}
+
+/** The families of sound a hint may play: a letter's sound, or (the rhyme room's miss) a word she may hear. */
+const HELPS = /^(letter_|word_)|x_name/;
+
+/**
+ * Hunt 14: help at every waiting choice. Each game at difficulty 2, every ramp recorded at level 2, played alone
+ * (no Dad): at each round her yellow, then a wrong answer, must each sound something out before she is asked
+ * again, else `no-help` (the Stretchy Bridge's silent stones had neither). `QA_SET=hunt14`, `-g "qa help"`.
+ */
+const HELP_ROOMS: Record<string, string> = {
+  bridge: 'scene=room&slot=a&room=bridge',
+  shifter: 'scene=room&slot=a&room=shifter',
+  rhyme: 'scene=room&slot=a&room=rhyme',
+  machine: 'scene=room&slot=a&game=word_machine',
+  sentence: 'scene=room&slot=a&games=sentence',
+  attic: 'scene=room&slot=counter',
+  hall: 'scene=grab',
+};
+for (const [name, query] of Object.entries(HELP_ROOMS)) {
+  if (LOOK || (set !== 'hunt14' && set !== 'all')) break;
+  test(`qa help ${name}`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await seedProgress(page, seededProgress('level2'));
+    await boot(page, `?${query}&seed=1450&difficulty=2&qa=1`, SPEED);
+    const rec = new Recorder(page, `${OUT}/help_${name}`);
+    const asked = (s: WWState) => Boolean(s.room && !s.room.locked && (s.room.spots.some((x) => x.correct === true) || s.room.bridge?.phase === 'slide' || s.room.sentence?.pass === 'read'));
+    const levels: (number | undefined)[] = [];
+    let stalled: string | null = null;
+    try {
+      const first = await until(page, asked, 60_000, `${name}'s first choice`);
+      const scene = first.scene;
+      const seen = new Set<string>();
+      /** What was said while `act` played out and the room asked again. */
+      const heard = async (act: () => Promise<unknown>): Promise<string[]> => {
+        const t0 = (await qaSince(page, 0)).now;
+        await act();
+        await page.waitForTimeout(500);
+        await until(page, (s) => s.scene !== scene || asked(s), 60_000, 'asked again');
+        return (await qaSince(page, t0)).voice.map((v) => v.id);
+      };
+      const check = (what: string, round: string, said: string[]) => {
+        if (!said.some((id) => HELPS.test(id))) rec.add([{ kind: 'no-help', severity: 'bug', scene, detail: `${round}: ${what} sounds nothing out (${said.join(', ') || 'silence'})`, key: `nohelp:${name}:${what}` }], rec.lastShot);
+      };
+      for (;;) {
+        const s = await until(page, (x) => x.scene !== scene || asked(x), 90_000, `${name}'s next choice`);
+        if (s.scene !== scene || s.room?.round === 'entry:door') break;
+        const round = `${s.room!.round}`;
+        if (seen.has(round)) throw new Error(`${round} asked again after its right answer`);
+        seen.add(round);
+        if (s.room!.sentence?.pass === 'read') {
+          await press(page, 'green');
+          await until(page, (x) => x.room?.sentence?.pass === 'find' && !x.room.locked, 60_000, 'the pictures awake');
+        }
+        levels.push(s.room!.bridge?.level ?? s.room!.shifter?.level ?? s.room!.rhyme?.level);
+        const wrong = () => state(page).then((x) => x.room!.spots.find((p) => p.correct === false && p.id !== 'door')!);
+        // A stone is sounded by standing at it (the fix-it beat, the machine's tiles).
+        const stone = s.room!.shifter?.beat === 'fix' || s.room!.machine ? await wrong() : null;
+        if (stone) {
+          await place(page, stone.x, stone.y + 12);
+          await page.waitForTimeout(150);
+        }
+        check('yellow', round, await heard(() => press(page, 'yellow')));
+        if (s.room!.bridge) await slideAcross(page);
+        const picked = await until(page, (x) => Boolean(x.room && !x.room.locked && x.room.spots.some((p) => p.correct === true)), 60_000, 'something to pick').then(wrong);
+        // A press the room never took is the probe's (or a dropped green), not a miss without help: said apart.
+        const misses = () => state(page).then((x) => x.room?.rhyme?.misses ?? x.room?.shifter?.misses ?? null);
+        const before = await misses();
+        const said = await heard(() => choose(page, picked.id));
+        if (!said.length && before !== null && (await misses()) === before) {
+          const at = await state(page);
+          rec.add([{ kind: 'green-ignored', severity: 'look', scene, detail: `${round}: green at ${picked.id} (${Math.round(picked.x)},${Math.round(picked.y)}) from ${JSON.stringify(at.room?.player)} did nothing`, key: `ignored:${name}` }], rec.lastShot);
+          check('a miss', round, await heard(() => choose(page, picked.id)));
+        } else check('a miss', round, said);
+        if (s.room!.bridge) await slideAcross(page);
+        await choose(page);
+        await until(page, (x) => x.scene !== scene || !asked(x) || x.room?.round !== round, 60_000, `${round} answered`);
+      }
+    } catch (err) {
+      stalled = String(err).split('\n')[0]!;
+      await stallShot(rec);
+      rec.add([{ kind: 'stall', severity: 'bug', scene: rec.last?.scene ?? '', detail: stalled, key: `stall:${name}` }], rec.lastShot);
+    }
+    await rec.stop();
+    for (const e of errors) rec.add([{ kind: 'page-error', severity: 'bug', scene: '', detail: e, key: `pageerror:${e.slice(0, 80)}` }]);
+    const q = await qaSince(page, 0);
+    writeFileSync(`${OUT}/help_${name}.json`, JSON.stringify({ scenario: { name: `help_${name}`, query }, stalled, levels, shots: rec.shots, said: q.voice.map((v) => v.id), issues: [...rec.issues.values()] }, null, 1));
+  });
+}
+
+/**
+ * Hunt 14: every new villain's own fight against every kind of ally, both parts, the battle alone: small, a grown-up,
+ * a giant, a big flyer, a rider, a broom, a snake, nobody. A shot every `BEAT_MS` besides the usual moments, since a
+ * stage's beats are silent. Every other battle answers wrong first. `QA_SET=hunt14`, `-g "qa fight"`.
+ */
+const FIGHT_VILLAINS = ['jasmine', 'seraphina', 'anna', 'meryl', 'scar', 'kronos'];
+const FIGHT_ALLIES = ['ellie', 'dada_matt_lifter', 'kronos', 'smaug', 'meryl', 'bavmorda', 'jormungandr', 'none'];
+const BEAT_MS = 700;
+FIGHT_VILLAINS.forEach((villain, v) => {
+  if (LOOK || (set !== 'hunt14' && set !== 'all')) return;
+  FIGHT_ALLIES.forEach((ally, a) => {
+    if (ally === villain) return;
+    test(`qa fight ${villain} ${ally}`, async ({ page }) => {
+      const errors = collectErrors(page);
+      const name = `fight_${villain}_${ally}`;
+      const rec = new Recorder(page, `${OUT}/${name}`);
+      rec.beatMs = BEAT_MS;
+      let stalled: string | null = null;
+      const parts: unknown[] = [];
+      for (const part of [1, 2]) {
+        try {
+          await boot(page, `?scene=battle&part=${part}&villain=${villain}&ally=${ally}&seed=${1500 + v * 10 + a}&games=all&qa=1`, SPEED);
+          rec.reloaded();
+          await until(page, (s) => s.scene === 'Battle' && s.battle?.part === part, 60_000, `battle ${part}`);
+          await playBattle(page, part, (v + a + part) % 2 === 0);
+          const s = await state(page);
+          parts.push({ part, fight: rec.fight, frames: (await qaSince(page, 0)).frames, next: s.scene });
+        } catch (err) {
+          stalled = `part ${part}: ${String(err).split('\n')[0]!}`;
+          await stallShot(rec);
+          rec.add([{ kind: 'stall', severity: 'bug', scene: 'Battle', detail: stalled, key: `stall:${name}:${part}` }], rec.lastShot);
+        }
+      }
+      await rec.stop();
+      for (const e of errors) rec.add([{ kind: 'page-error', severity: 'bug', scene: 'Battle', detail: e, key: `pageerror:${e.slice(0, 80)}` }]);
+      writeFileSync(`${OUT}/${name}.json`, JSON.stringify({ scenario: { name, query: `villain=${villain}&ally=${ally}` }, stalled, parts, shots: rec.shots, issues: [...rec.issues.values()] }, null, 1));
+    });
+  });
+});
+
+/**
+ * Hunt 14: every word whose effect leaves a status (FREEZE, SMOKE, SHRINK...), cast at a super's power in every fight
+ * style: the villain must show one, wherever the two stand (Matt's planner: a word she read always shows what it does).
+ * A cast a move choice cuts into is tried again on the next boot. `status-missed`, a bug. `QA_SET=hunt14`, `-g "qa status"`.
+ */
+const STATUS_WORDS = Object.keys(EFFECT_BY_WORD).filter((w) => EFFECT_BY_WORD[w]!.ability.status && !BANK_BY_WORD[w]?.stored);
+const OWN_FIGHT: Record<string, string> = { carpet_race: 'jasmine', dragon_tug: 'seraphina', snowball_fight: 'anna', archery_contest: 'meryl', lights_out: 'scar', titan_showdown: 'kronos', sea_tug: 'jormungandr', frost_clash: 'elsa', space_race: 'ozymandias' };
+const STATUS_FIGHTS = ['brawl', 'sky_race', 'spell_clash', 'magic_show', 'cook_off', ...Object.keys(OWN_FIGHT)];
+for (const fight of STATUS_FIGHTS) {
+  if (LOOK || (set !== 'hunt14' && set !== 'all')) break;
+  test(`qa status ${fight}`, async ({ page }) => {
+    const errors = collectErrors(page);
+    const name = `status_${fight}`;
+    const rec = new Recorder(page, `${OUT}/${name}`);
+    let left = [...STATUS_WORDS];
+    for (let round = 0; round < 8 && left.length; round++) {
+      await boot(page, `?scene=battle&part=1&nojourney=1&villain=${OWN_FIGHT[fight] ?? 'tiamat'}&fight=${fight}&ally=smaug&seed=${round + 3}&qa=1`, 2);
+      rec.reloaded();
+      await until(page, (s) => s.battle?.phase === 'fight' && Boolean(s.battle.villains[0]?.onStage), 60_000, 'the fight');
+      for (const w of [...left]) {
+        const free = await until(page, (s) => s.battle?.phase !== 'fight' || !s.battle.villains[0]?.status, 15_000, 'the villain free').catch(() => null);
+        if (free?.battle?.phase !== 'fight') break;
+        // Watched every frame in the page: a pig lasts 1 s at this speed, and a stalled machine's poll misses it.
+        const end = await page.evaluate(
+          (x) =>
+            new Promise<'landed' | 'cut' | 'missed'>((done) => {
+              const ww = (window as unknown as { __ww: { cast(id: string, mult: number): unknown; state(): WWState } }).__ww;
+              ww.cast(x, 2.4);
+              let frames = 0;
+              const look = (): void => {
+                const b = ww.state().battle;
+                if (b?.villains[0]?.status) done('landed');
+                else if (b?.phase !== 'fight') done('cut');
+                else if (++frames > 240) done('missed');
+                else requestAnimationFrame(look);
+              };
+              requestAnimationFrame(look);
+            }),
+          w,
+        );
+        if (end === 'cut') break;
+        left = left.filter((x) => x !== w);
+        if (end === 'landed') continue;
+        await rec.capture(`no_${w}`);
+        rec.add([{ kind: 'status-missed', severity: 'bug', scene: 'Battle', detail: `SUPER ${w.toUpperCase()} left nothing on the villain (${fight})`, key: `status:${fight}:${w}` }], rec.lastShot);
+      }
+    }
+    if (left.length) rec.add([{ kind: 'status-untried', severity: 'look', scene: 'Battle', detail: `never cast in ${fight}: ${left.join(', ')}`, key: `untried:${fight}` }]);
+    await rec.stop();
+    // The hook casts words this battle never drew, so their pictures were never asked for: no finding.
+    for (const e of errors.filter((x) => !x.startsWith('art: not ready pic_'))) rec.add([{ kind: 'page-error', severity: 'bug', scene: 'Battle', detail: e, key: `pageerror:${e.slice(0, 80)}` }]);
+    writeFileSync(`${OUT}/${name}.json`, JSON.stringify({ scenario: { name, query: `fight=${fight}` }, stalled: null, shots: rec.shots, issues: [...rec.issues.values()].filter((x) => x.kind !== 'art-late') }, null, 1));
   });
 }
 
