@@ -90,9 +90,8 @@ export interface SimHost extends BattleWorld {
   readonly stats: BattleStats;
   /** Big moves called out this part: each once (item 087). */
   readonly calledOut: Set<string>;
-  /** Would showing or saying this give a move choice still to come away? */
+  /** Would printing this give a move choice still to come away? */
   textGivesAway(text: string): boolean;
-  lineGivesAway(id: string): boolean;
   /** A fighter's next taunt, or none. */
   pickTaunt(f: Fighter): string | undefined;
 }
@@ -312,11 +311,10 @@ export class BattleSim {
       f.use(ab, now);
       cast(b, f, ab, target, 1, f.isMain && ab.power >= 2 && !b.textGivesAway(abilityCallout(ab)));
       // Big moves are called out by name, if nobody else is talking.
-      // A move whose name says a word on a pad still to come is never called
-      // out: hearing it then would give the choice away (so are taunts).
+      // Whatever words its name says; only its banner waits for a pad still to come.
       // Each call once a part (item 087; item 034 had only kept it from twice in a row).
       const call = moveLine(f.init.id, ab.id);
-      if (f.isMain && ab.power >= 2 && Math.random() < 0.5 && !b.calledOut.has(call) && !b.lineGivesAway(call)) {
+      if (f.isMain && ab.power >= 2 && Math.random() < 0.5 && !b.calledOut.has(call)) {
         void voiceBus.say(call, 'bark', f).then((ok) => ok && b.calledOut.add(call));
       }
       b.stats.abilitiesFired++;

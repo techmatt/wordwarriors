@@ -70,6 +70,19 @@ const COMBOS: ComboSpec[] = [
     ability: ab('serpent_surf', 'Serpent Surf', 'wave', 16, 0x7ad9ff, 3, { color2: 0x2aa66a }),
     second: ab('serpent_surf_stars', 'Serpent Surf', 'rain', 16, 0xffd23f, 3, { count: 24, glyph: '⭐', color2: 0x7ad9ff }),
   },
+  // Item 200: good Kronos and good Bavmorda join the allies. Kronos sets his great golden gears whirling
+  // round them both, and her stars rain down out of the spin.
+  {
+    pair: ['julia', 'kronos'],
+    ability: ab('star_clock_twister', 'Star Clock Twister', 'rain', 16, 0xffd23f, 3, { count: 26, glyph: '⭐', color2: 0x7ad8ff }),
+    second: ab('star_clock_gears', 'Star Clock Twister', 'orbit', 16, 0xffb703, 3, { count: 8, glyph: '⚙️', duration: 1.4, color2: 0x7ad8ff }),
+  },
+  // Julia hops on the back of Bavmorda's broomstick, and flowers come down all the way behind them.
+  {
+    pair: ['julia', 'bavmorda'],
+    ability: ab('broomstick_ride', 'Broomstick Ride', 'dash', 16, 0xffd23f, 3, { shout: true, color2: 0xc77dff }),
+    second: ab('broomstick_ride_flowers', 'Broomstick Ride', 'rain', 16, 0xff8fab, 3, { count: 26, glyph: '🌸', color2: 0x80ffdb }),
+  },
 ];
 
 /** Any two heroes without a written combo still team up with this. */

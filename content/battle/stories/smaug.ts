@@ -6,8 +6,6 @@
  * tail smash (up on the ledge) and her answer, then the dive from the sky
  * that sends them home. Part 2 (shorter): fire from the sky, her answer, and
  * the dive again, stopped by the episode's counter-item.
- *
- * Lines say no bank word (tests/unit/storyFight.test.ts): "stone", not ROCK.
  */
 
 import type { StoryScript } from './types.js';

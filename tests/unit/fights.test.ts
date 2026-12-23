@@ -1,7 +1,7 @@
 /**
  * Item 031: fight styles. Every style is well formed and staged, the active
  * villains each have their own, chef Dada Jason makes a cook-off likely,
- * nothing a style shows or says gives a move choice away or says a reading
+ * no banner gives a move choice away or says a reading
  * word, and every style line is voiced for every narrator.
  */
 import assert from 'node:assert/strict';
@@ -86,14 +86,14 @@ test('fights: chef Dada Jason as the ally makes a cook-off likely, against anyon
   assert.equal(pickFight({ villain: 'smaug', ally: null }, rand), 'sky_race');
 });
 
-test('fights: nothing a style shows or says has a move word', () => {
-  // The move pads are the bank's action words. Item 178 (Matt, MESSAGE #5631): a reading word said in a
-  // fight line first is no problem (Evil Elsa's FROST CLASH, with FROST a thing she reads).
+test('fights: no banner prints a move word', () => {
+  // The move pads are the bank's action words, and a banner is print. What a style says is free
+  // (Matt, 2026-12-22: a word heard in a line gives nothing away).
   const banned = new Set<string>(BANK.filter((w) => w.role !== 'thing').map((w) => w.word));
   for (const f of FIGHTS) {
-    const texts = [...f.banner, f.tooStrong, f.win, ...Object.values(f.lines).flatMap((l) => [l.text, l.say ?? ''])];
+    const texts = [...f.banner, f.tooStrong, f.win];
     for (const t of texts) {
-      for (const w of t.toLowerCase().split(/[^a-z]+/)) assert.ok(!banned.has(w), `${f.id}: "${t}" says ${w.toUpperCase()}`);
+      for (const w of t.toLowerCase().split(/[^a-z]+/)) assert.ok(!banned.has(w), `${f.id}: "${t}" prints ${w.toUpperCase()}`);
     }
   }
 });

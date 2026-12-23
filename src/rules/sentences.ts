@@ -44,7 +44,7 @@ function fighterWords(f: FighterSpec): string[] {
  * Every word the episode's own characters say or show before the attic: the
  * hero's and ally's (good) and the villain's (evil) names, abilities,
  * ultimates, taunts and minions, the villain's wake-up threat, and the hero
- * and ally's combo. A key word is never one of these.
+ * and ally's combo. The key-word draw leans away from these, no more (item 178).
  */
 export function saidEarly(cast: { hero: string; ally: string | null; villain: string; helper: string }): string[] {
   const out = new Set<string>();

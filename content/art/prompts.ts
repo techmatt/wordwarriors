@@ -400,6 +400,8 @@ export const PICK_NOTES: Record<string, string> = {
   decal_kronos_hourglass: "`current` is candidate 2 of art_alts_195_kronos, promoted by art:pick on 2026-11-18.",
   decal_kronos_clock: "`current` is candidate 1 of art_alts_195_kronos, promoted by art:pick on 2026-11-18.",
   arena_clocktower: "`current` is candidate 2 of art_alts_195_kronos, promoted by art:pick on 2026-11-18.",
+  arena_archery_field: "`current` is candidate 4 of art_alts_199 (brief autumn_wood), promoted by art:pick on 2026-12-22.",
+  prop_fight_snow_fort: "`current` is candidate 3 of art_alts_199 (brief smiley_castle), promoted by art:pick on 2026-12-22.",
 };
 
 // Item 097: Charge's picture letters, one row per rune.

@@ -54,7 +54,7 @@ import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxRight, sfxSelect, sfxSummon, sfxWhoosh, sfxZap } from '../audio/sfx';
 import { CHARGE, DEPTH, FONT_COMIC, GAME_WIDTH, SOUND_GAP_MS } from '../config';
 import { castFace, currentStep, episode, helper, narrator, type Slot, type Step } from '../episode/Episode';
-import { bob, burst, fitImage, fitPicture, floatText, popIn, punch, shake, shockwave, squash } from '../fx/juice';
+import { bob, burst, fitImage, fitPicture, floatText, popIn, pulse, punch, settle, shake, shockwave, squash } from '../fx/juice';
 import { TEX } from '../fx/textures';
 import { dadPress, setDadAsking, type DadAnswer } from '../input/dadButtons';
 import { dadLock } from '../input/dadLock';
@@ -342,7 +342,7 @@ export class ChargeRoom extends HouseSideRoom {
       const t = this.barTexts[k]!;
       r.setStrokeStyle(6, 0xffd23f, 1);
       t.setAlpha(1);
-      this.tweens.add({ targets: [r, t], scale: 1.2, duration: 180, yoyo: true });
+      for (const o of [r, t]) pulse(this, o, 1, 1.2, 180);
       await this.say(letterSoundLine(runes[k]!));
       r.setStrokeStyle(3, 0xffffff, 0.7);
       t.setAlpha(0.55);
@@ -387,7 +387,7 @@ export class ChargeRoom extends HouseSideRoom {
     this.slotPulse?.stop();
     this.slotPulse = null;
     this.barSlots.forEach((r, k) => {
-      r.setScale(1);
+      settle(this, r, 1);
       if (k === i) r.setStrokeStyle(6, 0xffd23f, 1);
     });
     const r = this.barSlots[i];
@@ -404,14 +404,14 @@ export class ChargeRoom extends HouseSideRoom {
     if (fresh && this.slotPulse) {
       this.slotPulse.stop();
       this.slotPulse = null;
-      r.setScale(1);
+      settle(this, r, 1);
     }
     const color = RUNE_BY_SOUND[this.cur.runes[i] ?? '']?.move.color ?? 0xffd23f;
     r.setFillStyle(color, 1).setStrokeStyle(4, 0xffffff, 1);
     t.setColor(INK).setStroke('#ffffff', 6).setAlpha(1);
     if (fresh) {
       popIn(this, t, 1);
-      this.tweens.add({ targets: r, scale: 1.3, duration: 140, yoyo: true });
+      pulse(this, r, 1, 1.3, 140);
     }
   }
 
@@ -444,6 +444,7 @@ export class ChargeRoom extends HouseSideRoom {
     if (f !== this.flow) return;
     // Her turn: the rune glows and the room is quiet while she says it back (solo: a shorter beat, she said it with the helper).
     this.phase = 'sayback';
+    settle(this, this.runePic, this.runeScale);
     this.tweens.add({ targets: this.runePic, scale: this.runeScale * 1.15, duration: 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     await this.waitUnlocked(solo ? CHARGE.soloBeatMs : CHARGE.sayBackMs);
     if (f !== this.flow) return;
@@ -527,7 +528,7 @@ export class ChargeRoom extends HouseSideRoom {
 
   /** The sound itself, the rune's picture letter pulsing as it plays (never captioned). */
   private async saySound(sound: string): Promise<void> {
-    this.tweens.add({ targets: this.runePic, scale: this.runeScale * 1.2, duration: 160, yoyo: true });
+    pulse(this, this.runePic, this.runeScale, this.runeScale * 1.2, 160);
     await this.say(letterSoundLine(sound));
   }
 
@@ -633,7 +634,8 @@ export class ChargeRoom extends HouseSideRoom {
     this.barTexts.forEach((t, k) =>
       this.time.delayedCall(k * 90, () => {
         t.setColor(LIT);
-        this.tweens.add({ targets: [t, this.barSlots[k]], scale: 1.25, duration: 160, yoyo: true });
+        // The last slot and letter are still landing here (`fillSlot`), so the pulse takes over from that.
+        for (const o of [t, this.barSlots[k]!]) pulse(this, o, 1, 1.25, 160);
         burst(this, this.slotPos(k).x, this.slotPos(k).y, { count: 20, speed: 260, texture: TEX.star });
       }),
     );
@@ -699,8 +701,7 @@ export class ChargeRoom extends HouseSideRoom {
       await this.narrate(modelled ? 'charge_read_together' : 'charge_together');
       for (let k = 0; k < this.cur.runes.length; k++) {
         if (f !== this.flow) return;
-        const t = this.barTexts[k];
-        this.tweens.add({ targets: [t, this.barSlots[k]], scale: 1.3, duration: 160, yoyo: true });
+        for (const o of [this.barTexts[k]!, this.barSlots[k]!]) pulse(this, o, 1, 1.3, 160);
         await this.say(letterSoundLine(this.cur.runes[k]!));
         // A beat between sounds, as every other sound-out has (item 069: back to back they ran toward a blend).
         if (k < this.cur.runes.length - 1) await this.wait(SOUND_GAP_MS);
@@ -836,6 +837,7 @@ export class ChargeRoom extends HouseSideRoom {
         charged: [...(episode.charged?.sounds ?? [])],
         elapsedMs: this.time.now - this.startedAt,
         readAtMs: this.readAt,
+        sizes: this.barSlots.map((r, i) => ({ slot: r.scaleX, letter: this.barTexts[i]!.scaleX })),
       },
     };
   }

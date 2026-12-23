@@ -358,7 +358,7 @@ function shifterChance(): number {
  * warm-up's word (`grabWord`, item 047) may be: the
  * wake-up threat (the bedroom), the quest's setup line and the hub scene
  * (`storyWords`: the variants drawn with the cast). The battle keeps its own
- * banners and lines clear of pad words as it goes (BattleScene `textGivesAway`).
+ * banners clear of pad words as it goes (BattleScene `textGivesAway`).
  */
 function saidBeforeBattle(): string[] {
   return withStems([...bedroomWords(), ...HALL_LINE_WORDS, ...ROOM_LINE_WORDS, ...storyWords(), ...fightWords(), ...counterWords()]);
@@ -398,7 +398,7 @@ function framesClear(pool: Minigame[]): Minigame[] {
 function fightWords(): string[] {
   const f = fightStyle();
   const lines = (['start', 'start2', 'retreat'] as const).flatMap((b) => [f.lines[b]?.text, f.lines[b]?.say]);
-  // A story fight's lines (item 107) say no bank word, but are kept clear all the same.
+  // A story fight's lines (item 107) too.
   const story = STORY_BY_ID[f.story ?? ''];
   const told = story ? storyLines(story).flatMap((l) => [l.text, l.say]) : [];
   return [...f.banner, f.tooStrong, ...lines, ...told].flatMap((t) => wordsOf(t));

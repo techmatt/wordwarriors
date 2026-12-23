@@ -37,7 +37,7 @@ import { sfxRight, sfxStep, sfxSummon } from '../audio/sfx';
 import { DEPTH, FONT_COMIC, GAME_WIDTH, REACH } from '../config';
 import { counterArt, episode, namedCounter, narrator, villainSpec, type Slot, type Step } from '../episode/Episode';
 import { isVariant, variant } from '../episode/lineVariants';
-import { bob, burst, fitPicture, floatText, pictureSize, popIn, shockwave } from '../fx/juice';
+import { bob, burst, fitPicture, floatText, pictureSize, popIn, pulse, shockwave } from '../fx/juice';
 import type { SentencePlan } from '../rules/rooms';
 import { skipsListening } from '../rules/sentences';
 import { soundOut } from '../rules/soundOut';
@@ -439,8 +439,8 @@ export class SentenceRoom extends HouseSideRoom {
       // The voice stops; the key word pulses in silence. That one is hers.
       this.light(this.keyIndex);
       const box = this.tokenBoxes[this.keyIndex]!;
-      this.tweens.killTweensOf(box);
-      this.tweens.add({ targets: box, scale: KEY_GROW, duration: 200, yoyo: true, repeat: 2, ease: 'Sine.easeInOut' });
+      // Back to its lit size (a bare yoyo cut `light`'s growth short and came back unlit-small, item 200).
+      pulse(this, box, LIT_SCALE, KEY_GROW, 200, { times: 3, ease: 'Sine.easeInOut' });
       await this.wait(KEY_BEAT_MS);
       if (this.pass !== 'listen') return;
     }
@@ -508,8 +508,7 @@ export class SentenceRoom extends HouseSideRoom {
     this.readLit.push(this.keyIndex);
     this.puff(this.keyIndex);
     const box = this.tokenBoxes[this.keyIndex]!;
-    this.tweens.killTweensOf(box);
-    this.tweens.add({ targets: box, scale: 1.25, duration: 180, yoyo: true, ease: 'Sine.easeInOut' });
+    pulse(this, box, LIT_SCALE, 1.25, 180, { ease: 'Sine.easeInOut' });
     await this.wait(KEY_LIT_MS);
     if (this.pass !== 'read') return;
     await this.soundOut();
@@ -568,7 +567,7 @@ export class SentenceRoom extends HouseSideRoom {
       for (const other of letters) other.setColor(INK);
       for (const t of lit) t.setColor(LIT);
       // On the lit word (LIT_SCALE), so the letter peaks at KEY_GROW, the room the banner leaves it (item 128: 1.35 on top ran it off the cream).
-      this.tweens.add({ targets: lit, scale: KEY_GROW / LIT_SCALE, duration: 140, yoyo: true });
+      for (const t of lit) pulse(this, t, 1, KEY_GROW / LIT_SCALE, 140);
       if (step.id) await this.say(step.id);
       // A beat on each letter, still lit, so the sounds stay apart.
       await this.wait(LETTER_GAP_MS);

@@ -88,7 +88,7 @@ One `CharacterSpec`:
   - `look` (art brief), `palette` `[main, accent]`, `glyph` (placeholder emoji; no
     Emoji 13+, Windows 10 lacks them).
   - `style`: `hover | twirl | stomp | dodge | slither | blink | fly | march`; optional
-    `mount` (`'carpet'` is drawn, any emoji works) and `trail`
+    `mount` (`'carpet'` and `'broom'` are drawn, any emoji works) and `trail`
     (`{ tint, shape: 'spark' | 'star' | 'smoke' | 'square' }`).
   - `speed` (px/s), `size` (1 person, 1.4 big, 1.8 giant), `hp` (cosmetic). An evil side
     of 2 or more is a battle giant (`Fighter.giant`: Evil Tiamat, Evil Kronos), drawn that
@@ -103,7 +103,8 @@ One `CharacterSpec`:
   - `ultimate`: floors the heroes in Part 1, countered in Part 2.
   - `taunts`: `{ key, text }`, short, no interjections ("Ha!" is an SFX). A homograph
     edge-tts misreads gets a `say` respelling ("Bow" said "Bough"); watch bow, wind,
-    tear, read, live, lead.
+    tear, read, live, lead. "read" in the past tense is `say: '... red ...'`
+    (`tests/unit/rules.test.ts` asks of every new line with "read").
 - `reformed`: `{ sorry, ending }`, short kid-funny lines in its good voice once beaten,
   one of each per episode: a `sorry` ends the battle, an `ending` (said to friends at a
   party) plays in the victory scene. Voiced `reformed_<id>_<key>`.
@@ -157,9 +158,9 @@ heal grow coil eclipse wave grid orbit`. Statuses: `freeze pig stun burn bubble`
 - `words`: flavour, bank action words (`MOVE_WORDS`) or POW and ICE. When a pad's word
   is one a teammate's ability answers to, that teammate fires the styled move; a
   helper's words are twice as likely to be the gift word.
-- A big move (power 2+) is called out (voice and banner, `<name>!`) unless that says a
-  move word on a pad still to come; a name holding a move word (Pig Curse) gets a
-  `callout` that says none, or it is never called out while that word is on a pad.
+- A big move (power 2+) is called out (voice and banner, `<name>!`); the banner waits while
+  the name prints a move word on a pad still to come, so a name holding one (Pig Curse) gets a
+  `callout` that holds none.
 - Melee kinds (`slam spin dash teleport`) carry the caster to the target in a brawl; in
   a contest stage they play in place and send their force across.
 

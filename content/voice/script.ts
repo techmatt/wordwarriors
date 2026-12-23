@@ -6,9 +6,13 @@
  * voice really is the ally's. The picks before an ally exists (`CORE_LINES`) are
  * always Dada Matt.
  *
- * Speech rule: voice everything EXCEPT the word she must read. No line here
- * contains a target word; the word is spoken only after she answers, by
- * `wordLine`. Hint lines sound out letters one by one and never blend them.
+ * Speech rule: voice everything EXCEPT the word she must read; it is spoken
+ * only after she answers, by `wordLine`. So a room's own lines say none of the
+ * words that room asks (rules.test.ts); any other line may say a reading or
+ * move word (Matt, 2026-12-22, docs/rulings.md). Hint lines sound out letters
+ * one by one and never blend them.
+ *
+ * "read" in the past tense is spelled `red` in `say`: edge-tts says "reed".
  *
  * No interjections ("Ha!", "Hmph") in lines: they are SFX (Matt, 2026-10-18).
  * No mid-line "!" or "." where a `say` with a comma would do, because edge-tts
@@ -56,7 +60,7 @@ export const NARRATOR_LINES: Template[] = [
   { key: 'right_2', text: 'Great reading!' },
   { key: 'right_3', text: "That's the one!" },
   { key: 'right_4', text: 'Super duper!' },
-  { key: 'right_5', text: 'Wow! You read that all by yourself!', say: 'Wow, you read that all by yourself!' },
+  { key: 'right_5', text: 'Wow! You read that all by yourself!', say: 'Wow, you red that all by yourself!' },
   { key: 'right_6', text: "You're a reading star!" },
   { key: 'right_7', text: "That's right! Well done!", say: "That's right, well done!" },
   { key: 'right_8', text: 'You got it!' },
@@ -79,7 +83,7 @@ export const NARRATOR_LINES: Template[] = [
   // supercharged ("Super power!" read oddly to Matt).
   { key: 'move_great', text: 'Great reading! Your word made it extra strong!', say: 'Great reading, your word made it extra strong!' },
   { key: 'move_great_2', text: 'Your reading made that move super strong!' },
-  { key: 'move_great_3', text: 'You read it, and look how strong it is!' },
+  { key: 'move_great_3', text: 'You read it, and look how strong it is!', say: 'You red it, and look how strong it is!' },
   { key: 'move_great_4', text: 'Your word powered it up! Way to go!', say: 'Your word powered it up, way to go!' },
   { key: 'move_great_5', text: 'Did you see that? Your reading did that!', say: 'Did you see that? Your reading did that!' },
   { key: 'move_great_6', text: 'Reading makes us stronger! Keep it up!', say: 'Reading makes us stronger, keep it up!' },
@@ -90,7 +94,7 @@ export const NARRATOR_LINES: Template[] = [
   { key: 'finish', text: "Let's finish this together!" },
   { key: 'victory_1', text: 'We won! Hooray!', say: 'We won, hooray!' },
   { key: 'victory_1_2', text: 'We did it! We won!', say: 'We did it, we won!' },
-  { key: 'victory_1_3', text: "Hooray, we won! Let's look at what you read!", say: "Hooray, we won, let's look at what you read!" },
+  { key: 'victory_1_3', text: "Hooray, we won! Let's look at what you read!", say: "Hooray, we won, let's look at what you red!" },
   { key: 'victory_2', text: 'You are a real Word Warrior!' },
   { key: 'victory_2_2', text: "You're the best Word Warrior ever!" },
   { key: 'victory_2_3', text: 'Look at all that reading! You are a real Word Warrior!', say: 'Look at all that reading, you are a real Word Warrior!' },
@@ -115,7 +119,7 @@ export const NARRATOR_LINES: Template[] = [
   { key: 'room_listen_4', text: 'Listen to this one!' },
   { key: 'room_your_turn', text: "Now it's your turn! Press green to read it.", say: "Now it's your turn, press green to read it." },
   { key: 'room_your_turn_2', text: 'Ready to read it? Press green!', say: 'Ready to read it? Press green!' },
-  { key: 'room_your_turn_3', text: 'You read this one! Press green.', say: 'You read this one, press green.' },
+  { key: 'room_your_turn_3', text: 'Now you read this one! Press green.', say: 'Now you read this one, press green.' },
   { key: 'room_your_turn_4', text: 'Your turn to read! Press green.', say: 'Your turn to read, press green.' },
   { key: 'room_find', text: 'Now find it, and press green!' },
   { key: 'room_find_2', text: 'Where is it? Walk to it, and press green!', say: 'Where is it? Walk to it, and press green!' },
@@ -131,8 +135,8 @@ export const NARRATOR_LINES: Template[] = [
   { key: 'use_bag', text: 'Look what we found!' },
   { key: 'use_bag_2', text: 'Look what we brought!' },
   { key: 'use_bag_3', text: "Here's what we found in the house!" },
-  // The word machine (item 026). No line names a word it builds (or any CVC
-  // word): the built word is said only by its word_ line, once it is built.
+  // The word machine (item 026). No line names a word it builds:
+  // the built word is said only by its word_ line, once it is built.
   // `machine_makes` trails off into the silly word's own line (silly_zat).
   { key: 'machine_intro', text: 'Look, a word machine! It makes the word for the picture.', say: 'Look, a word machine, it makes the word for the picture.' },
   { key: 'machine_go', text: 'Walk on a letter to hear it. Press green to put it in!', say: 'Walk on a letter to hear it, press green to put it in!' },

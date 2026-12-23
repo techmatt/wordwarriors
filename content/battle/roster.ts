@@ -11,16 +11,16 @@
  * its own word (HAT for Evil Tiamat: the Magic Hat swallows her storm).
  * The parked Spell the Spell game has its own words: content/phonics/spelling.ts.
  *
- * Because any CVC word can be a key word, the episode keeps out of the draw
+ * Because any CVC word can be a key word, the key-word draw leans away from
  * every word its own hero, ally and villain say or show before the attic
  * (names, abilities, ultimates, taunts, minions, the threat):
  * `saidEarly` in src/rules/sentences.ts. Named counter words are still kept
- * out of everyone's names, abilities, ultimates and taunts (rules.test.ts), and
+ * out of everyone's names, abilities and ultimates, which are printed (rules.test.ts), and
  * each is a whole word of its item's `name` (HAT → Magic Hat).
  *
  * `house` is how the villain colours the house: the threat in the wake-up
  * line ("Bad news, Evil Elsa is coming, and <threat>!"), a tint, decals and an
- * ambient effect. Threats are fun, not scary, and carry no CVC reading words.
+ * ambient effect. Threats are fun, not scary; they may say any word.
  * Decal ids are unique across the roster (prefixed with the character id),
  * because each is its own art asset `decal_<id>`.
  *

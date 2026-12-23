@@ -72,6 +72,8 @@ export interface RoomInfo {
     /** Game time (scene clock) since the visit began, and since this round began when its read was first asked (0 before): the round's length (items 059, 140). */
     elapsedMs: number;
     readAtMs: number;
+    /** Each slot's scale at the top and its letter's (item 200: 1 and 1 whenever nothing pulses). */
+    sizes: { slot: number; letter: number }[];
   };
   /**
    * The Stretchy Bridge (item 054): the visit's words, the one on the bridge

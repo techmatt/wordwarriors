@@ -15,7 +15,7 @@
  * both. Screenshots land in tests/screenshots/ (ignored) for a look.
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 import { SLOW, boot, collectErrors, dad, dadLock, expectNoErrors, shotIn, state, texts, until, type WW, type WWState } from './harness';
 import { qaLayout, qaSince } from './qa/probe';
@@ -50,6 +50,37 @@ function opensWithSounds(h: string[], from: number, runes: string[]): void {
 }
 
 const shot = shotIn('053');
+
+interface WordSizes {
+  word: string;
+  read: string | null;
+  sizes: { slot: number; letter: number }[];
+}
+
+/** Keep, every frame, the sizes at the top (item 200); `wordSizes` returns each round's last. */
+async function watchSizes(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const w = window as unknown as WW & { __sizes: WordSizes[] };
+    w.__sizes = [];
+    const tick = () => {
+      const c = (w.__ww.state() as WWState).room?.charge;
+      if (c?.sizes.length) w.__sizes[c.round] = { word: c.word, read: c.read, sizes: c.sizes };
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+}
+
+/** Item 200: the last letter was left bigger on words of four sounds: these lean the draw to them (`?words=`). */
+const FOUR = CHARGE_WORDS.filter((w) => runesOf(w).length === 4).join(',');
+
+/** Item 200: the last letter was left bigger. However the read went, every slot and letter ends its word at its true size. */
+async function expectTrueSizes(page: Page, reads: string[]): Promise<void> {
+  const all = await page.evaluate(() => (window as unknown as { __sizes: WordSizes[] }).__sizes);
+  console.log(all.map((r) => `${r.word} (${r.read}): ${r.sizes.map((s) => `${s.slot.toFixed(2)}/${s.letter.toFixed(2)}`).join(' ')}`).join('; '));
+  expect(all.map((r) => r.read)).toEqual(reads);
+  for (const r of all) for (const [i, s] of r.sizes.entries()) expect([s.slot, s.letter], `${r.word} (${r.read}), letter ${i + 1}`).toEqual([1, 1]);
+}
 
 test('Charge the Spell: the runes charge by themselves, each sound said; one press, Dad\'s key 2, on the read', SLOW, async ({ page }) => {
   test.setTimeout(150_000);
@@ -114,11 +145,13 @@ test('Charge the Spell: the runes charge by themselves, each sound said; one pre
 test('Charge the Spell: dad lock holds the say-back beat; no 1 / 2 at all (item 106): the read goes solo, read together, recorded as modelled', SLOW, async ({ page }) => {
   test.setTimeout(120_000);
   const errors = collectErrors(page);
-  await boot(page, '?scene=room&slot=a&room=charge');
+  await boot(page, `?scene=room&slot=a&room=charge&words=${FOUR}`);
   const s0 = await until(page, (st) => st.room?.charge?.index === 0 && st.room.charge.phase === 'sayback', 60_000, 'rune 0 said back');
   const { words } = s0.room!.charge!;
   expect(s0.room!.charge!.solo).toBe(false);
+  // The lock first: it must land inside the first rune's say-back beat.
   await dadLock(page, true);
+  await watchSizes(page);
   await page.waitForTimeout(3000);
   const held = await state(page);
   expect(held.room!.charge!.index).toBe(0);
@@ -146,6 +179,7 @@ test('Charge the Spell: dad lock holds the say-back beat; no 1 / 2 at all (item 
   expect(hub.episode.solo).toBe(true);
   for (const w of words) expect(hub.progress.words[w], w).toMatchObject({ seen: 0, recent: [], modelled: 1 });
   for (const r of hub.episode.charged!.sounds) expect(hub.progress.sounds[r], r).toMatchObject({ seen: 0, recent: [], modelled: 1 });
+  await expectTrueSizes(page, ['modelled', 'modelled']);
   expectNoErrors(errors);
 });
 
@@ -186,8 +220,9 @@ test('Charge the Spell (item 106): solo, the helper says each sound with her; Da
 test('Charge the Spell (items 059, 140): a snappy visit spells its two words, each opening with its sounds; Dad\'s 1 on the first read sounds it out together and it is a battle item all the same', async ({ page }) => {
   test.setTimeout(150_000);
   const errors = collectErrors(page);
-  await boot(page, '?scene=room&slot=a&room=charge&qa=1');
+  await boot(page, `?scene=room&slot=a&room=charge&qa=1&words=${FOUR}`);
   const s0 = await until(page, (st) => st.scene === 'ChargeRoom' && Boolean(st.room?.charge), 60_000, 'charge room');
+  await watchSizes(page);
   const { word, runes, words } = s0.room!.charge!;
   const runes1 = runesOf(words[1]!);
   // Every frame from here: when each letter sound starts and stops (game clock), for the gaps below.
@@ -259,6 +294,7 @@ test('Charge the Spell (items 059, 140): a snappy visit spells its two words, ea
   expect(hub.episode.charged?.sounds).toEqual([...new Set([...runes, ...runes1])]);
   expect(hub.progress.words[word]!.recent).toEqual([false]);
   expect(hub.progress.words[words[1]!]!.recent).toEqual([true]);
+  await expectTrueSizes(page, ['no', 'yes']);
   // In game time (the scene's clock; the test's own runs SPEED times fast), item 140's measured
   // lengths with margin: each round to its read under LIMIT_READ (the first from her arrival), and the
   // whole visit, Dad's 1 and the sounding out together on the first word, under LIMIT_VISIT.
@@ -279,8 +315,9 @@ test('Charge the Spell (items 059, 140): a snappy visit spells its two words, ea
 test('Charge the Spell (M24): Dad\'s 2 pressed during the last rune is kept, and counts as the read is asked; the stone and its door show picture letters', async ({ page }) => {
   test.setTimeout(90_000);
   const errors = collectErrors(page);
-  await boot(page, '?scene=room&slot=a&room=charge&qa=1');
+  await boot(page, '?scene=room&slot=a&room=charge&qa=1&words=frog,ship');
   const s0 = await until(page, (st) => st.scene === 'ChargeRoom' && Boolean(st.room?.charge), 60_000, 'charge room');
+  await watchSizes(page);
   const { runes, words } = s0.room!.charge!;
   const last = runes.length - 1;
   await until(page, (st) => st.room?.charge?.index === last && st.room.charge.phase === 'sayback', 60_000, 'the last rune said back');
@@ -326,6 +363,7 @@ test('Charge the Spell (M24): Dad\'s 2 pressed during the last rune is kept, and
   expect(h.some((id) => id.endsWith('_charge_read'))).toBe(false);
   expect(h.some((id) => id.endsWith('_charge_together'))).toBe(false);
   for (const w of words) expect(h).toContain(wordLine(w));
+  await expectTrueSizes(page, ['yes', 'yes']);
   expectNoErrors(errors);
 });
 

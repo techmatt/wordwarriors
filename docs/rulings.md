@@ -14,6 +14,13 @@ is a ruling too: do not "fix" it.
   is stored (`STORED_WHY`), not deleted. XRAY stays X's first word, live (item 182). MAT stays a
   bridge word, though it sounds like "Matt". Plural key words may come later. (He asked for item
   198's 29, SPIDER to ZIGZAG.)
+- **A word heard in a line gives nothing away** (Matt, 2026-12-22, item 200; it extends his ruling of
+  2026-11-16, item 178): Julia does not read that way. It holds for every line, old and new, a
+  character's or the narrator's: never check, reword or avoid a line because it holds a reading or
+  move word (Bavmorda may say WITCH and WAND; a `say` of "red" is fine). One thing stays: no line
+  says the very word she is being asked to read at that moment. The lines a game says while
+  its word waits are checked against that game's words (`tests/unit/rules.test.ts`), and the bug-hunt
+  checker watches play (`leakIssues`). Print is apart: banners and signs keep their own rules.
 - **New words first** (Matt, 2026-12-22, item 198): new words come up more often and words she has
   seen a lot less often; the easy short words may be crowded out. A word she still misses, the
   short look-alikes (MAT CAT BAT MAP CAP) above all, keeps its full weight however often she has
@@ -160,6 +167,8 @@ is a ruling too: do not "fix" it.
 - **Good Smaug and good Jormungandr are allies** (Matt, item 194): in the draw and choice
   mode's cards as Elsa, Ozymandias and Moriarty are, never her ally and villain at once;
   drawn as their reformed selves (`char_<id>_good`, `face_<id>`).
+- **Good Kronos and good Bavmorda are allies** (Matt, 2026-12-22, item 200) on the same terms,
+  and stay villains.
 - **Evil Seraphina, Evil Scar, Evil Meryl, Evil Jasmine and Evil Anna are villains** (Matt,
   2026-12-22, item 199), each with a fight of their own, and stay allies: never both sides in
   one episode. Evil Rilla stays off.
@@ -168,6 +177,7 @@ is a ruling too: do not "fix" it.
 - **No evil family members** (Matt, 2026-12-22): Evil Julia, Evil Ellie, and Dada Matt and
   Dada Jason in every form are never villains, in the draw or on choice mode's cards
   (`NEVER_VILLAINS`). Their evil data and art stay, unused; `?villain=` still opens one for a test.
+  The title screen's parade may keep showing them as decoration (Matt, 2026-12-22).
 
 ## Grown-ups and dev
 

@@ -41,7 +41,7 @@ import { voiceBus } from '../voice/VoiceBus';
 import { sfxRight, sfxSelect, sfxSummon } from '../audio/sfx';
 import { DEPTH, FONT_COMIC, GAME_WIDTH, REACH, SOUND_GAP_MS } from '../config';
 import { episode, narrator, type Slot, type Step } from '../episode/Episode';
-import { burst, fitImage, floatText, pictureSize, popIn, shockwave } from '../fx/juice';
+import { burst, fitImage, floatText, pictureSize, popIn, pulse, shockwave } from '../fx/juice';
 import { TEX } from '../fx/textures';
 import { stepLevel } from '../rules/difficulty';
 import { recordedRhymeLevel, rhymeLevel, type RhymeLevel, type RhymePlan, type RhymeRound } from '../rules/rhyme';
@@ -258,9 +258,8 @@ export class RhymeRoom extends HouseSideRoom {
     const t = this.cardWords[i];
     const card = this.cards[i];
     t?.setColor(LIT);
-    // Back to its own size after: started over the pop-in's overshoot, the yoyo came back to about 1.09, and the
-    // two cards stood bigger than the third all round (hunt 11).
-    if (card) this.tweens.add({ targets: card, scale: 1.08, duration: 160, yoyo: true, onComplete: () => card.setScale(1) });
+    // Back to its own size after, though it may still be popping in (hunt 11: the two cards stood bigger than the third).
+    if (card) pulse(this, card, 1, 1.08, 160);
     await this.say(id);
     t?.setColor(INK);
   }
@@ -293,7 +292,7 @@ export class RhymeRoom extends HouseSideRoom {
     for (let i = 0; i < steps.length; i++) {
       const t = this.units[i];
       t?.setColor(LIT);
-      if (t) this.tweens.add({ targets: t, scale: 1.18, duration: 140, yoyo: true });
+      if (t) pulse(this, t, 1, 1.18, 140);
       if (steps[i]!.id) await this.say(steps[i]!.id);
       t?.setColor(INK);
       if (f !== this.flow) return;
@@ -370,7 +369,7 @@ export class RhymeRoom extends HouseSideRoom {
   /** The printed word said, the plate lit while it is. */
   private async sayPlate(): Promise<void> {
     for (const t of this.units) t.setColor(LIT);
-    if (this.plate) this.tweens.add({ targets: this.plate, scale: 1.08, duration: 160, yoyo: true });
+    if (this.plate) pulse(this, this.plate, 1, 1.08, 160);
     await this.say(wordLine(this.current.word));
     for (const t of this.units) t.setColor(INK);
   }

@@ -12,8 +12,8 @@
  * names) and never spells the sound ("sss" would be captioned, and edge-tts
  * reads it as "ess").
  *
- * The gesture texts say no bank word at all, stems included
- * (tests/unit/charge.test.ts), and no glyph is a bank word's own picture (a 🥁
+ * The gesture texts may say any word (docs/rulings.md), but no glyph is a bank
+ * word's own picture (tests/unit/charge.test.ts) (a 🥁
  * would show DRUM before she reads it; a mouse reads as RAT, a plane as JET, a
  * ladybird as BUG). A glyph close to one (M's cake slice, E's hatching chick)
  * makes that word a gesture word (`GLYPH_LOOKS_LIKE`, src/rules/charge.ts), so

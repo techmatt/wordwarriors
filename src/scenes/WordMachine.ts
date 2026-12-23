@@ -37,7 +37,7 @@ import { voiceBus, type Utterance } from '../voice/VoiceBus';
 import { sfxBoing, sfxPoof, sfxRight, sfxSelect, sfxSummon } from '../audio/sfx';
 import { DEPTH, FONT_COMIC, GAME_WIDTH, REACH } from '../config';
 import { episode, narrator, type Slot, type Step } from '../episode/Episode';
-import { bob, burst, fitImage, floatText, popIn, shockwave, squash } from '../fx/juice';
+import { bob, burst, fitImage, floatText, popIn, pulse, shockwave, squash } from '../fx/juice';
 import type { MachineMode, MachinePlan, MachineRound, MachineTile } from '../rules/wordMachine';
 import { progress } from '../state/progress';
 import type { RoomInfo } from '../hookState';
@@ -368,14 +368,14 @@ export class WordMachine extends HouseSideRoom {
     if (empty) this.drawSlot(false, true);
     else {
       this.onsetText.setColor(LIT);
-      this.tweens.add({ targets: this.onsetText, scale: 1.3, duration: 140, yoyo: true });
+      pulse(this, this.onsetText, 1, 1.3, 140);
     }
     if (LETTER_BY_CHAR[letter]) await this.say(letterSoundLine(letter));
     await this.wait(PART_GAP_MS);
     if (empty) this.drawSlot(false);
     this.onsetText.setColor(INK);
     this.rimeText.setColor(LIT);
-    this.tweens.add({ targets: this.rimeText, scale: 1.2, duration: 140, yoyo: true });
+    pulse(this, this.rimeText, 1, 1.2, 140);
     await this.say(rimeLine(rime));
     await this.wait(PART_GAP_MS);
     this.rimeText.setColor(INK);

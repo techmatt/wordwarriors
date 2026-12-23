@@ -13,7 +13,7 @@
  * data: what it is called, what is said and shown, and where it happens.
  *
  * Lines are said by the narrator (composed per narrator as
- * `nar_<narrator>_fight_<id>_<beat>`): no move words, no CVC reading words.
+ * `nar_<narrator>_fight_<id>_<beat>`). No banner prints a move word.
  * New arenas are ARENAS keys in roster/arenas.ts (art `arena_<key>`).
  */
 

@@ -55,7 +55,7 @@ import { voiceBus, type HeldSound } from '../voice/VoiceBus';
 import { sfxPoof, sfxRight, sfxSelect, sfxStep, sfxSummon } from '../audio/sfx';
 import { BRIDGE, DEPTH, FONT_COMIC, GAME_HEIGHT, GAME_WIDTH, SOUND_GAP_MS } from '../config';
 import { episode, narrator, type Slot, type Step } from '../episode/Episode';
-import { burst, fitImage, floatText, pictureSize, popIn, shockwave } from '../fx/juice';
+import { burst, fitImage, floatText, pictureSize, popIn, pulse, shockwave } from '../fx/juice';
 import { TEX } from '../fx/textures';
 import { dadPress, setDadAsking, type DadAnswer } from '../input/dadButtons';
 import { bridgeLevel, recordedBridgeLevel, whereDiffers, type BridgeLevel, type BridgePlan, type BridgeRound } from '../rules/bridge';
@@ -88,6 +88,8 @@ const GAP_HEIGHT_END = GAME_HEIGHT + 10;
 const STONE_Y = 585;
 const FEET_ON_STONE = 4;
 const STONE_H = 104;
+/** A stone's size while it is lit. */
+const STONE_LIT = 1.12;
 /** Where she waits for a new bridge. */
 const NEAR = { x: 175, y: 600 };
 /** The far bank's pictures (feet positions), top to bottom; two use the first two. */
@@ -527,7 +529,7 @@ export class BridgeRoom extends HouseSideRoom {
     const s = this.stones[i];
     if (!s) return;
     this.tweens.killTweensOf([s.obj, s.glow]);
-    this.tweens.add({ targets: s.obj, scale: 1.12, duration: 140, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: s.obj, scale: STONE_LIT, duration: 140, ease: 'Back.easeOut' });
     this.tweens.add({ targets: s.glow, alpha: 0.85, duration: 160 });
     s.text.setColor(LIT);
     burst(this, s.x, STONE_Y, { count: 10, speed: 160, colors: [this.gapLook.glow, 0xffffff], depth: STONE_Y - 39 });
@@ -728,7 +730,7 @@ export class BridgeRoom extends HouseSideRoom {
     const stone = this.stones[d.index];
     this.light(d.index);
     if (stone) {
-      this.tweens.add({ targets: stone.obj, scale: 1.25, duration: 180, yoyo: true, repeat: 1 });
+      pulse(this, stone.obj, STONE_LIT, 1.25, 180, { times: 2 });
       burst(this, stone.x, STONE_Y, { count: 30, speed: 260, colors: [0xffd23f, 0xffffff] });
     }
     await this.say(letterSoundLine(d.sound));
@@ -773,10 +775,11 @@ export class BridgeRoom extends HouseSideRoom {
     shockwave(this, top.x, top.y, 0xffd23f, 180);
     floatText(this, top.x, top.y - 90, unaided ? 'WOW!' : 'YES!', '#ffd23f');
     // The whole bridge lights, stone by stone, as the word is said.
+    this.light(-1);
     this.stones.forEach((s, i) =>
       this.time.delayedCall(i * 70, () => {
         s.text.setColor(LIT);
-        this.tweens.add({ targets: s.obj, scale: 1.1, duration: 120, yoyo: true });
+        pulse(this, s.obj, 1, 1.1, 120);
       }),
     );
     await this.wait(250);

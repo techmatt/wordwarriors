@@ -20,8 +20,8 @@
  * hear the same line). The first is the line from before 037.
  *
  * Setup lines are said before any room, so the episode keeps the chosen
- * line's words out of the key-word, pad and gift draws, and like every
- * narrator line they carry no word from the bank (rules.test.ts). Voiced as
+ * line's words out of the pad and gift draws, and weighs them down in the
+ * key-word one. Any word may be in them (docs/rulings.md). Voiced as
  * `quest_<id>_<n>` in the owner's person's voice (group core: the bedroom
  * says them); the home quest as each narrator's `quest_home_<n>`.
  */

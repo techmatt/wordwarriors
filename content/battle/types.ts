@@ -126,8 +126,8 @@ export interface AbilitySpec {
   shout?: boolean;
   /**
    * Called out (voiced and on the name banner) instead of `<name>!`, when the
-   * name says a move word (item 034: Pig Curse says PIG, a pad word, so it was
-   * never called out). Must say no move word itself.
+   * name holds a move word (item 034: Pig Curse prints PIG, a pad word, so its
+   * banner never showed). Must hold no move word itself.
    */
   callout?: string;
 }
@@ -156,8 +156,8 @@ export interface FighterSpec {
   glyph: string;
   style: MoveStyle;
   /**
-   * What it rides when airborne, drawn under the card: `carpet` (drawn), or an
-   * emoji ('🧹', '🐉'). Placeholder until real art draws the mount in.
+   * What it rides when airborne, drawn under the card: `carpet` or `broom` (drawn), or an
+   * emoji ('🐉'). Placeholder until real art draws the mount in.
    */
   mount?: string;
   /**
@@ -267,7 +267,7 @@ export interface CharacterSpec {
 export interface HouseMood {
   /**
    * The threat in the wake-up line: "Bad news, EvilRilla is coming, and
-   * <threat>!" Written as a clause; no reading words.
+   * <threat>!" Written as a clause.
    */
   threat: string;
   /** Spoken form of the threat, when edge-tts needs help. Same word count. */

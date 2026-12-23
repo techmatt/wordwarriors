@@ -1,7 +1,6 @@
 /**
  * Item 107: story fights. Each script is well formed (speakers, spots, props,
- * splashes drawn), says no bank word (so nothing she reads is heard first),
- * every line is voiced for whoever may say it, and the plan puts a sensible
+ * splashes drawn), every line is voiced for whoever may say it, and the plan puts a sensible
  * right word on every pad beat, never a second sensible word beside it.
  */
 import assert from 'node:assert/strict';
@@ -13,7 +12,7 @@ import { FIGHTS, FIGHT_BY_ID, fightPropArt } from '../../content/battle/fights';
 import { CHARACTER_BY_ID, MOVE_WORDS, PERSONS } from '../../content/battle/roster';
 import { STORIES, STORY_BY_ID, padBeats, storyLines } from '../../content/battle/stories/index';
 import { storySplashArt } from '../../content/battle/stories/types';
-import { ALL_ACTIONS, BANK } from '../../content/phonics/bank';
+import { ALL_ACTIONS } from '../../content/phonics/bank';
 import { fighterId, group, storyLine } from '../../content/voice/ids';
 import { EPISODE_DEFAULTS } from '../../src/config';
 import { withStems } from '../../src/rules/bank';
@@ -88,15 +87,15 @@ test('story fights: beats are well formed, spots and splashes drawn, each part e
   }
 });
 
-// Item 178 (Matt, MESSAGE #5631): a reading word in a character line is no problem (Smaug's "dragon
-// fire"); a story fight's lines still say no move word, which could be a pad it asks for.
-test('story fights: no line says a move word, stems included', () => {
+// A line may say any word but the one she is about to be asked for (Matt, 2026-12-22, docs/rulings.md).
+test('story fights: the lines leading into a pad beat say none of its answers', () => {
   for (const s of STORIES) {
-    for (const l of storyLines(s)) {
-      for (const t of [l.text, l.say ?? '']) {
-        const words = t.toLowerCase().split(/[^a-z]+/).filter(Boolean);
-        const said = new Set(withStems(words));
-        for (const w of BANK.filter((b) => b.role !== 'thing')) assert.ok(!said.has(w.word), `${s.id}.${l.key}: "${t}" says ${w.word.toUpperCase()}`);
+    for (const b of [...padBeats(s, 1), ...padBeats(s, 2)]) {
+      const i = b.input;
+      if ((i?.kind !== 'pad' && i?.kind !== 'dodgePads') || i.answers === 'gift') continue;
+      for (const l of b.lines ?? []) {
+        const said: Set<string> = new Set(withStems(`${l.text} ${l.say ?? ''}`.toLowerCase().split(/[^a-z]+/).filter(Boolean)));
+        assert.deepEqual(i.answers.filter((w) => said.has(w)), [], `${s.id}.${b.id}: "${l.text}" says an answer`);
       }
     }
   }

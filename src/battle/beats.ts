@@ -73,7 +73,6 @@ export interface BeatsHost extends BattleWorld {
   /** Her own drawn height, the outfit's extra taken off. */
   heroHeight(): number;
   textGivesAway(text: string): boolean;
-  lineGivesAway(id: string): boolean;
 }
 
 export class BattleBeats {
@@ -253,12 +252,12 @@ export class BattleBeats {
     scene.tweens.add({ targets: vignette, alpha: 1, duration: 300, yoyo: true, repeat: 4, onComplete: () => vignette.destroy() });
     burst(scene, v.cx, v.cy, { count: 120, speed: 700, colors: [v.init.palette[0], v.init.palette[1], ult.color], life: 1200 });
     shockwave(scene, v.x, v.y, ult.color, 400, 900);
-    // Not when its name holds a pad word still to come (SWALLOW THE SUN!, item 039), like its line below.
+    // Not when its name holds a pad word still to come (SWALLOW THE SUN!, item 039); its line below may say it.
     if (!b.textGivesAway(ult.name)) b.banner(`${ult.name.toUpperCase()}!`, ult.color, true);
     slowmo(scene, 0.4, 1200);
     speedLines(scene, v.cx, v.cy, ult.color, 1200);
     punch(scene, 0.08, 300);
-    if (!b.lineGivesAway(ultimateLine(v.init.id))) void voiceBus.say(ultimateLine(v.init.id), 'instruction', v);
+    void voiceBus.say(ultimateLine(v.init.id), 'instruction', v);
     b.stats.ultimates++;
     await b.wait(1.4);
     return { v, ult, giant, aura };

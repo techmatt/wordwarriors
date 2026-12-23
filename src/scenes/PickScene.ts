@@ -35,14 +35,20 @@ import type { SceneKey } from './keys';
 const CARD_W = 100;
 const CARD_H = 125;
 
-/** Choice mode's cards (item 174): two rows at most (14 allies since item 194), the feet of each row, its frame round the picture. */
-const CHOICE = { w: 150, h: 190, frame: 10, rows: [305, 545], gap: 196, edge: 12 } as const;
+/** Choice mode's cards (item 174): two rows, the feet of each row, its frame round the picture, the least air between two cards. */
+const CHOICE = { w: 150, h: 190, frame: 10, rows: [305, 545], gap: 196, edge: 12, air: 4 } as const;
 const FRAME_LINE = 6;
 
-/** The step between choice cards for `perRow` on a row: the full gap, closed up so the row keeps `edge` from both sides of the screen. */
-function choiceGap(perRow: number): number {
-  const card = CHOICE.w + CHOICE.frame * 2 + FRAME_LINE;
-  return perRow < 2 ? CHOICE.gap : Math.min(CHOICE.gap, Math.floor((GAME_WIDTH - 2 * CHOICE.edge - card) / (perRow - 1)));
+/**
+ * The choice cards for `perRow` on a row: full size at the full gap, closed up so the row keeps `edge` from
+ * both sides of the screen, then (eight on a row, item 200) the pictures smaller so no card covers the next.
+ */
+function choiceCards(perRow: number): { w: number; h: number; gap: number } {
+  const border = CHOICE.frame * 2 + FRAME_LINE;
+  const room = GAME_WIDTH - 2 * CHOICE.edge;
+  const w = Math.min(CHOICE.w, Math.floor((room + CHOICE.air) / perRow) - CHOICE.air - border);
+  const gap = perRow < 2 ? CHOICE.gap : Math.min(CHOICE.gap, Math.floor((room - w - border) / (perRow - 1)));
+  return { w, h: Math.round((CHOICE.h * w) / CHOICE.w), gap };
 }
 
 export class PickScene extends RoomScene {
@@ -53,6 +59,8 @@ export class PickScene extends RoomScene {
   private readonly frames = new Map<string, Phaser.GameObjects.Rectangle>();
   private naming: Spot | null = null;
   private titleBox: KeepOut | null = null;
+  /** Choice mode: how tall its cards' pictures are. */
+  private cardHeight: number = CHOICE.h;
 
   constructor() {
     super('Pick' satisfies SceneKey);
@@ -96,9 +104,9 @@ export class PickScene extends RoomScene {
     const evil = this.what === 'villain';
     const ids = evil ? choiceVillains(episode.hero, episode.ally) : choiceAllies(episode.hero);
     const perRow = Math.ceil(ids.length / 2);
-    const { w, h, frame, rows } = CHOICE;
-    // Item 194: fourteen allies put seven on a row, wider than the screen at the full gap.
-    const gap = choiceGap(perRow);
+    const { frame, rows } = CHOICE;
+    const { w, h, gap } = choiceCards(perRow);
+    this.cardHeight = h;
     ids.forEach((id, i) => {
       const row = i < perRow ? 0 : 1;
       const n = row === 0 ? perRow : ids.length - perRow;
@@ -195,7 +203,7 @@ export class PickScene extends RoomScene {
     }
     if (this.naming && voiceBus.speaking?.priority !== 'instruction') {
       const { x, y, id } = this.naming;
-      void voiceBus.barkOver(nameLine(fighterId(id, this.what === 'villain')), { x, y, bubbleOffset: CHOICE.h + 20, active: true });
+      void voiceBus.barkOver(nameLine(fighterId(id, this.what === 'villain')), { x, y, bubbleOffset: this.cardHeight + 20, active: true });
       this.naming = null;
     }
   }

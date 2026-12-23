@@ -25,9 +25,8 @@
  * id (`prop_scroll`), or an emoji drawn on a card.
  *
  * Every line is said before the side rooms, so the episode keeps the chosen
- * scene's words out of the key-word draw, and no line holds a bank word
- * (rules.test.ts): not a thing she may read, and not an action, which could be
- * this very gift. No interjections; commas, not a mid-line "!" or "."
+ * scene's words off the gift and the pads, and weighs them down in the
+ * key-word draw. Any word may be in them (docs/rulings.md). No interjections; commas, not a mid-line "!" or "."
  * (edge-tts leaves dead air after one).
  *
  * Voiced as `hub_<owner>_<n>_<key>` (content/voice/ids.ts `hubLine`) in the
@@ -76,7 +75,7 @@ const S = (prop: string, lines: string[], go: Go | string, done: string): HubSto
 /** A hot dish's story (`HubStory.hot`). */
 const HOT = (story: HubStory): HubStory => ({ ...story, hot: true });
 
-// Each spot's line names the thing she can see (no bank word: MAT, RUG, NEST, BENCH and CHEST are).
+// Each spot's line names the thing she can see.
 const go = (spot: GiftSpot, where: string) => (what: string): Go => ({ spot, text: `${where}, and press green, ${what}!` });
 const CIRCLE = (what: string) => `Stand in the glowing circle, and press green, ${what}!`;
 const PLATE = go('plate', 'Stand by the plate');
@@ -398,6 +397,12 @@ export const HUB_SCENES: Record<string, HubStory[]> = {
       'In all that time, I saved up one word, just for you.',
       'Get ready, here it comes...',
     ], TREASURE('to take the word'), 'I knew you were the one to keep it, let\'s look around!'),
+    // Item 200: a third, as every active ally has.
+    S('⚙️', [
+      'High up in my clock tower, one little gear had a sound all its own.',
+      'I bent down low to listen, and it was saying a word for you.',
+      'Give it a gentle turn, and it goes...',
+    ], TOOLS('to turn the gear'), 'You have a clockmaker\'s touch, let\'s look around!'),
   ],
   // Item 114 (Matt): from Antarctica, with a rocket ship, a penguin crew and a crown of ice.
   ozymandias: [
@@ -466,6 +471,12 @@ export const HUB_SCENES: Record<string, HubStory[]> = {
       'This one is my favorite, it smells like roses.',
       'Say it with me, the spell is...',
     ], 'Stand in the magic circle, and press green, to learn the spell!', 'That is a kind spell for a kind hero, let\'s look around!'),
+    // Item 200: a third, as every active ally has.
+    S('🧹', [
+      'My broomstick flew three loops around the moon last night.',
+      'It came home this morning with a sparkly spell caught in its bristles.',
+      'Give it a little shake, and the spell is...',
+    ], 'Stand in the magic circle, and press green, to catch the spell!', 'You caught it like a real witch, let\'s look around!'),
   ],
   rilla: [
     S('🍌', [

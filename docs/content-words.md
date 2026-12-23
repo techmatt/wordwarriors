@@ -47,8 +47,8 @@ A new word keeps the coverage rule (README, *The word bank's coverage rule*;
    `use_move_`, `gift_word_`, `not_move_`, `was_move_`, `find_move_`), `art:placeholders`,
    `art:alts` / `art:gen`.
 
-Keep it out of every narrator line, threat, quest line and hub scene (rules.test.ts names
-the line), a `both` or action word out of roster counter words, and any word out of
+Lines may say it, but not a game's own lines while that game asks for it (rules.test.ts names
+the line). Keep a `both` or action word out of roster counter words, and any word out of
 fixed text the game prints (hit shouts, corner cues, badges, banners;
 `tests/unit/shouts.test.ts`; the hit words BAM and ZAP show only where `textGivesAway`
 allows). A new word joins her bags' rounds under way (`topUpBag`, `topUpMoves`).
@@ -74,8 +74,8 @@ word from that visit's later reads (`RUNE_WORDS`, `src/rules/charge.ts`: the gam
 bedroom's toys are read like any word (item 184, Matt), and a new word may be a bedroom prop.
 A word a cast's quest line, hub scene, threat or fight
 line says is fine (Matt: hearing it in a character line first is no problem): key draws
-only weigh it down that episode (`softSaid`, `SOFT_SAID_WEIGHT`). Those lines still say
-no action word.
+only weigh it down that episode (`softSaid`, `SOFT_SAID_WEIGHT`). Any line may say a move
+word too (`docs/rulings.md`, *A word heard in a line gives nothing away*).
 
 ## What a word does in battle (`content/phonics/effects.ts`)
 
@@ -132,8 +132,10 @@ round under way (`topUpBag`, `bagKnown`; saves older than `bagKnown` use
 `MOVE_WORDS` (`content/battle/roster/abilities.ts`) is every bank action and `both` word.
 Reading a pad casts it: a teammate whose ability `words` answer fires the styled move,
 else her hero fires the word's effect. POW and ICE (a thing) as ability flavour never go on a pad. The
-partner says move words at the choice by design, so a villain line holding one gives
-nothing away; only key words are protected.
+partner says move words at the choice by design, and a taunt or a called-out move may say one
+at any time (none is said while a choice is open; a story fight's lines into a pad beat say
+none of its answers, `storyFight.test.ts`); a banner never prints one still to come
+(`textGivesAway`).
 
 The **gift word** (`drawGift`) is an action word from the move bag, never one said
 before the battle, the helper's own words double; for a helper in `CASTERS` the bank's
@@ -182,8 +184,7 @@ narrator's sprite bobs while `glyph` (an emoji, never a bank word's picture but 
 TIGER and D's DINOSAUR, which `gestureWords` counts as shown) does
 `motion`, saying only `letter_<sound>_sound`, which she says back. `text` is the gesture
 in words, unvoiced, kept for a teaching mode (`docs/rulings.md`): it never names the
-letter or spells the sound, and says no bank word but those three and the /e/ rune's TAP and EGG
-(`tests/unit/charge.test.ts`). The rest is the move her hero fires (no `pic_` art). It
+letter or spells the sound (`tests/unit/charge.test.ts`). The rest is the move her hero fires (no `pic_` art). It
 adds no voice line (its sound's line is the letter's). A
 new rune widens `CHARGE_WORDS` (`src/rules/charge.ts`: familiar pictured words of 3–4
 units, all runes). Tuning: `CHARGE`.

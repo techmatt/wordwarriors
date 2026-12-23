@@ -373,7 +373,7 @@ export class Fighter {
 
   /**
    * The thing it rides, under its feet, inside the body so it bobs and lifts
-   * with it: a drawn flying carpet with tassels, or an emoji (broom, dragon).
+   * with it: a drawn flying carpet with tassels, a drawn broomstick, or an emoji.
    */
   private addMount(mount: string): void {
     const w = this.height * 0.95;
@@ -388,6 +388,23 @@ export class Fighter {
       this.body.addAt(g, 0);
       this.drawnCarpet = g;
       this.scene.tweens.add({ targets: g, scaleY: { from: 1, to: 0.8 }, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    } else if (mount === 'broom') {
+      // Under her feet, the bristles trailing behind her (Segoe's broom emoji showed only a yellow box).
+      const g = this.scene.add.graphics();
+      const back = -w * 0.38;
+      const tip = w * 0.62;
+      g.lineStyle(11, 0x2a1608, 1).lineBetween(back, 8, tip, -2);
+      g.fillStyle(0x2a1608, 1).fillCircle(tip, -2, 5.5);
+      g.lineStyle(6, 0x9a5b2c, 1).lineBetween(back, 8, tip, -2);
+      g.fillStyle(0x9a5b2c, 1).fillCircle(tip, -2, 3);
+      const bristles = [[back + 4, 1], [back - w * 0.16, -8], [back - w * 0.34, -5], [back - w * 0.3, 8], [back - w * 0.35, 20], [back - w * 0.16, 24], [back + 4, 15]].map(([x, y]) => new Phaser.Math.Vector2(x!, y!));
+      g.fillStyle(0xe0a83c, 1).fillPoints(bristles, true);
+      g.lineStyle(2, 0xa8701c, 1);
+      for (const y of [1, 8, 15]) g.lineBetween(back - 2, 8 + (y - 8) * 0.5, back - w * 0.24, y);
+      g.lineStyle(4, 0x2a1608, 1).strokePoints(bristles, true, true);
+      g.fillStyle(this.init.palette[1], 1).fillRect(back - 2, 0, 7, 16);
+      if (this.team === 'villain') g.setScale(-1, 1);
+      this.body.addAt(g, 0);
     } else {
       const t = this.scene.add.text(0, 6, mount, { fontSize: `${Math.round(w * 0.6)}px` }).setOrigin(0.5, 0.75);
       this.body.addAt(t, 0);

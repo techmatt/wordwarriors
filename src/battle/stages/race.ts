@@ -14,7 +14,8 @@
  * floes, with frosty glitter in place of the coins.
  * The carpet race (item 199, Evil Jasmine's, `scenery: 'desert'`): sandstone
  * arches and columns sweep past in blowing sand, and whoever does not fly
- * rides a flying carpet, as wide as they need, instead of the little cloud.
+ * rides a flying carpet, as wide as they need, instead of the little cloud
+ * (Bavmorda keeps her own broomstick).
  *
  * Beats: a super is a turbo boost; the combo is a shared rainbow slipstream;
  * part 1's ultimate rockets the villain over the finish line to the trophy
@@ -185,7 +186,7 @@ export class RaceStage extends BaseStage {
     const walker = f.init.style !== 'fly' && !f.giant;
     const desert = this.scenery === 'desert';
     let carpet: Racer['carpet'] = null;
-    if (desert && (walker || f.drawnCarpet)) {
+    if (desert && f.init.mount !== 'broom' && (walker || f.drawnCarpet)) {
       // As wide as whoever rides it, a big fox included; never thinner than a carpet.
       const img = s.add.image(f.x, f.y, fightPropArt('carpet'));
       const w = Math.max(f.bodyHalf * 2.35, 130);

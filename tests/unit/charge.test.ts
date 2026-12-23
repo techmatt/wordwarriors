@@ -18,7 +18,6 @@ import { NARRATOR_LINES } from '../../content/voice/script';
 import { CHARGE } from '../../src/config';
 import { CHARGE_WORDS, GESTURE_WORDS, RUNE_SOUNDS, chargeRunes, chargeWords, drawChargeWord, gestureWords, planCharge } from '../../src/rules/charge';
 import { CHARGE_GAME, MINIGAMES, MINIGAME_BY_ID, drawGames } from '../../src/rules/minigames';
-import { withStems } from '../../src/rules/bank';
 import { episodePlans } from '../../src/rules/rooms';
 import { ProgressStore, STORE_KEY } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
@@ -44,7 +43,7 @@ test('runes: every rune is a sound with its own line, a gesture and a battle mov
   assert.deepEqual(RUNES.filter((r) => r.tier === 1).map((r) => r.sound).sort(), [...'mesfalnrvziou'].sort());
 });
 
-test('runes: no gesture shows a bank word\'s picture or says a bank word (kept for a teaching mode that may voice them)', () => {
+test('runes: no gesture shows a bank word\'s picture, names a letter or spells its sound', () => {
   const glyphs = new Map(BANK.filter((w) => w.glyph && !['snake', 'tiger', 'dinosaur'].includes(w.word)).map((w) => [w.glyph!, w.word]));
   // Except Matt's /e/ gesture (item 071, M11: "Tap the egg, crack it open"). Unvoiced since item 058,
   // its words no longer count as said (item 156, Matt): a teaching mode voicing it would need them to again.
@@ -54,15 +53,11 @@ test('runes: no gesture shows a bank word\'s picture or says a bank word (kept f
   // counts (`gestureWords`), so no visit plays one before she reads its word.
   const shown = { s: 'snake', r: 'tiger', d: 'dinosaur' };
   for (const [r, w] of Object.entries(shown)) assert.ok(gestureWords([r]).includes(w), `${r} shows ${w}`);
-  const allowed = new Set([...unvoiced, ...Object.values(shown)]);
-  const bank = new Set(BANK.map((w) => w.word).filter((w) => !allowed.has(w)));
-  const words = (s: string) => s.toLowerCase().split(/[^a-z]+/).filter(Boolean);
   for (const r of RUNES) assert.ok(!glyphs.has(r.gesture.glyph), `${r.sound}'s ${r.gesture.glyph} is ${glyphs.get(r.gesture.glyph)}'s picture`);
   const charge = NARRATOR_LINES.filter((t) => t.key.startsWith('charge_') || t.key === 'use_runes');
   // The gesture texts too: no longer voiced or composed, but kept for a teaching mode (docs/rulings.md).
   for (const t of [...charge, ...RUNES.map((r) => ({ text: r.gesture.text, say: undefined }))]) {
     for (const s of [t.text, t.say ?? '']) {
-      for (const w of withStems(words(s))) assert.ok(!bank.has(w), `"${s}" says the bank word "${w}"`);
       // Never a letter name or a spelled-out sound: "Sss" is captioned, and edge-tts says "ess".
       assert.ok(!/\b([a-z])\1{1,}\b/i.test(s), `"${s}" spells a sound`);
       const said = (t.say ?? t.text).replace(/\.\.\.$/, '');

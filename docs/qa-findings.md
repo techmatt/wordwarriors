@@ -77,7 +77,6 @@ Left as they are, each for its reason; a hunt does not re-report them.
 | # | Where | What, and why it stays |
 | --- | --- | --- |
 | W1, W20 | Face cards | Name chips 8 to 12 px: grown-up labels; the face is what she reads. |
-| W4 | Battle | A yellow striped diamond at Bavmorda's feet: her broom (`mount: '🧹'`) as Segoe UI Emoji draws it. |
 | W19 | Journey map | Back from the grown-ups page its 2-second hop plays without music; the next scene starts its own. |
 | W2, W8, W14 | Battle effects | Comic words overlap; a bolt, puff or ring from just before a choice lingers faintly: under a second, or one choice. |
 | W5, W12, W33, W35, W64 | Dialogue box | Over the hall's bottom row on the door line, the bedroom door's spot, an answered picture, the hub circle under the story's lines, the secret door's top 19 px: only while the line plays, nothing to pick under it. Ruled in the checker where noted. |

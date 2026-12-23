@@ -9,8 +9,7 @@
  *
  * Every line is a voice line (`storyLine` in content/voice/ids.ts): the
  * villain's in his evil voice; Dad's and the ally's composed per person, so
- * whoever plays them says them. No line says a bank word (tests/unit/
- * storyFight.test.ts), so nothing she reads is ever heard first.
+ * whoever plays them says them.
  *
  * Pure data: no Phaser.
  */

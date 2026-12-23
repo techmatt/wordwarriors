@@ -57,7 +57,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Stick hint, button dot | `src/ui/stickHint.ts`, `src/ui/ButtonDot.ts` | The pulsing stick that says she may walk; `makeButtonDot`, the only way the game asks for a press. |
 | Corner tags | `src/ui/cornerTag.ts` | `CornerTag`: the DOM badges for debug mode, dad lock and Dad's buttons. |
 | Bag | `src/ui/Bag.ts` | The backpack, top left: `contents()`, `receive(art, x, y)`. Draws only; the caller updates `episode`. |
-| Juice | `src/fx/juice.ts` | `burst`, `shockwave`, `shake`, `flash`, `hitstop`, `slowmo`, `fitImage`, `FpsMeter`. Colours: `src/fx/colour.ts`. |
+| Juice | `src/fx/juice.ts` | `burst`, `shockwave`, `shake`, `flash`, `hitstop`, `slowmo`, `fitImage`, `FpsMeter`. A grow-and-shrink on something she keeps looking at (a letter, a stone) is `pulse`, never a `yoyo` tween: a yoyo begun mid-tween returns to the half-grown size it started from; `settle` stops one at its true size. Colours: `src/fx/colour.ts`. |
 | Word pictures' fit | `src/art/pictureBox.ts` | `fitPicture` / `pictureSize`, Phaser-free. |
 | Free play | `src/fx/freePlay.ts`, `src/rules/freePlay.ts` | Green jumps, blue / red / yellow cast, in every walking room and in battle outside a move choice. |
 

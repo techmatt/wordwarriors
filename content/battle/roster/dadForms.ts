@@ -336,7 +336,6 @@ export const DAD_FORMS: CharacterSpec[] = [
       how: 'reveal', word: 'bus',
     },
     house: {
-      // Not a frog: FROG is a reading word since item 037.
       threat: 'he wants to turn everybody into a little purple toad',
       tint: 0x4a1a7a,
       decals: [{ id: 'dada_jason_warlock_flame', glyph: '🔥', look: 'a cheeky purple flame with a grinning face, little flames flickering round it', count: 3 }],

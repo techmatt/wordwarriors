@@ -80,10 +80,11 @@ export const EPISODE_DEFAULTS = {
  * Good Smaug and good Jormungandr joined the allies in item 194 (Matt), so
  * they are both, as Elsa, Ozymandias and Moriarty are: never her ally and her
  * villain at once. Seraphina, Scar, Meryl, Jasmine and Anna joined the
- * villains in item 199 (Matt), and stay allies the same way.
+ * villains in item 199 (Matt), and stay allies the same way. Good Kronos and
+ * good Bavmorda joined the allies in item 200 (Matt), and stay villains too.
  */
 export const ACTIVE_CAST = {
-  allies: ['dada_matt', 'dada_jason', 'scar', 'ellie', 'seraphina', 'elsa', 'anna', 'jasmine', 'ozymandias', 'moriarty', 'rilla', 'meryl', 'smaug', 'jormungandr'],
+  allies: ['dada_matt', 'dada_jason', 'scar', 'ellie', 'seraphina', 'elsa', 'anna', 'jasmine', 'ozymandias', 'moriarty', 'rilla', 'meryl', 'smaug', 'jormungandr', 'kronos', 'bavmorda'],
   villains: ['jormungandr', 'smaug', 'bavmorda', 'tiamat', 'elsa', 'ozymandias', 'moriarty', 'kronos', 'seraphina', 'scar', 'meryl', 'jasmine', 'anna'],
 };
 

@@ -676,20 +676,10 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   }
 
   /**
-   * Whether saying this line now would give a move choice away: it says a
-   * word that is on a pad still to come ("Hop on my broom!" before a HOP
-   * pad, a move called out by a name with a pad word in it). Only what is
-   * spoken counts, so a move's extra `words` never silence its name.
-   */
-  lineGivesAway(id: string): boolean {
-    const text = voiceBank.get(id)?.text;
-    return !!text && this.textGivesAway(text);
-  }
-
-  /**
-   * Whether showing or saying `text` now would give a move choice away: it
-   * has a word on a pad still to come (a ROCKET HOP! banner before a HOP
-   * pad; item 030). Banners are held to it as well as spoken lines.
+   * Whether printing `text` now would give a move choice away: it has a word
+   * on a pad still to come (a ROCKET HOP! banner before a HOP pad; item 030).
+   * Spoken lines are free of it (Matt, 2026-12-22, docs/rulings.md: a word heard
+   * in a line gives nothing away), and nobody taunts or calls out while a choice is open.
    */
   textGivesAway(text: string): boolean {
     const upcoming = this.upcomingPads();
@@ -704,11 +694,11 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     return arrowLetters(episode.fetched, this.arrowVolleys++, (w) => this.textGivesAway(w));
   }
 
-  /** A fighter's taunts that give no move choice away. */
+  /** A fighter's taunts that fit now. */
   private safeTaunts(f: Fighter): string[] {
     // Nor one that does not fit today's outfit (a knight has no wand).
     const skip = f.team === 'hero' ? outfitFor(f.init.id, episode)?.skipTaunts ?? [] : [];
-    return (f.init.taunts ?? []).filter((k) => !skip.includes(k) && !this.lineGivesAway(tauntLine(f.init.id, k)));
+    return (f.init.taunts ?? []).filter((k) => !skip.includes(k));
   }
 
   /** The move-choice pause. */
@@ -794,7 +784,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     void (async () => {
       // Called out once a part, barks and supers alike (item 087).
       const call = moveLine(f.init.id, ab.id);
-      if (voiceBank.has(call) && !this.calledOut.has(call) && !this.lineGivesAway(call)) {
+      if (voiceBank.has(call) && !this.calledOut.has(call)) {
         this.calledOut.add(call);
         await this.guard(voiceBus.say(call, 'instruction', f));
       }

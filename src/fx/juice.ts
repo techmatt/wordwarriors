@@ -80,6 +80,36 @@ export function squash(scene: Phaser.Scene, target: Phaser.GameObjects.Component
   });
 }
 
+type Scaled = Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject;
+
+/** Does this tween (or chain of them) move `target` alone, and nothing of it but its scale? */
+function scalesOnly(tween: Phaser.Tweens.BaseTween, target: Scaled): boolean {
+  const { data, targets } = tween as unknown as { data: (Phaser.Tweens.BaseTween | { key: string })[]; targets?: unknown[] };
+  if (!targets) return data.length > 0 && data.every((d) => scalesOnly(d as Phaser.Tweens.BaseTween, target));
+  return targets.length === 1 && targets[0] === target && data.every((d) => /^scale[XY]?$/.test((d as { key: string }).key));
+}
+
+/** Stop whatever is scaling `target` (its fades and moves play on) and leave it at `rest`, if given. */
+export function settle(scene: Phaser.Scene, target: Scaled, rest?: number): void {
+  for (const t of scene.tweens.getTweensOf(target)) if (scalesOnly(t, target)) t.destroy();
+  if (rest !== undefined) target.setScale(rest);
+}
+
+/**
+ * Grow to `peak` and come back to `rest`, `times` over. Use it, never a bare
+ * `yoyo` on scale, for anything that may still be popping in or pulsing: a
+ * yoyo comes back to the size it found, so one begun mid-tween left the last
+ * letter of a word bigger than the others for good (item 200). This one takes
+ * over from whatever was scaling the target, from the size it is at, and
+ * always ends at `rest`.
+ */
+export function pulse(scene: Phaser.Scene, target: Scaled, rest: number, peak: number, ms: number, opts: { times?: number; ease?: string } = {}): void {
+  settle(scene, target);
+  const { times = 1, ease } = opts;
+  const beat = [peak, rest].map((scale) => ({ scale, duration: ms, ...(ease ? { ease } : {}) }));
+  scene.tweens.chain({ targets: target, tweens: Array.from({ length: times }, () => beat).flat() });
+}
+
 /** Pop in from nothing with an overshoot, to `scale` over `ms`. */
 export function popIn(scene: Phaser.Scene, target: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject, scale = 1, delay = 0, ms = 380): void {
   target.setScale(0);

@@ -23,7 +23,7 @@ import { sfxWrong } from '../audio/sfx';
 import { advance, castArt, castScale, episode, narrator, walkArt, type Slot, type Step } from '../episode/Episode';
 import { outfitFor } from '../../content/battle/outfits';
 import { FreePlay } from '../fx/freePlay';
-import { backdrop, fitPicture, floatText, wiggle } from '../fx/juice';
+import { backdrop, fitPicture, floatText, pulse, wiggle } from '../fx/juice';
 import { SceneGen, isLeaving, markLeaving } from '../fx/sceneGen';
 import { TEX } from '../fx/textures';
 import type { DebugOrigin } from '../episode/debug';
@@ -432,7 +432,7 @@ export abstract class RoomScene extends Phaser.Scene {
     }
     const yellowHints = !this.locked && this.hasHint();
     if (this.controls.pressed('yellow') && yellowHints) {
-      this.tweens.add({ targets: this.helpDot, scale: 1.4, duration: 120, yoyo: true });
+      pulse(this, this.helpDot, 1, 1.4, 120);
       this.hint();
     }
     this.play.update(this.controls, dt, { x: this.player.x, y: this.player.y, mid: PLAYER_HEIGHT * 0.55, face: this.player.facing }, open, {

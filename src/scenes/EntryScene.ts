@@ -30,7 +30,7 @@ import { wordLine } from '../../content/voice/ids';
 import { sfxRight, sfxSelect, sfxSummon, sfxWhoosh } from '../audio/sfx';
 import { DEPTH, FONT_ROUNDED, GAME_WIDTH, GRAB, SOUND_GAP_MS } from '../config';
 import { episode, grabPlan, helper, waker, type Step } from '../episode/Episode';
-import { bob, burst, fitPicture, floatText, popIn, shockwave, squash } from '../fx/juice';
+import { bob, burst, fitPicture, floatText, popIn, pulse, shockwave, squash } from '../fx/juice';
 import { stepLevel } from '../rules/difficulty';
 import { clue, grabLevel, recordedGrabLevel, type GrabLevel } from '../rules/grab';
 import { progress } from '../state/progress';
@@ -245,7 +245,7 @@ export class EntryScene extends RoomScene {
         t.box.setFillStyle(0x9be7ff, 1);
         if (step.show) t.letter.setText(this.word[step.index + j]!.toUpperCase());
       });
-      this.tweens.add({ targets: lit.flatMap((t) => [t.box, t.letter]), scale: 1.18, duration: 130, yoyo: true });
+      for (const o of lit.flatMap((t) => [t.box, t.letter])) pulse(this, o, 1, 1.18, 130);
       if (step.id) await this.say(step.id);
       await this.wait(help ? HELP_GAP_MS : SOUND_GAP_MS);
     }

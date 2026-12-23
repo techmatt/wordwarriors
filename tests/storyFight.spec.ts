@@ -111,21 +111,31 @@ for (const part of [1, 2] as const) {
     const shots = part === 1 ? [watch('sneak', 600), watch('dive', 900)] : [watch('finale', 900)];
     // Hunt 11, M74: the gold guards charge through and topple past her, still lying there (not gone off the
     // edge) once the last of them is in, for "My guards! They all fell over!".
-    const guardsDown =
-      part === 1
-        ? until(page, (s) => s.scene !== 'Battle' || (s.battle?.story?.beat === 'guards' && !s.battle.choice && s.battle.minions > 0), 240_000, 'the guards charge')
-            .then(async (s) => {
-              if (s.scene !== 'Battle') return null;
-              const t0 = s.battle!.t;
-              const later = await until(page, (st) => st.scene !== 'Battle' || st.battle?.story?.beat !== 'guards' || st.battle.t >= t0 + 1.6, 30_000, 'the guards in');
-              return later.battle?.story?.beat === 'guards' ? later.battle.minions - s.battle!.minions : -1;
-            })
-            .catch(() => -2)
-        : Promise.resolve(null);
+    // Watched every frame on the page, from her pick closing: at this clock one poll is half a second of the fight.
+    if (part === 1)
+      await page.evaluate(() => {
+        const w = window as unknown as { __ww: { state(): WWState }; __guards: { t: number; minions: number }[] };
+        w.__guards = [];
+        let asked = false;
+        const tick = () => {
+          const b = w.__ww.state().battle;
+          if (b?.story?.beat === 'guards') {
+            if (b.choice) asked = true;
+            else if (asked) w.__guards.push({ t: b.t, minions: b.minions });
+          } else if (asked) return; // Done: reading the state ends an instant voice line, which would hurry the beats after.
+          requestAnimationFrame(tick);
+        };
+        tick();
+      });
     const seen = await playStory(page, part);
     await Promise.all(shots);
-    const down = await guardsDown;
-    if (part === 1) expect(down, 'the gold guards lie past her as Smaug says they fell over (M74)').toBe(0);
+    if (part === 1) {
+      const guards = await page.evaluate(() => (window as unknown as { __guards: { t: number; minions: number }[] }).__guards);
+      const charge = guards.filter((g) => g.t <= guards[0]!.t + 1.6);
+      expect(charge.at(-1)!.t - charge[0]!.t, 'the whole charge watched').toBeGreaterThan(1);
+      expect(charge[0]!.minions, 'the guards charge').toBeGreaterThan(0);
+      expect(new Set(charge.map((g) => g.minions)).size, 'the gold guards lie past her as Smaug says they fell over (M74)').toBe(1);
+    }
     const beats = padBeats(SMAUG, part).map((b) => b.id);
     expect(seen.picks.map((p) => p.beat)).toEqual(beats);
     for (const p of seen.picks) {

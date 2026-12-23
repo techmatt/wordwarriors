@@ -165,7 +165,7 @@ export const ODDBALLS: CharacterSpec[] = [
     fight: 'spell_clash',
     good: {
       displayName: 'Bavmorda', trail: { tint: [0xff8fab, 0x80ffdb], shape: 'star' }, look: 'a kindly old witch with a crooked hat full of flowers, a staff with a glowing pink gem',
-      palette: [0x7b2cbf, 0x80ffdb], glyph: '🧹', style: 'hover', mount: '🧹', speed: 150, size: 1.15, hp: 100,
+      palette: [0x7b2cbf, 0x80ffdb], glyph: '🧹', style: 'hover', mount: 'broom', speed: 150, size: 1.15, hp: 100,
       abilities: [
         ab('flower_bolt', 'Flower Bolts', 'bolt', 2.2, 0xff8fab, 1, { count: 3, glyph: '🌸', words: ['pop', 'zip'] }),
         ab('piggy_spell', 'Piggy Spell', 'polymorph', 9, 0xff9ad5, 2, { status: 'pig', duration: 3, words: ['zap', 'pig'] }),
@@ -184,7 +184,7 @@ export const ODDBALLS: CharacterSpec[] = [
     },
     evil: {
       displayName: 'Evil Bavmorda', trail: { tint: [0x39ff14, 0x240046], shape: 'smoke' }, look: 'a tall dark witch queen with a horned crown, a black staff with a green flame, skeletons at her feet',
-      palette: [0x240046, 0x39ff14], glyph: '🧙‍♀️', style: 'hover', mount: '🧹', speed: 140, size: 1.2, hp: 190,
+      palette: [0x240046, 0x39ff14], glyph: '🧙‍♀️', style: 'hover', mount: 'broom', speed: 140, size: 1.2, hp: 190,
       abilities: [
         ab('skeleton_wave', 'Skeleton Army', 'summon', 8, 0xf2f0e6, 2, { minion: 'skeleton', count: 5 }),
         ab('pig_curse', 'Pig Curse', 'polymorph', 7, 0x39ff14, 2, { status: 'pig', duration: 3.5, callout: 'Curly Tail Curse!' }),
@@ -308,7 +308,6 @@ export const ODDBALLS: CharacterSpec[] = [
     // mount together, drawn big (`box`, size 1.7) so she is not a third of a
     // normal sprite. Her on-foot pick (`onFoot`) stands in where a rider will not
     // fit: pick cards, the title's parade, the little meter icons, her face card.
-    // No line says FOX: it is a bank word and Evil Jormungandr's named counter.
     id: 'meryl',
     description: 'A brave young archer who rides a giant golden fox, firing glowing magic arrows that spell letters over her head.',
     arena: 'meadow',

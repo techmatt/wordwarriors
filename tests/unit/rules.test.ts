@@ -10,19 +10,24 @@ import { test } from 'node:test';
 import { ART_ASSETS } from '../../content/art/assets';
 import { CHARACTER_BY_ID, DAD_COLOURS, MINIONS, MOVE_WORDS, OWN_COLOURS, PERSONS, ROSTER, abilityWords, formId, formsOf } from '../../content/battle/roster';
 import { HOME_QUEST, QUESTS } from '../../content/house/quests';
-import { ANY_SCENES, HUB_SCENES, hubStoryIds, storyTexts } from '../../content/house/scenes';
-import { ALL_ACTIONS, BANK, BANK_BY_WORD, THINGS } from '../../content/phonics/bank';
-import { FAMILIES, sillyWord } from '../../content/phonics/families';
+import { ANY_SCENES, HUB_SCENES, hubStoryIds } from '../../content/house/scenes';
+import { ALL_ACTIONS, BANK, BANK_BY_WORD } from '../../content/phonics/bank';
+import { FAMILIES, FAMILY_WORDS, sillyWord } from '../../content/phonics/families';
 import { DIGRAPH_SOUNDS, LETTERS, LONG_VOWEL_SOUNDS } from '../../content/phonics/letters';
 import { FETCH_ITEMS, FRAMES, allFrameTokens, allPrefixes, lookalikesOf, sentence, tokenWord } from '../../content/phonics/sentences';
 import { SPELL_WORDS, spellWordsFor } from '../../content/phonics/spelling';
 import { PICTURE_WORDS, SPECIAL_WORDS, WORDS } from '../../content/phonics/words';
 import { WAKERS, coreLine, heroKey, homeQuestLine, letterSoundLine, moveKey, moveLine, narratorLine, nameLine, questLine, rimeLine, sillyLine, tauntLine, ultimateLine, villainKey, wakeCastKey, wakeLine, wordLine } from '../../content/voice/ids';
-import { CORE_LINES, HERO_LINES, MOVE_LINES, NARRATOR_LINES, VILLAIN_LINES, WAKE_LINES } from '../../content/voice/script';
+import { NARRATOR_LINES } from '../../content/voice/script';
 import { ProgressStore, STORE_KEY } from '../../src/state/ProgressStore';
 import { pickWeighted } from '../../src/rules/random';
 import { blendRound, pictureRound, soundRound } from '../../src/rules/rounds';
 import { BAG_WORDS } from '../../src/rules/bank';
+import { CROSS_WORDS } from '../../src/rules/bridge';
+import { CHARGE_WORDS } from '../../src/rules/charge';
+import { GRAB_WORDS } from '../../src/rules/grab';
+import { RHYME_WORDS } from '../../src/rules/rhyme';
+import { SHIFT_WORDS } from '../../src/rules/shifter';
 import type { VoiceManifest } from '../../src/voice/manifest';
 import { sentencePlans } from './plans';
 import { align } from '../../tools/voice/align';
@@ -136,19 +141,14 @@ test("roster: each dad's good forms wear his colour (item 078)", () => {
   }
 });
 
-test('roster: named counter words are pictured, and never in any name, ability, taunt or threat', () => {
+test('roster: named counter words are pictured, and never in any name or ability', () => {
   // Item 015 draws the counter word from her word bag; a villain's named
   // counter item is flavour for when the draw lands on its word. Named words
-  // still stay out of everything any fighter shows or says (names, ability and
-  // ultimate banners, taunts, minion names, the wake-up threat), so the flavour
-  // is never ruled out by the villain's own lines.
+  // still stay out of every fighter's names (ability, ultimate and minion ones
+  // too), which are printed. Taunts and the threat may say one (Matt, 2026-12-22).
   const said: string[] = Object.values(MINIONS).map((m) => m.name);
   for (const c of ROSTER) {
-    said.push(c.house.threat, c.house.threatSay ?? '');
-    for (const f of [c.good, c.evil]) {
-      said.push(f.displayName, f.sayName ?? '', f.ultimate.name, ...f.abilities.map((a) => a.name));
-      for (const t of f.taunts) said.push(t.text, t.say ?? '');
-    }
+    for (const f of [c.good, c.evil]) said.push(f.displayName, f.sayName ?? '', f.ultimate.name, ...f.abilities.map((a) => a.name));
   }
   const words = (s: string) => s.toLowerCase().split(/[^a-z]+/);
   const pictured = new Set([...PICTURE_WORDS, ...SPECIAL_WORDS].map((w) => w.word));
@@ -162,6 +162,15 @@ test('roster: named counter words are pictured, and never in any name, ability, 
     assert.ok(!frameTokens.has(w), `${c.id}: counter word ${w} is a sentence word`);
     for (const s of said) assert.ok(!words(s).includes(w), `${c.id}: counter word ${w} is said in "${s}"`);
   }
+});
+
+test('"read" is said as she means it: the past tense is spelled "red" for edge-tts', () => {
+  // The lines where a spoken "read" is right as "reed". A new line with "read" goes here, or gets `say: ... red`.
+  const REED = new Set([
+    'inst_picture', 'room_your_turn', 'room_your_turn_2', 'room_your_turn_3', 'room_your_turn_4', 'charge_read', 'charge_read_together',
+    'bridge_quiet', 'bridge_find', 'shifter_read', 'shifter_again', 'shifter_cue_read', 'rhyme_read', 'rhyme_cue',
+  ].flatMap((k) => PERSONS.map((p) => narratorLine(p.id, k))));
+  for (const l of composeLines()) if (/\bread\b/i.test(l.say ?? l.text)) assert.ok(REED.has(l.id), `${l.id}: "${l.say ?? l.text}" says "read": reed or red?`);
 });
 
 test('voice: every line id the game derives exists in lines.json and the manifest', () => {
@@ -248,35 +257,25 @@ test('voice: every line id the game derives exists in lines.json and the manifes
   assert.ok(!lines.some((l) => /\b(Ha|Hmph)!/.test(l.text)), 'interjections are SFX, not lines');
 });
 
-test('speech rule: no narrator line contains a reading word', () => {
-  // Reading words: every pictured bank word (item 037: THINGS, from CVC to
-  // SHIP) and every sentence key word (fetched items, counter words, MICE).
-  const keys = new Set<string>([...FETCH_ITEMS.map((f) => f.word), ...BAG_WORDS, ...ROSTER.map((c) => c.counter.word), ...SPECIAL_WORDS.map((w) => w.word)]);
-  const readable = new Set<string>([...THINGS.map((w) => w.word), ...PICTURE_WORDS.map((w) => w.word), ...keys]);
+test('speech rule: a line said while she is asked for a word is never that word', () => {
+  // Matt, 2026-12-22 (docs/rulings.md, *A word heard in a line gives nothing away*): any line may say a
+  // reading or move word but the very one she is being asked for. So only the lines a game says while its
+  // word waits are held to that game's words; `leakIssues` (tests/qa/checks.ts) watches the rest in play.
   const words = (s: string) => s.toLowerCase().split(/[^a-z]+/);
-  // need_item ("Only the {item} CAN stop...") belongs to the parked Spell the
-  // Spell flow, where CAN is never a target; rewording it would re-synthesise 169 lines.
-  const parked = new Set(['need_item']);
-  // Item 178 (Matt): a fight style's own lines (`fight_<style>_...`, Evil Elsa's "That frost is too strong")
-  // may say a reading word; tests/unit/fights.test.ts keeps them off the move words.
-  const templates = [...CORE_LINES, ...NARRATOR_LINES, ...HERO_LINES, ...VILLAIN_LINES, ...MOVE_LINES, ...WAKE_LINES].filter((t) => !parked.has(t.key) && !t.key.startsWith('fight_'));
-  for (const t of templates) {
-    for (const s of [t.text, t.say ?? '']) for (const token of words(s)) assert.ok(!readable.has(token), `"${s}" says the reading word "${token}"`);
-  }
-  // Item 178 (Matt, MESSAGE #5631): "hearing a word in a character line before reading it is not a
-  // problem for Julia". The threats, quest lines and hub scenes may say a reading word (Elsa's ICE castle,
-  // Smaug's DRAGON mountain); the planner only weighs such a word down that episode (`softSaid`). They
-  // still say no action word, which could be this episode's gift word or a pad (the gift is said only by
-  // its own clip, after the reveal).
-  const actions = new Set(ALL_ACTIONS.map((w) => w.word));
-  const told: [string, string][] = [];
-  for (const c of ROSTER) told.push([`${c.id}'s threat`, c.house.threat], [`${c.id}'s threat`, c.house.threatSay ?? '']);
-  for (const [owner, q] of Object.entries(QUESTS)) for (const l of q.lines) told.push([`${owner}'s quest`, l.text], [`${owner}'s quest`, l.say ?? '']);
-  for (const l of HOME_QUEST.lines) told.push(['the home quest', l.text], ['the home quest', l.say ?? '']);
-  for (const [owner, scenes] of Object.entries(HUB_SCENES)) for (const s of scenes) for (const t of storyTexts(s)) told.push([`${owner}'s hub scene`, t]);
-  for (const s of ANY_SCENES) for (const t of storyTexts(s)) told.push(['the fallback hub scene', t]);
-  for (const [who, s] of told) {
-    for (const token of words(s)) assert.ok(!actions.has(token), `${who} "${s}" says the action word "${token}"`);
+  const asked: [RegExp, readonly string[]][] = [
+    [/^room_/, [...BAG_WORDS, ...ROSTER.map((c) => c.counter.word), ...SPECIAL_WORDS.map((w) => w.word)]],
+    [/^grab_/, GRAB_WORDS],
+    [/^machine_/, FAMILY_WORDS],
+    [/^charge_/, CHARGE_WORDS],
+    [/^bridge_/, CROSS_WORDS],
+    [/^shifter_/, SHIFT_WORDS],
+    [/^rhyme_/, RHYME_WORDS],
+    [/^move_pick/, MOVE_WORDS],
+  ];
+  for (const [room, pool] of asked) {
+    const lines = NARRATOR_LINES.filter((t) => room.test(t.key));
+    assert.ok(lines.length > 0 && pool.length > 0, String(room));
+    for (const t of lines) for (const s of [t.text, t.say ?? '']) for (const w of words(s)) assert.ok(!pool.includes(w), `${t.key}: "${s}" says "${w}", a word it may be asking for`);
   }
   // No interjections, and commas rather than a mid-line "!" or "." (edge-tts
   // leaves dead air after one) in what is spoken.

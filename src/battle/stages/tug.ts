@@ -543,7 +543,14 @@ export class TugStage extends BaseStage {
     this.sparkleWave(true);
     const team = this.host.team().filter((f) => !f.floored && this.placeOf(f) !== null);
     team.sort((a, b) => b.x - a.x);
-    this.fling = { at: this.t, ms: 750, arc: 120, moves: team.map((f, i) => ({ f, x0: f.x, x1: MID - 45 - i * 55, lift0: f.lift })) };
+    // Side by side in the water, a big ally (item 200: Kronos) far enough back that Julia shows beside him.
+    let land = MID - 45;
+    const moves = team.map((f, i) => {
+      const ahead = team[i - 1];
+      if (ahead) land -= Math.max(55, f.bodyHalf + ahead.bodyHalf * 0.6);
+      return { f, x0: f.x, x1: land, lift0: f.lift };
+    });
+    this.fling = { at: this.t, ms: 750, arc: 120, moves };
     floatText(this.scene, MID, 300, 'YANK!', '#ff9ad5', 64);
     await this.host.wait(0.75);
     const xs = team.map((f) => f.x);

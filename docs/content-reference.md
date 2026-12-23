@@ -9,7 +9,7 @@ How the house looks with this villain (`src/world/houseMood.ts` lays it over the
 after the news, the hub and every side room; no room art is per-villain):
 
 - `threat`: a clause for Dada Matt's wake-up ("Bad news, EvilRilla is coming, and
-  `he's going to eat Dada Jason's car`!"). Fun, not scary, no pictured bank word; its
+  `he's going to eat Dada Jason's car`!"). Fun, not scary; its
   words stay off that episode's pads and gift. Optional `threatSay` (same word count).
 - `tint` over every room at low alpha; `tintAlpha` (default 0.16) lays it stronger (Evil
   Elsa's white, 0.42).
@@ -27,18 +27,18 @@ swarm of it scurries at the villain, who leaps up ("NOT THE MOP!") while the ult
 fizzles; the narrator says `got_counter_any`, which fits every word.
 
 The counter word is never on battle 1's pads, never fetched this episode, never shown by
-any of the episode's three sentences, never the gift or on either battle's pads, and
-never said or shown first by the episode's cast (`saidEarly`, `src/rules/sentences.ts`:
-names, abilities, ultimates, taunts, minions, threat, combo) or its quest line and hub
-scene (unit test "the counter is random: any pictured, decodable word, under the 009
+any of the episode's three sentences, never the gift or on either battle's pads. A
+word the episode's cast says or shows first (`saidEarly`, `src/rules/sentences.ts`:
+names, abilities, ultimates, taunts, minions, threat, combo), or its quest line or hub
+scene does, is only drawn less often (`SOFT_SAID_WEIGHT`; unit test "the counter is random: any pictured, decodable word, under the 009
 exclusions"). KEY and YOYO may be the counter (Matt's ruling: she sounds them out fine).
 
 **Named counter items are flavour.** When the draw lands on the villain's own
 `counter.word`, battle 2 shows the named item (`item_<id>` art, banner, `how`) and the
 narrator says `got_counter_<villain>`. That word is drawn `NAMED_COUNTER_BOOST` (6) times
 as often while in the bag. It is a whole word of the item's `name` and in no roster name,
-ability, ultimate, taunt or threat (unit test "named counter words are pictured, and
-never in any name, ability, taunt or threat"). `how`: `block | reflect | swallow |
+ability or ultimate, which are printed (unit test "named counter words are pictured, and
+never in any name or ability"); a taunt or threat may say it. `how`: `block | reflect | swallow |
 reveal | restore | shutdown | calm | scare` (`swallow`: the item sucks the ultimate in;
 with `scare` the swarm is the item's `glyph`). A new item `id` needs `item_<id>` art
 (`npm run art:gen -- item_<id>`). `tests/unit/namedCounters.test.ts` lists the items
@@ -77,7 +77,7 @@ word's `glyph` must not be a journey-map stop's (🌅 ⚔️ 🏆, 🏠 at home)
 `QUESTS[<roster id>] = { place, lines }`: where the helper takes her, and setup lines
 (`{ text, say? }`, three each), one said in the bedroom after the bad news in the
 helper's voice (`quest_<id>_<n>`). Drawn with the cast (`src/rules/story.ts`;
-`?cast=default` says the first). No bank word at all (rules.test.ts), no interjection,
+`?cast=default` says the first). Any word may be in it; no interjection,
 commas rather than a mid-line "!" or "."; its words never become keys, pads or the gift
 (`storyWords`). No entry: `HOME_QUEST` (train at home, `nar_<narrator>_quest_home_<n>`).
 
@@ -168,7 +168,7 @@ under 30 s. Then the three commands and `art:alts`. View: `?scene=victory&ending
   `banner` opens each part, `tooStrong` floats over the floored heroes, `win` is the last
   hit's banner. `lines` (`start`, `start2`, `retreat`, `finish`) are voiced per narrator
   (`nar_<narrator>_fight_<id>_<beat>`), else the brawl's. Props are `prop_fight_<id>`.
-  Nothing shown or said holds a move or reading word (`tests/unit/fights.test.ts`).
+  No banner prints a move word (`tests/unit/fights.test.ts`); the lines may say any word.
 - **Whose**: `fight` on the villain (default `brawl`); `fightNudge: { fight, chance }`
   makes a style likelier with that ally (chef Dada Jason: cook-off, 70%). Drawn once per
   episode (`src/rules/fights.ts`); `?fight=<id>` fixes it.
@@ -198,8 +198,7 @@ A turn-based showdown told as a story: a `FightSpec` with `kind: 'story'`, `stor
   `after`. Villain's are `story_<story>_<key>`; Dad's and the ally's per person
   (`story_<story>_<key>_<person>`), in voice groups `story_<story>` and
   `story_<story>_<person>` (`group.story`), loaded only for the people in it. Dad is the ally if
-  the ally is a dad, else the waker joins; with one, he says both. No bank word, stems
-  included (`tests/unit/storyFight.test.ts`): "stone", not ROCK.
+  the ally is a dad, else the waker joins; with one, he says both.
 
 Then the three commands and `art:alts`. View: `?fight=<id>` or
 `?scene=battle&part=1&fight=<id>`.
