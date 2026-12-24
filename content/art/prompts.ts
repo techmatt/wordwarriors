@@ -446,6 +446,7 @@ export const PICK_NOTES: Record<string, string> = {
   pic_pull: "`current` is candidate 4 of art_alts_206 (brief pull-rope), promoted by art:pick on 2026-12-23.",
   pic_blue: "`current` is candidate 4 of art_alts_206 (brief blue-crayon), promoted by art:pick on 2026-12-23.",
   pic_green: "`current` is candidate 4 of art_alts_206 (brief mid-green), promoted by art:pick on 2026-12-23.",
+  arena_city_street: "`current` is candidate 2 of art_alts_208 (brief 208_street_toytown), promoted by art:pick on 2026-12-23.",
 };
 
 // Item 097: Charge's picture letters, one row per rune.
@@ -923,9 +924,9 @@ const HAND: Record<string, string> = {
   // Item 046: Matt's pick 4 from item 043's round (brief 044_cyberface_wrench), one hologram tool where the full body has four.
   face_dada_matt_cyber:
     "Dada Matt's face, a friendly head-and-shoulders portrait of a tall, strong, broad-shouldered dad, fit but not bulky (not a bodybuilder): fair skin, short light-brown hair thinning on top with a high hairline, a full short reddish-brown beard, blue eyes, no glasses, a big warm smile, as a friendly, fun cyber engineer for a children's game: one big chunky glowing cyan power gauntlet on his right hand and forearm, round cyber goggles with cyan lenses, and a dark navy work jacket with glowing magenta circuit lines. The goggles are pushed up on his forehead, and he raises the gauntlet beside his face, projecting a glowing cyan hologram wrench above it. Kid-friendly and playful, not edgy. No green anywhere. NO TEXT OR NAME anywhere: it is the picture for reading the name. Head and shoulders only, facing the viewer, smiling.",
-  // Item 208: the shops, lamps and trees are props that sweep past, so the picture has none of them.
+  // Item 208: the shops, lamps and trees are props that sweep past, so the picture has none of them (brief 208_street_toytown, Matt's pick).
   arena_city_street:
-    'A wide empty city road on a sunny morning, seen exactly side-on, wide landscape 16:9. The top 45 percent is a big bright blue sky with a few small white clouds, and low along its bottom edge a far-away, pale, hazy blue skyline of simple rounded towers. Under it runs a pale cream pavement strip, exactly level from the left edge to the right edge, about a tenth of the height, with a low kerb. The whole lower 45 percent is one smooth plain light-grey road, exactly level, empty. NO buildings close by, NO shops, NO trees, NO lamp posts, NO cars, NO people, and NO painted lines or markings on the road: the game draws all of those and moves them past. No perspective, no vanishing point: the pavement and the road are flat level bands.',
+    'A wide empty city road at midday in a cheerful toy town. The top 45 percent is a bright turquoise-blue sky with puffy white clouds, and low along its bottom edge a far-away row of pale pastel towers, domes, a big wheel and a long bridge, all small and hazy. It is seen exactly side-on, wide landscape 16:9. Under the sky runs a pale pavement strip, exactly level from the left edge to the right edge, about a tenth of the height, with a low kerb. The whole lower 45 percent is one smooth plain road, exactly level, empty, dry. NO buildings close by, NO shops, NO trees, NO lamp posts, NO cars, NO people, NO puddles, and NO painted lines or markings on the road: the game draws all of those and moves them past. No perspective, no vanishing point: the pavement and the road are flat level bands.',
 };
 
 const EMPTY_HANDED_FACES = new Set(['face_ellie', 'face_anna', 'face_rilla']);

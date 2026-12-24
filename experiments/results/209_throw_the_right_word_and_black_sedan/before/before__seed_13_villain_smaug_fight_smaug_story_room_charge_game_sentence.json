@@ -1,0 +1,504 @@
+{
+ "query": "?seed=13&villain=smaug&fight=smaug_story&room=charge&game=sentence",
+ "who": "julia+jasmine v smaug, fight smaug_story",
+ "finished": true,
+ "total": 516.1,
+ "idle": 410.8,
+ "do": 53.3,
+ "say": 11.3,
+ "answering": 40.7,
+ "answers": 17,
+ "longest": 33.4,
+ "over15": 8,
+ "scenes": {
+  "Wait": {
+   "idle": 1.8
+  },
+  "Bedroom": {
+   "do": 5.5,
+   "idle": 13.4
+  },
+  "Entry": {
+   "answer": 6.7,
+   "idle": 15.3,
+   "do": 2
+  },
+  "Hub": {
+   "idle": 18,
+   "answer": 2.2,
+   "do": 10.7
+  },
+  "ChargeRoom": {
+   "idle": 17.3,
+   "say": 11.3,
+   "do": 1.7
+  },
+  "ShifterRoom": {
+   "idle": 43.6,
+   "answer": 9
+  },
+  "Journey": {
+   "idle": 9.7
+  },
+  "Battle": {
+   "idle": 233.2,
+   "answer": 17.3,
+   "do": 18.1
+  },
+  "SentenceRoom": {
+   "idle": 21.9,
+   "answer": 5.6
+  },
+  "Victory": {
+   "idle": 21.1,
+   "do": 15.3
+  },
+  "Ending": {
+   "idle": 15.5
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Entry:entry:intro:train",
+  "Entry:entry:find:train",
+  "Entry:entry:find:snow",
+  "Hub:hub:1:circle:",
+  "ShifterRoom:shifter:0:dog:0",
+  "ShifterRoom:shifter:1:dot:1",
+  "ShifterRoom:shifter:2:pot:2",
+  "ShifterRoom:shifter:3:pod:3",
+  "move:1:0:sleep",
+  "move:1:1:drip",
+  "move:1:2:jump",
+  "move:1:3:tug",
+  "SentenceRoom:sentence:counter:said:",
+  "SentenceRoom:sentence:counter:horse:",
+  "move:2:0:throw",
+  "move:2:1:wet",
+  "move:2:2:here"
+ ],
+ "stretches": [
+  {
+   "at": 6,
+   "s": 10.7,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_matt_helper_jasmine",
+    "wake_dada_matt_bad_smaug",
+    "taunt_smaug_evil_mine",
+    "quest_jasmine_2"
+   ]
+  },
+  {
+   "at": 21,
+   "s": 7.8,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_t_sound",
+    "letter_r_sound",
+    "letter_long_a_sound",
+    "letter_n_sound"
+   ]
+  },
+  {
+   "at": 33,
+   "s": 6.1,
+   "from": "Entry entry:got",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_s_sound",
+    "letter_n_sound",
+    "letter_long_o_sound"
+   ]
+  },
+  {
+   "at": 44,
+   "s": 14.3,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_jasmine_3_line1",
+    "hub_jasmine_3_line2",
+    "hub_jasmine_3_line3",
+    "nar_jasmine_gift_word_sleep",
+    "nar_jasmine_find_move_sleep"
+   ]
+  },
+  {
+   "at": 64,
+   "s": 5.5,
+   "from": "Hub hub:1:leaving",
+   "to": "ChargeRoom charge:0:p",
+   "lines": [
+    "letter_p_sound",
+    "letter_l_sound",
+    "letter_u_sound",
+    "letter_m_sound"
+   ]
+  },
+  {
+   "at": 78,
+   "s": 6.5,
+   "from": "ChargeRoom charge:cast:plum",
+   "to": "ChargeRoom charge:0:g",
+   "lines": [
+    "letter_g_sound",
+    "letter_i_sound",
+    "letter_f_sound",
+    "letter_t_sound"
+   ]
+  },
+  {
+   "at": 91,
+   "s": 4.1,
+   "from": "ChargeRoom charge:cast:gift",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "nar_jasmine_charge_done",
+    "nar_jasmine_house_more_2"
+   ]
+  },
+  {
+   "at": 97,
+   "s": 14,
+   "from": "Hub hub:1:leaving",
+   "to": "ShifterRoom shifter:0:dog",
+   "lines": [
+    "nar_jasmine_shifter_intro",
+    "nar_jasmine_shifter_starts",
+    "word_cog",
+    "nar_jasmine_shifter_read_2"
+   ]
+  },
+  {
+   "at": 114,
+   "s": 10.3,
+   "from": "ShifterRoom shifter:0:dog",
+   "to": "ShifterRoom shifter:1:dot",
+   "lines": [
+    "word_dog",
+    "nar_jasmine_right_7",
+    "nar_jasmine_shifter_fix_2"
+   ]
+  },
+  {
+   "at": 126,
+   "s": 4.4,
+   "from": "ShifterRoom shifter:1:dot",
+   "to": "ShifterRoom shifter:2:pot",
+   "lines": [
+    "word_dot",
+    "nar_jasmine_shifter_fixed_2",
+    "nar_jasmine_shifter_cue_read"
+   ]
+  },
+  {
+   "at": 133,
+   "s": 4.8,
+   "from": "ShifterRoom shifter:2:pot",
+   "to": "ShifterRoom shifter:3:pod",
+   "lines": [
+    "word_pot",
+    "nar_jasmine_right_8",
+    "nar_jasmine_shifter_cue_fix"
+   ]
+  },
+  {
+   "at": 139,
+   "s": 10.7,
+   "from": "ShifterRoom shifter:3:pod",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "word_pod",
+    "nar_jasmine_shifter_fixed",
+    "nar_jasmine_shifter_done",
+    "nar_jasmine_away_front"
+   ]
+  },
+  {
+   "at": 153,
+   "s": 22,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "story_smaug_boast",
+    "story_smaug_boast_dad_dada_matt",
+    "story_smaug_boast_ally_jasmine",
+    "story_smaug_gift_jasmine",
+    "nar_jasmine_move_pick_4",
+    "nar_jasmine_use_move_sleep"
+   ]
+  },
+  {
+   "at": 178,
+   "s": 15.2,
+   "from": "Battle 1 story",
+   "to": "Battle 1 story",
+   "lines": [
+    "nar_jasmine_move_great_5",
+    "story_smaug_gift_after",
+    "story_smaug_fetched_dada_matt",
+    "nar_jasmine_throw_bag"
+   ]
+  },
+  {
+   "at": 194,
+   "s": 4.6,
+   "from": "Battle 1 story",
+   "to": "Battle 1 story",
+   "lines": [
+    "word_train",
+    "word_snow"
+   ]
+  },
+  {
+   "at": 201,
+   "s": 9.5,
+   "from": "Battle 1 story",
+   "to": "Battle 1 story",
+   "lines": [
+    "word_dog",
+    "word_dot",
+    "word_pot",
+    "word_pod",
+    "nar_jasmine_use_runes"
+   ]
+  },
+  {
+   "at": 212,
+   "s": 5.8,
+   "from": "Battle 1 story",
+   "to": "Battle 1 story",
+   "lines": [
+    "letter_l_sound",
+    "letter_u_sound",
+    "letter_m_sound",
+    "word_plum"
+   ]
+  },
+  {
+   "at": 219,
+   "s": 12.3,
+   "from": "Battle 1 story",
+   "to": "Battle 1 story",
+   "lines": [
+    "letter_i_sound",
+    "letter_f_sound",
+    "letter_t_sound",
+    "word_gift",
+    "story_smaug_fetched_after",
+    "story_smaug_fire",
+    "story_smaug_fire_dad_dada_matt"
+   ]
+  },
+  {
+   "at": 233,
+   "s": 11.6,
+   "from": "Battle 1 story",
+   "to": "Battle 1 choice",
+   "lines": [
+    "story_smaug_fire_after_dada_matt",
+    "story_smaug_fire_answer_dada_matt",
+    "nar_jasmine_use_move_drip"
+   ]
+  },
+  {
+   "at": 247,
+   "s": 16.3,
+   "from": "Battle 1 story",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_jasmine_move_great_6",
+    "story_smaug_fire_answer_after",
+    "story_smaug_guards",
+    "story_smaug_guards_ally_jasmine",
+    "nar_jasmine_use_move_jump"
+   ]
+  },
+  {
+   "at": 266,
+   "s": 11,
+   "from": "Battle 1 story",
+   "to": "Battle 1 story",
+   "lines": [
+    "nar_jasmine_move_great",
+    "story_smaug_guards_after",
+    "story_smaug_sneak_dada_matt"
+   ]
+  },
+  {
+   "at": 281,
+   "s": 8.2,
+   "from": "Battle 1 story",
+   "to": "Battle 1 story",
+   "lines": [
+    "story_smaug_sneak_after",
+    "story_smaug_sneak_dad_dada_matt",
+    "story_smaug_tail",
+    "story_smaug_tail_ally_jasmine"
+   ]
+  },
+  {
+   "at": 292,
+   "s": 11,
+   "from": "Battle 1 story",
+   "to": "Battle 1 choice",
+   "lines": [
+    "story_smaug_tail_after",
+    "story_smaug_tail_answer_dada_matt",
+    "nar_jasmine_use_move_tug"
+   ]
+  },
+  {
+   "at": 305,
+   "s": 33.4,
+   "from": "Battle 1 story",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_jasmine_move_great_2",
+    "story_smaug_tail_answer_after",
+    "story_smaug_dive",
+    "ult_smaug_evil",
+    "story_smaug_dive_after",
+    "story_smaug_dive_dad_dada_matt",
+    "nar_jasmine_to_be_continued",
+    "nar_jasmine_need_counter_smaug"
+   ]
+  },
+  {
+   "at": 340,
+   "s": 10.6,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:said",
+   "lines": [
+    "nar_jasmine_note_listen",
+    "sent_they_said_hates_the_smaug",
+    "nar_jasmine_room_gap_3",
+    "nar_jasmine_find_move_said"
+   ]
+  },
+  {
+   "at": 354,
+   "s": 4.4,
+   "from": "SentenceRoom sentence:counter:said",
+   "to": "SentenceRoom sentence:counter:horse",
+   "lines": [
+    "word_said",
+    "nar_jasmine_note_read",
+    "letter_h_sound"
+   ]
+  },
+  {
+   "at": 361,
+   "s": 7.5,
+   "from": "SentenceRoom sentence:counter:horse",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_they_said_hates_the_smaug",
+    "word_horse",
+    "nar_jasmine_got_counter_any",
+    "nar_jasmine_away_ready"
+   ]
+  },
+  {
+   "at": 370,
+   "s": 16.9,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "story_smaug_back",
+    "story_smaug_back_dad_dada_matt",
+    "story_smaug_opener_jasmine",
+    "nar_jasmine_move_pick",
+    "nar_jasmine_use_move_throw"
+   ]
+  },
+  {
+   "at": 389,
+   "s": 10.4,
+   "from": "Battle 2 story",
+   "to": "Battle 2 story",
+   "lines": [
+    "nar_jasmine_move_great_3",
+    "story_smaug_opener_after",
+    "story_smaug_rain",
+    "story_smaug_rain_ally_jasmine"
+   ]
+  },
+  {
+   "at": 401,
+   "s": 10.1,
+   "from": "Battle 2 story",
+   "to": "Battle 2 choice",
+   "lines": [
+    "story_smaug_rain_after_jasmine",
+    "story_smaug_rain_answer_dada_matt",
+    "nar_jasmine_use_move_wet"
+   ]
+  },
+  {
+   "at": 414,
+   "s": 19.4,
+   "from": "Battle 2 story",
+   "to": "Battle 2 counter",
+   "lines": [
+    "nar_jasmine_move_great_4",
+    "story_smaug_rain_answer_after",
+    "story_smaug_finale",
+    "story_smaug_finale_dad_dada_matt",
+    "ult_smaug_evil"
+   ]
+  },
+  {
+   "at": 435,
+   "s": 13.2,
+   "from": "Battle 2 counter",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_jasmine_finish",
+    "ult_julia",
+    "ult_jasmine",
+    "nar_jasmine_find_quick_here"
+   ]
+  },
+  {
+   "at": 451,
+   "s": 19.4,
+   "from": "Battle 2 finish",
+   "to": "Victory",
+   "lines": [
+    "reformed_smaug_treasure",
+    "nar_jasmine_victory_1_3",
+    "nar_jasmine_recap_read"
+   ]
+  },
+  {
+   "at": 494,
+   "s": 4.9,
+   "from": "Victory",
+   "to": "Victory",
+   "lines": [
+    "word_wet",
+    "nar_jasmine_victory_2_3"
+   ]
+  },
+  {
+   "at": 500,
+   "s": 16,
+   "from": "Victory",
+   "to": "TheEnd",
+   "lines": [
+    "end_jasmine_picnic_open",
+    "reformed_smaug_marshmallows",
+    "end_julia_picnic_cheer",
+    "end_dada_matt_picnic_close"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

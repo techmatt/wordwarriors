@@ -51,8 +51,8 @@ const CAR_X = { full: 245, beside: 335 };
 const BESIDE: Pt = { x: 150, y: 540 };
 /** How deep in the car a person's feet are, up from the floor line; a small one stands on the seat. */
 const SEAT_LIFT = 70;
-/** The arena's pavement, back edge and kerb (public/art/arena_city_street.png). */
-const PAVE = { top: 388, kerb: 433, road: 460 };
+/** The arena's pavement, its back edge, the kerb and where the road starts, and its colours (public/art/arena_city_street.png). */
+const PAVE = { top: 392, kerb: 426, road: 442, slab: 0xfff1dd, face: 0x8b82a3, line: 0x30303f, joint: 0xaf9191 };
 /** The city sweeping past: pixels a second at speed 1. */
 const SWEEP = { house: 300, street: 370, road: 640 };
 const METER = { x: 640, y: 92, near: 46, far: 205 };
@@ -354,11 +354,11 @@ export class ChaseStage extends SpotStage {
   private drawRoad(): void {
     const g = this.roadG.clear();
     // The painted pavement stands still, so it is laid again here with joints that move.
-    g.fillStyle(0xffecbd, 1).fillRect(0, PAVE.top, GAME_WIDTH, PAVE.kerb - PAVE.top);
-    g.fillStyle(0xe2c4b4, 1).fillRect(0, PAVE.kerb, GAME_WIDTH, PAVE.road - PAVE.kerb);
-    g.lineStyle(3, 0x1a1210, 1).lineBetween(0, PAVE.top, GAME_WIDTH, PAVE.top).lineBetween(0, PAVE.kerb, GAME_WIDTH, PAVE.kerb).lineBetween(0, PAVE.road, GAME_WIDTH, PAVE.road);
+    g.fillStyle(PAVE.slab, 1).fillRect(0, PAVE.top, GAME_WIDTH, PAVE.kerb - PAVE.top);
+    g.fillStyle(PAVE.face, 1).fillRect(0, PAVE.kerb, GAME_WIDTH, PAVE.road - PAVE.kerb);
+    g.lineStyle(3, PAVE.line, 1).lineBetween(0, PAVE.top, GAME_WIDTH, PAVE.top).lineBetween(0, PAVE.kerb, GAME_WIDTH, PAVE.kerb).lineBetween(0, PAVE.road, GAME_WIDTH, PAVE.road);
     const shift = ((this.road * SWEEP.street) / SWEEP.road) % 160;
-    g.lineStyle(3, 0x8a7a68, 1);
+    g.lineStyle(3, PAVE.joint, 1);
     for (let x = shift - 160; x < GAME_WIDTH + 160; x += 160) g.lineBetween(x + 14, PAVE.top + 2, x, PAVE.kerb).lineBetween(x, PAVE.kerb, x, PAVE.road);
     g.fillStyle(0xffffff, 0.85);
     for (let x = (this.road % 220) - 220; x < GAME_WIDTH; x += 220) g.fillRoundedRect(x, 566, 120, 12, 5);
@@ -639,10 +639,10 @@ export class ChaseStage extends SpotStage {
         ctx.fill();
       }
     };
-    // An ink edge along the bite, then the bite itself.
+    // A bright bare-metal edge along the bite (ink is lost on the black paint), then the bite itself.
     ctx.globalCompositeOperation = 'source-atop';
-    ctx.fillStyle = '#14141c';
-    cut(src.width * 0.006);
+    ctx.fillStyle = '#e8eef5';
+    cut(src.width * 0.009);
     ctx.globalCompositeOperation = 'destination-out';
     cut(0);
     ctx.globalCompositeOperation = 'source-over';

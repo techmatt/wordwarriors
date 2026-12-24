@@ -63,12 +63,13 @@ export const BRAWL = {
   ult: { x: 260, dx: 150, y: 500, dy: 70, villain: { x: 900, y: 560 }, giantX: 960 },
 } as const;
 
-/** Counts for the tests (hookState.battle): `itemsUsed` the fetched items used, `runesFired` Charge the Spell's runes (item 053), `cries` roars and grunts (item 206), this part. */
+/** Counts for the tests (hookState.battle): `movePicks` and `throwPicks` the word choices picked right (item 209), `itemsUsed` the fetched items used, `runesFired` Charge the Spell's runes (item 053), `cries` roars and grunts (item 206), this part. */
 export interface BattleStats {
   abilitiesFired: number;
   ultimates: number;
   combos: number;
   movePicks: number;
+  throwPicks: number;
   itemsUsed: number;
   runesFired: number;
   cries: number;
@@ -76,7 +77,7 @@ export interface BattleStats {
 
 /** A battle's stats before anything has happened. */
 export function noStats(): BattleStats {
-  return { abilitiesFired: 0, ultimates: 0, combos: 0, movePicks: 0, itemsUsed: 0, runesFired: 0, cries: 0 };
+  return { abilitiesFired: 0, ultimates: 0, combos: 0, movePicks: 0, throwPicks: 0, itemsUsed: 0, runesFired: 0, cries: 0 };
 }
 
 /** What the simulation uses from the battle (BattleScene): the world abilities cast into, and the director's state. */

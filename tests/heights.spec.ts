@@ -20,7 +20,8 @@ for (const c of [
   test(`Dada Matt is 5-10% shorter than Dada Jason in a battle, ${c.name} (item 093)`, async ({ page }) => {
     const errors = collectErrors(page);
     await boot(page, `?scene=battle&part=1&battle=short&nojourney=1&${c.query}`, BATTLE_SPEED);
-    const s = await until(page, (st) => st.battle?.phase === 'fight', 60_000, 'the fight');
+    // Either will do: the fight before the first choice is over in a blink at this speed.
+    const s = await until(page, (st) => st.battle?.phase === 'fight' || Boolean(st.battle?.choice?.open), 60_000, 'the fight, or its first choice');
     const fighters = [...s.battle!.heroes, ...s.battle!.villains];
     const drawn = (art: string) => fighters.find((f) => f.art === art)?.drawn ?? 0;
     const matt = drawn(c.matt) * ADULT_FILL[c.matt]!;

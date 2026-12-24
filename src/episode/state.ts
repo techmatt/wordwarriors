@@ -8,6 +8,7 @@ import { HOME } from '../../content/house/house';
 import { EPISODE_DEFAULTS } from '../config';
 import type { RoomPlan } from '../rules/rooms';
 import type { MovePlan } from '../rules/moves';
+import type { ThrowAsk } from '../rules/volleys';
 import type { SceneKey } from '../scenes/keys';
 import { DEFAULT_LINES, DEFAULT_STORY, type LineVariants, type Story } from '../rules/story';
 
@@ -67,11 +68,12 @@ export interface EpisodeState {
   /**
    * The house: which room holds which sentence, and which rooms are done.
    * `misses`: wrong tries on a round not yet answered, by `<slot>:<word>` (a
-   * room), `gift` (the hub's word) or `move:<part>:<n>` (a battle's move choice; `...:done` once it is
-   * recorded), so a trip to the parent page (F9) and back neither turns a miss
+   * room), `gift` (the hub's word), `move:<part>:<n>` (a battle's move choice) or `throw:<part>:<n>` (its
+   * throw choice, item 209), the battle's with `...:done` once it is recorded, so a trip to the parent page (F9) and back neither turns a miss
    * into a first try nor records a choice twice (item 039). `gifts`: the words on the hub's two gift spots (`giftPads`).
+   * `throws`: each battle part's throw choices (`throwPlan`).
    */
-  house: { plan: RoomPlan[] | null; done: Slot[]; taught: boolean; misses?: Record<string, number>; gifts?: string[] };
+  house: { plan: RoomPlan[] | null; done: Slot[]; taught: boolean; misses?: Record<string, number>; gifts?: string[]; throws?: Partial<Record<1 | 2, ThrowAsk[]>> };
   /**
    * The home warm-up (item 033, src/rules/grab.ts): the two words she grabs in the
    * entry hall, one after the other (item 207; `at`, the one asked for now, 2 with both

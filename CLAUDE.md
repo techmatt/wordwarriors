@@ -93,7 +93,7 @@ header, never by asking Matt; promotion (`art:pick`) rides a later, normal item.
 - **Commit to the branch you are on.** Commit incrementally as pieces work.
 - **Times** in reports and docs are local 12-hour clock times (e.g. 1:40am).
 - **Steps over ~30 s run backgrounded**, with a completion waiter on the real process
-  (the `npx tsx …` / `playwright` process itself), never on a launcher wrapper.
+  (the `npx tsx …` / `playwright` process), never on a launcher wrapper.
 - **LF line endings** (`.gitattributes` `* text=auto eol=lf`).
 - **Operational facts learned while working go into the README** (*Operational facts*)
   or the docs file of their subject, never only into a report.
@@ -131,7 +131,7 @@ header, never by asking Matt; promotion (`art:pick`) rides a later, normal item.
   teaching line says a letter's name, not even as a bridge to its sound (X-RAY's "ecks"
   aside). Speech-rule exceptions: Spell the Spell says its word first (it is writing, not reading; the ghost
   boxes show every letter); in the battle's move choice the partner says which word to
-  pick (she hears it and finds it written); and the rhyme room's miss says the rhyme
+  pick or which thing to throw (she hears it and finds it written); and the rhyme room's miss says the rhyme
   whole ("Bug, tug... thumb? Listen: bug, tug, rug!"); little words (THEY) are heard, then found
   (`docs/rulings.md`).
 - **Move choice holds until she is right.** A wrong pad fires nothing: the fight stays

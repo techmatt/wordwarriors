@@ -318,7 +318,7 @@ export const FIGHTS: FightSpec[] = [
     ],
   },
   {
-    // Item 208: EvilRilla's. He is hungry for Dada Jason's car, so her side drives it through the city, to the
+    // Item 208: EvilRilla's. He is hungry for Dada Jason's car (his real one, a black sedan: item 209), so her side drives it through the city, to the
     // left, with the giant robot stomping after them on the right and grabbing at it (stages/chase.ts).
     id: 'car_chase',
     kind: 'race',
@@ -335,7 +335,7 @@ export const FIGHTS: FightSpec[] = [
       finish: { text: "I can see a traffic light! Let's zoom through before it changes!", say: "I can see a traffic light, let's zoom through before it changes!" },
     },
     props: [
-      { id: 'chase_car', look: "a long shiny bright-blue family car with its roof folded all the way down, seen exactly side-on and driving to the LEFT (the bonnet and headlight at the left end, the boot at the right end), chunky and friendly, high plain blue doors, the tops of two rows of cream seats showing over the doors, a low windscreen at the front, big round black tyres with silver hubcaps, and one thick shiny silver bumper sticking out at the far right end. Completely empty: nobody in it, no driver", glyph: '🚗', w: 400, h: 180 },
+      { id: 'chase_car', look: "Dada Jason's glossy black family sedan with its roof folded all the way down, long and low, seen exactly side-on and driving to the LEFT (the bonnet and round yellow headlight at the left end, the boot at the right end), friendly, big bold white and pale-blue shine shapes on the black paint, a bright chrome strip along high doors, chrome round the windscreen, the wheel arches and the bottom edge, the tops of two rows of cherry-red seats showing over the doors, a low windscreen at the front, big round black tyres with silver hubcaps, and one thick shiny silver bumper sticking out at the far right end. No blue paint. Completely empty: nobody in it, no driver", glyph: '🚗', w: 400, h: 180 },
       { id: 'grab_hand', look: 'one giant toy robot gorilla hand reaching out to the LEFT, seen from the side: a chunky open grabber with four thick silver fingers and a thumb spread wide, a red armoured wrist with rivets, cut off flat at the right end of the wrist, comical, no arm, no body', glyph: '🦾', w: 170, h: 150 },
       { id: 'car_plaster', look: 'one big sticking plaster, a beige bandage strip with rounded ends and a pale pad in the middle with small dots, lying exactly horizontal, seen flat from the front', glyph: '🩹', w: 90, h: 40 },
       { id: 'traffic_light', look: 'one tall chunky cartoon traffic light on a thick dark pole with a round foot, seen exactly from the front: a rounded dark-blue box with three big round lamps one above the other, all three lamps switched off and dark grey, no glow', glyph: '🚦', w: 150, h: 380 },

@@ -321,9 +321,11 @@ export const driver = { busy: 0, walk: false };
 /**
  * Play a battle part, answering each move choice; `wrongFirst` picks a wrong
  * pad the first time, which holds the choice open until the right one.
- * `answered.picks` counts the choices it answered.
+ * `answered.picks` counts the move choices it answered (a bag throw's is `throwPicks`).
  */
 export async function playBattle(page: Page, part: number, wrongFirst = false, answered = { picks: 0 }): Promise<WWState> {
+  // One driver: from here the throw choices are answered below, not by `throwAtOnce` (its greens for the rest go on).
+  await page.evaluate(() => ((window as unknown as { __throwing?: string }).__throwing &&= 'greens'));
   let first = true;
   for (;;) {
     const s = await until(page, (st) => st.scene !== 'Battle' || Boolean(st.battle?.choice), 180_000, `battle ${part} choice or end`);
@@ -338,23 +340,45 @@ export async function playBattle(page: Page, part: number, wrongFirst = false, a
     }
     first = false;
     await pickPad(page, c.right);
-    answered.picks++;
+    if (c.kind !== 'throw') answered.picks++;
     await until(page, (st) => !st.battle?.choice, 30_000, 'choice closed');
   }
 }
 
-/** From now on her green throws the bag's words, and the counter's, as they come up (item 207), as a child who reads fast would. */
+/** A move choice is open (or the little word's), not a throw out of the bag (item 209). */
+export const moveOpen = (st: WWState): boolean => Boolean(st.battle?.choice?.open) && st.battle!.choice!.kind !== 'throw';
+
+/**
+ * From now on the bag is thrown as it comes up, for a test about something else: each throw choice picked right
+ * (item 209), and her green for a charged word and the counter (item 207), as a child who reads fast would.
+ */
 export async function throwAtOnce(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const ww = (window as unknown as WW).__ww;
-    setInterval(() => ww.state().battle?.throw && ww.input.press('green'), 50);
+    const w = window as unknown as WW & { __throwing?: 'all' | 'greens' };
+    const on = Boolean(w.__throwing);
+    w.__throwing = 'all';
+    if (on) return;
+    setInterval(() => {
+      const b = w.__ww.state().battle;
+      const c = b?.choice;
+      if (c?.open && c.kind === 'throw' && w.__throwing === 'all') {
+        const pad = c.spots.find((p) => p.word === c.right)!;
+        const there = b!.me && Math.hypot(b!.me.x - pad.x, b!.me.y - pad.y) < 10;
+        if (there) w.__ww.input.press('green');
+        else w.__ww.place(pad.x, pad.y);
+      } else if (b?.throw) w.__ww.input.press('green');
+    }, 50);
   });
 }
 
-/** A battle's next `n` move choices picked right as they open (item 207: the first comes straight after the intro), then the fight on again. */
+/**
+ * A battle's next `n` move choices picked right as they open (item 207: the first comes straight after the intro),
+ * then the fight on again, the bag thrown by itself from here (`throwAtOnce`).
+ */
 export async function pastPicks(page: Page, n = 1): Promise<WWState> {
+  await throwAtOnce(page);
   for (let i = 0; i < n; i++) {
-    const s = await until(page, (st) => Boolean(st.battle?.choice?.open), 60_000, `move choice ${i + 1}`);
+    const s = await until(page, moveOpen, 60_000, `move choice ${i + 1}`);
     await pickPad(page, s.battle!.choice!.right);
     await until(page, (st) => !st.battle?.choice, 30_000, 'the choice closed');
   }

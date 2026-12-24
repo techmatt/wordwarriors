@@ -1,0 +1,429 @@
+{
+ "query": "?seed=11&room=charge&game=sentence",
+ "who": "julia+dada_jason_warlock v jasmine, fight carpet_race",
+ "finished": true,
+ "total": 397.8,
+ "idle": 293.7,
+ "do": 49.9,
+ "say": 10.4,
+ "answering": 43.9,
+ "answers": 16,
+ "longest": 20.9,
+ "over15": 3,
+ "scenes": {
+  "Wait": {
+   "idle": 1.5
+  },
+  "Bedroom": {
+   "do": 5.6,
+   "idle": 13.6
+  },
+  "Entry": {
+   "answer": 7.4,
+   "idle": 14.5,
+   "do": 3.4
+  },
+  "Hub": {
+   "idle": 14.9,
+   "answer": 2.2,
+   "do": 11.3
+  },
+  "ChargeRoom": {
+   "idle": 15.9,
+   "say": 10.4,
+   "do": 1.7
+  },
+  "ShifterRoom": {
+   "idle": 35.2,
+   "answer": 10.3
+  },
+  "Journey": {
+   "idle": 9.7
+  },
+  "Battle": {
+   "idle": 131.8,
+   "answer": 17.8,
+   "do": 12.7
+  },
+  "SentenceRoom": {
+   "idle": 21.2,
+   "answer": 6.1
+  },
+  "Victory": {
+   "idle": 20.1,
+   "do": 15.2
+  },
+  "Ending": {
+   "idle": 15.2
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Entry:entry:intro:nose",
+  "Entry:entry:find:nose",
+  "Entry:entry:find:cave",
+  "Hub:hub:1:circle:",
+  "ShifterRoom:shifter:0:tap:0",
+  "ShifterRoom:shifter:1:top:1",
+  "ShifterRoom:shifter:2:mop:2",
+  "ShifterRoom:shifter:3:mom:3",
+  "move:1:0:sleep",
+  "move:1:1:green",
+  "move:1:2:you",
+  "SentenceRoom:sentence:counter:of:",
+  "SentenceRoom:sentence:counter:pirate:",
+  "move:2:0:sleep",
+  "move:2:1:look",
+  "move:2:2:play"
+ ],
+ "stretches": [
+  {
+   "at": 6,
+   "s": 10.8,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_matt_helper_dada_jason",
+    "wake_dada_matt_bad_jasmine",
+    "taunt_jasmine_evil_storm",
+    "quest_dada_jason_warlock_1"
+   ]
+  },
+  {
+   "at": 21,
+   "s": 6.7,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_n_sound",
+    "letter_long_o_sound",
+    "letter_z_sound"
+   ]
+  },
+  {
+   "at": 32,
+   "s": 6.4,
+   "from": "Entry entry:got",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_c_sound",
+    "letter_long_a_sound",
+    "letter_v_sound"
+   ]
+  },
+  {
+   "at": 46,
+   "s": 11.1,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_dada_jason_warlock_1_line1",
+    "hub_dada_jason_warlock_1_line2",
+    "hub_dada_jason_warlock_1_line3",
+    "nar_dada_jason_gift_word_sleep",
+    "nar_dada_jason_find_move_sleep"
+   ]
+  },
+  {
+   "at": 63,
+   "s": 5.6,
+   "from": "Hub hub:1:leaving",
+   "to": "ChargeRoom charge:0:r",
+   "lines": [
+    "letter_r_sound",
+    "letter_a_sound",
+    "letter_f_sound",
+    "letter_t_sound"
+   ]
+  },
+  {
+   "at": 77,
+   "s": 5.8,
+   "from": "ChargeRoom charge:cast:raft",
+   "to": "ChargeRoom charge:0:c",
+   "lines": [
+    "letter_c_sound",
+    "letter_u_sound",
+    "letter_p_sound"
+   ]
+  },
+  {
+   "at": 93,
+   "s": 13.1,
+   "from": "Hub hub:1:leaving",
+   "to": "ShifterRoom shifter:0:tap",
+   "lines": [
+    "nar_dada_jason_shifter_intro",
+    "nar_dada_jason_shifter_starts",
+    "word_map",
+    "nar_dada_jason_shifter_read_2"
+   ]
+  },
+  {
+   "at": 109,
+   "s": 9.3,
+   "from": "ShifterRoom shifter:0:tap",
+   "to": "ShifterRoom shifter:1:top",
+   "lines": [
+    "word_tap",
+    "nar_dada_jason_right_7",
+    "nar_dada_jason_shifter_fix_2"
+   ]
+  },
+  {
+   "at": 121,
+   "s": 4.3,
+   "from": "ShifterRoom shifter:1:top",
+   "to": "ShifterRoom shifter:2:mop",
+   "lines": [
+    "word_top",
+    "nar_dada_jason_shifter_fixed_2",
+    "nar_dada_jason_shifter_cue_fix"
+   ]
+  },
+  {
+   "at": 135,
+   "s": 5.1,
+   "from": "ShifterRoom shifter:3:mom",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "word_mom",
+    "nar_dada_jason_shifter_fixed",
+    "nar_dada_jason_away_front"
+   ]
+  },
+  {
+   "at": 142,
+   "s": 11.2,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_dada_jason_fight_carpet_race_start",
+    "nar_dada_jason_move_pick_4",
+    "nar_dada_jason_use_move_sleep"
+   ]
+  },
+  {
+   "at": 157,
+   "s": 7.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_dada_jason_move_great_5",
+    "nar_dada_jason_throw_bag"
+   ]
+  },
+  {
+   "at": 166,
+   "s": 4.4,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "word_nose",
+    "word_cave",
+    "move_dada_jason_warlock_piggy_hex"
+   ]
+  },
+  {
+   "at": 172,
+   "s": 5.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "word_tap",
+    "word_top",
+    "word_mop",
+    "nar_dada_jason_use_move_green"
+   ]
+  },
+  {
+   "at": 181,
+   "s": 6.1,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_dada_jason_move_great_6",
+    "nar_dada_jason_use_runes"
+   ]
+  },
+  {
+   "at": 188,
+   "s": 6,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "letter_a_sound",
+    "letter_f_sound",
+    "letter_t_sound",
+    "word_raft"
+   ]
+  },
+  {
+   "at": 196,
+   "s": 8.4,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "letter_u_sound",
+    "letter_p_sound",
+    "word_cup",
+    "taunt_jasmine_evil_swirl",
+    "nar_dada_jason_find_quick_you"
+   ]
+  },
+  {
+   "at": 207,
+   "s": 20.9,
+   "from": "Battle 1 fight",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_dada_jason_move_great",
+    "ult_jasmine_evil",
+    "taunt_jasmine_evil_dust",
+    "nar_dada_jason_fight_carpet_race_retreat",
+    "nar_dada_jason_need_counter_jasmine"
+   ]
+  },
+  {
+   "at": 230,
+   "s": 10.2,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:of",
+   "lines": [
+    "nar_dada_jason_note_listen",
+    "sent_was_scared_of_the_jasmine",
+    "nar_dada_jason_room_gap_3",
+    "nar_dada_jason_find_move_of"
+   ]
+  },
+  {
+   "at": 243,
+   "s": 4.3,
+   "from": "SentenceRoom sentence:counter:of",
+   "to": "SentenceRoom sentence:counter:pirate",
+   "lines": [
+    "word_of",
+    "nar_dada_jason_note_read",
+    "letter_p_sound"
+   ]
+  },
+  {
+   "at": 250,
+   "s": 7.4,
+   "from": "SentenceRoom sentence:counter:pirate",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_was_scared_of_the_jasmine",
+    "word_pirate",
+    "nar_dada_jason_got_counter_any",
+    "nar_dada_jason_away_ready"
+   ]
+  },
+  {
+   "at": 260,
+   "s": 11.8,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_dada_jason_fight_carpet_race_start2",
+    "taunt_jasmine_evil_sand",
+    "nar_dada_jason_move_pick",
+    "nar_dada_jason_use_move_sleep"
+   ]
+  },
+  {
+   "at": 274,
+   "s": 5.4,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "nar_dada_jason_move_great_2",
+    "nar_dada_jason_use_bag_2"
+   ]
+  },
+  {
+   "at": 281,
+   "s": 4.7,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "word_nose",
+    "word_cave"
+   ]
+  },
+  {
+   "at": 293,
+   "s": 11.1,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "word_tap",
+    "word_top",
+    "word_mop",
+    "combo_julia_piggyback_charge",
+    "move_julia_bounce_stomp",
+    "nar_dada_jason_use_move_look"
+   ]
+  },
+  {
+   "at": 307,
+   "s": 8.2,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 counter",
+   "lines": [
+    "nar_dada_jason_move_great_3",
+    "ult_jasmine_evil",
+    "nar_dada_jason_use_item"
+   ]
+  },
+  {
+   "at": 317,
+   "s": 14.4,
+   "from": "Battle 2 counter",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_dada_jason_fight_carpet_race_finish",
+    "ult_julia",
+    "ult_dada_jason_warlock",
+    "nar_dada_jason_use_move_play"
+   ]
+  },
+  {
+   "at": 335,
+   "s": 18.2,
+   "from": "Battle 2 finish",
+   "to": "Victory",
+   "lines": [
+    "reformed_jasmine_stormy",
+    "nar_dada_jason_victory_1_3",
+    "nar_dada_jason_recap_read"
+   ]
+  },
+  {
+   "at": 377,
+   "s": 4.6,
+   "from": "Victory",
+   "to": "Victory",
+   "lines": [
+    "word_play",
+    "nar_dada_jason_victory_2_3"
+   ]
+  },
+  {
+   "at": 382,
+   "s": 15.7,
+   "from": "Victory",
+   "to": "TheEnd",
+   "lines": [
+    "end_dada_jason_dessert_open",
+    "reformed_jasmine_dance",
+    "end_julia_dessert_cheer",
+    "end_dada_matt_dessert_close"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

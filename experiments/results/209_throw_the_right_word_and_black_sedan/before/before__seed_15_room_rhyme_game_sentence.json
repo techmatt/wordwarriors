@@ -1,0 +1,467 @@
+{
+ "query": "?seed=15&room=rhyme&game=sentence",
+ "who": "julia+kronos v seraphina, fight dragon_tug",
+ "finished": true,
+ "total": 449.8,
+ "idle": 357.7,
+ "do": 45.6,
+ "say": 0,
+ "answering": 46.6,
+ "answers": 19,
+ "longest": 21.3,
+ "over15": 5,
+ "scenes": {
+  "Wait": {
+   "idle": 6
+  },
+  "Bedroom": {
+   "do": 5.5,
+   "idle": 26.5
+  },
+  "Entry": {
+   "answer": 7.4,
+   "idle": 27.8,
+   "do": 2.4
+  },
+  "Hub": {
+   "idle": 17.8,
+   "answer": 2.3,
+   "do": 11.3
+  },
+  "RhymeRoom": {
+   "idle": 33.2,
+   "answer": 7.3
+  },
+  "ShifterRoom": {
+   "idle": 42.7,
+   "answer": 10.4
+  },
+  "Journey": {
+   "idle": 9.8
+  },
+  "Battle": {
+   "idle": 134.6,
+   "answer": 13.7,
+   "do": 11.2
+  },
+  "SentenceRoom": {
+   "idle": 23,
+   "answer": 5.5
+  },
+  "Victory": {
+   "idle": 20.6,
+   "do": 15.2
+  },
+  "Ending": {
+   "idle": 15.5
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Entry:entry:intro:leaf",
+  "Entry:entry:find:leaf",
+  "Entry:entry:find:fan",
+  "Hub:hub:1:circle:",
+  "RhymeRoom:rhyme:0:bun:0",
+  "RhymeRoom:rhyme:1:rug:1",
+  "RhymeRoom:rhyme:2:lock:2",
+  "ShifterRoom:shifter:0:ram:0",
+  "ShifterRoom:shifter:1:rat:1",
+  "ShifterRoom:shifter:2:vat:2",
+  "ShifterRoom:shifter:3:van:3",
+  "move:1:0:play",
+  "move:1:1:drip",
+  "move:1:2:of",
+  "SentenceRoom:sentence:counter:with:",
+  "SentenceRoom:sentence:counter:boy:",
+  "move:2:0:play",
+  "move:2:1:stop",
+  "move:2:2:fall"
+ ],
+ "stretches": [
+  {
+   "at": 0,
+   "s": 6.1,
+   "from": "Wait",
+   "to": "Bedroom bedroom:sleep",
+   "lines": []
+  },
+  {
+   "at": 8,
+   "s": 6.5,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:sleep",
+   "lines": []
+  },
+  {
+   "at": 15,
+   "s": 19.7,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_jason_helper_kronos",
+    "wake_dada_jason_bad_seraphina",
+    "taunt_seraphina_evil_mine",
+    "quest_kronos_2"
+   ]
+  },
+  {
+   "at": 40,
+   "s": 20.8,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_l_sound",
+    "letter_long_e_sound",
+    "letter_f_sound"
+   ]
+  },
+  {
+   "at": 64,
+   "s": 5.8,
+   "from": "Entry entry:got",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_f_sound",
+    "letter_a_sound",
+    "letter_n_sound"
+   ]
+  },
+  {
+   "at": 75,
+   "s": 13.6,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_kronos_1_line1",
+    "hub_kronos_1_line2",
+    "hub_kronos_1_line3",
+    "nar_kronos_gift_word_play",
+    "nar_kronos_find_move_play"
+   ]
+  },
+  {
+   "at": 95,
+   "s": 9.3,
+   "from": "Hub hub:1:leaving",
+   "to": "RhymeRoom rhyme:0:bun",
+   "lines": [
+    "word_sun",
+    "word_run",
+    "nar_kronos_rhyme_read"
+   ]
+  },
+  {
+   "at": 107,
+   "s": 8.9,
+   "from": "RhymeRoom rhyme:0:bun",
+   "to": "RhymeRoom rhyme:1:rug",
+   "lines": [
+    "word_bun",
+    "nar_kronos_right_7",
+    "word_jug",
+    "word_mug",
+    "nar_kronos_rhyme_cue"
+   ]
+  },
+  {
+   "at": 118,
+   "s": 8.3,
+   "from": "RhymeRoom rhyme:1:rug",
+   "to": "RhymeRoom rhyme:2:lock",
+   "lines": [
+    "word_rug",
+    "nar_kronos_right_8",
+    "word_sock",
+    "word_rock",
+    "letter_l_sound",
+    "letter_o_sound",
+    "letter_ck_sound"
+   ]
+  },
+  {
+   "at": 129,
+   "s": 7.7,
+   "from": "RhymeRoom rhyme:2:lock",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "word_lock",
+    "nar_kronos_rhyme_done",
+    "nar_kronos_house_more_2"
+   ]
+  },
+  {
+   "at": 139,
+   "s": 14.1,
+   "from": "Hub hub:1:leaving",
+   "to": "ShifterRoom shifter:0:ram",
+   "lines": [
+    "nar_kronos_shifter_intro",
+    "nar_kronos_shifter_starts",
+    "word_ham",
+    "nar_kronos_shifter_read_2"
+   ]
+  },
+  {
+   "at": 155,
+   "s": 9.7,
+   "from": "ShifterRoom shifter:0:ram",
+   "to": "ShifterRoom shifter:1:rat",
+   "lines": [
+    "word_ram",
+    "nar_kronos_right_1",
+    "nar_kronos_shifter_fix_2"
+   ]
+  },
+  {
+   "at": 174,
+   "s": 4.9,
+   "from": "ShifterRoom shifter:2:vat",
+   "to": "ShifterRoom shifter:3:van",
+   "lines": [
+    "word_vat",
+    "nar_kronos_right_2",
+    "nar_kronos_shifter_cue_fix"
+   ]
+  },
+  {
+   "at": 182,
+   "s": 10.6,
+   "from": "ShifterRoom shifter:3:van",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "word_van",
+    "nar_kronos_shifter_fixed",
+    "nar_kronos_shifter_done",
+    "nar_kronos_away_front"
+   ]
+  },
+  {
+   "at": 195,
+   "s": 12.5,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_kronos_fight_dragon_tug_start",
+    "nar_kronos_move_pick_4",
+    "nar_kronos_use_move_play"
+   ]
+  },
+  {
+   "at": 210,
+   "s": 8.4,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_kronos_move_great_5",
+    "nar_kronos_throw_bag"
+   ]
+  },
+  {
+   "at": 220,
+   "s": 4.7,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "move_kronos_gear_spin",
+    "word_leaf",
+    "word_fan",
+    "move_seraphina_evil_fire_rain"
+   ]
+  },
+  {
+   "at": 226,
+   "s": 6.4,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "move_julia_bounce_stomp",
+    "word_bun",
+    "word_rug",
+    "word_lock",
+    "taunt_kronos_help"
+   ]
+  },
+  {
+   "at": 234,
+   "s": 8.5,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "word_ram",
+    "word_rat",
+    "word_vat",
+    "word_van",
+    "nar_kronos_use_move_drip"
+   ]
+  },
+  {
+   "at": 245,
+   "s": 8.7,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_kronos_move_great_6",
+    "combo_julia_star_clock_twister",
+    "nar_kronos_find_quick_of"
+   ]
+  },
+  {
+   "at": 256,
+   "s": 21.3,
+   "from": "Battle 1 fight",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_kronos_move_great",
+    "ult_seraphina_evil",
+    "taunt_seraphina_evil_shadow",
+    "nar_kronos_fight_dragon_tug_retreat",
+    "nar_kronos_need_counter_seraphina"
+   ]
+  },
+  {
+   "at": 279,
+   "s": 11.2,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:with",
+   "lines": [
+    "nar_kronos_note_listen",
+    "sent_cannot_play_with_the_seraphina",
+    "nar_kronos_room_gap_3",
+    "nar_kronos_find_move_with"
+   ]
+  },
+  {
+   "at": 294,
+   "s": 4.5,
+   "from": "SentenceRoom sentence:counter:with",
+   "to": "SentenceRoom sentence:counter:boy",
+   "lines": [
+    "word_with",
+    "nar_kronos_note_read",
+    "letter_b_sound"
+   ]
+  },
+  {
+   "at": 301,
+   "s": 7.9,
+   "from": "SentenceRoom sentence:counter:boy",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_cannot_play_with_the_seraphina",
+    "word_boy",
+    "nar_kronos_got_counter_any",
+    "nar_kronos_away_ready"
+   ]
+  },
+  {
+   "at": 310,
+   "s": 12.2,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_kronos_fight_dragon_tug_start2",
+    "taunt_seraphina_evil_hungry",
+    "nar_kronos_move_pick",
+    "nar_kronos_use_move_play"
+   ]
+  },
+  {
+   "at": 325,
+   "s": 5.6,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "nar_kronos_move_great_2",
+    "nar_kronos_use_bag_2"
+   ]
+  },
+  {
+   "at": 338,
+   "s": 5.3,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "word_bun",
+    "word_rug",
+    "word_lock",
+    "move_julia_bounce_stomp"
+   ]
+  },
+  {
+   "at": 345,
+   "s": 12.5,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "word_ram",
+    "word_rat",
+    "word_vat",
+    "word_van",
+    "combo_julia_star_clock_twister",
+    "move_seraphina_evil_tail_whip",
+    "nar_kronos_use_move_stop"
+   ]
+  },
+  {
+   "at": 359,
+   "s": 8.3,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 counter",
+   "lines": [
+    "nar_kronos_move_great_3",
+    "ult_seraphina_evil",
+    "nar_kronos_use_item"
+   ]
+  },
+  {
+   "at": 369,
+   "s": 14.9,
+   "from": "Battle 2 counter",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_kronos_fight_dragon_tug_finish",
+    "ult_julia",
+    "ult_kronos",
+    "nar_kronos_use_move_fall"
+   ]
+  },
+  {
+   "at": 386,
+   "s": 18.4,
+   "from": "Battle 2 finish",
+   "to": "Victory",
+   "lines": [
+    "reformed_seraphina_fiery",
+    "nar_kronos_victory_1_3",
+    "nar_kronos_recap_read"
+   ]
+  },
+  {
+   "at": 428,
+   "s": 4.9,
+   "from": "Victory",
+   "to": "Victory",
+   "lines": [
+    "word_fall",
+    "nar_kronos_victory_2_3"
+   ]
+  },
+  {
+   "at": 434,
+   "s": 16,
+   "from": "Victory",
+   "to": "TheEnd",
+   "lines": [
+    "end_kronos_dessert_open",
+    "reformed_seraphina_fly",
+    "end_julia_dessert_cheer",
+    "end_dada_jason_dessert_close"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

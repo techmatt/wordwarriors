@@ -5,7 +5,7 @@
  * their marks and the scene's `story` phase casts nothing); each beat says its
  * lines in the characters' own voices, then does one thing:
  *
- * - `fetched`: the things she fetched get their turn (the battle's own volleys).
+ * - `fetched`: the things she fetched get their turn (the battle's own volleys and their choices).
  * - `counter`: the battle's own move choice (`BattleScene.moveChoice`, the
  *   plan from src/rules/storyFight.ts): Dad or the ally says which word to
  *   find, a wrong pad is "find X", the right one fires its super.
@@ -182,6 +182,8 @@ export class StoryDirector {
     if (beat.all) await b.useAllFetched(b.beat(1.4));
     await b.useCharged(b.beat(RUNE_GAP));
     if (beat.all && any) await this.sayAll(beat.after);
+    // Back to her mark from the last thing's pad: the next dodge starts from there.
+    if (beat.all && any) await this.homeAgain();
     b.phase = 'story';
   }
 
@@ -196,13 +198,18 @@ export class StoryDirector {
     await this.homeAgain();
   }
 
-  /** The battle's move choice, the story's props faded back so no pad hides behind the stone or the hoard. */
+  /** The battle's move choice, the story's props faded back. */
   private async choice(): Promise<void> {
     const b = this.b;
-    for (const p of this.props.values()) p.setAlpha(0.35);
+    this.veilProps(true);
     await b.moveChoice();
-    for (const p of this.props.values()) p.setAlpha(1);
+    this.veilProps(false);
     b.phase = 'story';
+  }
+
+  /** The story's props back in sight, or faded so no pad hides behind the stone or the hoard (the bag's choices too, item 209). */
+  veilProps(on: boolean): void {
+    for (const p of this.props.values()) p.setAlpha(on ? 0.35 : 1);
   }
 
   /** The villain telegraphs, she walks to the safe spot, the attack lands (and misses). */

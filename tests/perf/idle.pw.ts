@@ -109,10 +109,10 @@ function install(): void {
       if (b.choice?.open && b.me) {
         const pad = b.choice.spots.find((x) => x.word === b.choice!.right);
         kind = 'answer';
-        key = `move:${b.part}:${b.movePicks}:${b.choice.right}`;
+        key = `${b.choice.kind ?? 'move'}:${b.part}:${b.movePicks}:${b.choice.right}`;
         if (pad) act = walkAndPress(b.me, pad);
       } else if ((b as { throw?: string[] | null }).throw) {
-        // The bag's words, or the counter's (item 207), to read and throw: hers, but nobody judges it.
+        // A charged word, or the counter's (item 207), to read and throw: hers, but nobody judges it. The bag's are a choice, above.
         kind = 'do';
         key = `throw:${b.part}:${(b as { throw?: string[] }).throw!.join('+')}`;
         const at = since.key === key ? since.at : now;

@@ -94,7 +94,7 @@ function room(id: string, name: string, glyph: string, palette: [number, number]
 export const SIDE_ROOMS: SideRoomSpec[] = [
   room('kitchen', 'Kitchen', '🍳', [0xffe0b0, 0xc89a6a], 'A cartoon family kitchen: counters, a fridge with drawings, pots on hooks, a tiled floor'),
   room('playroom', 'Playroom', '🧸', [0xb0e0ff, 0xff9ad5], 'A bright playroom: toy boxes, a slide, beanbags, a carpet with a road map'),
-  room('garage', 'Garage', '🔧', [0x9aa6b8, 0x5a6a7a], "A tidy garage: a workbench, bikes on the wall, Dada Jason's car under a sheet"),
+  room('garage', 'Garage', '🔧', [0x9aa6b8, 0x5a6a7a], "A tidy garage: a workbench, bikes on the wall, Dada Jason's sedan under a sheet"),
   { id: 'attic', name: 'Attic', look: 'A secret attic: sloped roof beams, old trunks, a round window with moonlight, cobwebs, a treasure-hunt feeling', glyph: '🧭', palette: [0x5a3a2a, 0xffc87a], spots: [[300, 480], [640, 480], [980, 480]], entry: { x: 640, y: 580 }, pictures: ['chest', 'web', 'rug', 'jug', 'moon', 'star', 'night', 'book', 'horse'] },
 ];
 

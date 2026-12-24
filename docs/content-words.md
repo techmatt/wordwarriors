@@ -117,7 +117,8 @@ right-first-time reads weigh `VARIETY.wordWeight`. No level gate; decoding games
 length themselves. The same weighting draws move pads, gift, warm-up and word machine
 words. Other pictures in a room (`distractorsFor`) start with other letters while the key
 is new; once firm (`BANK_DRAW.firm`, only from `DIFFICULTY` 2) one shares its first
-sound or rime. No key word repeats in an episode or is a right pad of it. New words join the
+sound or rime. No key word repeats in an episode or is a right move pad of it; a battle's throw asks
+for a fetched word again (item 209, `planThrows`) and records it as a read. New words join the
 round under way (`topUpBag`, `bagKnown`; saves older than `bagKnown` use
 `LEGACY_BAG_WORDS`, `src/rules/bank.ts`); a removed word leaves it. The grown-ups page
 (F9) shows the bag and coverage; F8 twice erases progress and the bag.

@@ -41,8 +41,8 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
    HUG! Find ICE!") until she is right. The first, straight after the opening, is the gift
    word. A pad casts a teammate's move that answers to the word, else the word's own effect.
    One of the six, either part's last, asks for a little word ("Quick, find THEY!"): her own
-   super fires. Between them her bag, a volley a room (`src/rules/volleys.ts`): the words up to
-   read, thrown by her green (or after `BATTLE_PACE.herGreen`), each said as it lands; then
+   super fires. Between them her bag, a volley a room: "Throw the FLAG!", and she picks that word
+   from two or three on the same pads (`planThrows`); it flies, the room's others after it. Then
    Charge's words, or the combo. The ultimate ends it: "Too strong! Retreat!"
 7. **Hub, part 2.** A secret door (the attic, or the place's secret room) holds the
    villain's counter sentence (`TIAMAT RUNS FROM THE BUS`, drawn each episode), damaged: she
@@ -53,7 +53,7 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
    villain right; with an ally the waking dad cheers on the grass left (`podiumCheer`), the
    other dad, if he came, right. At most nine cards (gift, move words, counter and each
    room's last word always stay; `recapWords`), each the word alone until her green (or
-   `RECAP_TURN_MS`) turns it to its picture. Then a green dot; her green opens the
+   `RECAP_TURN_MS`) turns it over. Then a green dot; her green opens the
    **victory scene** (`content/house/endings.ts`; random, never last episode's): the reformed
    villain and everyone do something nice, four voiced lines, about 16 s. Then **THE END**
    (`src/scenes/TheEndScene.ts`): the hub, her heroes bouncing, a fanfare, no voice. Only
@@ -78,8 +78,7 @@ Drawn fresh each time (`src/rules/cast.ts`):
   Jason, Scar, Ellie, Seraphina, Elsa, Anna, Jasmine, Ozymandias, Moriarty, Bluerilla
   (`rilla`), Meryl, Smaug, Jörmungandr, Kronos, Bavmorda, Tiamat. Villains: Jörmungandr, Smaug, Bavmorda, Tiamat,
   Elsa, Ozymandias, Moriarty, Kronos, Seraphina, Scar, Meryl, Jasmine, Anna, EvilRilla. A dad comes in all
-  his forms; nobody is her own villain. No family member (Julia, Ellie, the dads) is ever a
-  villain (`NEVER_VILLAINS`). Anyone else plays by `?ally=` / `?villain=`; adding a name switches them on.
+  his forms. No family member (Julia, Ellie, the dads) is ever a villain (`NEVER_VILLAINS`). Anyone else plays by `?ally=` / `?villain=`; adding a name switches them on.
 - **Villain:** equally likely, her last four sitting out, never last episode's.
 - **Ally:** an active ally who is not the villain.
 - **Dads:** the waker (narrator with no ally) is Dada Matt 60%, Dada Jason 40%

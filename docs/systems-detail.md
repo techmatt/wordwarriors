@@ -190,7 +190,7 @@ writing; under `hold` it replaces what `release` restores.
 and implements every host (`BattleWorld`, `StageHost`, `ChoiceHost`,
 `StoryHost`). `BattleSim`: `think()`, `hit()` the one damage path (`HEALTH_FLOORS`,
 `PART1_VILLAIN_FLOOR`), projectiles, taunts, `separate()`. `BattleVolleys`:
-`useAllFetched()`, `useCharged()`; `herGreen(words)` holds `wordPlates` for her green. `BattleBeats`: combo, `wordFx`, ultimate, `finish`.
+`useAllFetched()` (each volley opens on `throwChoice`, `throwPlan`), `useCharged()`; `herGreen(words)` holds `wordPlates`. `BattleBeats`: combo, `wordFx`, ultimate, `finish`.
 `MoveChoice`: pads (`padPlace.ts`: `placeContestPads`, `choiceKeepOff`). `ownerOf(owner,
 word)`; `ambience()` (`ARENAS`).
 

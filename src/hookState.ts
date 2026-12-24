@@ -168,12 +168,14 @@ export interface BattleInfo {
   ultimates: number;
   combos: number;
   movePicks: number;
+  /** Throw choices picked right this part (item 209). */
+  throwPicks: number;
   /** The move choice: its words standing in the arena as pads (`spots`) she walks onto. */
   choice: {
     words: string[];
     right: string;
-    /** It asks for a little word (item 206), and its hint is lighting the right pad. */
-    little: boolean;
+    /** What it asks for: a move, a little word (item 206) or a thing to throw (item 209); `lit`: a little word's hint is lighting the right pad. */
+    kind: 'move' | 'little' | 'throw';
     lit: boolean;
     open: boolean;
     misses: number;
@@ -190,7 +192,7 @@ export interface BattleInfo {
     /** The villain's body, the same way (item 071, M8, M17), or null with no villain standing. */
     villain: number[] | null;
   } | null;
-  /** Words up for her to read before her green throws them (item 207): the bag's, or the counter's. */
+  /** A word up for her to read before her green uses it (item 207): a charged one, or the counter's. */
   throw: string[] | null;
   /** Her hero's position on the arena floor. */
   me: { x: number; y: number } | null;

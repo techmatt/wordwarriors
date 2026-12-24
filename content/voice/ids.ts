@@ -38,11 +38,11 @@ export const coreLine = (key: string) => `core_${key}`;
 /**
  * Narrator keys composed per something (the template lists in script.ts):
  * per hero person (`alarm_hero_julia`), per villain roster id (`need_item_tiamat`),
- * per move word (`use_move_ice`, `gift_word_zap`). Wrap in `narratorLine`.
+ * per move word (`use_move_ice`, `gift_word_zap`), per thing of hers to throw (`throw_it_flag`). Wrap in `narratorLine`.
  */
 export type HeroKind = 'alarm_hero';
 export type VillainKind = 'alarm_villain' | 'need_item' | 'made_item' | 'need_counter' | 'got_counter';
-export type MoveKind = 'use_move' | 'gift_word' | 'not_move' | 'was_move' | 'find_move' | 'find_quick';
+export type MoveKind = 'use_move' | 'gift_word' | 'not_move' | 'was_move' | 'find_move' | 'find_quick' | 'throw_it';
 export const heroKey = (kind: HeroKind, hero: string) => `${kind}_${hero}`;
 export const villainKey = (kind: VillainKind, villain: string) => `${kind}_${villain}`;
 export const moveKey = (kind: MoveKind, word: string) => `${kind}_${word}`;
@@ -125,6 +125,8 @@ export const group = {
   fighter: (f: string) => `fighter_${f}`,
   /** Her supers' names (item 206): never loaded whole, each line is decoded when its choice opens. */
   supers: (f: string) => `super_${f}`,
+  /** A partner asking for a thing out of her bag (item 209), one line a thing: never loaded whole, decoded as her bag opens. */
+  throws: (n: string) => `throw_${n}`,
   /** A story fight's lines (item 107): the villain's (`story_<story>`), and one person's Dad and ally lines (`story_<story>_<person>`). */
   story: (story: string, person?: string) => (person ? `story_${story}_${person}` : `story_${story}`),
   /** A person's victory scene lines (item 027): loaded for everyone in the episode. */

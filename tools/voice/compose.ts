@@ -61,7 +61,7 @@ import {
   wordLine,
   type SpokenLine,
 } from '../../content/voice/ids.js';
-import { CORE_LINES, HERO_LINES, LITTLE_LINES, LITTLE_WAS, MOVE_LINES, NARRATOR_LINES, VILLAIN_LINES, WAKE_VARIANTS, wakeTemplate, wakeVariant, type Template } from '../../content/voice/script.js';
+import { CORE_LINES, HERO_LINES, LITTLE_LINES, LITTLE_WAS, MOVE_LINES, NARRATOR_LINES, THROW_LINE, VILLAIN_LINES, WAKE_VARIANTS, wakeTemplate, wakeVariant, type Template } from '../../content/voice/script.js';
 import { isMain, LINES_FILE } from '../shared.js';
 import type { LineSpec } from './types.js';
 
@@ -319,6 +319,11 @@ export function composeLines(): LineSpec[] {
     }
     for (const word of LITTLE_WORDS) for (const t of LITTLE_LINES) lines.push({ id: narratorLine(n, moveKey(t.key, word)), speaker: n, group: g, ...fill(t, { word }) });
     for (const word of LITTLE_SHOWN) lines.push({ id: narratorLine(n, moveKey(LITTLE_WAS.key, word)), speaker: n, group: g, ...fill(LITTLE_WAS, { word }) });
+    // Every thing that can be in her bag (item 209).
+    for (const { word } of FETCH_ITEMS) {
+      const say = BANK_BY_WORD[word]?.say;
+      lines.push({ id: narratorLine(n, moveKey(THROW_LINE.key, word)), speaker: n, group: group.throws(n), ...fill(THROW_LINE, { word }), ...(say ? { say: fill(THROW_LINE, { word: say }).text } : {}) });
+    }
     // Their combos as her hero (item 206), the plain one for a pair with none of its own.
     for (const a of [...combosOf(n), DEFAULT_COMBO]) lines.push({ id: comboLine(n, a.id), speaker: n, group: group.fighter(n), text: abilityCallout(a) });
     // For a helper with no quest place or no hub scene of their own: the

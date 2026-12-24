@@ -1,0 +1,472 @@
+{
+ "query": "?seed=12&room=bridge&game=word_machine",
+ "who": "julia+bavmorda v tiamat, fight brawl",
+ "finished": true,
+ "total": 431.6,
+ "idle": 318.5,
+ "do": 62.4,
+ "say": 0,
+ "answering": 50.7,
+ "answers": 19,
+ "longest": 20,
+ "over15": 3,
+ "scenes": {
+  "Wait": {
+   "idle": 1.4
+  },
+  "Bedroom": {
+   "do": 7.2,
+   "idle": 15.5
+  },
+  "Entry": {
+   "answer": 6.4,
+   "idle": 13.4,
+   "do": 3.8
+  },
+  "Hub": {
+   "idle": 15.5,
+   "answer": 2.2,
+   "do": 10.6
+  },
+  "WordMachine": {
+   "idle": 43.6,
+   "answer": 11.5
+  },
+  "BridgeRoom": {
+   "idle": 39.7,
+   "do": 14.7,
+   "answer": 7
+  },
+  "Journey": {
+   "idle": 9.7
+  },
+  "Battle": {
+   "idle": 121,
+   "answer": 17.5,
+   "do": 11
+  },
+  "SentenceRoom": {
+   "idle": 22,
+   "answer": 6.1
+  },
+  "Victory": {
+   "idle": 20.7,
+   "do": 15.1
+  },
+  "Ending": {
+   "idle": 15.6
+  },
+  "TheEnd": {
+   "idle": 0.4
+  }
+ },
+ "answered": [
+  "Entry:entry:intro:ball",
+  "Entry:entry:find:ball",
+  "Entry:entry:find:train",
+  "Hub:hub:1:circle:",
+  "WordMachine:machine:0:box:0",
+  "WordMachine:machine:1:fox:1",
+  "WordMachine:machine:2:wig:2",
+  "WordMachine:machine:3:fig:3",
+  "BridgeRoom:bridge:0:dad:0",
+  "BridgeRoom:bridge:1:sled:1",
+  "BridgeRoom:bridge:2:rock:2",
+  "move:1:0:light",
+  "move:1:1:grow",
+  "move:1:2:what",
+  "SentenceRoom:sentence:counter:have:",
+  "SentenceRoom:sentence:counter:shark:",
+  "move:2:0:light",
+  "move:2:1:push",
+  "move:2:2:sleep"
+ ],
+ "stretches": [
+  {
+   "at": 10,
+   "s": 10.7,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_jason_helper_bavmorda",
+    "wake_dada_jason_bad_tiamat",
+    "taunt_tiamat_evil_throne",
+    "quest_bavmorda_1"
+   ]
+  },
+  {
+   "at": 25,
+   "s": 4.9,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_b_sound",
+    "letter_all_sound"
+   ]
+  },
+  {
+   "at": 33,
+   "s": 7,
+   "from": "Entry entry:got",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_t_sound",
+    "letter_r_sound",
+    "letter_long_a_sound",
+    "letter_n_sound"
+   ]
+  },
+  {
+   "at": 47,
+   "s": 11.9,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_bavmorda_3_line1",
+    "hub_bavmorda_3_line2",
+    "hub_bavmorda_3_line3",
+    "nar_bavmorda_gift_word_light",
+    "nar_bavmorda_find_move_light"
+   ]
+  },
+  {
+   "at": 65,
+   "s": 8.3,
+   "from": "Hub hub:1:leaving",
+   "to": "WordMachine machine:0:box",
+   "lines": [
+    "nar_bavmorda_machine_intro",
+    "nar_bavmorda_machine_go"
+   ]
+  },
+  {
+   "at": 77,
+   "s": 10.2,
+   "from": "WordMachine machine:0:box",
+   "to": "WordMachine machine:1:fox",
+   "lines": [
+    "letter_b_sound",
+    "rime_ox",
+    "word_box",
+    "nar_bavmorda_right_7",
+    "nar_bavmorda_machine_change_2"
+   ]
+  },
+  {
+   "at": 89,
+   "s": 9.1,
+   "from": "WordMachine machine:1:fox",
+   "to": "WordMachine machine:2:wig",
+   "lines": [
+    "letter_f_sound",
+    "rime_ox",
+    "word_fox",
+    "nar_bavmorda_right_8",
+    "nar_bavmorda_machine_switch"
+   ]
+  },
+  {
+   "at": 102,
+   "s": 8.8,
+   "from": "WordMachine machine:2:wig",
+   "to": "WordMachine machine:3:fig",
+   "lines": [
+    "letter_w_sound",
+    "rime_ig",
+    "word_wig",
+    "nar_bavmorda_right_1",
+    "nar_bavmorda_machine_change_3"
+   ]
+  },
+  {
+   "at": 113,
+   "s": 7.9,
+   "from": "WordMachine machine:3:fig",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "letter_f_sound",
+    "rime_ig",
+    "word_fig",
+    "nar_bavmorda_right_2",
+    "nar_bavmorda_machine_done",
+    "nar_bavmorda_house_more_2"
+   ]
+  },
+  {
+   "at": 122,
+   "s": 8,
+   "from": "Hub hub:1:leaving",
+   "to": "BridgeRoom bridge:0:dad",
+   "lines": [
+    "nar_bavmorda_bridge_intro"
+   ]
+  },
+  {
+   "at": 139,
+   "s": 7.9,
+   "from": "BridgeRoom bridge:0:dad",
+   "to": "BridgeRoom bridge:1:sled",
+   "lines": [
+    "word_dad",
+    "nar_bavmorda_right_3",
+    "nar_bavmorda_bridge_next",
+    "nar_bavmorda_bridge_quiet"
+   ]
+  },
+  {
+   "at": 158,
+   "s": 7.9,
+   "from": "BridgeRoom bridge:1:sled",
+   "to": "BridgeRoom bridge:2:rock",
+   "lines": [
+    "word_sled",
+    "nar_bavmorda_right_4",
+    "nar_bavmorda_bridge_next_2",
+    "nar_bavmorda_bridge_slide_3"
+   ]
+  },
+  {
+   "at": 176,
+   "s": 7.9,
+   "from": "BridgeRoom bridge:2:rock",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "word_rock",
+    "nar_bavmorda_right_5",
+    "nar_bavmorda_bridge_done",
+    "nar_bavmorda_away_front"
+   ]
+  },
+  {
+   "at": 187,
+   "s": 9.9,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_bavmorda_battle_start",
+    "nar_bavmorda_move_pick_4",
+    "nar_bavmorda_use_move_light"
+   ]
+  },
+  {
+   "at": 199,
+   "s": 7.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_bavmorda_move_great_5",
+    "nar_bavmorda_throw_bag"
+   ]
+  },
+  {
+   "at": 208,
+   "s": 4.3,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "word_ball",
+    "word_train",
+    "taunt_bavmorda_flowers"
+   ]
+  },
+  {
+   "at": 214,
+   "s": 7.2,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "word_box",
+    "word_fox",
+    "word_wig",
+    "word_fig",
+    "move_bavmorda_broom_dash"
+   ]
+  },
+  {
+   "at": 223,
+   "s": 4.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "word_sled",
+    "word_rock",
+    "nar_bavmorda_use_move_grow"
+   ]
+  },
+  {
+   "at": 232,
+   "s": 8,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_bavmorda_move_great_6",
+    "combo_julia_broomstick_ride",
+    "nar_bavmorda_find_quick_what"
+   ]
+  },
+  {
+   "at": 243,
+   "s": 20,
+   "from": "Battle 1 fight",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_bavmorda_move_great",
+    "ult_tiamat_evil",
+    "taunt_tiamat_evil_rules",
+    "nar_bavmorda_retreat_1",
+    "nar_bavmorda_need_counter_tiamat"
+   ]
+  },
+  {
+   "at": 265,
+   "s": 10.7,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:have",
+   "lines": [
+    "nar_bavmorda_note_listen",
+    "sent_runs_if_you_have_the_tiamat",
+    "nar_bavmorda_room_gap_3",
+    "nar_bavmorda_find_move_have"
+   ]
+  },
+  {
+   "at": 279,
+   "s": 4.4,
+   "from": "SentenceRoom sentence:counter:have",
+   "to": "SentenceRoom sentence:counter:shark",
+   "lines": [
+    "word_have",
+    "nar_bavmorda_note_read",
+    "letter_sh_sound"
+   ]
+  },
+  {
+   "at": 287,
+   "s": 7.6,
+   "from": "SentenceRoom sentence:counter:shark",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_runs_if_you_have_the_tiamat",
+    "word_shark",
+    "nar_bavmorda_got_counter_any",
+    "nar_bavmorda_away_ready"
+   ]
+  },
+  {
+   "at": 296,
+   "s": 11.1,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_bavmorda_battle2_start",
+    "taunt_tiamat_evil_castle",
+    "nar_bavmorda_move_pick",
+    "nar_bavmorda_use_move_light"
+   ]
+  },
+  {
+   "at": 309,
+   "s": 5.3,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "nar_bavmorda_move_great_2",
+    "nar_bavmorda_use_bag_2"
+   ]
+  },
+  {
+   "at": 316,
+   "s": 4.5,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "word_ball",
+    "word_train"
+   ]
+  },
+  {
+   "at": 322,
+   "s": 7.2,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "word_box",
+    "word_fox",
+    "word_wig",
+    "word_fig",
+    "move_julia_teddy_army"
+   ]
+  },
+  {
+   "at": 331,
+   "s": 9.3,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "word_sled",
+    "word_rock",
+    "combo_julia_broomstick_ride",
+    "move_tiamat_evil_shadow_flame",
+    "nar_bavmorda_use_move_push"
+   ]
+  },
+  {
+   "at": 344,
+   "s": 8.3,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 counter",
+   "lines": [
+    "nar_bavmorda_move_great_3",
+    "ult_tiamat_evil",
+    "nar_bavmorda_use_item"
+   ]
+  },
+  {
+   "at": 353,
+   "s": 11.8,
+   "from": "Battle 2 counter",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_bavmorda_finish",
+    "ult_julia",
+    "ult_bavmorda",
+    "nar_bavmorda_use_move_sleep"
+   ]
+  },
+  {
+   "at": 368,
+   "s": 17.9,
+   "from": "Battle 2 finish",
+   "to": "Victory",
+   "lines": [
+    "reformed_tiamat_crowns",
+    "nar_bavmorda_victory_1_3",
+    "nar_bavmorda_recap_read"
+   ]
+  },
+  {
+   "at": 410,
+   "s": 4.6,
+   "from": "Victory",
+   "to": "Victory",
+   "lines": [
+    "word_sleep",
+    "nar_bavmorda_victory_2_3"
+   ]
+  },
+  {
+   "at": 415,
+   "s": 16.4,
+   "from": "Victory",
+   "to": "TheEnd",
+   "lines": [
+    "end_bavmorda_snow_open",
+    "reformed_tiamat_hooray",
+    "end_julia_snow_cheer",
+    "end_dada_jason_snow_close"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

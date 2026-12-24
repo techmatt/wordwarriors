@@ -18,7 +18,7 @@ is a ruling too.
   reason to keep it out of a draw, weigh it down or reword a line: Evil Kronos may be scared of the
   CLOCK. What stays, and nothing more: the exact word she is being asked to read at that moment is
   neither said nor printed (`tests/unit/rules.test.ts`, `leakIssues`); an episode asks for each word
-  once (the warm-up, the gift, the right pads, the rooms); an action word is never a picture she
+  once (the warm-up, the gift, the right pads, the rooms), but for a throw (*Throwing is reading*); an action word is never a picture she
   picks; two pictures that could both be right never stand together; frames that read wrong as
   English; and by name BED (the bed she wakes in and presses green on: never a key word or the
   counter, `notKeys`), a counter room's painted things (M85), a door sign's glyph (M84) and Charge's gestures (below).
@@ -46,8 +46,7 @@ is a ruling too.
   its X is sounded "ecks" (`x_name`), the letter's name, wherever its first sound is said.
 - **A sound played whole stays off the bridge's blends** (M78): a word crosses the
   Stretchy Bridge only when each `whole` sound (now F's "fuh") comes straight before a
-  vowel (`wholeFits`): FAN FOX FISH cross, FROG FLAG GIFT ELF do not. It follows the
-  flag, so a sound made `whole` later is kept out the same way.
+  vowel (`wholeFits`): FAN FOX FISH cross, FROG FLAG GIFT ELF do not.
 - **A backdrop never paints its room's counter word** (M85): a room's `pictures`
   (`content/house/house.ts`) stay out of the attic's counter there (`notCounter`); a new
   counter room's art lists the bank words it paints. A door
@@ -61,9 +60,8 @@ is a ruling too.
 - **MOM and DAD never go in her bag** (M45, `NO_BAG_COPY`): read and recorded, never
   fired; the warm-up never draws them.
 - **Lines are complete sentences, contracted as speech is** (M10, M12, M18, M31: "it's",
-  "didn't"): no "Look!" at something not drawn; a
-  reformed villain's line is a whole sentence ("I have gold coins for everybody!") and
-  never the ending's own closing line.
+  "didn't"): no "Look!" at something not drawn; a reformed villain's line is a whole sentence, never
+  the ending's own closing line.
 - **Last episode's reads wait** (M37, M77): the Shape-Shifter, Charge, the word machine
   and the bridge prefer words not read the episode before (`LAST_READ`, `unreadFirst`).
 - **Shape-Shifter chains** (M29, M36, M39): scored by the places they change (two count as
@@ -82,8 +80,12 @@ is a ruling too.
   or listening pass kept): shorten the time she is idle, and give her more active learning, not just
   more presses. The story, personalities, power names, ending, journey map and VS cards stay.
 - **More for her to do** (item 207): two things in the warm-up, three words a battle part, two
-  sentences a side-room visit; the bag's, Charge's, the counter's and the recap's words wait for her
+  sentences a side-room visit; Charge's, the counter's and the recap's words wait for her
   to read them, then green (or a few seconds).
+- **Throwing is reading** (Matt, 2026-12-23, item 209): her partner asks for one thing in her bag by name
+  ("Throw the FLAG!") and she picks its written word from two or three, other things in the bag first,
+  then words she knows; no pictures, a miss told as at a move pad. One choice a volley: the rest of that
+  room's things follow. It records as a read, the one exception to asking for a word once.
 - **No game waits for Dad** (item 207). A read nobody judges is recorded as modelled, never as
   hers. Dad lock, choice mode and play again at THE END stay.
 - **She can walk while a room talks** (M3); green waits. After 4 s still in a move choice,
@@ -93,21 +95,20 @@ is a ruling too.
   on the first); her one green, or a short beat, casts it, and at once the word is said and its
   picture goes to her bag. Each sound twice, never a third time; no press per rune.
 - **Charge's words in battle** (Matt, same day): each word after its own sounds, "F-L-A-G, FLAG!
-  V-E-T, VET!": its runes together in spelling order, all of them though the other word shares one,
-  the word landing as its own beat. 250 ms between sounds (`RUNE_SOUND_BEAT_MS`, M83).
+  V-E-T, VET!": all its runes in spelling order, then the word as its own beat. 250 ms between
+  sounds (`RUNE_SOUND_BEAT_MS`, M83).
 - **Stretchy Bridge:** a miss makes the stones sound on the retry, as her yellow does (level 2);
   both count as help. The pictures are there from the start at every level; her pick is what counts.
-- **The attic's note** (Matt, item 207): always two tasks on one counter sentence. A
-  little word fell out and the last word is smudged: the helper reads it, little word included, and
-  stops before the smudge; she finds the little word. Then the smudge clears and she reads the last
-  word and picks its thing, with no second listening pass.
+- **The attic's note** (Matt, item 207): two tasks on one counter sentence, a little word fallen
+  out and the last word smudged. The helper reads it, little word included, up to the smudge; she finds
+  the little word; the smudge clears and she reads the last word and picks its thing, with no second listen.
 - **Rhyme room keeps three rounds** (M64), dead time cut; long instructions on round 1 only.
 - **Shape-Shifter** (M26, M30, M42, M46): the full instruction the first time each beat
   comes, then "Read it!" / "Fix it!". Fix-it praise "You made it match!" / "You got the
-  right letter!", never "by yourself" after help. A stone sounding itself lifts its letter
-  beside her head. The read praise before a fix-it link stays.
-- **Battle opening** (M28, M63): a room's words, the hall's too, fly as one volley; part 1's villain
-  floor starts at 75% and steps down 12 points per super and the combo, to 45%.
+  right letter!", never "by yourself" after help. A stone sounding itself lifts its letter.
+  The read praise before a fix-it link stays.
+- **Battle opening** (M28, M63): a room's words, the hall's too, are one volley; part 1's villain
+  floor starts at 75%, down 12 points per super and the combo, to 45%.
 - **A word she read always shows what it does** (the planner for Matt, 2026-12-22, hunt 14; he may
   reverse it): its status always lands on the villain, in both battles, from a super, a fetched thing
   or the gift, and drops the villain's shield. An ordinary move's is shrugged off half the time in battle 1.
@@ -120,8 +121,7 @@ is a ruling too.
   the time (`fightNudge`). `?fight=<id>` fixes it.
 - **The word machine:** blend and digraph families wait until she reads blends. Later
   modes Matt wants: flip it, and real or silly.
-- **Charge's gesture texts stay** (`text` in `RUNES`) while a teaching mode is wanted;
-  they are not composed into `lines.json`. What a gesture shows (`gestureWords`) is no word she reads
+- **Charge's gesture texts stay** for a teaching mode (`text` in `RUNES`), not composed into `lines.json`. What a gesture shows (`gestureWords`) is no word she reads
   after it that episode.
 - **Story-fight staging** is generalised only when a second story fight is written.
 - **The named-counter boost stays** at 6× (`NAMED_COUNTER_BOOST`).
@@ -165,19 +165,13 @@ is a ruling too.
   is a medal, Seraphina's a dragon scale, the builder's castle stays; rune K kept; Evil
   Elsa's snowmen are `minion_snow_grump`; MAT, PAN and ROCK (M9), the story props (M33),
   COT and DOT (M79) are Matt's picks. Ellie's sword word stays ZIP; Seraphina's pink
-  dragon stays a Dragon Call summon (`dragon_call`). "Bough to your queen!" stays (M87,
-  kept again in hunt 13: captioned BOW, said "bough").
-- **Good Smaug and good Jormungandr are allies** (Matt, item 194): in the draw and choice
-  mode's cards as Elsa, Ozymandias and Moriarty are, never her ally and villain at once;
-  drawn as their reformed selves (`char_<id>_good`, `face_<id>`).
-- **Good Kronos and good Bavmorda are allies** (Matt, 2026-12-22, item 200) on the same terms,
-  and stay villains.
-- **Evil Seraphina, Evil Scar, Evil Meryl, Evil Jasmine and Evil Anna are villains** (Matt,
-  2026-12-22, item 199), each with a fight of their own, and stay allies: never both sides in
-  one episode.
-- **Good Tiamat is an ally and EvilRilla a villain** (Matt, 2026-12-23, item 208), and both keep
-  their other side, never both in one episode: everyone but the family plays both sides.
-  EvilRilla's fight is the car chase; he eats Dada Jason's bumper, never anybody.
+  dragon stays a Dragon Call summon. "Bough to your queen!" stays (M87: captioned BOW).
+- **Everyone but the family plays both sides** (Matt, items 194, 199, 200, 208), never both in one
+  episode: good Smaug, Jormungandr, Kronos, Bavmorda and Tiamat are allies, drawn as their
+  reformed selves (`char_<id>_good`, `face_<id>`); Evil Seraphina, Scar, Meryl, Jasmine, Anna and
+  EvilRilla are villains, each with a fight of their own.
+  EvilRilla's fight is the car chase; he eats Dada Jason's bumper, never anybody. His car is a
+  black sedan (item 209).
 - **Meryl** (M91, M92): a rider off her spot (`riderOver`), and an archer's letter row always,
   draw above a contest's props and banners; her captions read KNIGHTS' CAMP.
 - **No evil family members** (Matt, 2026-12-22): Julia, Ellie and the dads in every form are never

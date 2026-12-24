@@ -19,6 +19,7 @@ import Phaser from 'phaser';
 
 import { OUTDOOR_ROOMS } from '../../content/house/house';
 import { NO_BAG_COPY } from '../../content/phonics/sentences';
+import { recordRead } from '../rules/bank';
 import { WORD_BY_ID, pictureFor } from '../../content/phonics/words';
 import { narratorLine } from '../../content/voice/ids';
 import { variant } from '../episode/lineVariants';
@@ -286,9 +287,7 @@ export abstract class HouseSideRoom extends SideRoom {
    * `last` word, this slot done. Each room records its own extras.
    */
   protected recordRead(word: string, firstTry: boolean, wrongTries: number, { fetch = true, last = true } = {}): void {
-    progress.record('words', word, firstTry, wrongTries);
-    if (firstTry) progress.takeFromBag(word);
-    else progress.returnToBag(word);
+    recordRead(progress, word, firstTry, wrongTries);
     this.recordDone(word, { fetch, last });
   }
 

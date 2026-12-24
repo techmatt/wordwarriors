@@ -46,7 +46,7 @@ import { variantKeys } from '../../src/rules/story';
 import { progress } from '../../src/state/progress';
 import { seeded, spread } from '../unit/seeds';
 import { saidOnly, sentenceRounds } from '../../src/rules/rooms';
-import { answerSentences, answerPads, answerReads } from './answer';
+import { answerSentences, answerPads, answerReads, answerThrows } from './answer';
 
 const arg = (name: string, fallback: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const EPISODES = Number(arg('episodes', '300'));
@@ -235,6 +235,7 @@ for (let e = 0; e < EPISODES; e++) {
   saw(e, 'phonics', 'levels read', read.map((w) => String(bank(w)?.level ?? '?')), ['1', '2', '3']);
   saw(e, 'phonics', 'rimes read', read.map((w) => bank(w)?.rime));
   answerPads(all, right);
+  saw(e, 'words', 'words thrown from the bag', answerThrows(right), THINGS.map((w) => w.word));
   for (const w of grab.words) progress.record('grabs', w, right(), 0);
   const ending = plans.drawEnding();
   saw(e, 'places', 'victory scene', [ending], ENDINGS.map((x) => x.id));

@@ -14,7 +14,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 import { FREE_PLAY, REACH } from '../src/config';
 import type { Button } from '../src/input/Controls';
-import { SLOW, SMOKE, boot, collectErrors, dadLock, expectNoErrors, pastPicks, press, stick, until, walkTo, state, type WW, type WWState } from './harness';
+import { SLOW, SMOKE, boot, collectErrors, dadLock, expectNoErrors, moveOpen, pastPicks, press, stick, until, walkTo, state, type WW, type WWState } from './harness';
 
 type Play = WWState['play'];
 
@@ -227,7 +227,7 @@ test('battle: blue fires in the fight and the fight carries on; in a move choice
   for (const f of [...later.battle!.heroes, ...later.battle!.villains]) expect(Number.isFinite(f.hp)).toBe(true);
 
   // The move choice: blue fires nothing, the choice stays open and unanswered.
-  const open = await until(page, (st) => Boolean(st.battle?.choice?.open), 120_000, 'move choice open');
+  const open = await until(page, moveOpen, 120_000, 'move choice open');
   const c0 = open;
   for (let i = 0; i < 3; i++) {
     await press(page, 'blue');

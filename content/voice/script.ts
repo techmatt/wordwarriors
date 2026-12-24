@@ -144,11 +144,6 @@ export const NARRATOR_LINES: Template[] = [
   // The attic's counter, whatever word the bag drew (item 015). A named item
   // ("We found the Magic Hat!") says got_counter_<villain> instead.
   { key: 'got_counter_any', text: 'That is just what we need!' },
-  // Part 1's first bag (item 207): the words are up, and her green throws them.
-  { key: 'throw_bag', text: 'Read your words, then press green to throw them!', say: 'Reed your words, then press green to throw them!' },
-  { key: 'use_bag', text: 'Look what we found!' },
-  { key: 'use_bag_2', text: 'Look what we brought!' },
-  { key: 'use_bag_3', text: "Here's what we found in the house!" },
   // The word machine (item 026). No line names a word it builds:
   // the built word is said only by its word_ line, once it is built.
   // `machine_makes` trails off into the silly word's own line (silly_zat).
@@ -173,7 +168,7 @@ export const NARRATOR_LINES: Template[] = [
   // The home warm-up (item 033, src/scenes/EntryScene.ts). `grab_ask` and
   // `grab_need` trail off into the clue (letter sounds, never a letter's name: item 137; never
   // the word: amendment 1549; its word_ line confirms it once she has it); `grab_wrong` trails off into
-  // the word she picked (word_cat): she has picked it, so it may be said.
+  // the word she picked (word_cat): she has picked it, so it may be said (the battle's throw choice too, item 209).
   { key: 'grab_ask', text: "Before we head out, let's take the..." },
   { key: 'grab_wrong', text: "That's the..." },
   { key: 'grab_need', text: 'We need the...' },
@@ -297,6 +292,9 @@ export const MOVE_LINES: (Template & { key: MoveKind })[] = [
   { key: 'was_move', text: 'that was {word}!' },
   { key: 'find_move', text: 'Find {word}!' },
 ];
+
+/** Composed per narrator × thing: the battle's throw choice (item 209), first asked and after a miss ("That's the... VET! Throw the FLAG!"). */
+export const THROW_LINE: Template & { key: MoveKind } = { key: 'throw_it', text: 'Throw the {word}!' };
 
 /** The same for a little word (item 206), asked for in a battle or in a sentence's gap; `LITTLE_WAS` for every word that can stand beside it. */
 export const LITTLE_LINES: (Template & { key: MoveKind })[] = [

@@ -1,23 +1,25 @@
 /**
- * The battle's move choice: the frozen-fight word pick. 2–3 move words stand
+ * The battle's word choice: the frozen-fight word pick. 2–3 words stand
  * on the arena floor as glowing pads, each with its word on a sign; she walks
  * her hero (on real time, the fight nearly frozen) onto one and presses green.
  * Only the right word closes the choice; a wrong one wiggles, giggles and is
- * named, as often as it takes.
+ * named, as often as it takes. It asks for a move, a little word or a thing out of
+ * her bag to throw (`ChoiceKind`): the same pads, other lines.
  *
- * BattleScene owns one and drives it: the director's `moveChoice()` freezes
- * the fight, `open()`s it and awaits her right pick, then `close()`s it and
- * fires the super. Every frame it calls `update()` (before the fighters) and
+ * BattleScene owns one and drives it: `frozenPick()` freezes
+ * the fight, `open()`s it and awaits her right pick, then `close()`s it; `moveChoice()` then
+ * fires the super, `throwChoice()` lets the thing fly (volleys.ts). Every frame it calls `update()` (before the fighters) and
  * `holdHero()` (after them, so her hero stays where she walked).
  */
 
 import Phaser from 'phaser';
 
-import { moveKey, narratorLine } from '../../content/voice/ids';
+import { moveKey, narratorLine, wordLine, type MoveKind } from '../../content/voice/ids';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxSelect, sfxWrong } from '../audio/sfx';
 import { CHOICE_REPROMPT, DEPTH, FONT_COMIC, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH, LITTLE, REACH, STICK_HINT_MS } from '../config';
 import { episode, narrator } from '../episode/Episode';
+import { fitImage } from '../fx/juice';
 import { TEX } from '../fx/textures';
 import type { BattleInfo } from '../hookState';
 import type { Controls } from '../input/Controls';
@@ -34,8 +36,14 @@ import { HIT_FLOAT } from './sim';
 /** A fighter as pad placement sees it. */
 const placeBody = (f: Fighter): PlaceBody => ({ x: f.x, y: f.y, cx: f.cx, cy: f.cy, half: f.bodyHalf, top: f.top });
 
-/** The move pads' glow. One colour for all: the word on the sign is the choice, never a colour. */
-const PAD_GLOW = 0x7ad9ff;
+/** What a choice asks for: a move, a little word (item 206) or a thing out of her bag to throw (item 209). */
+export type ChoiceKind = 'move' | 'little' | 'throw';
+/** Each kind's line that asks for the word, its title, and its pads' glow. One colour for a choice's pads: the word on the sign is the choice, never a colour. */
+const KINDS: Record<ChoiceKind, { ask: MoveKind; title: string; glow: number }> = {
+  move: { ask: 'use_move', title: 'PICK A MOVE!', glow: 0x7ad9ff },
+  little: { ask: 'find_quick', title: 'FIND THE WORD!', glow: 0x7ad9ff },
+  throw: { ask: 'throw_it', title: 'WHICH ONE?', glow: 0xffb35a },
+};
 /** Where a fighter stepping off the pads may go. */
 const FLOOR = { left: ARENA_LEFT, right: ARENA_RIGHT, top: FLOOR_TOP, bottom: FLOOR_BOTTOM };
 /** How long her team takes to step off the pad row when a choice opens (wall-clock ms; the fight's clock is frozen). */
@@ -92,10 +100,10 @@ interface MovePad {
 interface Choice {
   words: string[];
   right: string;
-  /** A little word is asked for (item 206): "Quick, find THEY!", and a hint lights its pad until `litUntil`. */
-  little: boolean;
+  kind: ChoiceKind;
+  /** A little word's hint lights its pad until then. */
   litUntil: number;
-  /** Which choice this is (`move:<part>:<n>`), for the misses kept in `episode.house.misses`. */
+  /** Which choice this is (`move:<part>:<n>`, `throw:<part>:<n>`), for the misses kept in `episode.house.misses`. */
   key: string;
   /** Everything the choice put on screen, destroyed when it closes. */
   objs: Phaser.GameObjects.GameObject[];
@@ -163,9 +171,9 @@ export class MoveChoice {
    * Put the pads up for `words` and wait for `right`: resolves with her misses
    * once she picks it, and the words that stood (`shown`: two of three in a contest
    * whose held team three rings cannot keep off, M65). The fight is already frozen
-   * and `me` freed and placed at `at`. `little`: a little word (item 206).
+   * and `me` freed and placed at `at`.
    */
-  open(words: string[], right: string, key: string, me: Fighter, at: { x: number; y: number; lift: number }, little = false): Promise<{ misses: number; shown: string[] }> {
+  open(words: string[], right: string, key: string, me: Fighter, at: { x: number; y: number; lift: number }, kind: ChoiceKind = 'move'): Promise<{ misses: number; shown: string[] }> {
     const scene = this.host.stage;
     // Her team's clones (MASK's "three of her pop up") poof as the pads go down: copies of her stood on the
     // pads' rings and under the signs, and beside her, a choice of which one is her (hunt 11, the story fight).
@@ -176,12 +184,13 @@ export class MoveChoice {
     const objs: Phaser.GameObjects.GameObject[] = [];
     // A light dim behind the fighters (not over them), so the pads and signs read.
     objs.push(scene.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x0a0018, 0.3).setDepth(FLOOR_TOP - 3.5));
-    objs.push(
-      scene.add
-        .text(GAME_WIDTH / 2, 110, little ? 'FIND THE WORD!' : 'PICK A MOVE!', { fontFamily: FONT_HEAVY, fontSize: '56px', color: '#ffd23f', stroke: '#000000', strokeThickness: 12 })
-        .setOrigin(0.5)
-        .setDepth(DEPTH.overlay),
-    );
+    const title = scene.add
+      .text(GAME_WIDTH / 2, 110, KINDS[kind].title, { fontFamily: FONT_HEAVY, fontSize: '56px', color: '#ffd23f', stroke: '#000000', strokeThickness: 12 })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.overlay);
+    objs.push(title);
+    // Out of her own bag: it stands beside the question.
+    if (kind === 'throw') objs.push(fitImage(scene.add.image(title.x - title.width / 2 - 48, 108, 'prop_bag'), 72, 72).setDepth(DEPTH.overlay));
     // Behind the villain at the arena's end in a brawl, she steps out past him first (M75): the pads are placed
     // round where she will stand, and pop in once she is there.
     const v = this.host.villain;
@@ -191,7 +200,7 @@ export class MoveChoice {
     const spots = this.padSpots(words.length, me, stand);
     const shown = standingWords(words, right, spots.length);
     const popAt = performance.now() + 120 + (heroStep ? STEP_BACK_MS : 0);
-    const pads = spots.map((p, i) => this.makePad(shown[i]!, p.x, p.y, popAt + i * 140));
+    const pads = spots.map((p, i) => this.makePad(shown[i]!, p.x, p.y, popAt + i * 140, KINDS[kind].glow));
     for (const p of pads) objs.push(p.ring, p.sign);
     // A minion still standing on a ring poofs, as her clones do (hunt 12: the rings keep off minions only where
     // they can, and in the frost clash two of Evil Elsa's snowmen and a teddy stood on TUG's ring all choice).
@@ -238,14 +247,14 @@ export class MoveChoice {
     }
 
     return new Promise<{ misses: number; shown: string[] }>((resolve) => {
-      const c: Choice = { words: shown, right, little, litUntil: 0, key, objs, veiled, paused, pads, near: null, dot, here, open: false, idle: 0, at, from: { x: Math.round(stand.x), y: Math.round(stand.y) }, heroStep, misses: episode.house.misses?.[key] ?? 0, still: 0, stickHint: null, stepBack: this.teamStepBack(stand, pads), stepAt: performance.now(), pinned: this.pinContest(me), resolve: () => resolve({ misses: c.misses, shown }) };
+      const c: Choice = { words: shown, right, kind, litUntil: 0, key, objs, veiled, paused, pads, near: null, dot, here, open: false, idle: 0, at, from: { x: Math.round(stand.x), y: Math.round(stand.y) }, heroStep, misses: episode.house.misses?.[key] ?? 0, still: 0, stickHint: null, stepBack: this.teamStepBack(stand, pads), stepAt: performance.now(), pinned: this.pinContest(me), resolve: () => resolve({ misses: c.misses, shown }) };
       this.current = c;
       // No charge, jump or shot in flight carries into the choice (holdHero zeroes the hop).
       this.host.stopPlay();
       void (async () => {
         // Once a part (item 207): from then on she knows what the pads are for.
-        if (!little && this.host.firstChoice) await this.host.say('move_pick');
-        await this.host.say(moveKey(little ? 'find_quick' : 'use_move', right));
+        if (kind === 'move' && this.host.firstChoice) await this.host.say('move_pick');
+        await this.host.say(moveKey(KINDS[kind].ask, right));
         if (this.current) this.reopen(this.current);
       })();
     });
@@ -274,7 +283,7 @@ export class MoveChoice {
       ? {
           words: c.words,
           right: c.right,
-          little: c.little,
+          kind: c.kind,
           lit: performance.now() < c.litUntil,
           open: c.open,
           misses: c.misses,
@@ -328,18 +337,18 @@ export class MoveChoice {
   }
 
   /** One move word as a place: a glowing rune ring on the floor and its word on a sign above. */
-  private makePad(word: string, x: number, y: number, bornAt: number): MovePad {
+  private makePad(word: string, x: number, y: number, bornAt: number, color: number): MovePad {
     const add = this.host.stage.add;
-    const glow = add.image(0, 0, TEX.glow).setTint(PAD_GLOW).setScale(3.2, 1.3).setAlpha(0.8).setBlendMode(Phaser.BlendModes.ADD);
-    const disc = add.ellipse(0, 0, RING_W, RING_H, PAD_GLOW, 0.3).setStrokeStyle(6, 0xffffff, 0.9);
-    const inner = add.ellipse(0, 0, 140, 46).setStrokeStyle(3, PAD_GLOW, 1);
+    const glow = add.image(0, 0, TEX.glow).setTint(color).setScale(3.2, 1.3).setAlpha(0.8).setBlendMode(Phaser.BlendModes.ADD);
+    const disc = add.ellipse(0, 0, RING_W, RING_H, color, 0.3).setStrokeStyle(6, 0xffffff, 0.9);
+    const inner = add.ellipse(0, 0, 140, 46).setStrokeStyle(3, color, 1);
     const runes = [0, 1, 2, 3, 4, 5].map((i) => {
       const a = (i / 6) * Math.PI * 2;
       return add.circle(Math.cos(a) * 82, Math.sin(a) * 29, 5, 0xffffff, 0.9);
     });
     const ring = add.container(x, y, [glow, disc, inner, ...runes]).setDepth(FLOOR_TOP - 3);
     const sy = y - SIGN_RISE;
-    const plate = add.rectangle(0, 0, SIGN_W, SIGN_H, 0xfff8e8, 0.97).setStrokeStyle(7, PAD_GLOW);
+    const plate = add.rectangle(0, 0, SIGN_W, SIGN_H, 0xfff8e8, 0.97).setStrokeStyle(7, color);
     const stake = add.rectangle(0, 62, 10, 26, 0xfff8e8, 0.9);
     // Shrunk to the plate if long (BLAST ran over its edges, item 039).
     const label = fitText(
@@ -446,7 +455,12 @@ export class MoveChoice {
     // the voice the giggle was ducked to under half).
     await this.host.guard(new Promise<void>((r) => setTimeout(r, 350)));
     if (this.current !== c) return;
-    await this.host.guard(voiceBus.sequence([narratorLine(n, moveKey('not_move', c.right)), narratorLine(n, moveKey('was_move', word)), narratorLine(n, moveKey('find_move', c.right))]));
+    // "That's the... VET! Throw the FLAG!", or "That wasn't ICE, that was HUG! Find ICE!".
+    const lines =
+      c.kind === 'throw'
+        ? [narratorLine(n, 'grab_wrong'), wordLine(word), narratorLine(n, moveKey('throw_it', c.right))]
+        : [narratorLine(n, moveKey('not_move', c.right)), narratorLine(n, moveKey('was_move', word)), narratorLine(n, moveKey('find_move', c.right))];
+    await this.host.guard(voiceBus.sequence(lines));
     if (this.current !== c) return;
     this.light(c);
     this.reopen(c);
@@ -454,7 +468,7 @@ export class MoveChoice {
 
   /** A little word cannot be sounded out: its hint lights the right pad (item 206). */
   private light(c: Choice): void {
-    if (c.little) c.litUntil = performance.now() + LITTLE.litMs;
+    if (c.kind === 'little') c.litUntil = performance.now() + LITTLE.litMs;
   }
 
   /** The pads open again once a line has been said, the idle re-prompt's count from zero. */
@@ -591,7 +605,7 @@ export class MoveChoice {
       // the pads close for the line and open again when it ends.
       c.open = false;
       c.idle = 0;
-      void voiceBus.say(narratorLine(narrator(), moveKey(c.little ? 'find_quick' : 'use_move', c.right))).then(() => {
+      void voiceBus.say(narratorLine(narrator(), moveKey(KINDS[c.kind].ask, c.right))).then(() => {
         if (this.current !== c) return;
         this.light(c);
         this.reopen(c);

@@ -13,7 +13,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { STORY_BY_ID, padBeats } from '../content/battle/stories/index';
 import { LITTLE_SHOWN } from '../content/phonics/little';
 import { REACH } from '../src/config';
-import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, pickPad, place, press, shotIn, until, type WWState } from './harness';
+import { BATTLE_SPEED, SLOW, boot, collectErrors, place, press, shotIn, until, type WWState } from './harness';
 
 const SMAUG = STORY_BY_ID.smaug!;
 const answersOf = (beat: string | null | undefined): string[] | 'gift' | null => {
@@ -27,6 +27,8 @@ const shot = shotIn('story');
 
 interface Seen {
   picks: { beat: string | null; right: string; words: string[]; nearest: number }[];
+  /** The words she was asked to throw out of the bag (item 209). */
+  throws: string[];
   walks: { kind: string; spot: string; reached: boolean }[];
   last: WWState | null;
   misses: number;
@@ -34,7 +36,7 @@ interface Seen {
 
 /** Play a story part: each walk placed onto its spot (green at the hoard), each choice answered (the first wrong first). */
 async function playStory(page: Page, part: number): Promise<Seen> {
-  const seen: Seen = { picks: [], walks: [], last: null, misses: 0 };
+  const seen: Seen = { picks: [], throws: [], walks: [], last: null, misses: 0 };
   let wrongFirst = part === 1;
   for (;;) {
     const s = await until(page, (st) => st.scene !== 'Battle' || Boolean(st.battle?.choice?.open) || Boolean(st.battle?.story?.walk), 240_000, `story ${part}: input or end`);
@@ -63,7 +65,8 @@ async function playStory(page: Page, part: number): Promise<Seen> {
     await shot(page, `${part}_pick_${b.story?.beat ?? 'none'}`);
     // Hunt 10, M54: no pad opens within her reach, so a mashed green picks nothing she has not walked to.
     const nearest = Math.min(...c.spots.map((sp) => Math.hypot(sp.x - c.from.x, sp.y - c.from.y)));
-    seen.picks.push({ beat: b.story?.beat ?? null, right: c.right, words: c.words, nearest });
+    if (c.kind === 'throw') seen.throws.push(c.right);
+    else seen.picks.push({ beat: b.story?.beat ?? null, right: c.right, words: c.words, nearest });
     const pick = async (word: string) => {
       const pad = c.spots.find((sp) => sp.word === word)!;
       for (let tries = 0; tries < 10; tries++) {
@@ -139,6 +142,9 @@ for (const part of [1, 2] as const) {
     }
     const beats = padBeats(SMAUG, part).map((b) => b.id);
     expect(seen.picks.map((p) => p.beat)).toEqual(beats);
+    // The bag's volleys, one asked-for word each (item 209), where the script opens the bag: part 1.
+    if (part === 1) expect(seen.throws.length, 'a throw choice a volley').toBeGreaterThan(0);
+    expect(seen.last?.battle?.throwPicks).toBe(seen.throws.length);
     for (const p of seen.picks) {
       expect(p.nearest, `${p.beat}: the nearest pad opened out of her reach (M54)`).toBeGreaterThanOrEqual(REACH);
       const answers = answersOf(p.beat);
@@ -178,19 +184,4 @@ test('story fight: with no ally the dad who woke her fights beside her; with a d
     await until(page, (s) => s.scene !== 'Battle', 30_000, `${ally}: the battle over`);
   }
   expect(problems).toEqual([]);
-});
-
-// Moved from hunt10.spec.ts (item 202).
-test("the story fight: Dad's \"show him what we found\" is not echoed by the narrator's \"Look what we found!\"", async ({ page }) => {
-  test.setTimeout(90_000);
-  const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=1&fight=smaug_story&fetched=nest,grass', BATTLE_SPEED);
-  const gift = await until(page, (st) => Boolean(st.battle?.choice?.open), 60_000, 'the gift opens the fight');
-  await pickPad(page, gift.battle!.choice!.right);
-  await until(page, (st) => st.voice.history.some((id) => /^story_smaug_fetched/.test(id)), 60_000, "Dad's fetched line");
-  // 20 s of the page's clock.
-  await page.waitForTimeout(20_000 / BATTLE_SPEED);
-  const s = await until(page, () => true, 5_000, 'state');
-  expect(s.voice.history.filter((id) => /_use_bag(_\d+)?$/.test(id))).toEqual([]);
-  expectNoErrors(errors);
 });

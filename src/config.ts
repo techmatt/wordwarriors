@@ -439,9 +439,9 @@ export const HEALTH_FLOORS = { main: 0.3, heroFloored: 0.06, heroFlooredHp: 0.08
 export const RUNE_GAP = 0.5;
 
 /**
- * A battle part between its beats, s (item 207, shortened: she watches there): after a word choice, between the
- * bag's volleys, and before the villain's ultimate; and how long the bag's words (and the counter's) wait for
- * her green before they throw themselves.
+ * A battle part between its beats, s (item 207, shortened: she watches there): after a move choice, between the
+ * bag's volleys, and before the villain's ultimate; and how long a charged word (and the counter's) waits for
+ * her green before it throws itself. The bag's words wait till she picks the right one (item 209).
  */
 export const BATTLE_PACE = { afterChoice: 1.8, fetchGap: 0.8, beforeUltimate: 2.2, herGreen: 5 } as const;
 

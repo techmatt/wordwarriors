@@ -11,7 +11,7 @@ import { test, expect } from '@playwright/test';
 import { FIGHTS } from '../content/battle/fights';
 import { ROSTER } from '../content/battle/roster';
 import { ownFight } from '../src/rules/fights';
-import { BATTLE_SPEED, SLOW, boot, collectErrors, expectFightLength, expectNoErrors, playBattle, shotIn, state, until, pastPicks } from './harness';
+import { BATTLE_SPEED, SLOW, boot, collectErrors, expectFightLength, expectNoErrors, playBattle, setSpeed, shotIn, state, until, pastPicks } from './harness';
 import { EPISODE_VILLAINS } from './episodeVillains';
 import { qaLayout } from './qa/probe';
 
@@ -97,11 +97,13 @@ for (const f of FIGHTS.filter((x) => x.kind !== 'brawl' && x.kind !== 'story' &&
 // Item 208: the car chase. Its whole episode, with Tiamat beside the car, is tests/villains.spec.ts's.
 test('the car chase: a small ally rides in the car, she hops out to pick and is back in it after; a big one goes beside it', async ({ page }) => {
   const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=1&villain=rilla&ally=ellie&nojourney=1&voice=instant&battle=short', BATTLE_SPEED);
+  await boot(page, '?scene=battle&part=1&villain=rilla&ally=ellie&nojourney=1&voice=instant', BATTLE_SPEED);
   const pick = await until(page, (s) => Boolean(s.battle?.choice?.open), 60_000, 'the first move choice');
   expect(pick.battle?.fight).toBe('car_chase');
   expect(pick.battle?.stage.riders).toEqual(['julia', 'ellie']);
   await pastPicks(page);
+  // Real time from here: the bag's next choice, and her hop out for it, come 2 s on.
+  await setSpeed(page, 1);
   const back = await until(page, (s) => (s.battle?.stage.seated as string[] | undefined)?.length === 2, 10_000, 'both in their seats');
   // In her seat: over the car, not where the pad was.
   const car = Number(back.battle!.stage.car);

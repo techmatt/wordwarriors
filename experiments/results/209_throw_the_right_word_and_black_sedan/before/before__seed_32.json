@@ -1,0 +1,466 @@
+{
+ "query": "?seed=32",
+ "who": "julia+dada_jason_warlock v ozymandias, fight space_race",
+ "finished": true,
+ "total": 430.1,
+ "idle": 320.8,
+ "do": 59.9,
+ "say": 0,
+ "answering": 49.5,
+ "answers": 19,
+ "longest": 20.3,
+ "over15": 3,
+ "scenes": {
+  "Wait": {
+   "idle": 1
+  },
+  "Bedroom": {
+   "do": 5.6,
+   "idle": 15.1
+  },
+  "Entry": {
+   "answer": 7.4,
+   "idle": 14,
+   "do": 2.8
+  },
+  "Hub": {
+   "idle": 14.9,
+   "answer": 2.3,
+   "do": 10.8
+  },
+  "BridgeRoom": {
+   "idle": 38.8,
+   "do": 14.6,
+   "answer": 7.1
+  },
+  "ShifterRoom": {
+   "idle": 39.8,
+   "answer": 10.1
+  },
+  "Journey": {
+   "idle": 9.7
+  },
+  "Battle": {
+   "idle": 130.1,
+   "answer": 18,
+   "do": 11.1
+  },
+  "SentenceRoom": {
+   "idle": 21.7,
+   "answer": 4.6
+  },
+  "Victory": {
+   "idle": 19.9,
+   "do": 15
+  },
+  "Ending": {
+   "idle": 15.7
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Entry:entry:intro:moon",
+  "Entry:entry:find:moon",
+  "Entry:entry:find:house",
+  "Hub:hub:1:circle:",
+  "BridgeRoom:bridge:0:kit:0",
+  "BridgeRoom:bridge:1:hut:1",
+  "BridgeRoom:bridge:2:grass:2",
+  "ShifterRoom:shifter:0:dog:0",
+  "ShifterRoom:shifter:1:dot:1",
+  "ShifterRoom:shifter:2:cot:2",
+  "ShifterRoom:shifter:3:pot:3",
+  "move:1:0:sleep",
+  "move:1:1:green",
+  "move:1:2:said",
+  "SentenceRoom:sentence:counter:of:",
+  "SentenceRoom:sentence:counter:coat:",
+  "move:2:0:sleep",
+  "move:2:1:help",
+  "move:2:2:pull"
+ ],
+ "stretches": [
+  {
+   "at": 6,
+   "s": 12.4,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_matt_helper_dada_jason",
+    "wake_dada_matt_bad_ozymandias",
+    "taunt_ozymandias_evil_tremble",
+    "quest_dada_jason_warlock_1"
+   ]
+  },
+  {
+   "at": 22,
+   "s": 6.4,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_m_sound",
+    "letter_long_oo_sound",
+    "letter_n_sound"
+   ]
+  },
+  {
+   "at": 33,
+   "s": 6.2,
+   "from": "Entry entry:got",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_h_sound",
+    "letter_ow_sound",
+    "letter_s_sound"
+   ]
+  },
+  {
+   "at": 46,
+   "s": 11.1,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_dada_jason_warlock_1_line1",
+    "hub_dada_jason_warlock_1_line2",
+    "hub_dada_jason_warlock_1_line3",
+    "nar_dada_jason_gift_word_sleep",
+    "nar_dada_jason_find_move_sleep"
+   ]
+  },
+  {
+   "at": 62,
+   "s": 7.9,
+   "from": "Hub hub:1:leaving",
+   "to": "BridgeRoom bridge:0:kit",
+   "lines": [
+    "nar_dada_jason_bridge_intro"
+   ]
+  },
+  {
+   "at": 80,
+   "s": 7.8,
+   "from": "BridgeRoom bridge:0:kit",
+   "to": "BridgeRoom bridge:1:hut",
+   "lines": [
+    "word_kit",
+    "nar_dada_jason_right_7",
+    "nar_dada_jason_bridge_next",
+    "nar_dada_jason_bridge_slide_3"
+   ]
+  },
+  {
+   "at": 98,
+   "s": 8.3,
+   "from": "BridgeRoom bridge:1:hut",
+   "to": "BridgeRoom bridge:2:grass",
+   "lines": [
+    "word_hut",
+    "nar_dada_jason_right_8",
+    "nar_dada_jason_bridge_next_2",
+    "nar_dada_jason_bridge_quiet"
+   ]
+  },
+  {
+   "at": 117,
+   "s": 6.8,
+   "from": "BridgeRoom bridge:2:grass",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "word_grass",
+    "nar_dada_jason_right_1",
+    "nar_dada_jason_bridge_done_2",
+    "nar_dada_jason_house_more_2"
+   ]
+  },
+  {
+   "at": 125,
+   "s": 13.1,
+   "from": "Hub hub:1:leaving",
+   "to": "ShifterRoom shifter:0:dog",
+   "lines": [
+    "nar_dada_jason_shifter_intro",
+    "nar_dada_jason_shifter_starts",
+    "word_cog",
+    "nar_dada_jason_shifter_read_2"
+   ]
+  },
+  {
+   "at": 141,
+   "s": 8.6,
+   "from": "ShifterRoom shifter:0:dog",
+   "to": "ShifterRoom shifter:1:dot",
+   "lines": [
+    "word_dog",
+    "nar_dada_jason_right_2",
+    "nar_dada_jason_shifter_fix_2"
+   ]
+  },
+  {
+   "at": 153,
+   "s": 4.3,
+   "from": "ShifterRoom shifter:1:dot",
+   "to": "ShifterRoom shifter:2:cot",
+   "lines": [
+    "word_dot",
+    "nar_dada_jason_shifter_fixed_2",
+    "nar_dada_jason_shifter_cue_fix"
+   ]
+  },
+  {
+   "at": 159,
+   "s": 4.3,
+   "from": "ShifterRoom shifter:2:cot",
+   "to": "ShifterRoom shifter:3:pot",
+   "lines": [
+    "word_cot",
+    "nar_dada_jason_shifter_fixed_2",
+    "nar_dada_jason_shifter_cue_fix"
+   ]
+  },
+  {
+   "at": 166,
+   "s": 10.1,
+   "from": "ShifterRoom shifter:3:pot",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "word_pot",
+    "nar_dada_jason_shifter_fixed",
+    "nar_dada_jason_shifter_done",
+    "nar_dada_jason_away_front"
+   ]
+  },
+  {
+   "at": 179,
+   "s": 11.7,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_dada_jason_fight_space_race_start",
+    "nar_dada_jason_move_pick_4",
+    "nar_dada_jason_use_move_sleep"
+   ]
+  },
+  {
+   "at": 194,
+   "s": 7.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_dada_jason_move_great_5",
+    "nar_dada_jason_throw_bag"
+   ]
+  },
+  {
+   "at": 203,
+   "s": 4.4,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "word_moon",
+    "word_house"
+   ]
+  },
+  {
+   "at": 209,
+   "s": 5.5,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "word_kit",
+    "word_hut",
+    "word_grass",
+    "taunt_julia_team"
+   ]
+  },
+  {
+   "at": 216,
+   "s": 8,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "word_dog",
+    "word_dot",
+    "word_cot",
+    "word_pot",
+    "nar_dada_jason_use_move_green"
+   ]
+  },
+  {
+   "at": 227,
+   "s": 8.3,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_dada_jason_move_great_6",
+    "combo_julia_piggyback_charge",
+    "nar_dada_jason_find_quick_said"
+   ]
+  },
+  {
+   "at": 239,
+   "s": 20.3,
+   "from": "Battle 1 fight",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_dada_jason_move_great",
+    "ult_ozymandias_evil",
+    "taunt_ozymandias_evil_kneel",
+    "nar_dada_jason_fight_space_race_retreat",
+    "nar_dada_jason_need_counter_ozymandias"
+   ]
+  },
+  {
+   "at": 261,
+   "s": 10.5,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:of",
+   "lines": [
+    "nar_dada_jason_note_listen",
+    "sent_was_scared_of_the_ozymandias",
+    "nar_dada_jason_room_gap_3",
+    "nar_dada_jason_find_move_of"
+   ]
+  },
+  {
+   "at": 274,
+   "s": 4.3,
+   "from": "SentenceRoom sentence:counter:of",
+   "to": "SentenceRoom sentence:counter:coat",
+   "lines": [
+    "word_of",
+    "nar_dada_jason_note_read",
+    "letter_c_sound"
+   ]
+  },
+  {
+   "at": 280,
+   "s": 7.6,
+   "from": "SentenceRoom sentence:counter:coat",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_was_scared_of_the_ozymandias",
+    "word_coat",
+    "nar_dada_jason_got_counter_any",
+    "nar_dada_jason_away_ready"
+   ]
+  },
+  {
+   "at": 290,
+   "s": 12.5,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_dada_jason_fight_space_race_start2",
+    "taunt_ozymandias_evil_troopers",
+    "nar_dada_jason_move_pick",
+    "nar_dada_jason_use_move_sleep"
+   ]
+  },
+  {
+   "at": 305,
+   "s": 5.5,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "nar_dada_jason_move_great_2",
+    "nar_dada_jason_use_bag_2"
+   ]
+  },
+  {
+   "at": 312,
+   "s": 4.8,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "word_moon",
+    "word_house",
+    "move_dada_jason_warlock_purple_fire"
+   ]
+  },
+  {
+   "at": 319,
+   "s": 5.3,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "word_kit",
+    "word_hut",
+    "word_grass"
+   ]
+  },
+  {
+   "at": 326,
+   "s": 11.5,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "word_dog",
+    "word_dot",
+    "word_cot",
+    "word_pot",
+    "combo_julia_piggyback_charge",
+    "nar_dada_jason_use_move_help"
+   ]
+  },
+  {
+   "at": 340,
+   "s": 8.1,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 counter",
+   "lines": [
+    "nar_dada_jason_move_great_3",
+    "ult_ozymandias_evil",
+    "nar_dada_jason_use_item"
+   ]
+  },
+  {
+   "at": 350,
+   "s": 14.4,
+   "from": "Battle 2 counter",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_dada_jason_fight_space_race_finish",
+    "ult_julia",
+    "ult_dada_jason_warlock",
+    "nar_dada_jason_use_move_pull"
+   ]
+  },
+  {
+   "at": 367,
+   "s": 18.3,
+   "from": "Battle 2 finish",
+   "to": "Victory",
+   "lines": [
+    "reformed_ozymandias_rocket",
+    "nar_dada_jason_victory_1_3",
+    "nar_dada_jason_recap_read"
+   ]
+  },
+  {
+   "at": 409,
+   "s": 4.6,
+   "from": "Victory",
+   "to": "Victory",
+   "lines": [
+    "word_pull",
+    "nar_dada_jason_victory_2_3"
+   ]
+  },
+  {
+   "at": 414,
+   "s": 16.1,
+   "from": "Victory",
+   "to": "TheEnd",
+   "lines": [
+    "end_dada_jason_stars_open",
+    "reformed_ozymandias_mighty",
+    "end_julia_stars_cheer",
+    "end_dada_jason_stars_fit"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

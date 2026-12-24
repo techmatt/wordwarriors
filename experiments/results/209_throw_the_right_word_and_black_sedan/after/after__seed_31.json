@@ -1,0 +1,452 @@
+{
+ "query": "?seed=31",
+ "who": "julia+moriarty v rilla, fight car_chase",
+ "finished": true,
+ "total": 413.1,
+ "idle": 295.4,
+ "do": 51.4,
+ "say": 0,
+ "answering": 66.4,
+ "answers": 25,
+ "longest": 19.8,
+ "over15": 3,
+ "scenes": {
+  "Wait": {
+   "idle": 0.5
+  },
+  "Bedroom": {
+   "do": 7.2,
+   "idle": 13.9
+  },
+  "Entry": {
+   "answer": 6.2,
+   "idle": 12.6,
+   "do": 2.2
+  },
+  "Hub": {
+   "idle": 14,
+   "answer": 2.3,
+   "do": 10.7
+  },
+  "BridgeRoom": {
+   "idle": 34.3,
+   "do": 14.7,
+   "answer": 7.4
+  },
+  "ShifterRoom": {
+   "idle": 35.4,
+   "answer": 10.3
+  },
+  "Journey": {
+   "idle": 9.8
+  },
+  "Battle": {
+   "idle": 120.5,
+   "answer": 35.2,
+   "do": 1.6
+  },
+  "SentenceRoom": {
+   "idle": 19.6,
+   "answer": 5.1
+  },
+  "Victory": {
+   "idle": 19,
+   "do": 15.1
+  },
+  "Ending": {
+   "idle": 15.6
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Entry:entry:intro:leaf",
+  "Entry:entry:find:leaf",
+  "Entry:entry:find:foot",
+  "Hub:hub:1:circle:",
+  "BridgeRoom:bridge:0:mom:0",
+  "BridgeRoom:bridge:1:belt:1",
+  "BridgeRoom:bridge:2:chest:2",
+  "ShifterRoom:shifter:0:dog:0",
+  "ShifterRoom:shifter:1:dot:1",
+  "ShifterRoom:shifter:2:pot:2",
+  "ShifterRoom:shifter:3:pod:3",
+  "move:1:0:fly",
+  "throw:1:1:foot",
+  "throw:1:1:chest",
+  "throw:1:1:dot",
+  "move:1:1:look",
+  "little:1:2:she",
+  "SentenceRoom:sentence:counter:with:",
+  "SentenceRoom:sentence:counter:nose:",
+  "move:2:0:fly",
+  "throw:2:1:leaf",
+  "throw:2:1:belt",
+  "throw:2:1:pod",
+  "move:2:1:fall",
+  "move:2:2:pull"
+ ],
+ "stretches": [
+  {
+   "at": 9,
+   "s": 9.3,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_jason_bad_rilla",
+    "taunt_rilla_evil_crunch",
+    "quest_moriarty_1"
+   ]
+  },
+  {
+   "at": 22,
+   "s": 5.5,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_l_sound",
+    "letter_long_e_sound",
+    "letter_f_sound"
+   ]
+  },
+  {
+   "at": 31,
+   "s": 5.8,
+   "from": "Entry entry:got",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_f_sound",
+    "letter_short_oo_sound",
+    "letter_t_sound"
+   ]
+  },
+  {
+   "at": 42,
+   "s": 10.3,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_moriarty_1_line1",
+    "hub_moriarty_1_line2",
+    "hub_moriarty_1_line3",
+    "nar_moriarty_gift_word_fly",
+    "nar_moriarty_find_move_fly"
+   ]
+  },
+  {
+   "at": 58,
+   "s": 7,
+   "from": "Hub hub:1:leaving",
+   "to": "BridgeRoom bridge:0:mom",
+   "lines": [
+    "nar_moriarty_bridge_intro"
+   ]
+  },
+  {
+   "at": 74,
+   "s": 6.8,
+   "from": "BridgeRoom bridge:0:mom",
+   "to": "BridgeRoom bridge:1:belt",
+   "lines": [
+    "word_mom",
+    "nar_moriarty_right_7",
+    "nar_moriarty_bridge_next",
+    "nar_moriarty_bridge_slide_3"
+   ]
+  },
+  {
+   "at": 92,
+   "s": 7.3,
+   "from": "BridgeRoom bridge:1:belt",
+   "to": "BridgeRoom bridge:2:chest",
+   "lines": [
+    "word_belt",
+    "nar_moriarty_right_8",
+    "nar_moriarty_bridge_next_2",
+    "nar_moriarty_bridge_quiet"
+   ]
+  },
+  {
+   "at": 109,
+   "s": 5.8,
+   "from": "BridgeRoom bridge:2:chest",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "word_chest",
+    "nar_moriarty_right_1",
+    "nar_moriarty_bridge_done_2",
+    "nar_moriarty_house_more_2"
+   ]
+  },
+  {
+   "at": 117,
+   "s": 11.3,
+   "from": "Hub hub:1:leaving",
+   "to": "ShifterRoom shifter:0:dog",
+   "lines": [
+    "nar_moriarty_shifter_intro",
+    "nar_moriarty_shifter_starts",
+    "word_cog",
+    "nar_moriarty_shifter_read_2"
+   ]
+  },
+  {
+   "at": 131,
+   "s": 7.9,
+   "from": "ShifterRoom shifter:0:dog",
+   "to": "ShifterRoom shifter:1:dot",
+   "lines": [
+    "word_dog",
+    "nar_moriarty_right_2",
+    "nar_moriarty_shifter_fix_2"
+   ]
+  },
+  {
+   "at": 148,
+   "s": 4.4,
+   "from": "ShifterRoom shifter:2:pot",
+   "to": "ShifterRoom shifter:3:pod",
+   "lines": [
+    "word_pot",
+    "nar_moriarty_right_3",
+    "nar_moriarty_shifter_cue_fix"
+   ]
+  },
+  {
+   "at": 154,
+   "s": 9,
+   "from": "ShifterRoom shifter:3:pod",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "word_pod",
+    "nar_moriarty_shifter_fixed",
+    "nar_moriarty_shifter_done",
+    "nar_moriarty_away_front"
+   ]
+  },
+  {
+   "at": 166,
+   "s": 10.6,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_moriarty_fight_car_chase_start",
+    "nar_moriarty_move_pick_4",
+    "nar_moriarty_use_move_fly"
+   ]
+  },
+  {
+   "at": 180,
+   "s": 5.1,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_moriarty_move_great_5",
+    "nar_moriarty_throw_it_foot"
+   ]
+  },
+  {
+   "at": 188,
+   "s": 4.4,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "word_foot",
+    "word_leaf",
+    "nar_moriarty_throw_it_chest"
+   ]
+  },
+  {
+   "at": 195,
+   "s": 4.3,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "word_chest",
+    "word_belt",
+    "nar_moriarty_throw_it_dot"
+   ]
+  },
+  {
+   "at": 202,
+   "s": 7,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "word_dot",
+    "word_dog",
+    "word_pot",
+    "word_pod",
+    "nar_moriarty_use_move_look"
+   ]
+  },
+  {
+   "at": 213,
+   "s": 8.1,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_moriarty_move_great_6",
+    "combo_julia_puzzle_box_stars",
+    "nar_moriarty_find_quick_she"
+   ]
+  },
+  {
+   "at": 223,
+   "s": 19.8,
+   "from": "Battle 1 fight",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_moriarty_move_great",
+    "ult_rilla_evil",
+    "taunt_rilla_evil_cars",
+    "nar_moriarty_fight_car_chase_retreat",
+    "nar_moriarty_need_counter_rilla"
+   ]
+  },
+  {
+   "at": 245,
+   "s": 9.1,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:with",
+   "lines": [
+    "nar_moriarty_away_secret",
+    "nar_moriarty_note_listen",
+    "sent_cannot_play_with_the_rilla",
+    "nar_moriarty_room_gap_3",
+    "nar_moriarty_find_move_with"
+   ]
+  },
+  {
+   "at": 257,
+   "s": 4,
+   "from": "SentenceRoom sentence:counter:with",
+   "to": "SentenceRoom sentence:counter:nose",
+   "lines": [
+    "word_with",
+    "nar_moriarty_note_read",
+    "letter_n_sound"
+   ]
+  },
+  {
+   "at": 263,
+   "s": 7.2,
+   "from": "SentenceRoom sentence:counter:nose",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_cannot_play_with_the_rilla",
+    "word_nose",
+    "nar_moriarty_got_counter_any",
+    "nar_moriarty_away_ready"
+   ]
+  },
+  {
+   "at": 272,
+   "s": 10.9,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_moriarty_fight_car_chase_start2",
+    "taunt_rilla_evil_drum",
+    "nar_moriarty_move_pick",
+    "nar_moriarty_use_move_fly"
+   ]
+  },
+  {
+   "at": 285,
+   "s": 4.7,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_moriarty_move_great_2",
+    "nar_moriarty_throw_it_leaf"
+   ]
+  },
+  {
+   "at": 293,
+   "s": 4.4,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "word_leaf",
+    "word_foot",
+    "nar_moriarty_throw_it_belt"
+   ]
+  },
+  {
+   "at": 300,
+   "s": 5.1,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "word_belt",
+    "word_chest",
+    "nar_moriarty_throw_it_pod"
+   ]
+  },
+  {
+   "at": 309,
+   "s": 11.7,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "word_pod",
+    "word_dog",
+    "word_dot",
+    "word_pot",
+    "combo_julia_puzzle_box_stars",
+    "move_rilla_evil_rocket_fists",
+    "nar_moriarty_use_move_fall"
+   ]
+  },
+  {
+   "at": 324,
+   "s": 7.9,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 counter",
+   "lines": [
+    "nar_moriarty_move_great_3",
+    "ult_rilla_evil",
+    "nar_moriarty_use_item"
+   ]
+  },
+  {
+   "at": 334,
+   "s": 14,
+   "from": "Battle 2 counter",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_moriarty_fight_car_chase_finish",
+    "ult_julia",
+    "ult_moriarty",
+    "nar_moriarty_use_move_pull"
+   ]
+  },
+  {
+   "at": 350,
+   "s": 18.5,
+   "from": "Battle 2 finish",
+   "to": "Victory",
+   "lines": [
+    "reformed_rilla_car",
+    "nar_moriarty_victory_1_3",
+    "nar_moriarty_recap_read"
+   ]
+  },
+  {
+   "at": 397,
+   "s": 16.1,
+   "from": "Victory",
+   "to": "TheEnd",
+   "lines": [
+    "end_moriarty_picnic_open",
+    "reformed_rilla_hugs",
+    "end_julia_picnic_cheer",
+    "end_dada_matt_picnic_fit"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

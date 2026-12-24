@@ -30,8 +30,9 @@
  * says what she picked and what to find ("That wasn't ICE, that was HUG! Find
  * ICE!"), as often as it takes; the right one fires the supercharged move
  * (Julia's first play, 2026-10-18). The first choice of each part is the word the helper gave
- * her in the hub, so the word she was given is the one she fires first. Reading a pad casts
- * its word (item 037): a teammate's own move when one answers to it, else the word's effect.
+ * her in the hub, so the word she was given is the one she fires first. Each volley out of her bag opens with
+ * the same choice (item 209, `throwChoice`): the partner asks for one of its things by name, and she picks its
+ * written word. Reading a move's pad casts its word (item 037): a teammate's own move when one answers to it, else the word's effect.
  *
  * Time: `now` is simulation time. Slow-mo, hit-stop and the choice freeze all
  * scale it, and the scene's tweens and timers with it (fx/juice timeScale).
@@ -42,7 +43,7 @@ import Phaser from 'phaser';
 import { ARENAS, CHARACTER_BY_ID, personOf } from '../../content/battle/roster';
 import type { AbilitySpec } from '../../content/battle/types';
 import { wordEffect } from '../../content/phonics/effects';
-import { fighterId, moveKeyWord, moveLine, narratorLine, superLine, tauntLine, ultimateLine, type MoveKind } from '../../content/voice/ids';
+import { fighterId, moveKey, moveKeyWord, moveLine, narratorLine, superLine, tauntLine, ultimateLine, type MoveKind } from '../../content/voice/ids';
 import { startMusic } from '../audio/music';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxFanfare, sfxRight, sfxWhoosh } from '../audio/sfx';
@@ -59,9 +60,11 @@ import { TEX } from '../fx/textures';
 import { Controls } from '../input/Controls';
 import { dadLock } from '../input/dadLock';
 import { arrowLetters, superArrowLetters } from '../rules/arrowLetters';
+import { recordRead } from '../rules/bank';
 import { isDad } from '../rules/cast';
 import { outfitTall } from '../rules/heights';
 import type { MoveOwner } from '../rules/moves';
+import type { ThrowAsk } from '../rules/volleys';
 import { progress } from '../state/progress';
 import { hookState } from '../hookState';
 import { voiceBank } from '../voice/VoiceBank';
@@ -74,7 +77,7 @@ import { type Fighter, FLOOR_TOP, initFromSpec, NO_AFTERIMAGES, type FighterInit
 import { restLift } from './movement';
 import { BattleHud } from './hud';
 import { BattleCalls } from './calls';
-import { MoveChoice, type ChoiceHost } from './moveChoice';
+import { MoveChoice, type ChoiceHost, type ChoiceKind } from './moveChoice';
 import type { Box } from './padPlace';
 import { BattleSim, BRAWL, noStats, type BattleStats } from './sim';
 import { makeStage } from './stages';
@@ -90,7 +93,7 @@ const HUD_BAND = new Phaser.Geom.Rectangle(0, 0, GAME_WIDTH, 128);
 /** The tallest VS card, either side: 380, above chef Dada Jason's 357, so no card is cut and the two sides compare true to height. */
 const CARD_MAX = 380;
 /** The move choice's prompt lines that say the right word (`use_move_zap`, `find_move_zap`, `not_move_zap`): its caption hides it. */
-const CHOICE_PROMPT: readonly MoveKind[] = ['use_move', 'find_move', 'not_move', 'find_quick'];
+const CHOICE_PROMPT: readonly MoveKind[] = ['use_move', 'find_move', 'not_move', 'find_quick', 'throw_it'];
 /** `?battle=short`: the director's waits at this share of their length (item 083). */
 const SHORT_BEATS = 0.2;
 
@@ -138,7 +141,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   private readonly choices = new MoveChoice(this);
   /** Words up for her to read before her green throws them (`herGreen`). */
   private green: { words: string[]; left: number; go: () => void } | null = null;
-  /** The last choice's lines (its super's name, "Great move!"): the bag's words and the runes wait for them. */
+  /** The last move choice's lines (its super's name, "Great move!"): the bag's choice and the runes wait for them. */
   private praise: Promise<void> = Promise.resolve();
   /** Free play (item 060): her jump and casts while she steers her hero. */
   private play!: FreePlay;
@@ -458,7 +461,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   }
 
   /**
-   * `words` are up for her to read (item 207: what is in the bag, the counter): resolves on her green, or by
+   * `words` are up for her to read (item 207: a charged word, the counter): resolves on her green, or by
    * itself after `BATTLE_PACE.herGreen`, which dad lock holds. Nobody judges the read, so nothing is recorded.
    */
   async herGreen(words: string[]): Promise<void> {
@@ -676,6 +679,28 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     await this.guard(voiceBus.sayNext(tauntLine(this.villain.init.id, key), this.villain));
   }
 
+  /**
+   * A volley's choice (item 209): "Throw the FLAG!", and her bag's words on the pads till she picks it. A read
+   * like any other. The fight goes on as it was, and volleys.ts throws the thing.
+   */
+  async throwChoice({ words, right }: ThrowAsk, n: number): Promise<void> {
+    const phase = this.phase;
+    const release = this.calls.hold();
+    this.story?.veilProps(true);
+    const { misses, first } = await this.frozenPick(words, right, `throw:${this.part}:${n}`, 'throw');
+    this.story?.veilProps(false);
+    this.stats.throwPicks++;
+    if (first) recordRead(progress, right, misses === 0, misses);
+    sfxRight();
+    this.phase = phase;
+    release();
+  }
+
+  /** The partner's line for each of `asks`, decoded before its choice opens. */
+  readyThrows(asks: readonly ThrowAsk[]): void {
+    for (const { right } of asks) void voiceBank.ensure(narratorLine(narrator(), moveKey('throw_it', right)));
+  }
+
   /** Every key word she fetched in the house, in volleys `gap` seconds apart (volleys.ts). */
   async useAllFetched(gap: number): Promise<void> {
     await this.praise;
@@ -724,7 +749,6 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     // of each part is the hub's gift word, the rest come from her move bag
     // (a story fight's from src/rules/storyFight.ts: only part 1 opens on the gift).
     const planned = movePlan()[this.part === 1 ? 'part1' : 'part2'][this.choicesOpened];
-    const me = this.heroes[0]!;
     const owner = planned && this.ownerOf(planned.owner, planned.right);
     if (!planned || !owner || planned.words.length < 2) return;
     const { words, right, little = false } = planned;
@@ -734,51 +758,15 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     void voiceBank.ensure(called);
     // No name is called from here until her move has fired; one under way may finish.
     const release = this.calls.hold();
-    await this.nameDone();
-    // Which choice this is, for what survives a trip to the grown-ups page (F9 restarts the battle).
-    const choiceKey = `move:${this.part}:${this.choicesOpened}`;
     /** The finishing move (item 207): the finish goes straight on after it. */
     const finishing = this.phase === 'finish';
-
-    this.phase = 'choice';
-    this.simRate = 0.04;
-    // She has to be able to walk: no pig, no ice block during the choice.
-    me.status = null;
-    me.clearOverlay();
-    // ...and nothing half-done: no move in flight, no hop, no leap height. She is free at once.
-    me.busyUntil = this.now;
-    delete me.mem.stepTo;
-    me.hop = 0;
-    me.spin = 0;
-    me.lean = 0;
-    me.vx = 0;
-    me.vy = 0;
-    const at = { x: me.x, y: me.y, lift: restLift(me) };
-    me.lift = at.lift;
-    // The last big banner ("ROCKET FISTS!") is frozen with the clock: clear it from under PICK A MOVE.
-    this.bannerText?.destroy();
-    this.bannerText = null;
-    this.bannerBig = 0;
-    // The pads, until she walks onto the right one (moveChoice.ts).
-    // Two of a planned three when three rings cannot keep off a contest's held team (hunt 11, M65): `shown`.
-    const { misses, shown } = await this.choices.open(words, right, choiceKey, me, at, little);
-    this.choices.close();
-    this.sim.defuseNear(me);
-    me.lean = 0;
-    this.simRate = 1;
+    const { misses, shown, first } = await this.frozenPick(words, right, `move:${this.part}:${this.choicesOpened}`, little ? 'little' : 'move');
     this.stats.movePicks++;
-    // Only the right pad ever closes the choice; the misses are recorded, never punished.
-    // Once per choice per episode: back from F9 the battle replays, and a
-    // choice already answered must not be recorded or bagged twice (item 039).
-    const answered = (episode.house.misses ??= {});
-    if (answered[`${choiceKey}:done`] === undefined) {
-      answered[`${choiceKey}:done`] = misses;
+    if (first) {
       if (little) progress.record('little', right, misses === 0, misses);
       else {
-        progress.record('words', right, misses === 0, misses);
         // Her move bag spends a word only when she picks it right first time; a missed one stays in.
-        if (misses === 0) progress.takeFromBag(right, 'moves');
-        else progress.returnToBag(right, 'moves');
+        recordRead(progress, right, misses === 0, misses, 'moves');
         // The wrong pads have had their turn: others come up next time (item 038).
         for (const w of shown) if (w !== right) progress.takeFromBag(w, 'pads');
       }
@@ -828,6 +816,48 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     })();
     this.stats.abilitiesFired++;
     this.phase = 'fight';
+  }
+
+  /**
+   * A word choice: the fight all but stops, and her hero is hers to walk till she is on `right`'s pad
+   * (moveChoice.ts). Resolves with her misses, the words that stood (`shown`) and whether this is the choice's
+   * first answer (`first`): the misses are recorded, never punished, and once. Back from F9 the battle
+   * replays, and a choice already answered must not be recorded or bagged twice (item 039). `key`: which
+   * choice it is, for what survives that trip.
+   */
+  private async frozenPick(words: string[], right: string, key: string, kind: ChoiceKind): Promise<{ misses: number; shown: string[]; first: boolean }> {
+    const me = this.heroes[0]!;
+    await this.nameDone();
+    this.phase = 'choice';
+    this.simRate = 0.04;
+    // She has to be able to walk: no pig, no ice block during the choice.
+    me.status = null;
+    me.clearOverlay();
+    // ...and nothing half-done: no move in flight, no hop, no leap height. She is free at once.
+    me.busyUntil = this.now;
+    delete me.mem.stepTo;
+    me.hop = 0;
+    me.spin = 0;
+    me.lean = 0;
+    me.vx = 0;
+    me.vy = 0;
+    const at = { x: me.x, y: me.y, lift: restLift(me) };
+    me.lift = at.lift;
+    // The last big banner ("ROCKET FISTS!") is frozen with the clock: clear it from under PICK A MOVE.
+    this.bannerText?.destroy();
+    this.bannerText = null;
+    this.bannerBig = 0;
+    // The pads, until she walks onto the right one. Two of a planned three when three rings cannot keep off a
+    // contest's held team (hunt 11, M65): `shown`.
+    const { misses, shown } = await this.choices.open(words, right, key, me, at, kind);
+    this.choices.close();
+    this.sim.defuseNear(me);
+    me.lean = 0;
+    this.simRate = 1;
+    const answered = (episode.house.misses ??= {});
+    const first = answered[`${key}:done`] === undefined;
+    if (first) answered[`${key}:done`] = misses;
+    return { misses, shown, first };
   }
 
   /** The line that names a move word's super: the styled move's own name where it has one voiced, else "Super zap!". */

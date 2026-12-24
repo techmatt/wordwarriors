@@ -1,0 +1,487 @@
+{
+ "query": "?seed=16&room=charge&game=word_machine",
+ "who": "julia+jasmine v jormungandr, fight sea_tug",
+ "finished": true,
+ "total": 453.2,
+ "idle": 342.6,
+ "do": 41.9,
+ "say": 11,
+ "answering": 57.8,
+ "answers": 21,
+ "longest": 22.1,
+ "over15": 5,
+ "scenes": {
+  "Wait": {
+   "idle": 0.8
+  },
+  "Bedroom": {
+   "do": 7.2,
+   "idle": 16.1
+  },
+  "Entry": {
+   "answer": 13.7,
+   "idle": 18.3,
+   "do": 2.2
+  },
+  "Hub": {
+   "idle": 31.7,
+   "answer": 2.3,
+   "do": 10.8
+  },
+  "WordMachine": {
+   "idle": 44.9,
+   "answer": 11.3
+  },
+  "ChargeRoom": {
+   "idle": 19.7,
+   "say": 11,
+   "do": 1.7
+  },
+  "Journey": {
+   "idle": 10.3
+  },
+  "Battle": {
+   "idle": 141.1,
+   "answer": 25.9,
+   "do": 4.9
+  },
+  "SentenceRoom": {
+   "idle": 23,
+   "answer": 4.5
+  },
+  "Victory": {
+   "idle": 20.6,
+   "do": 15.2
+  },
+  "Ending": {
+   "idle": 16
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Entry:entry:intro:book",
+  "Entry:entry:find:book",
+  "Entry:entry:find:nose",
+  "Hub:hub:1:circle:",
+  "WordMachine:machine:0:hen:0",
+  "WordMachine:machine:1:pen:1",
+  "WordMachine:machine:2:top:2",
+  "WordMachine:machine:3:mop:3",
+  "move:1:0:help",
+  "throw:1:1:nose",
+  "throw:1:1:pen",
+  "move:1:1:fly",
+  "move:1:2:blue",
+  "SentenceRoom:sentence:counter:said:",
+  "SentenceRoom:sentence:counter:train:",
+  "move:2:0:help",
+  "throw:2:1:book",
+  "throw:2:1:mop",
+  "throw:2:1:raft",
+  "move:2:1:hide",
+  "little:2:2:are"
+ ],
+ "stretches": [
+  {
+   "at": 9,
+   "s": 11.5,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_jason_helper_jasmine",
+    "wake_dada_jason_bad_jormungandr",
+    "taunt_jormungandr_evil_squeeze",
+    "quest_jasmine_2"
+   ]
+  },
+  {
+   "at": 24,
+   "s": 7.7,
+   "from": "Bedroom bedroom:door",
+   "to": "Entry entry:intro",
+   "lines": []
+  },
+  {
+   "at": 32,
+   "s": 6.5,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_b_sound",
+    "letter_short_oo_sound",
+    "letter_k_sound"
+   ]
+  },
+  {
+   "at": 41,
+   "s": 10.3,
+   "from": "Entry entry:got",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_n_sound",
+    "letter_long_o_sound",
+    "letter_z_sound"
+   ]
+  },
+  {
+   "at": 58,
+   "s": 19.6,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_jasmine_3_line1",
+    "hub_jasmine_3_line2",
+    "hub_jasmine_3_line3",
+    "nar_jasmine_gift_word_help",
+    "nar_jasmine_find_move_help"
+   ]
+  },
+  {
+   "at": 84,
+   "s": 9.1,
+   "from": "Hub hub:1:leaving",
+   "to": "WordMachine machine:0:hen",
+   "lines": [
+    "nar_jasmine_machine_intro",
+    "nar_jasmine_machine_go"
+   ]
+  },
+  {
+   "at": 96,
+   "s": 10.5,
+   "from": "WordMachine machine:0:hen",
+   "to": "WordMachine machine:1:pen",
+   "lines": [
+    "letter_h_sound",
+    "rime_en",
+    "word_hen",
+    "nar_jasmine_right_7",
+    "nar_jasmine_machine_change_2"
+   ]
+  },
+  {
+   "at": 109,
+   "s": 8.9,
+   "from": "WordMachine machine:1:pen",
+   "to": "WordMachine machine:2:top",
+   "lines": [
+    "letter_p_sound",
+    "rime_en",
+    "word_pen",
+    "nar_jasmine_right_8",
+    "nar_jasmine_machine_switch"
+   ]
+  },
+  {
+   "at": 120,
+   "s": 9.2,
+   "from": "WordMachine machine:2:top",
+   "to": "WordMachine machine:3:mop",
+   "lines": [
+    "letter_t_sound",
+    "rime_op",
+    "word_top",
+    "nar_jasmine_right_1",
+    "nar_jasmine_machine_change_3"
+   ]
+  },
+  {
+   "at": 133,
+   "s": 15.3,
+   "from": "WordMachine machine:3:mop",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "letter_m_sound",
+    "rime_op",
+    "word_mop",
+    "nar_jasmine_right_2",
+    "nar_jasmine_machine_done",
+    "nar_jasmine_house_more_2"
+   ]
+  },
+  {
+   "at": 150,
+   "s": 7.9,
+   "from": "Hub hub:1:leaving",
+   "to": "ChargeRoom charge:0:m",
+   "lines": [
+    "letter_m_sound",
+    "letter_o_sound",
+    "letter_th_sound"
+   ]
+  },
+  {
+   "at": 165,
+   "s": 7.1,
+   "from": "ChargeRoom charge:cast:moth",
+   "to": "ChargeRoom charge:0:r",
+   "lines": [
+    "letter_r_sound",
+    "letter_a_sound",
+    "letter_f_sound",
+    "letter_t_sound"
+   ]
+  },
+  {
+   "at": 179,
+   "s": 4.2,
+   "from": "ChargeRoom charge:cast:raft",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "nar_jasmine_charge_done",
+    "nar_jasmine_away_front"
+   ]
+  },
+  {
+   "at": 186,
+   "s": 11.8,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_jasmine_fight_sea_tug_start",
+    "nar_jasmine_move_pick_4",
+    "nar_jasmine_use_move_help"
+   ]
+  },
+  {
+   "at": 200,
+   "s": 8.7,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_jasmine_move_great_5",
+    "nar_jasmine_throw_it_nose"
+   ]
+  },
+  {
+   "at": 211,
+   "s": 4.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "word_nose",
+    "word_book",
+    "nar_jasmine_throw_it_pen"
+   ]
+  },
+  {
+   "at": 219,
+   "s": 7,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "move_jasmine_carpet_swoop",
+    "word_pen",
+    "word_hen",
+    "word_top",
+    "word_mop",
+    "nar_jasmine_use_move_fly"
+   ]
+  },
+  {
+   "at": 228,
+   "s": 6.4,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_jasmine_move_great_6",
+    "nar_jasmine_use_runes"
+   ]
+  },
+  {
+   "at": 236,
+   "s": 4.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "letter_o_sound",
+    "letter_th_sound",
+    "word_moth"
+   ]
+  },
+  {
+   "at": 242,
+   "s": 8.2,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "letter_a_sound",
+    "letter_f_sound",
+    "letter_t_sound",
+    "word_raft",
+    "nar_jasmine_use_move_blue"
+   ]
+  },
+  {
+   "at": 253,
+   "s": 22.1,
+   "from": "Battle 1 fight",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_jasmine_move_great",
+    "ult_jormungandr_evil",
+    "taunt_jormungandr_evil_hungry",
+    "nar_jasmine_fight_sea_tug_retreat",
+    "nar_jasmine_need_counter_jormungandr"
+   ]
+  },
+  {
+   "at": 277,
+   "s": 11.1,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:said",
+   "lines": [
+    "nar_jasmine_note_listen",
+    "sent_they_said_hates_the_jormungandr",
+    "nar_jasmine_room_gap_3",
+    "nar_jasmine_find_move_said"
+   ]
+  },
+  {
+   "at": 290,
+   "s": 4.4,
+   "from": "SentenceRoom sentence:counter:said",
+   "to": "SentenceRoom sentence:counter:train",
+   "lines": [
+    "word_said",
+    "nar_jasmine_note_read",
+    "letter_t_sound"
+   ]
+  },
+  {
+   "at": 297,
+   "s": 8.1,
+   "from": "SentenceRoom sentence:counter:train",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_they_said_hates_the_jormungandr",
+    "word_train",
+    "nar_jasmine_got_counter_any",
+    "nar_jasmine_away_ready"
+   ]
+  },
+  {
+   "at": 307,
+   "s": 11.1,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_jasmine_fight_sea_tug_start2",
+    "taunt_jormungandr_evil_world",
+    "nar_jasmine_move_pick",
+    "nar_jasmine_use_move_help"
+   ]
+  },
+  {
+   "at": 320,
+   "s": 5.4,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_jasmine_move_great_2",
+    "nar_jasmine_throw_it_book"
+   ]
+  },
+  {
+   "at": 328,
+   "s": 6.9,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "move_jasmine_wind_fan",
+    "word_book",
+    "word_nose",
+    "taunt_jasmine_fly",
+    "nar_jasmine_throw_it_mop"
+   ]
+  },
+  {
+   "at": 338,
+   "s": 7.7,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "move_julia_bounce_stomp",
+    "word_mop",
+    "word_hen",
+    "word_pen",
+    "word_top",
+    "nar_jasmine_throw_it_raft"
+   ]
+  },
+  {
+   "at": 347,
+   "s": 10.2,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "move_jasmine_wind_fan",
+    "word_raft",
+    "word_moth",
+    "combo_julia_carpet_star_sweep",
+    "move_jormungandr_evil_venom_rain",
+    "nar_jasmine_use_move_hide"
+   ]
+  },
+  {
+   "at": 360,
+   "s": 8.8,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 counter",
+   "lines": [
+    "nar_jasmine_move_great_3",
+    "ult_jormungandr_evil",
+    "nar_jasmine_use_item"
+   ]
+  },
+  {
+   "at": 370,
+   "s": 14.2,
+   "from": "Battle 2 counter",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_jasmine_fight_sea_tug_finish",
+    "ult_julia",
+    "ult_jasmine",
+    "nar_jasmine_find_quick_are"
+   ]
+  },
+  {
+   "at": 387,
+   "s": 21,
+   "from": "Battle 2 finish",
+   "to": "Victory",
+   "lines": [
+    "reformed_jormungandr_letgo",
+    "nar_jasmine_victory_1_3",
+    "nar_jasmine_recap_read"
+   ]
+  },
+  {
+   "at": 431,
+   "s": 5,
+   "from": "Victory",
+   "to": "Victory",
+   "lines": [
+    "word_hide",
+    "nar_jasmine_victory_2_3"
+   ]
+  },
+  {
+   "at": 437,
+   "s": 16.4,
+   "from": "Victory",
+   "to": "TheEnd",
+   "lines": [
+    "end_jasmine_picnic_open",
+    "reformed_jormungandr_green",
+    "end_julia_picnic_cheer",
+    "end_dada_matt_picnic_fit"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

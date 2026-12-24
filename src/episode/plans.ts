@@ -31,7 +31,7 @@ import { CHARACTER_BY_ID, MOVE_WORDS, personOf } from '../../content/battle/rost
 import type { CounterItem } from '../../content/battle/types';
 import { COUNTER_ROOM, FETCH_ROOMS, PLACE_BY_ID, SIDE_ROOM_BY_ID } from '../../content/house/house';
 import { BANK, THINGS } from '../../content/phonics/bank';
-import { FRAMES, sentence } from '../../content/phonics/sentences';
+import { FETCH_BY_WORD, FRAMES, sentence } from '../../content/phonics/sentences';
 import { LITTLE_WORDS } from '../../content/phonics/little';
 import { FORCE_PHONICS_ROOM, SHIFTER_ROOM, STORY_FIGHT, VARIETY } from '../config';
 import { CHAINS_KEPT, chainKey } from '../rules/shifter';
@@ -51,6 +51,7 @@ import { STORY_BY_ID } from '../../content/battle/stories/index';
 import { GRAB_WORDS, hallObjects, pickGrabs } from '../rules/grab';
 import { progress } from '../state/progress';
 import { distractorsFor } from '../rules/bank';
+import { fetchBeats, planThrows, type ThrowAsk } from '../rules/volleys';
 import { pickWeighted, shuffle } from '../rules/random';
 import { away, helper, villainSpec } from './cast';
 import { castRand, fightOverride, planRand, remembered } from './draws';
@@ -359,6 +360,31 @@ export function movePlan(): MovePlan {
     episode.moves = story ? planStoryMoves(progress, story, input, planRand) : planMoves(progress, input, planRand);
   }
   return episode.moves;
+}
+
+/**
+ * A battle part's volleys out of her bag: the entry hall's things, then each room's. Charge's words not in the
+ * part its runes fire in: there each word lands after its own runes.
+ */
+export function bagBeats(part: 1 | 2): string[][] {
+  const rooms = [episode.grab?.words ?? [], ...housePlan().map((p) => p.fetches)];
+  const charged = chargedWords(part);
+  return fetchBeats(episode.fetched.filter((w) => FETCH_BY_WORD[w] && !charged.includes(w)), rooms);
+}
+
+/** Charge's words, in the part their runes fire. */
+function chargedWords(part: 1 | 2): string[] {
+  return episode.charged?.part === part ? episode.charged.spells.map((s) => s.word) : [];
+}
+
+/**
+ * A battle part's throw choices (item 209), one for each of its volleys (`bagBeats`): drawn as the bag first
+ * opens, kept for F9 and back. Part 2 asks for other words than part 1 where a volley has them.
+ */
+export function throwPlan(part: 1 | 2, beats = bagBeats(part)): ThrowAsk[] {
+  const throws = (episode.house.throws ??= {});
+  const asked = (throws[part === 1 ? 2 : 1] ?? []).map((t) => t.right);
+  return (throws[part] ??= planThrows(progress, beats, asked, planRand, chargedWords(part)));
 }
 
 export function planFor(slot: Slot): RoomPlan {

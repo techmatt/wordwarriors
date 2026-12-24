@@ -199,6 +199,8 @@ test('voice: every line id the game derives exists in lines.json and the manifes
     for (const h of PERSONS) if (h.id !== c.id) want.push(narratorLine(c.id, heroKey('alarm_hero', h.id)));
     // Every move word (the bank's actions): its pad lines, and the hub's gift clip (item 037).
     for (const w of MOVE_WORDS) for (const k of ['use_move', 'gift_word', 'not_move', 'was_move', 'find_move'] as const) want.push(narratorLine(c.id, moveKey(k, w)));
+    // Every thing that can be in her bag, asked for in battle (item 209).
+    for (const f of FETCH_ITEMS) want.push(narratorLine(c.id, moveKey('throw_it', f.word)));
     // The home quest and the fallback hub scene, for a helper without their own.
     HOME_QUEST.lines.forEach((_, i) => want.push(homeQuestLine(c.id, i + 1)));
     ANY_SCENES.forEach((s, i) => {
@@ -207,7 +209,7 @@ test('voice: every line id the game derives exists in lines.json and the manifes
     });
   }
   // The house: wake-ups by both wakers, sentence prefixes, and a word line for every sentence token and key word.
-  for (const k of ['house_doors', 'house_more', 'house_front', 'secret_door', 'house_ready', 'room_listen', 'room_your_turn', 'room_find', 'got_item', 'use_bag', 'got_counter_any', 'away_secret', 'away_front', 'away_ready']) {
+  for (const k of ['house_doors', 'house_more', 'house_front', 'secret_door', 'house_ready', 'room_listen', 'room_your_turn', 'room_find', 'got_item', 'got_counter_any', 'away_secret', 'away_front', 'away_ready']) {
     assert.ok(NARRATOR_LINES.some((t) => t.key === k), `narrator line ${k}`);
   }
   for (const waker of WAKERS) {

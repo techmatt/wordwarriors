@@ -29,7 +29,7 @@ import { chargeRunes } from '../../src/rules/charge';
 import { progress } from '../../src/state/progress';
 import { seeded, spread } from '../unit/seeds';
 import { sentenceRounds } from '../../src/rules/rooms';
-import { answerSentences, answerPads, answerReads } from './answer';
+import { answerSentences, answerPads, answerReads, answerThrows } from './answer';
 
 const arg = (name: string, fallback: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const SAVE = arg('save', '');
@@ -85,7 +85,7 @@ function play(): Record<string, string[]> {
     if (!ok) missedNow.add(w);
     return ok;
   };
-  const out: Record<string, string[]> = { 'key words': [], counter: [], 'side games': [], 'little gaps': [], 'little pads': [], gift: [], pads: [], 'warm-up': [...grab.words] };
+  const out: Record<string, string[]> = { 'key words': [], counter: [], 'side games': [], 'little gaps': [], 'little pads': [], gift: [], pads: [], throws: [], 'warm-up': [...grab.words] };
   for (const p of house) {
     if (p.kind === 'sentence') {
       out['little gaps']!.push(...sentenceRounds(p).flatMap((r) => (r.gap ? [r.gap.right] : [])));
@@ -116,6 +116,7 @@ function play(): Record<string, string[]> {
   const choices = [...moves.part1, ...moves.part2];
   for (const c of choices) out[c.little ? 'little pads' : c.right === gift ? 'gift' : 'pads']!.push(c.right);
   answerPads(choices, right);
+  out.throws!.push(...answerThrows(right));
   for (const w of grab.words) progress.record('grabs', w, Math.random() < 0.7, 0);
   progress.remember('ending', plans.drawEnding());
   progress.episodeDone();

@@ -1,7 +1,8 @@
 /**
  * The battle's volleys: the things she fetched
  * in the house flying out of her bag (`useAllFetched`, in beats by
- * `fetchBeats`, src/rules/volleys.ts: a room's words are one volley), and Charge the Spell's words, each its
+ * `bagBeats`, src/episode/plans.ts: a room's words are one volley, opened by her picking the written word
+ * of the one her partner asks for, item 209), and Charge the Spell's words, each its
  * runes and then the word itself (`useCharged`). Both parts' directors and the story fight call them; the
  * counter's reveal (beats.ts) finds its spot with `revealSpot` too.
  */
@@ -14,10 +15,10 @@ import { letterSoundLine, wordLine } from '../../content/voice/ids';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxSummon, sfxWhoosh } from '../audio/sfx';
 import { DEPTH, FONT_COMIC, GAME_WIDTH, RUNE_SOUND_BEAT_MS } from '../config';
-import { episode, housePlan } from '../episode/Episode';
+import { bagBeats, episode, throwPlan } from '../episode/Episode';
 import { burst, fitImage, fitPicture, popIn, slowmo, speedLines } from '../fx/juice';
 import { TEX } from '../fx/textures';
-import { fetchBeats } from '../rules/volleys';
+import type { ThrowAsk } from '../rules/volleys';
 import { cast, type BattleWorld } from './abilities';
 import type { BattleCalls } from './calls';
 import { FLOOR_TOP, type Fighter } from './Fighter';
@@ -26,7 +27,7 @@ import { INK } from '../ui/banner';
 import { makeButtonDot } from '../ui/ButtonDot';
 import { fitText } from '../ui/fitText';
 
-/** A volley of fetched things (hunt 6, M28): its words, then their pictures, this far apart over the bag, px. */
+/** A volley of fetched things (hunt 6, M28): its pictures this far apart over the bag, px; plates in a row too. */
 const VOLLEY_SPREAD = 136;
 /** A word's plate: written big enough to read across the arena. */
 const PLATE = { w: 126, h: 72, font: 46 };
@@ -41,8 +42,6 @@ export interface VolleyHost extends BattleWorld {
   readonly stats: BattleStats;
   /** The names said aloud (item 206). */
   readonly calls: BattleCalls;
-  /** A story fight is playing: its own beats say what she found. */
-  readonly inStory: boolean;
   wait(s: number): Promise<void>;
   /** `ms` of the page clock from now, for a silence she hears (BattleScene `waitHeard`, M83). */
   waitHeard(ms: number): Promise<void>;
@@ -50,6 +49,19 @@ export interface VolleyHost extends BattleWorld {
   guard<T>(p: Promise<T>): Promise<T>;
   /** Her green, or a few seconds without it (BattleScene): `words` are up for her to read. */
   herGreen(words: string[]): Promise<void>;
+  /** The volley's word choice, the part's `n`-th: resolves once she has picked the right one. */
+  throwChoice(ask: ThrowAsk, n: number): Promise<void>;
+  readyThrows(asks: readonly ThrowAsk[]): void;
+}
+
+/** A thing on its way out of the bag, hanging in the air before it is used. */
+interface Flying {
+  word: string;
+  pic: Phaser.GameObjects.Image;
+  halo: Phaser.GameObjects.Image;
+  x: number;
+  y: number;
+  scale: number;
 }
 
 /**
@@ -92,24 +104,24 @@ export function revealSpot(b: { readonly fighters: readonly Fighter[]; readonly 
 const LAST_VOLLEY_SHARE = 0.6;
 
 export class BattleVolleys {
-  /** "Look what we found!" is said once per part, at the first item out of the bag. */
-  private bagSaid = false;
-
   constructor(private readonly b: VolleyHost) {}
 
   /**
    * Every key word she fetched in the house, `gap` seconds apart: a room's words fly out of the
    * bag as one volley, the entry hall's two as well (item 207; hunt 6, M28: eight things took 34 s). Charge's
    * words not in the part its runes fire in: there each word lands after its own runes (`useCharged`).
+   * Before each volley she picks one of its things by its word (item 209): that one flies first, the rest after it.
    */
   async useAllFetched(gap: number): Promise<void> {
-    const rooms = [episode.grab?.words ?? [], ...housePlan().map((p) => p.fetches)];
-    const spelled = episode.charged?.part === this.b.part ? episode.charged.spells.map((s) => s.word) : [];
-    const beats = fetchBeats(episode.fetched.filter((w) => !spelled.includes(w)), rooms)
-      .map((beat) => beat.filter((w) => FETCH_BY_WORD[w]))
-      .filter((words) => words.length);
+    const beats = bagBeats(this.b.part);
+    const asks = throwPlan(this.b.part, beats);
+    this.b.readyThrows(asks);
     for (const [i, words] of beats.entries()) {
-      await this.useFetched(words);
+      const h = this.b.heroes[0];
+      if (!h?.active || h.floored) return;
+      const ask = asks[i];
+      if (ask) await this.b.throwChoice(ask, i + 1);
+      await this.useFetched(ask ? [ask.right, ...words.filter((w) => w !== ask.right)] : words);
       // The last beat's gap is short: the runes (or the move choice's own pause) come next (hunt 11, M62).
       await this.b.wait(i === beats.length - 1 ? gap * LAST_VOLLEY_SHARE : gap);
     }
@@ -238,54 +250,48 @@ export class BattleVolleys {
   }
 
   /**
-   * Fetched things, one beat: her bag pops up over her hero with each thing's word written over it. She reads
-   * them, and her green throws them (item 207: she watched them fly by themselves; without a press they go
-   * after a few seconds). Each word turns into its picture, a big "THE NET!" banner and its name said, and her
-   * hero fires the item's own ability. Summon items (hens, the dog) fight on her side.
+   * Fetched things, one beat: her bag pops up over her hero, and each thing's picture jumps out of it, a big
+   * "THE NET!" banner and its name said, and her hero fires the item's own ability. The first is the one she
+   * has just picked by its word (item 209: no picture till then); the next is on its way out as each lands.
+   * Summon items (hens, the dog) fight on her side.
    */
-  private async useFetched(words: string[]): Promise<void> {
+  private async useFetched(items: string[]): Promise<void> {
     const b = this.b;
     const scene = b.stage;
     const h = b.heroes[0];
-    const items = words.filter((w) => FETCH_BY_WORD[w]);
     if (!items.length || !h?.active || h.floored) return;
-    // The bag: pops in over her head, or beside it, where it hides nobody; the words then stand 110 above
+    // The bag: pops in over her head, or beside it, where it hides nobody; the things then stand 110 above
     // it, a volley's spread across a fan as wide as theirs.
     const fan = VOLLEY_SPREAD * (items.length - 1);
     const spot = revealSpot(b, h, 150 + fan, 86 + 110 + 72, 7);
     const bag = fitImage(scene.add.image(spot.x, spot.y - 43, 'prop_bag'), 86, 86).setDepth(DEPTH.fx + 5);
-    const bs = bag.scale;
-    popIn(scene, bag, bs, 0, 260);
+    popIn(scene, bag, bag.scale, 0, 260);
     sfxWhoosh();
-    const { plates, ready, pressed } = wordPlates(scene, items, bag.x, bag.y - 110);
-    // Part 1 says what to do; part 2 knows. Not `use_bag` in the story fight (hunt 10): its own beat has just
-    // said it ("Julia, show him what we found in the house!").
-    if (!this.bagSaid) {
-      this.bagSaid = true;
-      if (b.part === 1) await b.say('throw_bag');
-      else if (!b.inStory) await b.say('use_bag');
-    }
-    ready();
-    await b.herGreen(items);
-    pressed();
-    for (const [i, word] of items.entries()) {
-      const plate = plates[i]!;
-      scene.tweens.add({ targets: plate, scale: 0, duration: 140, ease: 'Back.easeIn', onComplete: () => plate.destroy() });
-      if (h.active && !h.floored) await this.itemOut(word, h, bag, plate.x);
+    const out = (i: number) => this.jumpOut(items[i]!, bag, bag.x + (i - (items.length - 1) / 2) * VOLLEY_SPREAD, i > 0);
+    let next: Promise<Flying> | null = out(0);
+    for (let i = 0; next; i++) {
+      const f: Flying = await next;
+      const up = h.active && !h.floored;
+      next = up && i + 1 < items.length ? out(i + 1) : null;
+      if (up) await this.useItem(f, h);
+      else {
+        f.pic.destroy();
+        f.halo.destroy();
+      }
     }
     scene.tweens.add({ targets: bag, scale: 0, delay: 200, duration: 250, ease: 'Back.easeIn', onComplete: () => bag.destroy() });
   }
 
-  /** One fetched thing out of the bag: its picture jumps out to `x`, and 0.45 s on, its name, said too, and its ability. */
-  private async itemOut(word: string, h: Fighter, bag: Phaser.GameObjects.Image, x: number): Promise<void> {
+  /**
+   * One fetched thing's picture jumps out of the bag to `x`: resolves 0.45 s on, as it hangs there. `squash`: the
+   * bag squashes as it goes; not for the first, which comes as the bag itself pops in (its scale still nothing).
+   */
+  private async jumpOut(word: string, bag: Phaser.GameObjects.Image, x: number, squash: boolean): Promise<Flying> {
     const b = this.b;
     const scene = b.stage;
-    const item = FETCH_BY_WORD[word]!;
-    const color = item.ability.color;
-    const bs = bag.scale;
+    const color = FETCH_BY_WORD[word]!.ability.color;
     const y = bag.y - 110;
-    // The picture jumps out of the bag, a squash on the bag as it goes.
-    scene.tweens.add({ targets: bag, scaleX: bs * 1.3, scaleY: bs * 0.7, duration: 90, yoyo: true });
+    if (squash) scene.tweens.add({ targets: bag, scaleX: bag.scaleX * 1.3, scaleY: bag.scaleY * 0.7, duration: 90, yoyo: true });
     const pic = fitPicture(scene.add.image(bag.x, bag.y, `pic_${word}`), 120, 120).setDepth(DEPTH.fx + 6);
     const ps = pic.scale;
     pic.setScale(0.2 * ps);
@@ -296,12 +302,15 @@ export class BattleVolleys {
     sfxSummon();
     burst(scene, x, y, { count: 50, speed: 380, colors: [0xfff3a0, color, 0xffffff] });
     await b.wait(0.45);
-    if (!h.active || h.floored) {
-      pic.destroy();
-      halo.destroy();
-      return;
-    }
-    // Its name, big, and then it is really used.
+    return { word, pic, halo, x, y, scale: ps };
+  }
+
+  /** The thing hanging over the bag is really used: its name, big, and its ability. Resolves once its name is said. */
+  private async useItem({ word, pic, halo, x, y, scale }: Flying, h: Fighter): Promise<void> {
+    const b = this.b;
+    const scene = b.stage;
+    const item = FETCH_BY_WORD[word]!;
+    const color = item.ability.color;
     b.banner(`THE ${word.toUpperCase()}!`, color === 0xffffff ? 0x7ad9ff : color, true);
     // Its name said as it lands: she has read it, or heard it in the hall.
     const heard = b.guard(voiceBus.sayNext(wordLine(word)));
@@ -317,7 +326,7 @@ export class BattleVolleys {
     b.stats.abilitiesFired++;
     b.stats.itemsUsed++;
     // The picture flies off towards the villain and fades.
-    scene.tweens.add({ targets: pic, x: b.villain.cx, y: b.villain.cy, scale: ps * 0.6, alpha: 0, delay: 300, duration: 500, ease: 'Quad.easeIn', onComplete: () => pic.destroy() });
+    scene.tweens.add({ targets: pic, x: b.villain.cx, y: b.villain.cy, scale: scale * 0.6, alpha: 0, delay: 300, duration: 500, ease: 'Quad.easeIn', onComplete: () => pic.destroy() });
     scene.tweens.add({ targets: halo, alpha: 0, delay: 300, duration: 400, onComplete: () => halo.destroy() });
     await Promise.all([heard, b.wait(0.35)]);
   }

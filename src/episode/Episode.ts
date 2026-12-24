@@ -71,7 +71,7 @@ export {
   wakeKey,
   waker,
 } from './cast';
-export { counterArt, counterWord, countWin, drawEnding, fightStyle, giftPads, giftWord, grabPlan, housePlan, journeyStops, movePlan, namedCounter, planFor } from './plans';
+export { bagBeats, counterArt, counterWord, countWin, drawEnding, fightStyle, giftPads, giftWord, grabPlan, housePlan, journeyStops, movePlan, namedCounter, planFor, throwPlan } from './plans';
 
 /** Steps that get the journey map first. */
 const JOURNEY_BEFORE: Step['kind'][] = ['battle', 'victory'];

@@ -251,6 +251,16 @@ export function sharesSound(target: string, other: string): boolean {
 }
 
 /**
+ * A bank word read, in a room or on a battle's pads: recorded under `words`, and out of bag `which` when right
+ * first time (else back in, so it comes round again soon).
+ */
+export function recordRead(store: ProgressStore, word: string, firstTry: boolean, wrongTries: number, which: BagKind = 'keys'): void {
+  store.record('words', word, firstTry, wrongTries);
+  if (firstTry) store.takeFromBag(word, which);
+  else store.returnToBag(word, which);
+}
+
+/**
  * `n` distractors for `target` from `pool` (never `target`, nothing in
  * `banned`: its look-alikes, the episode's words). While the word is new they
  * start with another letter. Once it is firm (`isFirm`), one of them shares

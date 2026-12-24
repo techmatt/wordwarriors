@@ -7,7 +7,7 @@
 
 import { test, expect } from '@playwright/test';
 
-import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, pastPicks, state, stick, texts, until } from './harness';
+import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, moveOpen, pastPicks, state, stick, texts, until } from './harness';
 import { area, inter } from './qa/checks';
 
 test('M1, M5, M6: the move choice hides its word in the caption, shows the stick hint, and the team stands clear of the signs', SLOW, async ({ page }) => {
@@ -95,9 +95,9 @@ test('her clones poof as a move choice opens', async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=battle&part=1&cast=default&fetched=mask,mask,mask&battle=short', BATTLE_SPEED);
   await pastPicks(page);
-  const before = await until(page, (st) => (st.battle?.heroClones ?? 0) > 0 || Boolean(st.battle?.choice?.open), 90_000, 'clones, or the choice');
+  const before = await until(page, (st) => (st.battle?.heroClones ?? 0) > 0 || moveOpen(st), 90_000, 'clones, or the choice');
   expect(before.battle!.heroClones, 'MASK made clones before the choice').toBeGreaterThan(0);
-  const s = await until(page, (st) => Boolean(st.battle?.choice?.open), 90_000, 'the second move choice');
+  const s = await until(page, moveOpen, 90_000, 'the second move choice');
   expect(s.battle!.heroClones).toBe(0);
   expectNoErrors(errors);
 });

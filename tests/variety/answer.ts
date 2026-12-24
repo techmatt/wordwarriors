@@ -5,7 +5,12 @@
  * order, so a seed replays.
  */
 
+import { recordRead } from '../../src/rules/bank';
+import { bagBeats, fightStyle, housePlan, throwPlan } from '../../src/episode/plans';
+import { episode } from '../../src/episode/state';
+import { STORY_BY_ID } from '../../content/battle/stories/index';
 import type { MoveChoicePlan } from '../../src/rules/moves';
+import { NO_BAG_COPY } from '../../content/phonics/sentences';
 import { saidOnly, sentenceRounds, type SentencePlan } from '../../src/rules/rooms';
 import { progress } from '../../src/state/progress';
 
@@ -15,9 +20,7 @@ type Right = (word: string) => boolean;
 export function answerReads(words: readonly string[], right: Right): void {
   for (const w of words) {
     const ok = right(w);
-    progress.record('words', w, ok, ok ? 0 : 1);
-    if (ok) progress.takeFromBag(w);
-    else progress.returnToBag(w);
+    recordRead(progress, w, ok, ok ? 0 : 1);
   }
 }
 
@@ -48,9 +51,27 @@ export function answerPads(choices: readonly MoveChoicePlan[], right: Right): vo
       progress.record('little', c.right, ok, ok ? 0 : 1);
       continue;
     }
-    progress.record('words', c.right, ok, ok ? 0 : 1);
-    if (ok) progress.takeFromBag(c.right, 'moves');
-    else progress.returnToBag(c.right, 'moves');
+    recordRead(progress, c.right, ok, ok ? 0 : 1, 'moves');
     for (const w of c.words) if (w !== c.right) progress.takeFromBag(w, 'pads');
   }
+}
+
+/**
+ * Both battle parts' throws out of her bag (item 209), as BattleScene records them: the bag holds the entry hall's
+ * things and the two side rooms'; a word charged for part 1 is thrown after its runes there, unasked;
+ * a story fight throws only where its script opens the bag. Returns the words read.
+ */
+export function answerThrows(right: Right): string[] {
+  const rooms = housePlan().filter((p) => p.slot !== 'counter');
+  episode.fetched = [...(episode.grab?.words ?? []), ...rooms.flatMap((p) => p.fetches)].filter((w) => !NO_BAG_COPY.has(w));
+  const charge = rooms.find((p) => p.kind === 'charge');
+  episode.charged = charge ? { spells: charge.fetches.map((word) => ({ word, runes: [] })), part: 1 } : null;
+  const story = STORY_BY_ID[fightStyle().story ?? ''];
+  const opens = (part: 1 | 2) => !story || (part === 1 ? story.part1 : story.part2).some((b) => b.kind === 'fetched' && b.all);
+  return ([1, 2] as const).filter(opens).flatMap((part) => {
+    // Drawn as each part opens, on what part 1 recorded.
+    const words = throwPlan(part, bagBeats(part)).map((t) => t.right);
+    answerReads(words, right);
+    return words;
+  });
 }
