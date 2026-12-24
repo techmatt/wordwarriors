@@ -48,8 +48,11 @@ export interface FightSpec {
   /** Narrator lines; absent beats use the brawl's own (battle_start, battle2_start, retreat_1, finish). */
   lines: Partial<Record<FightBeat, SpokenLine>>;
   props?: FightProp[];
-  /** A race's scenery sweeping past (item 115): the treasure cave (absent), space, or the desert (item 199: carpets for clouds). */
-  scenery?: 'cave' | 'space' | 'desert';
+  /**
+   * A race's scenery sweeping past (item 115): the treasure cave (absent), space, or the desert (item 199: carpets
+   * for clouds). `city` (item 208) is a chase, not a race side by side, with a staging of its own (stages/chase.ts).
+   */
+  scenery?: 'cave' | 'space' | 'desert' | 'city';
   /** What a tug's two sides pull on (item 199): a rope over the sea (absent), or a flock of little dragons they call over. */
   pull?: 'rope' | 'dragons';
   /** What a flip fight's row is made of (item 199): archery targets, or the factory's lamps. */
@@ -312,6 +315,36 @@ export const FIGHTS: FightSpec[] = [
     },
     props: [
       { id: 'factory_lamp', look: 'one big round-shaded industrial ceiling light hanging down from a short chain at the top, seen from the front: a chunky teal-blue metal dome shade with rivets and a big round warm yellow glass bulb glowing under it, no light rays, no beam, nothing below it', glyph: '💡', w: 150, h: 170 },
+    ],
+  },
+  {
+    // Item 208: EvilRilla's. He is hungry for Dada Jason's car, so her side drives it through the city, to the
+    // left, with the giant robot stomping after them on the right and grabbing at it (stages/chase.ts).
+    id: 'car_chase',
+    kind: 'race',
+    name: "Car chase: the hungry robot is after Dada Jason's car",
+    arena: 'city_street',
+    scenery: 'city',
+    banner: ['CAR CHASE!', 'CHASE TWO!'],
+    tooStrong: 'WHOA! TOO HUNGRY!',
+    win: 'WE GOT AWAY!',
+    lines: {
+      start: { text: "It's a car chase! Let's go, that robot is hungry!", say: "It's a car chase, let's go, that robot is hungry!" },
+      start2: { text: "Here comes the hungry robot again! Let's drive even faster!", say: "Here comes the hungry robot again, let's drive even faster!" },
+      retreat: { text: "Oh dear, the bumper was a snack! Let's drive home and fix it!", say: "Oh dear, the bumper was a snack, let's drive home and fix it!" },
+      finish: { text: "I can see a traffic light! Let's zoom through before it changes!", say: "I can see a traffic light, let's zoom through before it changes!" },
+    },
+    props: [
+      { id: 'chase_car', look: "a long shiny bright-blue family car with its roof folded all the way down, seen exactly side-on and driving to the LEFT (the bonnet and headlight at the left end, the boot at the right end), chunky and friendly, high plain blue doors, the tops of two rows of cream seats showing over the doors, a low windscreen at the front, big round black tyres with silver hubcaps, and one thick shiny silver bumper sticking out at the far right end. Completely empty: nobody in it, no driver", glyph: '🚗', w: 400, h: 180 },
+      { id: 'grab_hand', look: 'one giant toy robot gorilla hand reaching out to the LEFT, seen from the side: a chunky open grabber with four thick silver fingers and a thumb spread wide, a red armoured wrist with rivets, cut off flat at the right end of the wrist, comical, no arm, no body', glyph: '🦾', w: 170, h: 150 },
+      { id: 'car_plaster', look: 'one big sticking plaster, a beige bandage strip with rounded ends and a pale pad in the middle with small dots, lying exactly horizontal, seen flat from the front', glyph: '🩹', w: 90, h: 40 },
+      { id: 'traffic_light', look: 'one tall chunky cartoon traffic light on a thick dark pole with a round foot, seen exactly from the front: a rounded dark-blue box with three big round lamps one above the other, all three lamps switched off and dark grey, no glow', glyph: '🚦', w: 150, h: 380 },
+      { id: 'traffic_cone', look: 'one plain orange plastic traffic cone with two white stripes and a square orange foot, seen from the front, an ordinary object: no face, no eyes, no mouth', glyph: '🔶', w: 90, h: 100 },
+      { id: 'city_flats', look: 'one tall narrow cartoon apartment house seen exactly from the front, flat on, warm red brick with three rows of round-topped yellow-lit windows, little flower boxes of pink flowers, a purple front door with two steps, a flat bottom edge', glyph: '🏢', w: 260, h: 340 },
+      { id: 'city_bakery', look: 'one little cartoon corner shop seen exactly from the front, flat on, cream walls, a big shop window full of cakes, a pink-and-white striped awning, a round blank pink sign with a cupcake shape on the roof, a flat bottom edge, no letters', glyph: '🏪', w: 300, h: 260 },
+      { id: 'city_toyshop', look: 'one cheerful cartoon toy shop seen exactly from the front, flat on, bright yellow walls, two shop windows with a teddy and a ball in them, a blue-and-white striped awning, a big red toy balloon on the roof, a flat bottom edge, no letters', glyph: '🏬', w: 300, h: 280 },
+      { id: 'street_lamp', look: 'one old-fashioned curly black street lamp post with a round warm yellow glass lantern on top and a hanging basket of pink flowers, seen from the front', glyph: '💡', w: 90, h: 280 },
+      { id: 'city_tree', look: 'one round fluffy cherry tree in full pink blossom on a short brown trunk in a square wooden planter box, no green leaves', glyph: '🌸', w: 200, h: 250 },
     ],
   },
   {

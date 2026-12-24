@@ -148,5 +148,6 @@ member is drawn as a villain (`NEVER_VILLAINS`, `src/config.ts`).
 | Evil Anna (`anna`) | Snowball fight from behind two forts, till one falls down (`snowball_fight`, `forts`) |
 | Evil Meryl (`meryl`) | Archery contest over a row of targets (`archery_contest`, `flip` with `row: 'targets'`) |
 | Evil Scar (`scar`) | Lights out: the factory's lamps switched back on (`lights_out`, `flip` with `row: 'lamps'`) |
+| EvilRilla (`rilla`) | Car chase: her side drives Dada Jason's car through the city, the hungry robot after it (`car_chase`, a race with `scenery: 'city'`, staged by `ChaseStage`) |
 | Evil Dada Jason, warlock (`dada_jason_warlock`; family, `?villain=` only) | Spell-beam clash (`spell_clash`) |
-| Everyone else: Tiamat, EvilRilla (`rilla`, off), and by `?villain=` only Julia, Ellie, Dada Matt, his lifter, cyber and blade forms, Dada Jason's warrior form | Free-for-all (`brawl`) |
+| Everyone else: Tiamat, and by `?villain=` only Julia, Ellie, Dada Matt, his lifter, cyber and blade forms, Dada Jason's warrior form | Free-for-all (`brawl`) |

@@ -96,6 +96,8 @@ export class BattleBeats {
       const id = helper();
       cameo = host.spawn(initFromSpec(CHARACTER_BY_ID[id]!.good, id, castArt(id), 'hero'), -160, a.y + 30);
       cameo.invulnerable = true;
+      // In a contest they come in with the combo itself: free till then, a dad dashed off at the villain first (item 208).
+      if (host.show.anchored) cameo.busyUntil = host.now + 500;
       b = cameo;
       void voiceBus.say(nameLine(id), 'bark', cameo);
       await host.wait(0.45);
@@ -107,8 +109,7 @@ export class BattleBeats {
       f.setShield(1.5, ab.color, host.now);
       burst(scene, f.cx, f.cy, { count: 40, speed: 300, colors: [ab.color, ab.color2 ?? 0xffffff] });
     }
-    // Side by side, not one inside the other (item 034).
-    scene.tweens.add({ targets: b, x: a.x + Math.max(90, a.bodyHalf + b.bodyHalf), y: a.y + 10, duration: 400 });
+    scene.tweens.add({ targets: b, ...host.show.pairSpot(a, b), duration: 400 });
     host.banner(abilityCallout(ab).toUpperCase(), ab.color, true);
     host.calls.soon(comboLine(personOf(a.init.id), ab.id), a);
     slowmo(scene, 0.35, 900);
@@ -590,6 +591,7 @@ export class BattleBeats {
     const hs = CHARACTER_BY_ID[episode.hero];
     const gh = (b.heroHeight() / (hs?.onFoot ? hs.good.size : 1)) * castScale(episode.villain);
     const good = fitImage(scene.add.image(v.x, v.y, castArt(episode.villain)).setOrigin(0.5, 1), gh * 0.95, gh).setDepth(v.y + 1);
+    b.show.reformed(good);
     popIn(scene, good, good.scale, 0, 500);
     burst(scene, v.x, v.y - 90, { count: 60, speed: 400, colors: [0xff9ad5, 0xffffff] });
     v.root.setVisible(false);

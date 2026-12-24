@@ -83,6 +83,13 @@ const COMBOS: ComboSpec[] = [
     ability: ab('broomstick_ride', 'Broomstick Ride', 'dash', 16, 0xffd23f, 3, { shout: true, color2: 0xc77dff }),
     second: ab('broomstick_ride_flowers', 'Broomstick Ride', 'rain', 16, 0xff8fab, 3, { count: 26, glyph: '🌸', color2: 0x80ffdb }),
   },
+  // Item 208: good Tiamat joins the allies. Julia roars a rainbow with her, and the dragon queen's crowns whirl
+  // round them both and fly in after it.
+  {
+    pair: ['julia', 'tiamat'],
+    ability: ab('royal_rainbow_roar', 'Royal Rainbow Roar', 'beam', 16, 0xffd23f, 3, { shout: true, color2: 0xff5ab4 }),
+    second: ab('royal_rainbow_crowns', 'Royal Rainbow Roar', 'orbit', 16, 0xe0aaff, 3, { count: 8, glyph: '👑', upright: true, duration: 1.4, color2: 0xc77dff }),
+  },
 ];
 
 /** Any two heroes without a written combo still team up with this. */

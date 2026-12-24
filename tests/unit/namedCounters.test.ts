@@ -31,10 +31,10 @@ function neverDrawn(word: string): string | null {
   return null;
 }
 
-test('named counter items (item 153; item 157: the map\'s bedroom stop is 🌅; hunt 12: her bed in the bedroom shows BED): Rilla\'s MICE (not decodable) and Evil Julia\'s Cozy Bed never come up', () => {
+test('named counter items (item 153; item 157: the map\'s bedroom stop is 🌅; hunt 12: her bed in the bedroom shows BED): only Evil Julia\'s Cozy Bed never comes up (item 208: Rilla\'s MICE is a RAT now)', () => {
   const never = ROSTER.flatMap((c) => {
     const why = neverDrawn(c.counter.word);
     return why ? [`${c.id}: ${c.counter.word.toUpperCase()} (${why})`] : [];
   });
-  assert.deepEqual(never, ['julia: BED (its 🛏️ is her bed)', 'rilla: MICE (not decodable)']);
+  assert.deepEqual(never, ['julia: BED (its 🛏️ is her bed)']);
 });

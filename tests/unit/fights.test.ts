@@ -66,6 +66,9 @@ test('fights: the active villains each have their own style, and the styles diff
   assert.deepEqual([FIGHT_BY_ID.archery_contest!.kind, FIGHT_BY_ID.archery_contest!.row], ['flip', 'targets']);
   assert.equal(ownFight('scar'), 'lights_out');
   assert.deepEqual([FIGHT_BY_ID.lights_out!.kind, FIGHT_BY_ID.lights_out!.row], ['flip', 'lamps']);
+  // Item 208: EvilRilla's car chase, a race through the city with a stage of its own.
+  assert.equal(ownFight('rilla'), 'car_chase');
+  assert.deepEqual([FIGHT_BY_ID.car_chase!.kind, FIGHT_BY_ID.car_chase!.scenery], ['race', 'city']);
   assert.equal(ownFight('nobody'), 'brawl');
   assert.equal(fightSpec('nonsense').id, 'brawl');
 });

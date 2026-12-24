@@ -196,9 +196,9 @@ word)`; `ambience()` (`ARENAS`).
 
 - **Fight styles:** `makeStage(kind)`; `BaseStage` (brawl) does nothing; `RaceStage`,
   `TugStage` (`FlockStage`: dragons for the rope), `ClashStage`, `CookoffStage`, `FortStage`,
-  `FlipStage` (a row turned over one by one: targets or lamps; both extend `SpotStage`, `spots.ts`:
-  each side held to a spot) place fighters (`steer`), dress the arena, draw
-  their meter (`drawHud`), stage `ultimate1`, `counter2`, `finish`. Hooks `battle.fight` /
+  `FlipStage` (a row turned over one by one: targets or lamps), `ChaseStage` (a race with
+  `scenery: 'city'`; the three extend `SpotStage`, `spots.ts`: each side held to a spot) place fighters (`steer`), dress the arena, draw
+  their meter (`drawHud`), stage `ultimate1`, `counter2`, `finish`, `reformed`. Hooks `battle.fight` /
   `.stage`.
 - **Story fight:** the script's beats in order (`storyLine` ids); `StoryStage` holds
   everyone on `STORY_MARKS`, no bars; pads off the props (`storyProps()`); walks are

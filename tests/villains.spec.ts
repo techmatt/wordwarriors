@@ -3,7 +3,7 @@
  * whole episode each by `?villain=<id>` (a drawn cast round it, so the ally, the dads and
  * the rooms vary by seed): the bad news names the villain, the house wears its mood, the
  * showdown is the villain's own style, the villain is beaten, and no line, art or scene is
- * missing on the way. Four carry the later good allies through both battles (item 202, tests/episodeVillains.ts).
+ * missing on the way. Five carry the later good allies through both battles (items 202 and 208, tests/episodeVillains.ts).
  * Every ally × villain pair is `pairs.spec.ts` (`WW_PAIRS=+elsa`). @slow.
  */
 

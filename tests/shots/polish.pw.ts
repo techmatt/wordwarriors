@@ -57,6 +57,35 @@ const CASTS: { name: string; query: string }[] = [
   { name: 'titan_kronos_ellie', query: 'villain=kronos&ally=ellie' },
   // Hunt 7, M35: Moriarty as ally, 1.3 tall beside her and Dad.
   { name: 'ally_moriarty_tiamat', query: 'villain=tiamat&ally=moriarty' },
+  // Item 208: the car chase, with allies who ride in the car and allies who go beside it.
+  { name: 'chase_alone', query: 'villain=rilla&ally=none' },
+  { name: 'chase_ellie',query: 'villain=rilla&ally=ellie' },
+  { name: 'chase_chef', query: 'villain=rilla&ally=dada_jason&fight=car_chase' },
+  { name: 'chase_warrior',query: 'villain=rilla&ally=dada_jason_warrior' },
+  { name: 'chase_ozymandias', query: 'villain=rilla&ally=ozymandias' },
+  { name: 'chase_jasmine', query: 'villain=rilla&ally=jasmine' },
+  { name: 'chase_bavmorda', query: 'villain=rilla&ally=bavmorda' },
+  { name: 'chase_smaug', query: 'villain=rilla&ally=smaug' },
+  { name: 'chase_jormungandr', query: 'villain=rilla&ally=jormungandr' },
+  { name: 'chase_meryl', query: 'villain=rilla&ally=meryl' },
+  { name: 'chase_kronos', query: 'villain=rilla&ally=kronos' },
+  { name: 'chase_tiamat', query: 'villain=rilla&ally=tiamat' },
+  // Item 208: good Tiamat, the biggest ally, in every other fight style.
+  { name: 'big_brawl', query: 'villain=bavmorda&ally=tiamat&fight=brawl' },
+  { name: 'big_sky', query: 'villain=smaug&ally=tiamat&fight=sky_race' },
+  { name: 'big_space', query: 'villain=ozymandias&ally=tiamat' },
+  { name: 'big_carpet', query: 'villain=jasmine&ally=tiamat' },
+  { name: 'big_tug', query: 'villain=jormungandr&ally=tiamat' },
+  { name: 'big_dragons', query: 'villain=seraphina&ally=tiamat' },
+  { name: 'big_clash', query: 'villain=bavmorda&ally=tiamat' },
+  { name: 'big_frost', query: 'villain=elsa&ally=tiamat' },
+  { name: 'big_cook', query: 'villain=moriarty&ally=tiamat&fight=cook_off' },
+  { name: 'big_magic', query: 'villain=moriarty&ally=tiamat' },
+  { name: 'big_snow', query: 'villain=anna&ally=tiamat' },
+  { name: 'big_archery', query: 'villain=meryl&ally=tiamat' },
+  { name: 'big_lights', query: 'villain=scar&ally=tiamat' },
+  { name: 'big_titan', query: 'villain=kronos&ally=tiamat' },
+  { name: 'big_story', query: 'ally=tiamat&fight=smaug_story' },
 ];
 
 /** Shoot every `every` ms and at each new phase until stopped. */

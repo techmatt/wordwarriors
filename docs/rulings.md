@@ -174,7 +174,10 @@ is a ruling too.
   and stay villains.
 - **Evil Seraphina, Evil Scar, Evil Meryl, Evil Jasmine and Evil Anna are villains** (Matt,
   2026-12-22, item 199), each with a fight of their own, and stay allies: never both sides in
-  one episode. Evil Rilla stays off.
+  one episode.
+- **Good Tiamat is an ally and EvilRilla a villain** (Matt, 2026-12-23, item 208), and both keep
+  their other side, never both in one episode: everyone but the family plays both sides.
+  EvilRilla's fight is the car chase; he eats Dada Jason's bumper, never anybody.
 - **Meryl** (M91, M92): a rider off her spot (`riderOver`), and an archer's letter row always,
   draw above a contest's props and banners; her captions read KNIGHTS' CAMP.
 - **No evil family members** (Matt, 2026-12-22): Julia, Ellie and the dads in every form are never

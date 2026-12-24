@@ -38,8 +38,8 @@ move or sentence word (`tests/unit/rules.test.ts`). `how`: `block | reflect | sw
 reveal | restore | shutdown | calm | scare` (`swallow`: the item sucks the ultimate in;
 with `scare` the swarm is the item's `glyph`). A new item `id` needs `item_<id>` art
 (`npm run art:gen -- item_<id>`). `tests/unit/namedCounters.test.ts` lists the items
-that can never come up and why: MICE is not decodable (Wind-up Mice), and BED shows on
-her bed before any room, so it is never a key word or the counter (`notKeys`).
+that can never come up and why: BED shows on her bed before any room, so it is never a key
+word or the counter (`notKeys`).
 
 | Villain | Word | Battle-2 item | `how` |
 | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ her bed before any room, so it is never a key word or the counter (`notKeys`).
 | Evil Scar | BUG | Glitch Bug | shutdown |
 | Evil Moriarty | MAP | Truth Map | reveal |
 | Evil Bavmorda | CAP | Bounce Cap | reflect |
-| EvilRilla | MICE | Wind-up Mice | scare |
+| EvilRilla | RAT | Wind-up Rat | scare |
 | Evil Meryl | BELL | Calm Bell | calm |
 | Evil Kronos | KEY | Clockwork Key | restore |
 
@@ -159,7 +159,8 @@ under 30 s. Then the three commands and `art:alts`. View: `?scene=victory&ending
 - **Data** (`FightSpec`): `{ id, kind, name, arena?, banner, tooStrong, win, lines,
   props? }`. `kind` picks the staging (`brawl race tug clash cookoff forts flip story`,
   `src/battle/stages/`), so another race or clash is data only (a race's `scenery`:
-  absent the treasure cave, `space` or `desert`; a tug's `pull`: `rope` or `dragons`; a flip's
+  absent the treasure cave, `space` or `desert`; `city` is the car chase, a stage of its own,
+  `chase.ts`; a tug's `pull`: `rope` or `dragons`; a flip's
   `row`: `targets` or `lamps`). `arena` is an `ARENAS` key, else the villain's.
   `banner` opens each part, `tooStrong` floats over the floored heroes, `win` is the last
   hit's banner. `lines` (`start`, `start2`, `retreat`, `finish`) are voiced per narrator
@@ -171,9 +172,16 @@ under 30 s. Then the three commands and `art:alts`. View: `?scene=victory&ending
 - **A new kind**: a `BaseStage` subclass in `src/battle/stages/`, registered in
   `index.ts`, with hooks per beat (contract: `stage.ts`); a contest with everybody held on a
   spot extends `SpotStage` (`spots.ts`). A prop in front of the fighters keeps riders over it
-  off their spots (`riderOver`, M91). It never changes the beats,
+  off their spots (`riderOver`, M91). `reformed(good)` is the style's welcome as the villain
+  pops back in good (Bluerilla's armour falls off). It never changes the beats,
   their timing or the move choice; its meter is the steered health
   (`host.heroFrac()`, `host.villainFrac()`) plus its swings, so the outcome stays fixed.
+
+**The car chase** (`ChaseStage`): the car drives left, the villain runs on the right. Allies up to
+size 1.35 on their own feet sit in it (`rides`); flyers, riders on mounts and the big ones go
+beside it in the far lane. The car is one picture drawn twice, whole behind the riders and from
+the tops of the doors down in front, with the seats, wheels and bumper at fixed shares of it
+(`ON`): a new `chase_car` picture must keep that layout, or `ON` changes with it.
 
 Then the three commands and `art:alts`. View: `?scene=battle&part=1&fight=<id>`.
 

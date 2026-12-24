@@ -312,6 +312,12 @@ export const HUB_SCENES: Record<string, HubStory[]> = {
       'I have kept it safe for a thousand years, just for you.',
       'Unroll it, and it says...',
     ], 'Stand in the royal circle, and press green, to take the scroll!', 'That is a royal spell for a royal friend, let\'s look around!'),
+    // Item 208: a third, as every active ally has.
+    S('💎', [
+      'Deep inside my mountain, I found a gem that hums all by itself.',
+      'I polished it with the tip of my wing, until the spell inside it woke up.',
+      'Hold it up to the light, and it sings...',
+    ], 'Stand in the royal circle, and press green, to hold the gem!', 'It glows just for you, little hero, let\'s look around!'),
   ],
   elsa: [
     S('❄️', [

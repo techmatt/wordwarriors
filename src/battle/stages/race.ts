@@ -123,7 +123,9 @@ export class RaceStage extends BaseStage {
   private startLabel: Phaser.GameObjects.Text | null = null;
   /** What sweeps past: the treasure cave, space (item 115) or the desert (item 199). */
   private get scenery(): keyof typeof LOOKS {
-    return this.host.fight.scenery ?? 'cave';
+    const s = this.host.fight.scenery;
+    // The city's race is a chase on the ground, with a stage of its own (chase.ts).
+    return s && s !== 'city' ? s : 'cave';
   }
 
   override setup(): void {

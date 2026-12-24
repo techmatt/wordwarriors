@@ -80,8 +80,9 @@ test('cast (item 199, Matt): no family member is ever a villain, in any form, in
   assert.equal(family.length, 9, 'Julia, Ellie, four Dada Matts and three Dada Jasons');
   for (const id of family) assert.ok(!mayBeVillain(id), id);
   for (const p of NEVER_VILLAINS) assert.ok(!ACTIVE_CAST.villains.includes(p), p);
-  for (const v of ['seraphina', 'scar', 'meryl', 'jasmine', 'anna']) assert.ok(ACTIVE_CAST.villains.includes(v) && mayBeVillain(v), v);
-  assert.ok(!ACTIVE_CAST.villains.includes('rilla'), 'Evil Rilla stays off');
+  for (const v of ['seraphina', 'scar', 'meryl', 'jasmine', 'anna', 'rilla']) assert.ok(ACTIVE_CAST.villains.includes(v) && mayBeVillain(v), v);
+  // Item 208: everybody but the family is on both lists.
+  assert.deepEqual(ACTIVE_CAST.allies.filter((p) => !NEVER_VILLAINS.includes(p)).sort(), [...ACTIVE_CAST.villains].sort());
   // Choice mode's cards: all of the active villains but the ally, and no family.
   for (const ally of ACTIVE_CAST.allies.flatMap((p) => formsOf(p).map((f) => f.id))) {
     const cards = choiceVillains('julia', ally);
@@ -98,24 +99,25 @@ test('cast (item 199, Matt): no family member is ever a villain, in any form, in
 test('cast: the active cast (item 028) draws only its allies and villains, every pair of them, dads in every form', () => {
   const rand = seededRand(11);
   const pairs = new Set<string>();
-  for (let i = 0; i < N; i++) {
+  // Half as many again (item 208): 22 forms against 14 villains.
+  for (let i = 0; i < N * 1.5; i++) {
     const c = drawCast({ hero: 'julia' }, rand);
     assert.ok(ACTIVE_CAST.villains.includes(personOf(c.villain)), `villain ${c.villain}`);
     assert.ok(c.ally && ACTIVE_CAST.allies.includes(personOf(c.ally)), `ally ${c.ally}`);
     pairs.add(`${c.ally}+${c.villain}`);
   }
   const allyForms = ACTIVE_CAST.allies.flatMap((p) => formsOf(p).map((f) => f.id));
-  assert.equal(allyForms.length, 21, 'four Dada Matts, three Dada Jasons, Scar, Ellie, Seraphina, Elsa, Anna, Jasmine, Ozymandias, Moriarty, Bluerilla, Meryl, Smaug, Jormungandr, Kronos and Bavmorda');
+  assert.equal(allyForms.length, 22, 'four Dada Matts, three Dada Jasons, Scar, Ellie, Seraphina, Elsa, Anna, Jasmine, Ozymandias, Moriarty, Bluerilla, Meryl, Smaug, Jormungandr, Kronos, Bavmorda and Tiamat');
   // Item 115: Elsa, Ozymandias and Moriarty are both (item 194: Smaug and Jormungandr too), and nobody is her own villain.
   for (const a of allyForms) for (const v of ACTIVE_CAST.villains) if (personOf(a) !== v) assert.ok(pairs.has(`${a}+${v}`), `${a} + ${v}`);
   for (const p of pairs) {
     const [a, v] = p.split('+');
     assert.notEqual(personOf(a!), personOf(v!), `${p}: one person, two roles`);
   }
-  // Every active villain is drawn, the five of item 199 included.
+  // Every active villain is drawn, item 199's five and item 208's EvilRilla included.
   const drawn = new Set([...pairs].map((p) => personOf(p.split('+')[1]!)));
   assert.deepEqual([...drawn].sort(), [...ACTIVE_CAST.villains].sort());
-  // Anybody off the list is still a fixed override away.
+  // A fixed override picks its villain.
   assert.equal(drawCast({ hero: 'julia', overrides: { ally: 'anna', villain: 'rilla' } }, rand).villain, 'rilla');
   // An ally who is the only active villain leaves the rest of the roster.
   const lone = drawCast({ hero: 'julia', overrides: { ally: 'smaug' } }, rand, { allies: ['ellie'], villains: ['smaug'] });
@@ -136,7 +138,7 @@ test("cast: never last episode's villain, and none of the last few while others 
     recent.push(p);
     if (recent.length > 4) recent.shift();
   }
-  // Thirteen active villains (item 199): the last four sit out, so nine are left to choose from, not a fixed rotation.
+  // Fourteen active villains (item 208): the last four sit out, so ten are left to choose from, not a fixed rotation.
   const four = seededRand(12);
   const seen: string[] = [];
   const nexts = new Set<string>();

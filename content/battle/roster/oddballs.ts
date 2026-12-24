@@ -231,9 +231,11 @@ export const ODDBALLS: CharacterSpec[] = [
     // Item 113 (Matt): the good side is Bluerilla, Julia's plush gorilla come
     // to life, a big kind living gorilla (Matt's pick from item 110's round,
     // brief 110_bluerilla_furry). The villain stays EvilRilla, the robot, and
-    // is RILLA by his bare name (`bareName`).
+    // is RILLA by his bare name (`bareName`). Item 208: both sides are in the draw.
     description: 'Bluerilla, Julia\'s big blue plush gorilla come to life: as a friend all bananas and big furry hugs. As a villain he is EvilRilla, a gorilla robot all rocket fists and an appetite for cars.',
     arena: 'street',
+    // Item 208: he chases Dada Jason's car through the city.
+    fight: 'car_chase',
     good: {
       // Item 138 (Matt): said "blue-rilla" (edge-tts read it wrong), in every line that says it (compose.ts `respell`).
       displayName: 'Bluerilla', sayName: 'Blue-rilla', trail: { tint: [0xffe14a, 0x2a4aa8], shape: 'square' }, look: 'a big, gentle cartoon gorilla modelled on a plush toy, a kind, huggable giant: shaggy deep navy-blue fur all over, a large pale-blue face with a big friendly rounded muzzle and a happy smile, small dark kind eyes, a big round pale-blue chest and belly patch, very long navy arms with big pale-blue hands, and pale-blue feet, round and chunky like the toy, all soft curves, NOT a robot: no armour, no metal, no glowing eyes, waving hello with one big hand',
@@ -257,7 +259,7 @@ export const ODDBALLS: CharacterSpec[] = [
     },
     evil: {
       displayName: 'EvilRilla', bareName: 'Rilla', trail: { tint: [0xff3a1a, 0x3a2a1a], shape: 'smoke' }, look: 'a giant, menacing-but-silly gorilla robot with chrome and red armour plates, huge rocket fists, glowing red eyes and a bandolier of banana peels across the chest',
-      palette: [0x3a2a1a, 0xff3a1a], glyph: '🤖', style: 'stomp', speed: 70, size: 1.8, hp: 230,
+      palette: [0x3a2a1a, 0xff3a1a], glyph: '🤖', style: 'stomp', speed: 70, size: 1.95, hp: 230,
       abilities: [
         ab('rocket_fists', 'Rocket Fists', 'bolt', 3, 0xff3a1a, 2, { count: 2, glyph: '🚀', homing: true }),
         ab('chest_shock', 'Thunder Thump', 'slam', 6, 0xff3a1a, 3),
@@ -287,8 +289,9 @@ export const ODDBALLS: CharacterSpec[] = [
       ],
     },
     counter: {
-      id: 'mice', name: 'Wind-up Mice', sayName: 'Whined-up Mice', glyph: '🐭', look: 'a tin full of clockwork toy mice that scurry and squeak',
-      how: 'scare', word: 'mice',
+      // Item 208: was the Wind-up Mice, which never came up (MICE is not decodable).
+      id: 'windup_rat', name: 'Wind-up Rat', sayName: 'Whined-up Rat', glyph: '🐀', look: 'one funny clockwork toy rat with a big golden wind-up key in its back, round pink ears, a long curly pink tail and little wheels for feet, zooming along and squeaking',
+      how: 'scare', word: 'rat',
     },
     house: {
       threat: "he's going to eat Dada Jason's car",

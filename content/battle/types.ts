@@ -196,8 +196,6 @@ export interface CounterItem {
    * is drawn from her word bag each episode (any pictured CVC word can beat
    * any villain); when the draw lands on this word, battle 2 shows this item
    * and its `how` instead of the generic picture swarm. A flavour, not a rule.
-   * MICE is not decodable, so it is never drawn: EvilRilla's Wind-up Mice
-   * stay for the parked games only.
    */
   word: string;
 }

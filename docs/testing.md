@@ -69,8 +69,8 @@ Drawn casts: `tests/entry.spec.ts` (two seeds, bedroom to hub; also the warm-up'
 levels, misses and F9), `tests/soak.spec.ts` (two whole episodes, seed 1 and the next draw,
 Charge behind door a), `tests/drawn.spec.ts` (seed 19, the word machine behind door a and
 the bridge behind door b, in a shared `beforeAll`), `tests/villains.spec.ts` (`?villain=elsa`,
-`ozymandias`, `moriarty`, `kronos` and item 199's five, about 29 s each; the first four carry the
-later good allies, Smaug, Jormungandr, Kronos and Bavmorda: `tests/episodeVillains.ts`).
+`ozymandias`, `moriarty`, `kronos`, item 199's five and `rilla`, about 29 s each; the first four and
+the last carry the later good allies, Smaug, Jormungandr, Kronos, Bavmorda and Tiamat: `tests/episodeVillains.ts`).
 
 Rooms: `charge.spec`, `bridge.spec` (three help levels, a wrong picture), `shifter.spec`
 (one room at base level, ~8 s; its pacing test slow lane), `rhyme.spec`
@@ -95,7 +95,7 @@ red back), `dadLock(page, on?)`, `seedSolidFrames(page, extra)` (before `boot`),
 
 `playEpisode` checks each battle part's length (40-120 s of simulation time) for whatever
 fight style the cast drew, and its one ultimate and three move choices. The brawl is the default
-episode's own; the fight of every villain in `EPISODE_VILLAINS` (seven contests, `magic_show`,
+episode's own; the fight of every villain in `EPISODE_VILLAINS` (eight contests, `magic_show`,
 `titan_showdown`) is left to `villains.spec`, both parts. `tests/fights.spec.ts` (slow lane, about
 9 s a style at speed 10, `-g cook_off` for one) plays the other contests, one part each. `tests/storyFight.spec.ts` plays the story fight against Evil
 Smaug (about 10 s a part, plus no ally and a dad ally); its walks are answered with
@@ -103,7 +103,7 @@ Smaug (about 10 s a part, plus no ally and a dad ally); its walks are answered w
 `story_*` and `pairs_*` (ignored).
 
 **Every ally × villain pair:** `npm run test:pairs` (about 35 s a pair, one at a time without
-`--fully-parallel`; by that rate about 2.5 h for all 261). Off unless run by that script or with `WW_PAIRS` set; otherwise
+`--fully-parallel`; by that rate about 2.9 h for all 294). Off unless run by that script or with `WW_PAIRS` set; otherwise
 `pairs.spec.ts` shows one skipped test. An npm script cannot set `WW_PAIRS` under cmd, so the
 spec reads `npm_lifecycle_event` (`test:pairs`) as `WW_PAIRS=+`. `WW_PAIRS` is a substring of
 `<ally>+<villain>` (`WW_PAIRS=scar+ npm run test:pairs` one ally, `+elsa` one villain); add

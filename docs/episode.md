@@ -76,8 +76,8 @@ Drawn fresh each time (`src/rules/cast.ts`):
 
 - **Active cast:** `ACTIVE_CAST` in `src/config.ts`, as persons. Allies: Dada Matt, Dada
   Jason, Scar, Ellie, Seraphina, Elsa, Anna, Jasmine, Ozymandias, Moriarty, Bluerilla
-  (`rilla`), Meryl, Smaug, Jörmungandr, Kronos, Bavmorda. Villains: Jörmungandr, Smaug, Bavmorda, Tiamat,
-  Elsa, Ozymandias, Moriarty, Kronos, Seraphina, Scar, Meryl, Jasmine, Anna. A dad comes in all
+  (`rilla`), Meryl, Smaug, Jörmungandr, Kronos, Bavmorda, Tiamat. Villains: Jörmungandr, Smaug, Bavmorda, Tiamat,
+  Elsa, Ozymandias, Moriarty, Kronos, Seraphina, Scar, Meryl, Jasmine, Anna, EvilRilla. A dad comes in all
   his forms; nobody is her own villain. No family member (Julia, Ellie, the dads) is ever a
   villain (`NEVER_VILLAINS`). Anyone else plays by `?ally=` / `?villain=`; adding a name switches them on.
 - **Villain:** equally likely, her last four sitting out, never last episode's.

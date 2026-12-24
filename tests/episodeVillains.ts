@@ -16,4 +16,6 @@ export const EPISODE_VILLAINS: readonly (readonly [villain: string, ally?: strin
   ['meryl'],
   ['jasmine'],
   ['anna'],
+  // Item 208: the car chase, with good Tiamat, the biggest ally, through a whole episode.
+  ['rilla', 'tiamat'],
 ];

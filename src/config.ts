@@ -75,10 +75,12 @@ export const EPISODE_DEFAULTS = {
  * villain at once. Seraphina, Scar, Meryl, Jasmine and Anna joined the
  * villains in item 199 (Matt), and stay allies the same way. Good Kronos and
  * good Bavmorda joined the allies in item 200 (Matt), and stay villains too.
+ * Good Tiamat joined the allies and EvilRilla the villains in item 208 (Matt):
+ * everybody but her family is on both lists now.
  */
 export const ACTIVE_CAST = {
-  allies: ['dada_matt', 'dada_jason', 'scar', 'ellie', 'seraphina', 'elsa', 'anna', 'jasmine', 'ozymandias', 'moriarty', 'rilla', 'meryl', 'smaug', 'jormungandr', 'kronos', 'bavmorda'],
-  villains: ['jormungandr', 'smaug', 'bavmorda', 'tiamat', 'elsa', 'ozymandias', 'moriarty', 'kronos', 'seraphina', 'scar', 'meryl', 'jasmine', 'anna'],
+  allies: ['dada_matt', 'dada_jason', 'scar', 'ellie', 'seraphina', 'elsa', 'anna', 'jasmine', 'ozymandias', 'moriarty', 'rilla', 'meryl', 'smaug', 'jormungandr', 'kronos', 'bavmorda', 'tiamat'],
+  villains: ['jormungandr', 'smaug', 'bavmorda', 'tiamat', 'elsa', 'ozymandias', 'moriarty', 'kronos', 'seraphina', 'scar', 'meryl', 'jasmine', 'anna', 'rilla'],
 };
 
 /**

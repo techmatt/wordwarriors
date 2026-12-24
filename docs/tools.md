@@ -48,6 +48,9 @@ healthy server shows none (about a minute an episode). `__ww.state()` carries th
   (`*_voice.json`), and the dads' heights in each scene; clocks at
   `WW_SPEED=2` unless set, `-g <cast>` for one cast. Name the file
   (`polish.pw`): a worktree path ending `_polish` matches the bare word.
+- `SHOTS_TAG=<tag> SHOTS_ALLY=<ally> npm run shots -- ally.pw`: one ally in every place outside
+  the fights (the house, the side rooms, choice mode, the endings), into `ally_shots/<tag>/`;
+  for a new ally, a big one above all.
 - `npx tsx tests/shots/sheet.ts <beforeTag> <afterTag> <out.png>` puts two runs side by side;
   `npx tsx tests/shots/contact.ts <tag>` makes a contact sheet per battle
   (`polish_034/<tag>_sheets/`).
@@ -132,7 +135,7 @@ reads it first and does not re-report them.
 
 - `-g "qa help"`: every room at difficulty 2 with every ramp recorded at level 2, alone (no Dad).
   Each round's yellow and a wrong answer must sound something out, else `no-help`.
-- `-g "qa fight"`: each of the six newest villains' fights against small, grown-up, giant, flying,
+- `-g "qa fight"`: each of the seven newest villains' fights against small, grown-up, giant, flying,
   riding and snake allies and nobody, both parts, a shot every 700 ms. `-g "qa fight anna"` for one.
 - `-g "qa status"`: every word whose effect leaves a status, cast at a super's power in every fight style;
   none may leave nothing on the villain (`status-missed`).

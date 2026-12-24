@@ -1329,7 +1329,7 @@ for (const [name, query] of Object.entries(HELP_ROOMS)) {
  * a giant, a big flyer, a rider, a broom, a snake, nobody. A shot every `BEAT_MS` besides the usual moments, since a
  * stage's beats are silent. Every other battle answers wrong first. `QA_SET=hunt14`, `-g "qa fight"`.
  */
-const FIGHT_VILLAINS = ['jasmine', 'seraphina', 'anna', 'meryl', 'scar', 'kronos'];
+const FIGHT_VILLAINS = ['jasmine', 'seraphina', 'anna', 'meryl', 'scar', 'kronos', 'rilla'];
 const FIGHT_ALLIES = ['ellie', 'dada_matt_lifter', 'kronos', 'smaug', 'meryl', 'bavmorda', 'jormungandr', 'none'];
 const BEAT_MS = 700;
 FIGHT_VILLAINS.forEach((villain, v) => {
@@ -1370,7 +1370,7 @@ FIGHT_VILLAINS.forEach((villain, v) => {
  * A cast a move choice cuts into is tried again on the next boot. `status-missed`, a bug. `QA_SET=hunt14`, `-g "qa status"`.
  */
 const STATUS_WORDS = Object.keys(EFFECT_BY_WORD).filter((w) => EFFECT_BY_WORD[w]!.ability.status && !BANK_BY_WORD[w]?.stored);
-const OWN_FIGHT: Record<string, string> = { carpet_race: 'jasmine', dragon_tug: 'seraphina', snowball_fight: 'anna', archery_contest: 'meryl', lights_out: 'scar', titan_showdown: 'kronos', sea_tug: 'jormungandr', frost_clash: 'elsa', space_race: 'ozymandias' };
+const OWN_FIGHT: Record<string, string> = { carpet_race: 'jasmine', dragon_tug: 'seraphina', snowball_fight: 'anna', archery_contest: 'meryl', lights_out: 'scar', titan_showdown: 'kronos', sea_tug: 'jormungandr', frost_clash: 'elsa', space_race: 'ozymandias', car_chase: 'rilla' };
 const STATUS_FIGHTS = ['brawl', 'sky_race', 'spell_clash', 'magic_show', 'cook_off', ...Object.keys(OWN_FIGHT)];
 for (const fight of STATUS_FIGHTS) {
   if (LOOK || (set !== 'hunt14' && set !== 'all')) break;

@@ -20,14 +20,16 @@ test('good Smaug: his card in choice mode, and the episode starts with him and t
   const spots = allies.room!.spots;
   expect(spots.map((x) => x.id)).toContain('smaug');
   expect(spots.map((x) => x.id)).toContain('jormungandr');
-  // Every card on the screen, and none over its neighbour (item 200: sixteen, eight on a row, their pictures smaller).
+  expect(spots.map((x) => x.id)).toContain('tiamat');
+  // Every card on the screen, and none over its neighbour (item 208: seventeen, nine on a row, their pictures smaller).
   expect(spots.length).toBe(ACTIVE_CAST.allies.length);
   for (const x of spots) expect(x.x > 60 && x.x < 1220, `${x.id} at ${x.x}`).toBe(true);
-  for (const a of spots) for (const b of spots) if (a !== b && a.y === b.y) expect(Math.abs(a.x - b.x), `${a.id} and ${b.id}`).toBeGreaterThanOrEqual(155);
+  for (const a of spots) for (const b of spots) if (a !== b && a.y === b.y) expect(Math.abs(a.x - b.x), `${a.id} and ${b.id}`).toBeGreaterThanOrEqual(135);
   await choose(page, 'smaug');
   const villains = await until(page, (s) => s.scene === 'Pick' && s.step.kind === 'pick' && s.step.what === 'villain' && !s.room?.locked, 30_000, 'the villain pick');
   // Never her ally and her villain at once.
   expect(villains.room!.spots.map((x) => x.id)).not.toContain('smaug');
+  expect(villains.room!.spots.map((x) => x.id)).toContain('rilla');
   await choose(page, 'jormungandr');
   const s = await until(page, (x) => x.scene === 'Bedroom', 30_000, 'the bedroom');
   expect(s.episode.ally).toBe('smaug');

@@ -79,6 +79,8 @@ export interface FightStage {
   onHit(target: Fighter, power: number): void;
   /** Her right pick fired `ab` from `f`: the style's own flourish on the super. */
   superMove(f: Fighter, ab: AbilitySpec, word: string): void;
+  /** Where the combo's partner `b` goes to fire with `a`: side by side, unless the style keeps its own. */
+  pairSpot(a: Fighter, b: Fighter): { x: number; y: number };
   /** The team combo fired. */
   combo(a: Fighter, b: Fighter): void;
   /**
@@ -92,6 +94,8 @@ export interface FightStage {
   finishLine(): void;
   /** Part 2: everyone's finisher has fired; stage the heroes winning, just before the last hit. About 1.5 s at most. */
   finish(v: Fighter): Promise<void>;
+  /** Part 2: the villain pops back in as `good` now (still at its full size here), before its sorry: the style's own welcome. */
+  reformed(good: Phaser.GameObjects.Image): void;
   /** Part 1's end, as the heroes run off to get ready. */
   retreat(): void;
   /** For the tests (`hookState.battle.stage`). */
@@ -201,6 +205,10 @@ export class BaseStage implements FightStage {
   }
   onHit(_target: Fighter, _power: number): void {}
   superMove(_f: Fighter, _ab: AbilitySpec, _word: string): void {}
+  pairSpot(a: Fighter, b: Fighter): { x: number; y: number } {
+    // Side by side, not one inside the other (item 034).
+    return { x: a.x + Math.max(90, a.bodyHalf + b.bodyHalf), y: a.y + 10 };
+  }
   combo(_a: Fighter, _b: Fighter): void {}
   async ultimate1(_v: Fighter, _ult: AbilitySpec): Promise<void> {
     await this.host.wait(2.2);
@@ -208,6 +216,7 @@ export class BaseStage implements FightStage {
   async counter2(): Promise<void> {}
   finishLine(): void {}
   async finish(_v: Fighter): Promise<void> {}
+  reformed(_good: Phaser.GameObjects.Image): void {}
   retreat(): void {}
   info(): Record<string, unknown> {
     return {};

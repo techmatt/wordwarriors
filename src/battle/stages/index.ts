@@ -1,6 +1,7 @@
 /** Each fight style's kind to its staging (item 031). */
 
 import type { FightKind } from '../../../content/battle/fights';
+import { ChaseStage } from './chase';
 import { ClashStage } from './clash';
 import { CookoffStage } from './cookoff';
 import { FlipStage } from './flip';
@@ -14,7 +15,7 @@ import { TugStage } from './tug';
 export function makeStage(kind: FightKind, host: StageHost): FightStage {
   switch (kind) {
     case 'race':
-      return new RaceStage(host);
+      return host.fight.scenery === 'city' ? new ChaseStage(host) : new RaceStage(host);
     case 'tug':
       return host.fight.pull === 'dragons' ? new FlockStage(host) : new TugStage(host);
     case 'clash':

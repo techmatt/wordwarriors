@@ -94,6 +94,24 @@ for (const f of FIGHTS.filter((x) => x.kind !== 'brawl' && x.kind !== 'story' &&
   });
 }
 
+// Item 208: the car chase. Its whole episode, with Tiamat beside the car, is tests/villains.spec.ts's.
+test('the car chase: a small ally rides in the car, she hops out to pick and is back in it after; a big one goes beside it', async ({ page }) => {
+  const errors = collectErrors(page);
+  await boot(page, '?scene=battle&part=1&villain=rilla&ally=ellie&nojourney=1&voice=instant&battle=short', BATTLE_SPEED);
+  const pick = await until(page, (s) => Boolean(s.battle?.choice?.open), 60_000, 'the first move choice');
+  expect(pick.battle?.fight).toBe('car_chase');
+  expect(pick.battle?.stage.riders).toEqual(['julia', 'ellie']);
+  await pastPicks(page);
+  const back = await until(page, (s) => (s.battle?.stage.seated as string[] | undefined)?.length === 2, 10_000, 'both in their seats');
+  // In her seat: over the car, not where the pad was.
+  const car = Number(back.battle!.stage.car);
+  expect(Math.abs(back.battle!.me!.x - car)).toBeLessThan(200);
+  await boot(page, '?scene=battle&part=2&villain=rilla&ally=tiamat&nojourney=1&voice=instant', BATTLE_SPEED);
+  const big = await until(page, (s) => s.scene === 'Battle' && Boolean(s.battle), 30_000, 'the chase with Tiamat');
+  expect(big.battle?.stage.riders).toEqual(['julia']);
+  expectNoErrors(errors);
+});
+
 // Moved from hunt10.spec.ts (item 161; hunt 10, fix 146).
 test('a spell clash adds no rings at the clash point while a move choice is open (they pulsed over the pads)', async ({ page }) => {
   test.setTimeout(90_000);
