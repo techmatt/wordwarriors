@@ -52,7 +52,7 @@ Spell, the alarm and the camp retreat.
 
 ## Commands
 
-A fresh worktree has no `node_modules/`: `npm ci` first (README, *Run it*).
+No `node_modules/`: `npm ci` first (README, *Run it*); a conductor worktree already has it.
 
 **Tests** (each lane's contents, times and `npm run golden`: README, *Tests*):
 `npm run typecheck` (~2 s; the test runs do not typecheck); **`npm test` after every

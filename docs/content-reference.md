@@ -184,6 +184,10 @@ the tops of the doors down in front, with the seats, wheels and bumper at fixed 
 (`ON`): a new `chase_car` picture must keep that layout, or `ON` changes with it.
 
 Then the three commands and `art:alts`. View: `?scene=battle&part=1&fight=<id>`.
+Check a new style with every word as well as every ally (item 199 did only the allies: hunt 14 found
+breaths that died short of the villain and shields that ate the word): add it to `OWN_FIGHT` in
+`tests/qa/qa.pw.ts` and run `qa status` (`docs/tools.md`), then `WW_PAIRS=+<villain>`, then a
+small, a big and a flying ally in `tests/shots/polish.pw.ts`, both parts.
 
 ## A story fight (`STORIES`, `content/battle/stories/`)
 

@@ -197,6 +197,10 @@ next run fails with "5184 is already used"). Find them by command line (PowerShe
 `Get-CimInstance Win32_Process | ? CommandLine -like '*<worktree>*'`, or `netstat -ano |
 findstr <port>`), check they are this worktree's, and stop them.
 
+**"Timed out waiting 360s for the test suite to run"** (120 s in `npm test`) is the lane's own cap,
+not a failing test: a loaded machine. Run the lane without it: `WW_WORKERS=2 npx playwright test
+--grep-invert @slow`.
+
 **A timeout "waiting for title" with `scene=` empty** never got past boot loading: usually a
 loaded machine (`(Get-CimInstance Win32_Processor).LoadPercentage`). Rerun those tests alone
 first. On the dev server, "Execution context was destroyed" is a reload

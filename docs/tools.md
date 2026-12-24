@@ -138,7 +138,7 @@ reads it first and does not re-report them.
 - `-g "qa fight"`: each of the seven newest villains' fights against small, grown-up, giant, flying,
   riding and snake allies and nobody, both parts, a shot every 700 ms. `-g "qa fight anna"` for one.
 - `-g "qa status"`: every word whose effect leaves a status, cast at a super's power in every fight style;
-  none may leave nothing on the villain (`status-missed`).
+  none may leave nothing on the villain (`status-missed`) or go uncast (`status-untried`).
 - `progress: 'level2'` (every ramp at 2, every frame solid) and `'save'`: several episodes on from a
   copy of her save, `QA_SAVE=<copy of progress.json>` (skipped without it; never the live file).
 

@@ -48,7 +48,7 @@ Beyond the per-shot checks in `docs/tools.md` and the categories above (bug unle
 | Choices | `spawn-in-reach` (a choice appearing within her reach); a pad that never takes green stops the run naming her position |
 | Speech | `letter-name` (a line naming a letter); `sound-gap` (two letter sounds under 200 ms apart, the battle's runes included, the bridge not); `variant-repeat` (look); `taunt-over-cap` (over two an episode); `debug-restart-line` (look) |
 | Rotation | `repeat` (the villain or victory scene of the episode before; ally or rooms a look), `repeat-word`, `chain-repeat` (look), `door-b-streak` (look) |
-| Probes | `status-missed` (`qa status`: a super left nothing on the villain); `no-help` (`qa help`: yellow or a miss that sounds nothing out); `green-ignored` (look: a green the room never took); `reload-store`; `dadlock-leak`, `dadlock-badge`, `dadlock-flow`; `parent-return`, `parent-store`; `debug-leak`, `debug-return`, `debug-check`, `debug-tag`; `end-leak`, `end-store`; `erase-return`; `solo-lost`; `flag-stuck` (`qa flags`) |
+| Probes | `status-missed`, `status-untried` (`qa status`: a super left nothing on the villain; a word never cast); `no-help` (`qa help`: yellow or a miss that sounds nothing out); `green-ignored` (look: a green the room never took); `reload-store`; `dadlock-leak`, `dadlock-badge`, `dadlock-flow`; `parent-return`, `parent-store`; `debug-leak`, `debug-return`, `debug-check`, `debug-tag`; `end-leak`, `end-store`; `erase-return`; `solo-lost`; `flag-stuck` (`qa flags`) |
 | Free play | `shots-over-cap`, `mash-dead` |
 
 **Left out on purpose:** `spawn-in-reach` skips doors and a lone answer (the bed, the secret

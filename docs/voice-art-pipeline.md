@@ -141,7 +141,8 @@ the game cuts it; `--sheet-only` and `--manifest-only` rebuild without drawing. 
 check `Get-CimInstance Win32_Process` and delete what it drew.
 
 - **`--brief=<file>`** (in the scratch home) replaces the tracked asset prompt; style block,
-  photo and `NOTES` still go round it. Its label is the file's base name, a lower-case slug.
+  photo and `NOTES` still go round it. Use one per look for a picture already drawn from its
+  prompt: without it the candidates are near-copies of the live one (item 199 redrew a round). Its label is the file's base name, a lower-case slug.
   One id per run, and briefs for one id one after another (side by side they number alike);
   each candidate gets a sidecar `alts/<id>-<k>.json`. Briefs are `<item>_<name>_<look>.txt`.
 - **A round only for this round's candidates:** the manifest lists every candidate an id has,

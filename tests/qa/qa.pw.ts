@@ -27,7 +27,7 @@ import { EFFECT_BY_WORD } from '../../content/phonics/effects';
 import { FRAMES } from '../../content/phonics/sentences';
 import { FREE_PLAY, GAME_WIDTH, REACH, SHIFTER } from '../../src/config';
 import type { ProgressData } from '../../src/state/ProgressStore';
-import { SPEED, boot, choose, collectErrors, debugTagShown, driver, hubGo, leaveBedroom, place, playBattle, playAgain, playEntry, playRoom, playSentenceRoom, press, seedProgress, setHidden, slideAcross, state, storedBlob, toTheEnd, until, type RoomPlay, type WWState, VOICE } from '../harness';
+import { SPEED, boot, choose, collectErrors, debugTagShown, driver, hubGo, leaveBedroom, moveOpen, pickPad, place, playBattle, playAgain, playEntry, playRoom, playSentenceRoom, press, seedProgress, setHidden, slideAcross, state, storedBlob, throwAtOnce, toTheEnd, until, type RoomPlay, type WWState, VOICE } from '../harness';
 import { SHOT_QUALITY } from '../sheets';
 import { fighterIssues,layoutIssues, leakIssues, logIssues, onlyLineVariants, padReachIssues, placeholderArt, soundGapIssues, spawnIssues, storeChanges, voiceBuildIssues, type Issue, type Since } from './checks';
 import { qaLayout, qaSince } from './probe';
@@ -1367,7 +1367,9 @@ FIGHT_VILLAINS.forEach((villain, v) => {
 /**
  * Hunt 14: every word whose effect leaves a status (FREEZE, SMOKE, SHRINK...), cast at a super's power in every fight
  * style: the villain must show one, wherever the two stand (Matt's planner: a word she read always shows what it does).
- * A cast a move choice cuts into is tried again on the next boot. `status-missed`, a bug. `QA_SET=hunt14`, `-g "qa status"`.
+ * The choices are answered as they open and the words cast in every stretch of fight between them, both parts (since item
+ * 207 the first choice opens straight after the intro). A cast one cuts into is tried again. `status-missed` and
+ * `status-untried` (a word never cast: nothing was checked), bugs. `QA_SET=hunt14`, `-g "qa status"`.
  */
 const STATUS_WORDS = Object.keys(EFFECT_BY_WORD).filter((w) => EFFECT_BY_WORD[w]!.ability.status && !BANK_BY_WORD[w]?.stored);
 const OWN_FIGHT: Record<string, string> = { carpet_race: 'jasmine', dragon_tug: 'seraphina', snowball_fight: 'anna', archery_contest: 'meryl', lights_out: 'scar', titan_showdown: 'kronos', sea_tug: 'jormungandr', frost_clash: 'elsa', space_race: 'ozymandias', car_chase: 'rilla' };
@@ -1379,39 +1381,52 @@ for (const fight of STATUS_FIGHTS) {
     const name = `status_${fight}`;
     const rec = new Recorder(page, `${OUT}/${name}`);
     let left = [...STATUS_WORDS];
-    for (let round = 0; round < 8 && left.length; round++) {
-      await boot(page, `?scene=battle&part=1&nojourney=1&villain=${OWN_FIGHT[fight] ?? 'tiamat'}&fight=${fight}&ally=smaug&seed=${round + 3}&qa=1`, 2);
+    for (let round = 0; round < 12 && left.length; round++) {
+      await boot(page, `?scene=battle&part=${1 + (round % 2)}&nojourney=1&villain=${OWN_FIGHT[fight] ?? 'tiamat'}&fight=${fight}&ally=smaug&seed=${round + 3}&qa=1`, 4);
       rec.reloaded();
-      await until(page, (s) => s.battle?.phase === 'fight' && Boolean(s.battle.villains[0]?.onStage), 60_000, 'the fight');
-      for (const w of [...left]) {
-        const free = await until(page, (s) => s.battle?.phase !== 'fight' || !s.battle.villains[0]?.status, 15_000, 'the villain free').catch(() => null);
-        if (free?.battle?.phase !== 'fight') break;
-        // Watched every frame in the page: a pig lasts 1 s at this speed, and a stalled machine's poll misses it.
+      await until(page, (s) => s.scene === 'Battle' && Boolean(s.battle), 60_000, 'the battle');
+      await throwAtOnce(page);
+      while (left.length) {
+        const s = await until(
+          page,
+          (x) => x.scene !== 'Battle' || x.battle?.phase === 'end' || moveOpen(x) || (x.battle?.phase === 'fight' && Boolean(x.battle.villains[0]?.onStage) && !x.battle.villains[0]!.status),
+          60_000,
+          'the fight, or a choice',
+        );
+        if (s.scene !== 'Battle' || s.battle?.phase === 'end') break;
+        if (moveOpen(s)) {
+          await pickPad(page, s.battle!.choice!.right);
+          await until(page, (x) => !x.battle?.choice, 30_000, 'the choice closed');
+          continue;
+        }
+        const w = left[0]!;
+        // Watched every frame in the page: a pig lasts half a second at this speed, and a stalled machine's poll misses it.
         const end = await page.evaluate(
-          (x) =>
+          ([x, kind]) =>
             new Promise<'landed' | 'cut' | 'missed'>((done) => {
               const ww = (window as unknown as { __ww: { cast(id: string, mult: number): unknown; state(): WWState } }).__ww;
-              ww.cast(x, 2.4);
+              ww.cast(x!, 2.4);
               let frames = 0;
               const look = (): void => {
                 const b = ww.state().battle;
-                if (b?.villains[0]?.status) done('landed');
+                // Its own status: the choice's super and the thrown things leave theirs too.
+                if (b?.villains[0]?.status === kind) done('landed');
                 else if (b?.phase !== 'fight') done('cut');
                 else if (++frames > 240) done('missed');
                 else requestAnimationFrame(look);
               };
               requestAnimationFrame(look);
             }),
-          w,
+          [w, EFFECT_BY_WORD[w]!.ability.status],
         );
-        if (end === 'cut') break;
+        if (end === 'cut') continue;
         left = left.filter((x) => x !== w);
         if (end === 'landed') continue;
         await rec.capture(`no_${w}`);
         rec.add([{ kind: 'status-missed', severity: 'bug', scene: 'Battle', detail: `SUPER ${w.toUpperCase()} left nothing on the villain (${fight})`, key: `status:${fight}:${w}` }], rec.lastShot);
       }
     }
-    if (left.length) rec.add([{ kind: 'status-untried', severity: 'look', scene: 'Battle', detail: `never cast in ${fight}: ${left.join(', ')}`, key: `untried:${fight}` }]);
+    if (left.length) rec.add([{ kind: 'status-untried', severity: 'bug', scene: 'Battle', detail: `never cast in ${fight}: ${left.join(', ')}`, key: `untried:${fight}` }]);
     await rec.stop();
     // The hook casts words this battle never drew, so their pictures were never asked for: no finding.
     for (const e of errors.filter((x) => !x.startsWith('art: not ready pic_'))) rec.add([{ kind: 'page-error', severity: 'bug', scene: 'Battle', detail: e, key: `pageerror:${e.slice(0, 80)}` }]);
