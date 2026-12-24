@@ -174,7 +174,10 @@ export function advance(scene: Phaser.Scene): void {
  */
 export function startChoice(scene: Phaser.Scene): void {
   forgetCast();
+  // The room she is in, or was about to wake up in, is this episode's still (item 215: never the same twice running).
+  const { bedroom } = episode;
   resetEpisode();
+  episode.bedroom = bedroom;
   episode.choice = true;
   episode.stepIndex = 1;
   startStep(scene);

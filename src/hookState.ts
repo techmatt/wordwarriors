@@ -30,6 +30,8 @@ export interface RoomInfo {
   shown: string[];
   /** Minigame debug mode's room (item 086): the games on its pedestals, and those finished from it (checked). */
   debug?: { done: string[]; games: string[] };
+  /** The bedroom (item 215): which, and its showpiece: greens it has taken, what it is up to, whether she rides, who follows her. */
+  bedroom?: { id: string; asleep: boolean; turn: number; busy: boolean; riding: boolean; state: string; followers: number; hero: { rise: number; size: number }; toys: { id: string; busy: boolean; dressed: boolean }[] };
   /** Ghost boxes in Spelling: the word and how many letters are in. */
   spelling?: { word: string; filled: number };
   /** The sentence game (`gap`: a little word is missing, item 206): its tokens (upper case), key word, frame, which pass, the token in play, and every token her green's read lit, in order. `nth` of `of`: the visit's task on now (item 207); `smudged`: the attic's note still hides its last word. */

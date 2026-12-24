@@ -25,6 +25,8 @@ export const TEX = {
   /** Arena ambience (item 134, ARENAS: the nursery's blocks, the street's leaves): white, so a tint colours them. */
   block: 'fx_block',
   leaf: 'fx_leaf',
+  /** A gold coin, face on, in its own colours (the bedrooms' treasure). */
+  coin: 'fx_coin',
 } as const;
 
 /** A five-pointed star's outline round (x, y), its points `r` out and its notches `inner`; `turn` in radians. */
@@ -122,6 +124,18 @@ export function makeTextures(scene: Phaser.Scene): void {
     g.fillCircle(19, 19, 7);
     g.fillStyle(0xffffff, 1);
     g.fillCircle(11, 10, 4);
+  });
+
+  make(TEX.coin, 36, 36, (g) => {
+    g.fillStyle(0x8a4a08, 1);
+    g.fillCircle(18, 18, 18);
+    g.fillStyle(0xffc42a, 1);
+    g.fillCircle(18, 18, 15);
+    g.lineStyle(2.5, 0xe08a10, 1);
+    g.strokeCircle(18, 18, 10.5);
+    g.fillStyle(0xffe98a, 1);
+    g.fillPoints(starPoints(18, 18, 8, 3.4), true);
+    g.fillEllipse(11, 9, 7, 4);
   });
 
   // A toy block: lit top and left, shaded bottom and right, a raised dot in the middle.

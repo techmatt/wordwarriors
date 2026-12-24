@@ -65,9 +65,13 @@ bumped per chain and checked after awaits (Charge, Shifter, Bridge, Rhyme). Shar
 true` is what F4 walks to. Stick hint: before she first moves, and after `STICK_HINT_MS`
 still in a move choice. Player moves one axis at a time against the floor rectangle.
 
-- **Bedroom:** `BEDROOMS[0]`; the waker's `wake_*` lines, the other dad
+- **Bedroom:** `episode.bedroom` (`drawBedroom`); the waker's `wake_*` lines, the other dad
   (`wake_<dad>_hi`), the helper's `questSetupLine()`, the mood reveal, each
-  `BedroomObject`'s `reaction` + `sound` on green, the door after `DOOR_SPARKLE_MS`.
+  `BedroomObject`'s `reaction` on green (`src/world/toys.ts`), the door after `DOOR_SPARKLE_MS`.
+  Every line after "Wake up!" is told with `tellLines`, which locks nothing. The scene builds the
+  showpiece with a `ShowRoom` (all it may touch), sends it `press`, `update` and, on a ride
+  (`riding`), her green; everything that can jump is an `Actor`, whose own time a show can stop or
+  reverse (`rate`). `__ww.state().room.bedroom` says what it is doing.
 - **Hub:** phases `intro → circle → doors → secret → front → leaving`; the story scene's `prop`
   and `circle` spot (`src/world/giftSpot.ts`), doors `a`, `b` and part 2's `counter`. Backdrop
   `hubArt(episode.place)`; away from home the way out is `prop_portal`, lines `away_*`.

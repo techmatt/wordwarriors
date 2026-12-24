@@ -27,7 +27,9 @@ CAPITALS with no file named is in `src/config.ts`.
 | "longer / shorter words in X" | `GRAB.maxUnits`, `BRIDGE.maxUnits`, `WORD_MACHINE.maxUnits`, `CHARGE.units` (sound units: SH is one). No level gate otherwise |
 | "she sees X too often" / "repeats too soon" | `VARIETY` (`rotations`, `words`, `wordWeight`, `gameWeight`; `docs/episode.md`, *Variety across episodes*) |
 | "more / fewer new words" / "she keeps getting words she knows" / "bring the easy words back" | `NEW_FIRST` (`unread`, `barely`: how far new words lead; `least`, `refill`: how rare a well-read word gets; `missed`: the ones she still misses). Judge it with `npm run variety:save` (`docs/tools.md`) |
-| "add a bedroom / side room / villain mood" | `content/house/house.ts` or the villain's `house` in the roster, the three commands |
+| "add a bedroom" | *Add a bedroom* below |
+| "for the ice palace I pick n" (from `magic_bedrooms_rooms`) | `npm run art:bedroom -- ice_palace n` (every pair in one run), look at it, commit: the room is in her episodes from then on |
+| "add a side room / villain mood" | `content/house/house.ts` or the villain's `house` in the roster, the three commands |
 | "turn the pick screens back on" / "always the same cast" | `EPISODE_DEFAULTS` (`pickScreens`, `randomCast: false`) |
 | "Matt should wake her more / less often" | `CAST_ODDS` |
 | "switch X on / off" (in the random cast) | `ACTIVE_CAST` (allies, villains; persons, a dad in all his forms); her family (`NEVER_VILLAINS`) is never a villain (Matt) |
@@ -175,3 +177,30 @@ parts (`who`, `body`, `faceLook`, `glyph`) and `fill`. First match wins. Add: th
 measured like `ADULT_FILL`; `outfitTall`, `src/rules/heights.ts`; `tests/unit/heights.test.ts`).
 Anything shown after she wakes asks `castArt(id)` / `castFace(id)` (`src/episode/Episode.ts`), never
 `charArt`.
+
+## Add a bedroom (`content/house/bedrooms.ts`)
+
+One `magic({...})` entry in `BEDROOMS` plus its pictures; layout, draw, art ids and the news follow.
+
+1. **The entry:** `id`, `name` (the picker's row), `look`, `palette`, `show` (which showpiece),
+   `colors` (its sparks), `set` (a brief per piece) and three `toys`, each `instead` of one of the
+   nine and with a `reaction`. An old reaction or showpiece costs nothing. A new reaction is a case in
+   `src/world/toys.ts`; a new showpiece is a class in `src/world/showpieces/` (extend `Showpiece`,
+   `show.ts`), its pieces in `SHOW_PIECES`, a line in `showpieces/index.ts`, its spots in `tests/bedrooms.spec.ts` and two
+   moments in `tests/shots/bedrooms.pw.ts`. Its rules: it answers at
+   once, does something new over several presses and never ends dead; it plays over the whole room; it
+   keeps off the talkers and the door (`clearOf`); things may turn, people stay upright; no letters.
+2. **The drawings:** rows `<id>_room` (`mode: 'room'`), `_things` (`pieces`: the bed and the
+   showpiece's), `_door`, `_friends` when the showpiece has any, and `_toys` in
+   `art-originals/picks/magic_bedrooms/spec.json`, two or three `looks` each (copy a room's rows),
+   then `npm run art:freeform -- art-originals/picks/magic_bedrooms/spec.json --n=1` (one picture per look; without
+   `--n=1` it draws every older room again).
+3. **The measures:** `"<id>-<look>"` in `measures.json` beside it: where the pillow, the glass, the
+   clock's face are in each look (`BedroomAt`, `content/house/bedroomAt.ts`).
+4. **A first picture:** `npm run art:bedroom -- <id> 1 --first --toys`, `npm run
+   art:placeholders -- --doc-only`, then `?scene=bedroom&bedroom=<id>`: ten presses of everything, with
+   Ellie and with Tiamat. `tests/bedrooms.spec.ts` and `tests/unit/bedrooms.test.ts` take the room by themselves.
+5. **The picker:** `npm run art:bedroom -- --cards <id>` makes a card per look in the real game (about
+   20 s each) and the manifest `art-originals/picks/magic_bedrooms_<id>.json`.
+6. **His pick:** `npm run art:bedroom -- <id> <look>`. Until then no episode draws the room; from then
+   on it is the next one she wakes up in.

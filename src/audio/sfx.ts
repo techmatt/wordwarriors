@@ -183,6 +183,26 @@ export function sfxTwinkle(): void {
   ]);
 }
 
+/** One note of a tune, `n` steps up a five-note scale that never sounds wrong (the bedrooms' chimes, drums and dances). */
+export function sfxNote(n: number, type: OscillatorType = 'triangle', peak = 0.13): void {
+  if (!budget()) return;
+  const scale = [0, 2, 4, 7, 9];
+  const semis = scale[((n % 5) + 5) % 5]! + 12 * Math.floor(n / 5);
+  playNotes([{ freq: 392 * 2 ** (semis / 12), at: 0, dur: 0.32, peak, type }]);
+}
+
+/** A clock's tick (even) or tock (odd). */
+export function sfxTick(n: number): void {
+  if (!budget()) return;
+  playNotes([{ freq: n % 2 ? 620 : 830, at: 0, dur: 0.05, peak: 0.12, type: 'square' }]);
+}
+
+/** A bongo's or a barrel's knock: the lower, the bigger. */
+export function sfxKnock(freq = 220): void {
+  if (!budget()) return;
+  playNotes([{ freq, to: freq * 0.55, at: 0, dur: 0.16, peak: 0.24, type: 'sine' }]);
+}
+
 export function sfxFanfare(): void {
   playNotes([
     { freq: 523.3, at: 0, dur: 0.18 },

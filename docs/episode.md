@@ -14,7 +14,9 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
    the ally is here, the villain is coming. The room darkens under the villain's mood
    (`house` on the villain); the villain is heard, not seen (one of its first three
    `BEDROOM_TAUNTS`, `src/rules/story.ts`). No reading: toys do
-   silly things on green. The door shows for the waker's entrance and again once the news is
+   silly things on green from the moment she is up, while the news is told. The room is the one she
+   has gone longest without (`src/rules/bedrooms.ts`): her own, or a magic one with a big showpiece
+   (snow globe, cauldron, robot, egg, jetpack, vine, carpet and lamp, clock), whoever the cast is. The door shows for the waker's entrance and again once the news is
    told, hers at once as the helper names the **quest** ("Find the door!" only if she stands
    still); it sparkles after `DOOR_SPARKLE_MS` (12 s).
 3. **Entry hall warm-up** (`src/scenes/EntryScene.ts`). `GRAB.objects` (9) pictures, no
@@ -159,6 +161,7 @@ gets the episode it would have had by then (gift given, rooms done, bag filled).
 | URL | Opens |
 | --- | --- |
 | `?scene=bedroom` / `grab` | The wake-up / the entry hall's warm-up |
+| `...&bedroom=ice_palace` | That bedroom, picked or not (`julia`, `wizard_tower`, `robot_workshop`, `dragon_nest`, `hero_base`, `jungle_treehouse`, `desert_palace`, `clock_tower`), in any URL |
 | `?scene=house` / `&part=2` | The hub; part 2 has the attic door |
 | `?scene=room&slot=a` (`b`, `counter`) | A side room; `counter` is the attic |
 | `...&game=word_machine` | `game=` puts that game behind door a, in any URL |
@@ -210,7 +213,8 @@ Each rotation keeps recent picks in the store (`recent`, `src/rules/recent.ts`; 
 `VARIETY`) and avoids them while two choices are left (one, for forms and line variants): the ally,
 each dad's form, the villain, quest line, hub scene and line variants, the victory scene, the side
 rooms, the games, the warm-up's last 6 words. Games rotate strictly (`docs/rulings.md`; fetch frames
-count as one; `repeatsLast`, `recent.last_games`), so door a alternates Charge and the Bridge. A game
+count as one; `repeatsLast`, `recent.last_games`), so door a alternates Charge and the Bridge. Bedrooms
+go round strictly too: one she has never had, else the one longest ago. A game
 of her last two episodes weighs `VARIETY.gameWeight`; her latest right-first-time reads
 (`VARIETY.words`) weigh `VARIETY.wordWeight` in every word draw, and **new words lead** (`NEW_FIRST`):
 `docs/content-words.md`, *Key words and the word bag*. The cast is remembered as she walks into the

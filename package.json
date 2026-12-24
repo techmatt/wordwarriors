@@ -15,6 +15,7 @@
     "art:alts": "tsx tools/art/alts.ts alts",
     "art:pick": "tsx tools/art/alts.ts pick",
     "art:freeform": "tsx tools/art/freeform.ts",
+    "art:bedroom": "tsx tools/art/bedroom.ts",
     "voice:lines": "tsx tools/voice/compose.ts",
     "voice:build": "tsx tools/voice/build.ts",
     "voice:clip": "tsx tools/voice/addClip.ts",

@@ -4,7 +4,7 @@
  * in the background), then hands over to the title, or, with `?scene=<step>`, straight into a step of a plausible episode (tests, and
  * Matt wanting to look at one thing).
  *
- *   ?scene=bedroom
+ *   ?scene=bedroom                      (`&bedroom=ice_palace`: that room, docs/episode.md)
  *   ?scene=house&part=2                 (the hub; part 2 has the attic open)
  *   ?scene=room&slot=a|b|counter        (a side room; counter is the attic, part 2)
  *   ?scene=battle&part=2&hero=elsa&ally=anna&villain=smaug   (ally=none for no ally; the cast: castOptions)
@@ -65,6 +65,7 @@ import { openParent } from './ParentScene';
  *   ?primary=dada_jason|none     who wakes her; ?secondary=1|0 whether the other dad comes in too
  *   ?place=forest_gym|home       the quest place, whoever the helper is (to look at a place)
  *   ?fight=sky_race              the showdown's fight style, whoever the villain is
+ *   ?bedroom=ice_palace          the bedroom she wakes up in, one not in the episodes yet too
  */
 function castOptions(q: URLSearchParams): Parameters<typeof setCastOptions>[0] {
   const overrides: CastOverrides = {};
@@ -98,6 +99,7 @@ function castOptions(q: URLSearchParams): Parameters<typeof setCastOptions>[0] {
     ...(q.get('cast') === 'default' ? { fixed: true } : q.get('cast') === 'random' ? { fixed: false } : {}),
     ...(q.get('place') ? { place: q.get('place') } : {}),
     ...(q.get('fight') ? { fight: q.get('fight') } : {}),
+    ...(q.get('bedroom') ? { bedroom: q.get('bedroom') } : {}),
   };
 }
 

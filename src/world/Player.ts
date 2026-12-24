@@ -25,7 +25,12 @@ export class Player {
   private walkT = 0;
   private moving = false;
   private baseScale: number;
+  /** Her picture's fit, before `size`. */
+  private fit: number;
+  private grown = 1;
   facing = 1;
+  /** Drawn at this depth instead of by her feet: on a ride (item 215). */
+  over: number | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -36,7 +41,7 @@ export class Player {
   ) {
     this.shadow = scene.add.ellipse(0, 0, PLAYER_HEIGHT * 0.6, PLAYER_HEIGHT * 0.16, 0x000000, 0.3);
     this.sprite = fitImage(scene.add.image(0, 0, art).setOrigin(0.5, 1), PLAYER_HEIGHT * 0.8, PLAYER_HEIGHT * outfitTall(art));
-    this.baseScale = this.sprite.scale;
+    this.fit = this.baseScale = this.sprite.scale;
     // The bug-hunt checker's probe: her figure, for words she stands in front of (`text-under-hero`, hunt 9).
     this.sprite.setData('qaHero', true);
     this.root = scene.add.container(x, y, [this.shadow, this.sprite]);
@@ -48,8 +53,41 @@ export class Player {
     this.sprite.setTexture(art);
     // Her own height in every outfit (hunt 6, M32: a chef's hat is not her height).
     fitImage(this.sprite, PLAYER_HEIGHT * 0.8, PLAYER_HEIGHT * outfitTall(art));
-    this.baseScale = this.sprite.scale;
-    this.sprite.setScale(this.baseScale * this.facing, this.baseScale);
+    this.fit = this.sprite.scale;
+    this.size = this.grown;
+  }
+
+  /** How big she is, 1 her own size: the wizard's cauldron makes her tiny or a giant (item 215). */
+  get size(): number {
+    return this.grown;
+  }
+  set size(k: number) {
+    this.grown = k;
+    this.baseScale = this.fit * k;
+    this.shadow.setScale(k);
+    if (!this.wobbling) this.sprite.setScale(this.baseScale * this.facing, this.baseScale);
+  }
+
+  /** Colour her, from the head's colour down to the feet's, or null for her own colours. */
+  tint(head: number | null, feet = head ?? 0): void {
+    if (head === null) this.sprite.clearTint();
+    else this.sprite.setTint(head, head, feet, feet);
+  }
+
+  /** Turn her to face left (-1) or right (1). */
+  face(dir: number): void {
+    this.facing = dir < 0 ? -1 : 1;
+    if (!this.wobbling) this.sprite.setScale(this.baseScale * this.facing, this.baseScale);
+  }
+
+  /** Something she wears, behind her or in front, drawn at her feet's middle and moving with her body. */
+  wear(thing: Phaser.GameObjects.Image, behind: boolean): void {
+    if (behind) this.root.addAt(thing, 1);
+    else this.root.add(thing);
+  }
+  /** How far her body is off its shadow now, px up. */
+  get up(): number {
+    return -this.sprite.y;
   }
 
   get x(): number {
@@ -100,7 +138,7 @@ export class Player {
       this.sprite.y = -Math.abs(Math.sin(this.walkT)) * 3 + this.hopY;
     }
     // Draw order follows the feet.
-    this.root.setDepth(this.root.y);
+    this.root.setDepth(this.over ?? this.root.y);
   }
 
   private land(): void {
@@ -128,9 +166,19 @@ export class Player {
 
   /** Free play's jump height (item 060), set by the room each frame; her shadow stays on the floor. */
   lift = 0;
+  /** How high a ride or a show holds her (item 215), its own to set and to put back to 0. */
+  get rise(): number {
+    return this.held;
+  }
+  set rise(px: number) {
+    // At once, so she and her shadow move in the same frame.
+    this.sprite.y -= px - this.held;
+    this.held = px;
+  }
+  private held = 0;
 
   private get hopY(): number {
-    return this.hopper.y - this.lift;
+    return this.hopper.y - this.lift - this.rise;
   }
 
   /** A no-penalty bump: sheepish wobble. */
@@ -149,7 +197,7 @@ export class Player {
       onUpdate: () => this.sprite.setScale(Math.abs(this.sprite.scaleX) * this.facing, this.sprite.scaleY),
       onComplete: () => {
         this.wobbling = false;
-        this.sprite.setScale(b * this.facing, b);
+        this.sprite.setScale(this.baseScale * this.facing, this.baseScale);
       },
     });
   }

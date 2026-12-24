@@ -151,6 +151,16 @@ cite (an id not here was superseded); the open hunt's table is in `docs/qa-findi
   and head round the heroes' feet, never discs over faces.
 - **Story fight** (M56, M74): "He missed us! Phew!"; the gold guards topple past her.
 
+## Bedrooms
+
+- **Magic bedrooms are for playing in** (item 215): any room with any ally, the one she has gone
+  longest without, never the same twice running; her own stays in the rotation. A showpiece is worth
+  many presses and never ends dead; nothing scary, nothing over the talkers' faces or the door for long.
+- **Green works while the news is told**, in every bedroom, her own included.
+- **Things may swing and tilt there** (vine, lever, carpet, toys); people and followers stay upright.
+- **A room's look is Matt's to pick**, as one set (room, bed, door, showpiece); it joins the episodes
+  once its set is promoted. The rooms' own toys are the implementer's choice.
+
 ## Screens
 
 - **Sentence banner** (M4, M82): two rows at 56 px before one row shrinks (`TWO_ROWS_PX`);

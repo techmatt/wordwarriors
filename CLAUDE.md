@@ -37,10 +37,10 @@ Spell, the alarm and the camp retreat.
 | `src/art/` | `ArtBank`, `needs` (`artFor`), `gate` (`startScene`: every scene starts through it), `pictureBox` |
 | `src/state/` | `ProgressStore` (localStorage, versioned); `progress.ts` the one instance; its save file (`docs/storage.md`) |
 | `src/rules/` | Phaser-free, unit-tested rules and draws: `rooms` (`episodePlans`), `recent` (rotations across episodes), `random` (seeded) |
-| `src/world/` | `RoomScene` (walk-to-answer rooms), `SideRoom.ts` (every side room's base), `Player`, `houseMood` |
+| `src/world/` | `RoomScene` (walk-to-answer rooms), `SideRoom.ts` (every side room's base), `Player`, `houseMood`, the bedroom's `toys` and `showpieces/` |
 | `src/ui/`, `src/fx/`, `src/qa/` | Captions, bubbles, the sentence `banner`; particles; the bug-hunt checker's probe (`?qa=1`) |
 | `content/battle/` | `roster/` **every character** (each has an evil side; the dads' forms have `person`); `fights.ts`, `outfits.ts`, `stories/` (`docs/content.md`) |
-| `content/house/` | Rooms and quest places, quests, hub scenes, victory scenes (`docs/content-reference.md`) |
+| `content/house/` | Bedrooms, rooms and quest places, quests, hub scenes, victory scenes (`docs/content-reference.md`) |
 | `content/phonics/` | `bank.ts` **the word bank**; letter sounds, sentence frames, families, runes, battle effects, spelling (`docs/content-words.md`) |
 | `content/voice/` | `script.ts` narrator templates; `ids.ts` (build every line id with its builders, never by hand like `find_move_${w}`); `lines.json` (generated); `clips/` Matt's recordings |
 | `content/art/` | `assets.ts` art ids and sizes; `prompts.ts` real-art prompts |
@@ -71,6 +71,7 @@ walk shared by several checks. A new browser test over ~10 s gets `SLOW`. Shortc
 | `npm run voice:clip -- <id> <file>` / `voice:import -- <zip>` / `recorder:missing` | Install a recording / a phonics-recorder zip / refresh the recorder's `?missing` list |
 | `npm run art:placeholders` / `art:gen -- <ids…>` | Paint missing art and rewrite `docs/art.md` / real art |
 | `npm run art:alts -- <ids…>` / `art:pick -- <id> <n>` / `art:freeform` | Draw candidates / promote one / images outside the game |
+| `npm run art:bedroom -- <room> <look>` / `-- --cards` | Promote a magic bedroom's look / make its picker (`docs/content.md`, *Add a bedroom*) |
 | `npm run bank:audit` | The word bank's coverage table (README, *The word bank's coverage rule*) |
 | `npm run variety`, `perf`, `shots`, `qa` | Simulated episodes' variety, boot timings, screenshots, the bug-hunt checker (`docs/tools.md`) |
 
@@ -177,7 +178,7 @@ one): `docs/voice-art-pipeline.md`.
   roster.
 - **A door she cannot use yet is not there at all.**
 - **No family member is ever drawn as a villain** (`NEVER_VILLAINS`).
-- **Sprites move only by bob and squash/scale.**
+- **Sprites move only by bob and squash/scale**; in the bedrooms things (not people) may also turn.
 - **Keyboard:** A–Z belongs to spelling. Arrows move, Space/Enter green, Esc red, Tab
   yellow, 3 blue (never Shift: five presses open Sticky Keys). **1 / 2 are Dad's no / yes**,
   live even under **dad lock** (backquote / tilde: she walks, no press does anything), only in

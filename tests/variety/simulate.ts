@@ -11,7 +11,7 @@
  * episodes, and the share of returns within 2), the most drawn item against
  * the mean, and what is in the pool but never came up.
  *
- *   npm run variety -- [--episodes=300] [--seed=1] [--right=0.85] [--json=<file>] [--only=<dim,…>]
+ *   npm run variety -- [--bedrooms=all] [--episodes=300] [--seed=1] [--right=0.85] [--json=<file>] [--only=<dim,…>]
  *
  * Pure node: Math.random is seeded and the clock ticks by calls (clock.ts), so a seed replays.
  */
@@ -22,6 +22,7 @@ import { writeFileSync } from 'node:fs';
 
 import { formsOf, personOf, ROSTER } from '../../content/battle/roster';
 import { FIGHTS } from '../../content/battle/fights';
+import { BEDROOM_LOOKS } from '../../content/house/bedroomLooks';
 import { ENDINGS } from '../../content/house/endings';
 import { FETCH_ROOMS, PLACES, HOME } from '../../content/house/house';
 import { QUESTS } from '../../content/house/quests';
@@ -40,6 +41,7 @@ import { favourWords, NEW_WORDS } from '../../src/rules/bank';
 import { chargeRunes } from '../../src/rules/charge';
 import { MINIGAMES } from '../../src/rules/minigames';
 import { SHIFT_WORDS, chainKey } from '../../src/rules/shifter';
+import { liveBedrooms } from '../../src/rules/bedrooms';
 import { lastRead } from '../../src/rules/recent';
 import { RHYME_FAMILIES, RHYME_WORDS, nasalNear, rhymeWords } from '../../src/rules/rhyme';
 import { variantKeys } from '../../src/rules/story';
@@ -57,6 +59,9 @@ const ONLY = arg('only', '');
 // `--words=new` as the game's `?words=new` (item 121): how soon the newest words come into play.
 const WORDS = arg('words', '');
 if (WORDS) favourWords(WORDS === 'new' ? NEW_WORDS : WORDS.split(','));
+
+// `--bedrooms=all` (item 215): every magic bedroom taken as promoted, before Matt has picked their looks.
+if (arg('bedrooms', '') === 'all') for (const l of Object.values(BEDROOM_LOOKS)) l.picked = true;
 
 // Every draw replays from the seed: the cast's (passed below), the house's (unseeded
 // `planRand` calls Math.random) and the simulated answers. Not `seedRands`: one stream
@@ -129,6 +134,7 @@ for (let e = 0; e < EPISODES; e++) {
     const form = [episode.primary, episode.secondary, episode.ally, episode.villain].find((id) => id && personOf(id) === dad);
     saw(e, 'cast', `form: ${dad}`, [form], formsOf(dad).map((f) => f.id));
   }
+  saw(e, 'places', 'bedroom', [episode.bedroom], liveBedrooms());
   saw(e, 'places', 'quest place', [episode.place], [HOME, ...PLACES.map((p) => p.id)]);
   saw(e, 'places', 'side rooms', house.slice(0, 2).map((p) => p.room));
   if (episode.place === HOME) saw(e, 'places', 'house side rooms (home episodes)', house.slice(0, 2).map((p) => p.room), FETCH_ROOMS);

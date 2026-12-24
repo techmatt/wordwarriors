@@ -43,6 +43,8 @@ export interface EpisodeState {
   secondary: string | null;
   /** The quest place (content/house/house.ts PLACES id, or `home`): where the helper takes her to train. */
   place: string;
+  /** The bedroom she wakes up in (content/house/bedrooms.ts id), drawn with the cast (`drawBedroom`). */
+  bedroom: string;
   prep: PrepGame[];
   /** `item`: the counter-item is made. */
   made: { item: boolean };
@@ -115,7 +117,7 @@ function choosePrep(): PrepGame[] {
 }
 
 /** Everything an episode starts afresh, the cast (`castEpisode` draws that) aside: the start state and `resetEpisode`'s. */
-export function freshProgress(): Omit<EpisodeState, 'hero' | 'ally' | 'villain' | 'villainWasRandom' | 'primary' | 'secondary' | 'place' | 'story' | 'lines'> {
+export function freshProgress(): Omit<EpisodeState, 'hero' | 'ally' | 'villain' | 'villainWasRandom' | 'primary' | 'secondary' | 'place' | 'bedroom' | 'story' | 'lines'> {
   return {
     prep: choosePrep(),
     made: { item: false },
@@ -142,6 +144,7 @@ export const episode: EpisodeState = {
   primary: EPISODE_DEFAULTS.primary,
   secondary: null,
   place: HOME,
+  bedroom: 'julia',
   story: { ...DEFAULT_STORY },
   lines: { ...DEFAULT_LINES },
   ...freshProgress(),

@@ -50,6 +50,8 @@ healthy server shows none (about a minute an episode). `__ww.state()` carries th
 - `SHOTS_TAG=<tag> SHOTS_ALLY=<ally> npm run shots -- ally.pw`: one ally in every place outside
   the fights (the house, the side rooms, choice mode, the endings), into `ally_shots/<tag>/`;
   for a new ally, a big one above all.
+- `npm run art:bedroom -- --cards [<room>…]`: the magic bedrooms' picker cards (`bedrooms.pw.ts`; `docs/content.md`,
+  *Add a bedroom*).
 - `npx tsx tests/shots/sheet.ts <beforeTag> <afterTag> <out.png>` puts two runs side by side;
   `npx tsx tests/shots/contact.ts <tag>` makes a contact sheet per battle
   (`polish_034/<tag>_sheets/`).
@@ -64,7 +66,8 @@ healthy server shows none (about a minute an episode). `__ww.state()` carries th
 
 ## Variety across many episodes: `npm run variety`
 
-`npm run variety -- --episodes=300 --seed=1` (about 1 s per hundred episodes, no browser)
+`npm run variety -- --episodes=300 --seed=1` (about 1 s per hundred episodes, no browser; `--bedrooms=all`
+takes every magic bedroom as picked)
 plays drawn episodes on one progress store through the episode's own draws, answering for her
 (`--right=0.85` right first time). One row per dimension (words per game, phonics, frames, voice
 variants, pictures, cast, places, games, fights, items), worst first: pool, how many came up, median

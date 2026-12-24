@@ -13,6 +13,8 @@
  * `lightGreen` (a subject in dark green, item 049) un-mixes only the bright,
  * light greens of the screen showing through (between whisk wires, a lime glow),
  * by how bright they are, and leaves dark greens alone.
+ * `magenta` (a subject with greens of its own) is drawn on a #FF00FF screen instead:
+ * inverted, that is the green screen, so it is cut as `keep` and inverted back.
  *
  * Returns `fringe`: visible pixels touching transparency that are still
  * clearly green, plus visible near-key pixels. 0 is clean.
@@ -22,6 +24,15 @@ import type { KeyMode } from '../../content/art/prompts.js';
 
 export function keyGreen(px: Uint8ClampedArray, w: number, h: number, mode: KeyMode = 'keep'): { fringe: number; cleared: number } {
   const n = w * h;
+  if (mode === 'magenta') {
+    const invert = () => {
+      for (let i = 0; i < n * 4; i++) if (i % 4 !== 3) px[i] = 255 - px[i]!;
+    };
+    invert();
+    const cut = keyGreen(px, w, h, 'keep');
+    invert();
+    return cut;
+  }
   const rs: number[] = [];
   const gs: number[] = [];
   const bs: number[] = [];

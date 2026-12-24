@@ -57,7 +57,7 @@ test('stored words keep their picture, word line, effect and move lines', () => 
 });
 
 test("bedroom toys (item 184, Matt; reverses hunt 10's M40): every bedroom prop that is a bank word is live, or waits only for its picture (item 191)", async () => {
-  const { BEDROOMS } = await import('../../content/house/house');
+  const { BEDROOMS } = await import('../../content/house/bedrooms');
   const { withStems } = await import('./stems');
   const props = withStems(BEDROOMS.flatMap((b) => b.objects.map((o) => o.id))).filter((w) => BANK_BY_WORD[w]);
   assert.ok(props.length > 0, 'the bedrooms show bank words');
@@ -68,7 +68,7 @@ test("bedroom toys (item 184, Matt; reverses hunt 10's M40): every bedroom prop 
 });
 
 test('bedroom (hunt 10): no toy stands where a grown-up does (the robot stood behind the ally, a hat on Ellie, every episode)', async () => {
-  const { BEDROOMS } = await import('../../content/house/house');
+  const { BEDROOMS } = await import('../../content/house/bedrooms');
   for (const b of BEDROOMS) {
     // BedroomScene: the ally beside the waker, 140 px towards her.
     const people = [b.waker, { x: b.waker.x - 140, y: b.waker.y + 20 }];

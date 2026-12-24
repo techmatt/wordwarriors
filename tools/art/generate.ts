@@ -102,13 +102,13 @@ interface CodexRun {
   usage?: unknown;
 }
 
-export async function runCodex(prompt: string, image?: string): Promise<CodexRun> {
+export async function runCodex(prompt: string, ...images: string[]): Promise<CodexRun> {
   const workdir = scratchPath('codex');
   await mkdir(workdir, { recursive: true });
   const started = Date.now();
   // codex is an npm .cmd shim on Windows, which Node only spawns through a shell.
   // The command line is fixed; the prompt goes on stdin, so nothing of it is shell-expanded.
-  const child = spawn(`codex exec ${image ? `-i "${image}" ` : ''}--json --skip-git-repo-check -s read-only -C "${workdir}" -`, { shell: true, stdio: ['pipe', 'pipe', 'pipe'] });
+  const child = spawn(`codex exec ${images.map((i) => `-i "${i}" `).join('')}--json --skip-git-repo-check -s read-only -C "${workdir}" -`, { shell: true, stdio: ['pipe', 'pipe', 'pipe'] });
   child.stdin.end(prompt);
   let out = '';
   let err = '';
@@ -156,7 +156,7 @@ export async function runCodex(prompt: string, image?: string): Promise<CodexRun
 export async function drawWithRef(tag: string, id: string, prompt: (withRef: boolean) => string, ref: string | undefined, extra: { alt?: number; brief?: string; design?: string } = {}): Promise<{ run: CodexRun; withRef: boolean }> {
   const { alt, brief, design } = extra;
   const draw = async (withRef: boolean): Promise<CodexRun> => {
-    const r = await runCodex(prompt(withRef), withRef ? ref : undefined);
+    const r = await runCodex(prompt(withRef), ...(withRef && ref ? [ref] : []));
     await appendFile(path.join(ORIGINALS, 'log.jsonl'), `${JSON.stringify({ id, alt, brief, at: new Date().toISOString(), ref: withRef, design, seconds: r.seconds, thread: r.thread, image: r.image, limit: r.limit, usage: r.usage, message: r.lastMessage })}\n`);
     return r;
   };

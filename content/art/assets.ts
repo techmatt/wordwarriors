@@ -18,7 +18,8 @@ import { FIGHTS, fightPropArt } from '../battle/fights.js';
 import { OUTFITS } from '../battle/outfits.js';
 import { STORIES } from '../battle/stories/index.js';
 import { storySplashArt } from '../battle/stories/types.js';
-import { ALL_SIDE_ROOMS, BEDROOMS, ENTRY_HALL, HUB, PLACES, hubArt } from '../house/house.js';
+import { BEDROOMS, bedroomArt, bedsetArt, setPieces } from '../house/bedrooms.js';
+import { ALL_SIDE_ROOMS, ENTRY_HALL, HUB, PLACES, hubArt } from '../house/house.js';
 import { RUNES, runeArt } from '../phonics/runes.js';
 import { FLAVOUR_PICTURES, MOVE_PICTURES, PICTURE_WORDS } from '../phonics/words.js';
 
@@ -174,7 +175,7 @@ for (const [id, content, glyph, palette] of ROOMS) {
 // The villain's mood is laid over at run time, so the rooms stay cheerful.
 const HOUSE_ROOM = 'Side-on view, bright cheerful cartoon for a 4-year-old, a floor across the lower half where she walks, clear space across the middle for three objects or characters to stand, no characters, no text';
 for (const b of BEDROOMS) {
-  assets.push({ id: `room_bedroom_${b.id}`, kind: 'room', w: 1280, h: 720, content: `${b.look}. The bed on the left and a door on the right are drawn by the game. ${HOUSE_ROOM}.`, label: '', glyph: '⭐', palette: b.palette });
+  assets.push({ id: bedroomArt(b.id), kind: 'room', w: 1280, h: 720, content: `${b.look}. The bed on the left and a door on the right are drawn by the game. ${HOUSE_ROOM}.`, label: '', glyph: '⭐', palette: b.palette });
 }
 assets.push({ id: 'room_hub', kind: 'room', w: 1280, h: 720, content: `${HUB.look}. The doors and the magic circle are drawn by the game on top; keep the back wall plain where they stand. ${HOUSE_ROOM}.`, label: '', glyph: '🏠', palette: HUB.palette });
 // The entry hall (item 033): the home warm-up's nine pictures (no words on them, item 059) stand on its floor.
@@ -190,9 +191,15 @@ for (const r of ALL_SIDE_ROOMS) {
 
 // Bedroom toys: things she presses green next to. Art at about twice the
 // display box so it stays crisp when the reaction squashes it bigger.
+for (const o of new Map(BEDROOMS.flatMap((b) => b.objects).map((o) => [o.id, o])).values()) {
+  assets.push({ id: `obj_${o.id}`, kind: 'prop', w: Math.round(o.w * 1.75), h: Math.round(o.h * 1.75), content: `${o.look}: a toy in a child's bedroom, chunky cartoon, side-on, transparent background.`, label: '', glyph: o.glyph });
+}
+
+// A magic bedroom's own set (item 215): its bed, its door and its showpiece's pieces. Not `prop_`: every
+// scene loads those (src/art/needs.ts). Matt picks a room's look whole, so `npm run art:bedroom` cuts them all.
 for (const b of BEDROOMS) {
-  for (const o of b.objects) {
-    assets.push({ id: `obj_${o.id}`, kind: 'prop', w: Math.round(o.w * 1.75), h: Math.round(o.h * 1.75), content: `${o.look}: a toy in a child's bedroom, chunky cartoon, side-on, transparent background.`, label: '', glyph: o.glyph });
+  for (const [piece, box] of Object.entries(setPieces(b))) {
+    assets.push({ id: bedsetArt(b.id, piece), kind: 'prop', w: box.w, h: box.h, content: `${b.show!.set[piece]}, for the ${b.id.replace(/_/g, ' ')} bedroom. No text, chunky cartoon. Transparent background.`, label: '', glyph: box.glyph });
   }
 }
 

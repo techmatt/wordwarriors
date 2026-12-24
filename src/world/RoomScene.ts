@@ -505,7 +505,7 @@ export abstract class RoomScene extends Phaser.Scene {
       }
       this.hint();
     }
-    this.play.update(this.controls, dt, { x: this.player.x, y: this.player.y, mid: PLAYER_HEIGHT * 0.55, face: this.player.facing }, open, {
+    this.play.update(this.controls, dt, { x: this.player.x, y: this.player.y - this.player.rise, mid: PLAYER_HEIGHT * 0.55 * this.player.size, face: this.player.facing }, open, {
       green: greenFree,
       cast: yellowHints ? ['blue', 'red'] : ['blue', 'red', 'yellow'],
     });

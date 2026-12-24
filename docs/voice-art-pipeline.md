@@ -188,6 +188,10 @@ existing image first as the default, `more` after; keep copies in a subfolder.
 - **A new character's first look:** a spec with `key: {mode, box}` (keyed, trimmed and fitted;
   the cast's box `{w: 400, h: 500}`, `portrait`, `[2, 3]`), `looks: [{label, prompt}]` per
   row, `kind: 'many'` for keep-or-drop; keep it in `art-originals/picks/<name>/`.
+- **A set drawn in several rows** (the magic bedrooms' spec is the model): a row's `mode` cuts it its own
+  way (`magenta` for a green thing, `room` for a background, which needs a `style`), `refs` sends pictures
+  with the prompt (`{k}` the candidate), and `pieces` names things drawn side by side, each cut to
+  `pieces/<id>-<k>-<piece>.png`. "NOT cut apart" in the log: they touch; redraw that one.
 - A rider's 2:3 art is limited by height: `size` sets how tall it stands, `box` keeps it
   crisp. A face card can be a square crop of an original, `--reprocess`ed.
 - **Prompting:** the model drifts to sunset skylines and wet floors unless ruled out ("no

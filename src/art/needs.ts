@@ -23,7 +23,8 @@ import { fightPropArt } from '../../content/battle/fights';
 import { STORY_BY_ID } from '../../content/battle/stories/index';
 import { storySplashArt } from '../../content/battle/stories/types';
 import { ENDING_BY_ID, endingArt, endingPropArt } from '../../content/house/endings';
-import { BEDROOMS, hubArt } from '../../content/house/house';
+import { BEDROOM_BY_ID, bedroomPictures } from '../../content/house/bedrooms';
+import { hubArt } from '../../content/house/house';
 import { debugMode } from '../episode/debug';
 import { EFFECT_BY_WORD } from '../../content/phonics/effects';
 import { runeArt } from '../../content/phonics/runes';
@@ -195,11 +196,9 @@ export function artFor(key: SceneKey, draw: boolean): string[] {
     case 'Journey':
       out.push('room_title');
       break;
-    case 'Bedroom': {
-      const room = BEDROOMS[0]!;
-      out.push(`room_bedroom_${room.id}`, ...room.objects.map((o) => `obj_${o.id}`));
+    case 'Bedroom':
+      out.push(...bedroomPictures(BEDROOM_BY_ID[episode.bedroom]!));
       break;
-    }
     case 'Entry':
       out.push('room_entry');
       if (draw || episode.grab) out.push(...artIn(grabPlan()));

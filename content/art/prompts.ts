@@ -92,8 +92,8 @@ const NO_GREEN = new Set(['item_calm_bell', ...NO_GREEN_OUTFITS_AND_MINIONS, ...
  */
 const LIGHT_GREEN = new Set(GREEN_JASON);
 
-/** How `keyGreen` (tools/art/chroma.ts) cuts an image: not at all, every green tint, or only light green. */
-export type KeyMode = 'keep' | 'noGreen' | 'lightGreen';
+/** How `keyGreen` (tools/art/chroma.ts) cuts an image: not at all, every green tint, only light green, or off a magenta screen (`art:freeform` rows only). */
+export type KeyMode = 'keep' | 'noGreen' | 'lightGreen' | 'magenta';
 
 /** How `keyGreen` cuts an id, for `art:gen`, `art:alts` and `art:pick` alike. */
 export function keyMode(id: string): KeyMode {

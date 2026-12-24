@@ -68,7 +68,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Walking rooms | `src/world/RoomScene.ts` | Base of every walking room. Subclass `background()`, `build()`, `choose(spot)`, optional `hint()`. |
 | Player | `src/world/Player.ts` | Her character, the cursor; bob and squash only; `PLAYER_HEIGHT` (130) scales everyone in a room. |
 | House mood | `src/world/houseMood.ts` | `applyHouseMood(scene, villainId, opts)`: the villain's tint, decals, ambient fx. |
-| Bedroom | `src/scenes/BedroomScene.ts` | The wake-up, from `BEDROOMS[0]`. No text, no reading. |
+| Bedroom | `src/scenes/BedroomScene.ts` | The wake-up, in the room `src/rules/bedrooms.ts` draws. No text, no reading. Toys: `src/world/toys.ts`; a magic room's big thing: `src/world/showpieces/` (`Showpiece`, one file each). |
 | Entry hall (warm-up) | `src/scenes/EntryScene.ts`, `src/rules/grab.ts` | Step `grab`: a spoken clue, she walks to the picture; twice. Layout `ENTRY_HALL`. |
 | Hub | `src/scenes/HubScene.ts` | Story scene, gift word, doors; part 2's attic door. Restarted on each return; state read from `episode`. |
 | Side rooms | `src/world/SideRoom.ts` | `SideRoom` (every side room's base) and `HouseSideRoom` (the six live rooms' base). |
@@ -96,7 +96,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Variety | `src/rules/recent.ts`, ProgressStore `recent` | `fresh`, `leastRecent`, `lastRead`, `unreadFirst`. |
 | Random | `src/rules/random.ts` | `Rand`, `seededRand`, `shuffle`, `pick`, `pickWeighted`. |
 | Story | `src/rules/story.ts`, `content/house/scenes.ts`, `content/house/quests.ts` | `drawStory`, `hubStory`, `questSetup`. |
-| House data | `content/house/house.ts` | `BEDROOMS`, `SIDE_ROOMS`, `PLACES`, `HUB`, `ENTRY_HALL`. Art ids derive from it. |
+| House data | `content/house/house.ts`, `bedrooms.ts` | `BEDROOMS`, `SIDE_ROOMS`, `PLACES`, `HUB`, `ENTRY_HALL`. Art ids derive from it. |
 | Quests | `content/house/quests.ts` | `QUESTS`, `questFor(id)` (else `HOME_QUEST`). |
 | Word effects | `content/phonics/effects.ts` | One `WordEffect` per bank word; `EFFECT_BY_WORD`. |
 | Progress | `src/state/ProgressStore.ts`, `src/state/progress.ts` | localStorage `wordwarriors.progress`, version 1; the one instance. Its save file (`saveFileServer.ts`, `mirror.ts`, `saveFile.ts`): `docs/storage.md`, *Her save file*. |
