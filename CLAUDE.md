@@ -22,7 +22,7 @@ Spell, the alarm and the camp retreat.
 `C:\Code\seraphinas\seraphinas-secret` is a read-only reference.
 
 **Docs:** the README's table lists them; `docs/systems.md` has each system's entry point,
-`docs/rulings.md` Matt's standing calls, `docs/qa-findings.md` known issues and the open hunt.
+`docs/rulings.md` Matt's standing calls (what stands where on screen: `rulings-screens.md`), `docs/qa-findings.md` known issues and the open hunt.
 
 ## Where things live
 
@@ -40,7 +40,7 @@ Spell, the alarm and the camp retreat.
 | `src/world/` | `RoomScene` (walk-to-answer rooms), `SideRoom.ts` (every side room's base), `Player`, `houseMood`, the bedroom's `toys` and `showpieces/` |
 | `src/ui/`, `src/fx/`, `src/qa/` | Captions, bubbles, the sentence `banner`; particles; the bug-hunt checker's probe (`?qa=1`) |
 | `content/battle/` | `roster/` **every character** (each has an evil side; the dads' forms have `person`); `fights.ts`, `outfits.ts`, `stories/` (`docs/content.md`) |
-| `content/house/` | Bedrooms, rooms and quest places, quests, hub scenes, victory scenes (`docs/content-reference.md`) |
+| `content/house/` | Bedrooms, rooms and quest places, quests, hub scenes, victory scenes (`docs/content-reference.md`, `docs/bedrooms.md`) |
 | `content/phonics/` | `bank.ts` **the word bank**; letter sounds, sentence frames, families, runes, battle effects, spelling (`docs/content-words.md`) |
 | `content/voice/` | `script.ts` narrator templates; `ids.ts` (build every line id with its builders, never by hand like `find_move_${w}`); `lines.json` (generated); `clips/` Matt's recordings |
 | `content/art/` | `assets.ts` art ids and sizes; `prompts.ts` real-art prompts |
@@ -71,7 +71,7 @@ walk shared by several checks. A new browser test over ~10 s gets `SLOW`. Shortc
 | `npm run voice:clip -- <id> <file>` / `voice:import -- <zip>` / `recorder:missing` | Install a recording / a phonics-recorder zip / refresh the recorder's `?missing` list |
 | `npm run art:placeholders` / `art:gen -- <ids…>` | Paint missing art and rewrite `docs/art.md` / real art |
 | `npm run art:alts -- <ids…>` / `art:pick -- <id> <n>` / `art:freeform` | Draw candidates / promote one / images outside the game |
-| `npm run art:bedroom -- <room> <look>` / `-- --cards` | Promote a magic bedroom's look / make its picker (`docs/content.md`, *Add a bedroom*) |
+| `npm run art:bedroom -- <room> <look>` / `-- --cards` | Promote a magic bedroom's look / make its picker (`docs/bedrooms.md`) |
 | `npm run bank:audit` | The word bank's coverage table, and `docs/words.txt`, **every live word on one page**: run after any bank change (README, *The word bank's coverage rule*) |
 | `npm run variety`, `perf`, `shots`, `qa` | Simulated episodes' variety, boot timings, screenshots, the bug-hunt checker (`docs/tools.md`) |
 

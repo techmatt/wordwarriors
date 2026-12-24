@@ -222,6 +222,49 @@ test('the victory recap: nothing covers the word cards', SLOW, async ({ page }) 
   expectNoErrors(errors);
 });
 
+// W43: the first card popped in over the face of whoever says its word (a card at its first frame has no size to keep off),
+// or over the opening line's, which lingers a moment. Every frame, card against face, whichever is on top.
+// Nine words fill the row, eight end it part way under the face; with an ally the dad cheers on the left.
+for (const [name, read, cast] of [
+  ['nine cards', 'bed,hat,zap,cat,dog,pig,sun,bug,map', ''],
+  ['eight cards', 'bed,hat,zap,cat,dog,pig,sun,bug', ''],
+  ['nine cards, no ally', 'bed,hat,zap,cat,dog,pig,sun,bug,map', '&ally=none'],
+] as const) {
+  test(`the victory recap, ${name}: no card ever over the face card`, SLOW, async ({ page }) => {
+    const errors = collectErrors(page);
+    await boot(page, `?scene=victory&nojourney=1&read=${read}${cast}&qa=1`);
+    await until(page, (st) => st.scene === 'Victory', 90_000, 'victory');
+    const seen = await page.evaluate(
+      () =>
+        new Promise<{ faces: number; cards: number; over: string[] }>((done) => {
+          const w = window as unknown as WW & { __wwqa: { layout(): { targets: { id: string; b: number[] }[]; covers: { kind: string; b: number[] }[] } } };
+          const out = { faces: 0, cards: 0, over: [] as string[] };
+          const look = (): void => {
+            const s = w.__ww.state();
+            if (s.scene !== 'Victory' || s.recapDone) return done(out);
+            const l = w.__wwqa.layout();
+            const cards = l.targets.filter((t) => t.id.startsWith('card_') && t.b[2]! - t.b[0]! > 4);
+            const faces = l.covers.filter((c) => c.kind === 'dialogue');
+            if (cards.length && faces.length) out.faces++;
+            out.cards = Math.max(out.cards, cards.length);
+            for (const { id, b } of cards)
+              for (const { b: f } of faces) {
+                const x = Math.min(b[2]!, f[2]!) - Math.max(b[0]!, f[0]!);
+                const y = Math.min(b[3]!, f[3]!) - Math.max(b[1]!, f[1]!);
+                if (x > 0 && y > 0) out.over.push(`${id} ${x}x${y} ${s.voice.speaking}`);
+              }
+            requestAnimationFrame(look);
+          };
+          requestAnimationFrame(look);
+        }),
+    );
+    expect(seen.cards, 'every card came').toBe(read.split(',').length);
+    expect(seen.faces, 'frames with a face beside a card').toBeGreaterThan(0);
+    expect([...new Set(seen.over)].slice(0, 12)).toEqual([]);
+    expectNoErrors(errors);
+  });
+}
+
 // Hunt 11: the rhyme room's printed word sat on a plate at the top, under the caption box through every
 // instruction ("Which thing is it? Walk to it!"), and stepping up out of the pictures' reach put her behind
 // the middle card. The plate is on the row's third card; she stands between the pictures.

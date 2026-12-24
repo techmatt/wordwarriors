@@ -37,6 +37,12 @@ const CARD_Y = 628;
 const CARD_SCALE = 0.82;
 /** A recap card's picture room (the card is 130 x 170, its word under the picture). */
 const CARD_PIC_MAX = { w: 120, h: 112 };
+/** A card's room at its biggest: lit, bobbing, its frame and its pop's overshoot. Heavy, so the box moves for a sliver of one too (`Caption.pickPlace`). */
+function cardRoom(x: number): KeepOut {
+  const w = 130 * CARD_SCALE * 1.12 + 12;
+  const h = 170 * CARD_SCALE * 1.12 + 28;
+  return { x: x - w / 2, y: CARD_Y - 4 - h / 2, w, h, weight: 40 };
+}
 /** Where the dad who woke her cheers with an ally on the podium (M50): his feet, on the grass left of it, clear of the cards' row. */
 const CHEER_SPOT = { x: 168, y: 546 };
 /** Where the other dad cheers when he came in too (hunt 11, M70): on the grass right of the podium, the left spot's mirror. */
@@ -49,8 +55,8 @@ export class VictoryScene extends Phaser.Scene {
   private confetti: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
   private fireworks: Phaser.Time.TimerEvent | null = null;
   private runs = new SceneGen(this);
-  /** The recap's cards: the caption keeps off them. */
-  private cards: Phaser.GameObjects.Container[] = [];
+  /** The room of every card in the recap's row, known before the first pops in: the caption keeps off them. */
+  private row: KeepOut[] = [];
 
   constructor() {
     super('Victory' satisfies SceneKey);
@@ -68,7 +74,7 @@ export class VictoryScene extends Phaser.Scene {
     hookState.recapDone = false;
     this.leaving = false;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (hookState.recapDone = false));
-    this.cards = [];
+    this.row = [];
     this.controls = new Controls(this);
     this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'room_victory').setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
     // The recap cards light up as each word is said, so the box shows only
@@ -83,7 +89,7 @@ export class VictoryScene extends Phaser.Scene {
     const caption = new Caption(this, {
       mode: (u) => (u.id.startsWith('word_') ? 'portrait' : undefined),
       // The cards weigh most: the closing lines' box sat over them (item 039); over the title is fine.
-      avoid: () => [...this.cards.flatMap((c) => keep(c, 8)), ...podium.flatMap((p) => keep(p, 2)), ...(title ? keep(title, 1) : [])],
+      avoid: () => [...this.row, ...podium.flatMap((p) => keep(p, 2)), ...(title ? keep(title, 1) : [])],
     });
     new Bubbles(this);
     this.cameras.main.fadeIn(400, 255, 255, 255);
@@ -163,7 +169,7 @@ export class VictoryScene extends Phaser.Scene {
       const n = narrator();
       await voiceBus.say(narratorLine(n, variant('victory_1')));
       if (gone()) return;
-      await this.recap(gone);
+      await this.recap(gone, caption);
       if (gone()) return;
       await voiceBus.say(narratorLine(n, variant('victory_2')));
       if (gone()) return;
@@ -194,7 +200,7 @@ export class VictoryScene extends Phaser.Scene {
    * and each is said once more. Shown, never counted: nothing says "six words".
    * Order is the order she read them (episode.read); words show upper case.
    */
-  private async recap(gone: () => boolean): Promise<void> {
+  private async recap(gone: () => boolean, caption: Caption): Promise<void> {
     // Nine cards fit; which words stay when she read more: `recapWords`.
     const words = recapWords({
       read: episode.read,
@@ -204,9 +210,14 @@ export class VictoryScene extends Phaser.Scene {
       keys: (episode.house.plan ?? []).filter((p) => p.slot !== 'counter').map((p) => p.key),
     });
     const gap = 132;
+    const xOf = (i: number) => GAME_WIDTH / 2 + (i - (words.length - 1) / 2) * gap;
+    // W43: a card is nothing yet as its word's face card finds a place, so the first popped in over the face. The whole
+    // row is kept clear from the start, and the opening line's box, which lingers where the row comes, goes first.
+    this.row = words.map((_, i) => cardRoom(xOf(i)));
+    caption.drop();
     for (const [i, w] of words.entries()) {
       if (gone()) return;
-      const x = GAME_WIDTH / 2 + (i - (words.length - 1) / 2) * gap;
+      const x = xOf(i);
       const card = this.add.rectangle(0, 0, 130, 170, 0xfffaf0).setStrokeStyle(6, 0x5a4a8a);
       const pic = this.pictureOf(w);
       hookState.recap.push({ word: w, picture: pic });
@@ -219,7 +230,6 @@ export class VictoryScene extends Phaser.Scene {
       // screen they hid the grown-ups' heads (item 039).
       // Over the dialogue box (DEPTH.hud + 5): the card being said is the highlighter.
       const c = this.add.container(x, CARD_Y, parts).setDepth(DEPTH.hud + 6).setData('qaTarget', `card_${w}`);
-      this.cards.push(c);
       c.setScale(0);
       this.tweens.add({ targets: c, scale: CARD_SCALE, duration: 300, ease: 'Back.easeOut' });
       this.tweens.add({ targets: c, y: CARD_Y - 8, duration: 700, yoyo: true, repeat: -1, delay: 300 + i * 90, ease: 'Sine.easeInOut' });

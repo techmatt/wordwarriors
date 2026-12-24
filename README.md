@@ -7,14 +7,14 @@ battles between her favourite characters. Phaser 3 + TypeScript + Vite.
 | --- | --- |
 | [`docs/episode.md`](docs/episode.md), [`episode-rooms.md`](docs/episode-rooms.md) | Every step of an episode, the cast draw, dad lock, dev keys, `?scene=` URLs / the side rooms and fights |
 | [`docs/systems.md`](docs/systems.md), [`systems-detail.md`](docs/systems-detail.md) | Each system's entry point / its inside |
-| [`docs/content.md`](docs/content.md), [`content-words.md`](docs/content-words.md), [`content-reference.md`](docs/content-reference.md) | *Matt says X → run Y*, a new character / words and phonics rooms / house, scenes, games, fights |
+| [`docs/content.md`](docs/content.md), [`content-words.md`](docs/content-words.md), [`content-reference.md`](docs/content-reference.md), [`bedrooms.md`](docs/bedrooms.md) | *Matt says X → run Y*, a new character / words and phonics rooms / house, scenes, games, fights / the bedrooms |
 | [`docs/testing.md`](docs/testing.md) | How the suite works, writing tests, speed, ports |
 | [`docs/tools.md`](docs/tools.md) | Perf, shots, variety, `listen.html`, the bug-hunt checker |
 | [`docs/voice-art-pipeline.md`](docs/voice-art-pipeline.md) | Recordings and `voice:import`, voice build facts, real art, candidates |
 | [`docs/recording.md`](docs/recording.md) | How Matt records |
 | [`docs/storage.md`](docs/storage.md) | Where every file lives, the Drive junctions, the scratch home, disk |
 | [`docs/engineering.md`](docs/engineering.md) | Measured facts |
-| [`docs/qa-findings.md`](docs/qa-findings.md), [`docs/rulings.md`](docs/rulings.md) | Known issues and Matt's calls |
+| [`docs/qa-findings.md`](docs/qa-findings.md), [`docs/rulings.md`](docs/rulings.md), [`rulings-screens.md`](docs/rulings-screens.md) | Known issues / Matt's calls / his calls on battle layout and screens |
 
 ## Run it
 

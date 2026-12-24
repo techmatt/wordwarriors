@@ -58,27 +58,34 @@ test('two rooms take turns, one is always there, and a new one comes at once', (
   assert.equal(nights(1, had, ALL.slice(0, 6))[0], ALL[5]);
 });
 
-test('drawn episodes, every set taken as promoted: all nine rooms in turn with every ally', () => {
-  const was = structuredClone(BEDROOM_LOOKS);
+// Matt's picks from the picker `magic_bedrooms_rooms` (item 218).
+const PICKED: Record<string, number> = { ice_palace: 1, wizard_tower: 1, robot_workshop: 3, dragon_nest: 2, hero_base: 2, jungle_treehouse: 2, desert_palace: 1, clock_tower: 1 };
+
+test('drawn episodes: all nine rooms in turn with every ally, each magic one in the look Matt picked', () => {
+  for (const [id, look] of Object.entries(PICKED)) {
+    assert.equal(BEDROOM_LOOKS[id]!.look, look, id);
+    assert.ok(BEDROOM_LOOKS[id]!.picked, `${id} is in the draw`);
+  }
+  // A room still waiting for his pick is none of these.
+  const live = liveBedrooms();
+  for (const id of [OWN_ROOM, ...Object.keys(PICKED)]) assert.ok(live.includes(id), id);
   try {
-    for (const b of MAGIC) BEDROOM_LOOKS[b.id]!.picked = true;
     progress.reset();
     setCastOptions({ fixed: false, rand: seededRand(7), planRand: seededRand(8), bedroomRand: seededRand(9), overrides: {} });
     const had: string[] = [];
     const allies = new Map<string, Set<string>>();
-    for (let e = 0; e < ALL.length * 10; e++) {
+    for (let e = 0; e < live.length * 10; e++) {
       resetEpisode();
       rememberCast();
       had.push(episode.bedroom);
       const ally = episode.ally ? personOf(episode.ally) : 'none';
       allies.set(ally, (allies.get(ally) ?? new Set()).add(episode.bedroom));
     }
-    for (let i = 0; i + ALL.length <= had.length; i++) assert.equal(new Set(had.slice(i, i + ALL.length)).size, ALL.length, `episode ${i}: ${had.slice(i, i + 9).join(' ')}`);
+    for (let i = 0; i + live.length <= had.length; i++) assert.equal(new Set(had.slice(i, i + live.length)).size, live.length, `episode ${i}: ${had.slice(i, i + live.length).join(' ')}`);
     assert.deepEqual(progress.recentOf(BEDROOM_ROTATION).slice(-9), had.slice(-9));
     // Whoever the ally is, the room is only the next in turn.
     for (const [ally, rooms] of allies) assert.ok(rooms.size > 1, `${ally}: ${[...rooms].join(' ')}`);
   } finally {
-    for (const [id, look] of Object.entries(was)) BEDROOM_LOOKS[id]!.picked = look.picked;
     setCastOptions({ fixed: true, overrides: {} });
     progress.reset();
   }

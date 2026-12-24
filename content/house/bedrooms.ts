@@ -6,7 +6,7 @@
  * 215): its own bed and door, one big showpiece (`show`, the code in
  * src/world/showpieces/), six of the nine toys and three of its own. They share
  * one layout, so a new room is one `magic({...})` entry here plus its pictures
- * (the recipe: docs/content.md, *Add a bedroom*). A room joins the draw once
+ * (the recipe: docs/bedrooms.md). A room joins the draw once
  * `npm run art:bedroom` has promoted its set (`BEDROOM_LOOKS`, generated);
  * until then `?scene=bedroom&bedroom=<id>` opens it.
  *

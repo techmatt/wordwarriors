@@ -3,7 +3,8 @@
 Matt's standing calls that no other doc holds. The design law is in `CLAUDE.md`
 (*Standing design rules*); how to apply a tuning request is in `docs/content.md` (*Matt
 says X → run Y*). A call made on a bug hunt keeps its id (`M<n>`), which code comments
-cite (an id not here was superseded); the open hunt's table is in `docs/qa-findings.md`.
+cite (an id in neither file was superseded); the open hunt's table is in `docs/qa-findings.md`.
+**Battle layout and screens** (pads, boxes, banner, pictures, decals) are in `docs/rulings-screens.md`.
 "Kept" is a ruling too.
 
 ## Words
@@ -140,21 +141,6 @@ cite (an id not here was superseded); the open hunt's table is in `docs/qa-findi
 - **Story-fight staging** is generalised only when a second story fight is written.
 - **The named-counter boost stays** at 6× (`NAMED_COUNTER_BOOST`).
 
-## Battle layout
-
-- **Move choice** (M1, M6, M7, M8, M17, M65, M75, M76, M54): the caption hides the word
-  (USE …!). The team, and a villain still for a second, step off the pads; in a contest
-  no sign covers the villain or the held team, and two pads when three cannot keep off
-  it (`placeContestPads`; a word with no pad stays in the bag). Her side first
-  (`placePads`); behind the villain in a brawl she steps out (`stepOutX`). Pads keep off a
-  clash point (`choiceKeepOff`); in a story fight no pad opens within her reach
-  (`storyProps` second).
-- The camera punch and shake may move the HUD (M47).
-- **Flashes start at half strength** (M60, `FLASH_ALPHA`).
-- **The Crushing Coil is a snake under the fighters** (M81, `COIL_DEPTH`): a tapered body
-  and head round the heroes' feet, never discs over faces.
-- **Story fight** (M56, M74): "He missed us! Phew!"; the gold guards topple past her.
-
 ## Bedrooms
 
 - **Magic bedrooms are for playing in** (item 215): any room with any ally, the one she has gone
@@ -164,22 +150,6 @@ cite (an id not here was superseded); the open hunt's table is in `docs/qa-findi
 - **Things may swing and tilt there** (vine, lever, carpet, toys); people and followers stay upright.
 - **A room's look is Matt's to pick**, as one set (room, bed, door, showpiece); it joins the episodes
   once its set is promoted. The rooms' own toys are the implementer's choice.
-
-## Screens
-
-- **Sentence banner** (M4, M82): two rows at 56 px before one row shrinks (`TWO_ROWS_PX`);
-  under two rows or more the pictures stand at the square's height (`bannerRows`).
-- **Dialogue box** (M13, M59): the lines that send her walking take a narrow box where it
-  covers least, the pictures counted with her. The victory box may cover VICTORY! (M14).
-- **Pictures** (M48): standing people and wide pictures fit their own aspect with the
-  square's area (`src/art/pictureBox.ts`). TAP is a running faucet (M21); the other
-  M21 pictures stay. Art outlives scenes (M22, kept: bounded, no reload needed). A
-  network-lost picture is asked again later (M25).
-- **Decals** (M58): a decal with no clear spot is not drawn; the hall keeps her start clear.
-  A new decal that pictures a word names it in `shows`, and stays out of an episode that asks
-  for that word (EGG).
-- **Bridge chasm** (M52): its colour leans to the floor, its top edge fades.
-- **Voice manifest missing** (M19): captions from `lines.json` (`captionsOnly`).
 
 ## Cast
 

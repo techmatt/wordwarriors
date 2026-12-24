@@ -145,6 +145,8 @@ interface BattleFighter {
   id: string;
   hp: number;
   status: string | null;
+  /** The status is from a word she read: a super, a thrown thing (`AbilitySpec.sure`). */
+  sure: boolean;
   art: string;
   drawn: number;
   box: number[];
@@ -167,6 +169,8 @@ export interface BattleInfo {
   minions: number;
   /** Her team's clones standing (MASK's "three of her pop up"): none while a move choice is open (hunt 11). */
   heroClones: number;
+  /** The leftmost and rightmost x of her whole side in the fight, whoever they have summoned too: what the villain's coil lies in the middle of. */
+  heroSpan: [number, number] | null;
   abilitiesFired: number;
   ultimates: number;
   combos: number;

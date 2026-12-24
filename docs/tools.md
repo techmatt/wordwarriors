@@ -50,10 +50,9 @@ healthy server shows none (about a minute an episode). `__ww.state()` carries th
 - `SHOTS_TAG=<tag> SHOTS_ALLY=<ally> npm run shots -- ally.pw`: one ally in every place outside
   the fights (the house, the side rooms, choice mode, the endings), into `ally_shots/<tag>/`;
   for a new ally, a big one above all.
-- `npm run art:bedroom -- --cards [<room>…]`: the magic bedrooms' picker cards (`bedrooms.pw.ts`; `docs/content.md`,
-  *Add a bedroom*).
-- `npx tsx tests/shots/sheet.ts <beforeTag> <afterTag> <out.png>` puts two runs side by side;
-  `npx tsx tests/shots/contact.ts <tag>` makes a contact sheet per battle
+- `npm run art:bedroom -- --cards [<room>…]`: the magic bedrooms' picker cards (`bedrooms.pw.ts`;
+  `docs/bedrooms.md`).
+- `npx tsx tests/shots/contact.ts <tag>` makes a contact sheet per battle
   (`polish_034/<tag>_sheets/`).
 - Port `SHOTS_PORT`, else 5194. Killing a shots run's Playwright process leaves its vite on
   the port: stop it too.

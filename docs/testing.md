@@ -72,7 +72,7 @@ sound), `keys.spec` (the browser's own keys, Tab), `ending.spec` (recap → THE 
 `moveChoice.spec`, F9 at awkward moments `f9.spec`; also `lazyart.spec` (every picture slowed 150 ms:
 the hub waits, then opens complete), `hiddenTab.spec` (the voice holds), `heights.spec`,
 `opening.spec` (a battle opening with real voice, in game time). The hunt-named specs
-(`hunt4`–`hunt7`, `hunt10`, `hunt11`, `lenses`, `rulings`)
+(`hunt4`–`hunt6`, `hunt10`, `hunt11`, `lenses`, `rulings`)
 hold bug-hunt fixes: an item that next touches a test in one moves it, and its neighbours on the
 subject, to the subject's spec. No sweep.
 
@@ -196,6 +196,8 @@ when a test ends mid-decode: harmless.
 
 **Known flakes:** none. Two causes to look for in a new one: a silence she hears belongs on
 `waitHeard` (the page clock), not `wait`; and two things that move are read in one
-`page.evaluate` and polled, never one look (M81's coil, item 211). Long gaps (to ~2 s) in a loaded speed-5 run are
+`page.evaluate`, frame by frame, never one look by the wall clock (M81's coil). In a battle a choice, a throw
+or the end can cut into anything: cast inside `inTheFight`, at full length (`battle=short` has too few stretches
+of fight), with a pinned bag (`PLAIN` in `abilities.spec`: a thrown ICE freezes him too). Long gaps (to ~2 s) in a loaded speed-5 run are
 frame lateness, never a short beat. `castVoice.spec` measures real loading (a Wait screen, a late
 line), so on a busy machine it fails: rerun it alone, `--workers=1`.

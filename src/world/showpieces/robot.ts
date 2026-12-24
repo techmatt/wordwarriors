@@ -37,6 +37,7 @@ export class Robot extends Showpiece {
   private awake = false;
   private tall = 0;
   private lamps: Phaser.GameObjects.Image[] = [];
+  private dusk: Phaser.GameObjects.Image[] = [];
   private lookT = 0;
   private dance: Dance | '' = '';
 
@@ -72,6 +73,9 @@ export class Robot extends Showpiece {
       legs.context.drawImage(source, 0, y1, w, h - y1, 0, y1 - y0, w, h - y1);
       legs.refresh();
     }
+    // Blue dusk on the wall behind it, from its first part on: the picked look's boiler is as copper as it is (item 218).
+    // Two on top of each other: one glow alone is dark only at its very middle.
+    this.dusk = [2.3, 1.7].map((k) => scene.add.image(this.feet.x, this.feet.y - this.tall * 0.42, TEX.glow).setTint(0x0c1440).setDisplaySize(this.tall * k, this.tall * k).setDepth(0.5).setAlpha(0));
     this.bot = scene.add.container(this.feet.x, this.feet.y).setDepth(2);
     for (const p of PARTS) {
       const [x0, y0, x1, y1] = cut[p].map((v, i) => Math.round(v * (i % 2 ? h : w))) as [number, number, number, number];
@@ -92,6 +96,7 @@ export class Robot extends Showpiece {
     this.turn++;
     if (this.built < PARTS.length) {
       // The arms come together.
+      if (!this.built) this.scene.tweens.add({ targets: this.dusk, alpha: 1, duration: 500 });
       const next: Part[] = this.built === 2 ? ['armL', 'armR'] : [PARTS[this.built]!];
       this.built += next.length;
       next.forEach((p, i) => this.fit(p, i * 160));

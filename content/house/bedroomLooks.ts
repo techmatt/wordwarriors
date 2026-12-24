@@ -5,12 +5,12 @@
 import type { BedroomLook } from './bedroomAt.js';
 
 export const BEDROOM_LOOKS: Record<string, BedroomLook> = {
-  ice_palace: { look: 1, picked: false, at: { lie: [0.36, 0.8], glass: [0.5, 0.37, 0.46], balls: [0.665, 0.385] } },
-  wizard_tower: { look: 1, picked: false, at: { lie: [0.36, 0.84], brew: [0.5, 0.17, 0.33] } },
-  robot_workshop: { look: 1, picked: false, at: { lie: [0.33, 0.82], stage: [0.5, 0.28], robot: [0.467, 0.765, 0.235, 0.77, 0.83] } },
-  dragon_nest: { look: 1, picked: false, at: { lie: [0.4, 0.84], shell: [0.5, 0.39, 0, 0.5] } },
-  hero_base: { look: 1, picked: false, at: { lie: [0.36, 0.72], hang: [0.5, 0.5] } },
-  jungle_treehouse: { look: 1, picked: false, at: { lie: [0.4, 0.78], seat: [0.5, 0.89] } },
-  desert_palace: { look: 1, picked: false, at: { lie: [0.38, 0.82], ride: [0.5, 0.5], spout: [0.02, 0.27] } },
-  clock_tower: { look: 1, picked: false, at: { lie: [0.45, 0.88], face: [0.5, 0.36, 0.33] } },
+  ice_palace: { look: 1, picked: true, at: { lie: [0.36, 0.8], glass: [0.5, 0.37, 0.46], balls: [0.665, 0.385] } },
+  wizard_tower: { look: 1, picked: true, at: { lie: [0.36, 0.84], brew: [0.5, 0.17, 0.33] } },
+  robot_workshop: { look: 3, picked: true, at: { lie: [0.38, 0.6], stage: [0.5, 0.22], robot: [0.445, 0.77, 0.235, 0.765, 0.835] } },
+  dragon_nest: { look: 2, picked: true, at: { lie: [0.42, 0.72], shell: [0.5, 0.375, 0, 0.5] } },
+  hero_base: { look: 2, picked: true, at: { lie: [0.36, 0.66], hang: [0.5, 0.5] } },
+  jungle_treehouse: { look: 2, picked: true, at: { lie: [0.42, 0.7], seat: [0.5, 0.9] } },
+  desert_palace: { look: 1, picked: true, at: { lie: [0.38, 0.82], ride: [0.5, 0.5], spout: [0.02, 0.27] } },
+  clock_tower: { look: 1, picked: true, at: { lie: [0.45, 0.88], face: [0.5, 0.36, 0.33] } },
 };

@@ -1,7 +1,7 @@
 /**
- * The later allies' cards in choice mode: good Smaug (item 194) and good Kronos (item 200), villains only
- * before. Each is offered, picked, never the villain card too, and the episode starts with exactly the picks.
- * Their whole episodes, and good Jormungandr's and Bavmorda's, are tests/villains.spec.ts's (item 202:
+ * A later ally's card in choice mode: good Smaug (item 194), a villain only before. He is offered, picked,
+ * never the villain card too, and the episode starts with exactly the picks.
+ * His whole episode, and good Kronos's, Jormungandr's and Bavmorda's, are tests/villains.spec.ts's (item 202:
  * tests/episodeVillains.ts pairs them with a villain each). Every ally × villain pair is `pairs.spec.ts` (`WW_PAIRS=smaug`).
  */
 
@@ -34,24 +34,5 @@ test('good Smaug: his card in choice mode, and the episode starts with him and t
   const s = await until(page, (x) => x.scene === 'Bedroom', 30_000, 'the bedroom');
   expect(s.episode.ally).toBe('smaug');
   expect(s.episode.villain).toBe('jormungandr');
-  expectNoErrors(errors);
-});
-
-test('good Kronos (item 200): picked from his card, never the villain card too', async ({ page }) => {
-  const errors = collectErrors(page, { voice: true });
-  await boot(page, '?seed=200&nojourney=1');
-  await until(page, (s) => s.scene === 'Title', 30_000, 'title');
-  await page.waitForTimeout(300);
-  await press(page, 'blue');
-  await until(page, (s) => s.scene === 'Pick' && s.step.kind === 'pick' && s.step.what === 'ally' && !s.room?.locked, 30_000, 'the ally pick');
-  await choose(page, 'kronos');
-  const villains = await until(page, (s) => s.scene === 'Pick' && s.step.kind === 'pick' && s.step.what === 'villain' && !s.room?.locked, 30_000, 'the villain pick');
-  const ids = villains.room!.spots.map((x) => x.id);
-  expect(ids).not.toContain('kronos');
-  expect(ids).toContain('bavmorda');
-  await choose(page, 'bavmorda');
-  const s = await until(page, (x) => x.scene === 'Bedroom', 30_000, 'the bedroom');
-  expect(s.episode.ally).toBe('kronos');
-  expect(s.episode.villain).toBe('bavmorda');
   expectNoErrors(errors);
 });

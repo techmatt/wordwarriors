@@ -1,7 +1,7 @@
 # QA findings
 
 What a bug hunt checks, the known issues it does not re-report, and the open hunt's calls.
-Matt's standing calls from every hunt are in `docs/rulings.md` (by id, `M<n>`); how to run
+Matt's standing calls from every hunt are in `docs/rulings.md` and `rulings-screens.md` (by id, `M<n>`); how to run
 the checker (`tests/qa/`) is `docs/tools.md`, *The bug-hunt checker*.
 
 ## Categories to hunt (Matt)
@@ -23,7 +23,7 @@ the rest is a human look (contact sheet, `lines.json`, a played round).
 
 ## Writing up a hunt
 
-- A hunt reads this file and `docs/rulings.md` first and does not re-report what is there.
+- A hunt reads this file and both rulings files first and does not re-report what is there.
 - A hunt's round: its new batch swept (again as fixes land), older batches as regression,
   a few scenarios at `WW_SPEED=1`, `qa flags` with new URLs, `perf`, `shots`, a 300-episode
   `variety`; code reads, each claim checked by a second reader; contact-sheet reads, each
@@ -95,7 +95,6 @@ Left as they are, each for its reason; a hunt does not re-report them.
 | W34 | Contests | A pad can open inside her reach in a rope pull: her side first outranks her reach. |
 | W37 | Sentence room | The bag's row sits on the banner's top trim: worth a look only past nine things. |
 | W40 | Victory | VICTORY!'s box overshoots the top by 4 px at its pop-in; the ink stays inside. |
-| W43 | Victory | The first recap card pops over the face card for a moment. |
 | W44, W49, W52 | Sentence and rhyme rooms | Under a two-row banner the find box sits on a picture's foot (22 px at most); a three-line box over the cards' top 25 px. |
 | W47 | Taunts | Elsa's "Ready, little sister?" with no Anna: a fond name. |
 | W48, W61 | Grown-ups, dev | The DEBUG tag over the title in a small window; the parked pick screen's box on the cards' top 10 px. |

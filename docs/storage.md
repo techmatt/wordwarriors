@@ -107,8 +107,7 @@ git's common dir, so the main checkout and every worktree land in the one folder
 would walk it; Vite ignores `scratch/` only as a backstop). Conductor still links a
 `scratch` junction into each new worktree to a folder that no longer exists: it dangles, is
 git-ignored, and nothing should be written through it. A `scratch/…` argument
-(`art:alts --brief=scratch/<x>.txt`, `art:gen --sheet-out`, `voice:import`'s zip,
-`tests/shots/sheet.ts`'s output) means the scratch home; `art:alts --sheet` is the exception
+(`art:alts --brief=scratch/<x>.txt`, `art:gen --sheet-out`, `voice:import`'s zip) means the scratch home; `art:alts --sheet` is the exception
 (its picker output goes to `art-originals/picks/`).
 
 A script there cannot import game code or find `node_modules` (README, *Operational facts*).

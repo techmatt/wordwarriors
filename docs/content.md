@@ -1,43 +1,41 @@
 # Content: what to run, and adding characters
 
 Everything is data; engine code only for a new ability `kind` or movement `style`.
-Words, frames, bags and phonics rooms: `docs/content-words.md`; house, scenes, games,
-fights, narrator lines and art: `docs/content-reference.md`.
 
 After any content change run **the three commands**, `voice:lines`, `voice:build` (needs `uv`
 and network) and `art:placeholders` (README, *Content work*), then `npm run test:unit`.
 
 ## Matt says X → run Y
 
-"Words" is `docs/content-words.md`, "reference" `docs/content-reference.md`; a knob in
-CAPITALS with no file named is in `src/config.ts`.
+"Words" is `docs/content-words.md` (words, frames, bags, phonics rooms), "reference"
+`docs/content-reference.md` (house, scenes, games, fights, narrator lines, art); a knob in CAPITALS with
+no file named is in `src/config.ts`.
 
 | Matt says | Run |
 | --- | --- |
 | "add a character / ability / taunt" | a group file in `content/battle/roster/`, the three commands |
-| "add words" / "add a move word" | a `BANK` entry in `content/phonics/bank.ts` (role `thing`, `action` or `both`), its brief in `PICTURES` (`content/art/prompts.ts`), its effect in `content/phonics/effects.ts` (words, "A word"), the three commands, then `npm run bank:audit`, which rewrites `docs/words.txt` (every live word on one page: look there first) |
-| "show me the new words" / "is X in the game?" | `?words=new` or `?words=x,y` leans every draw to them; the grown-ups page's page 2 shows the newest in blue. Whether everything comes round: `npm run variety` |
+| "add words" / "add a move word" | words, "A word": its steps end in `npm run bank:audit`, which rewrites `docs/words.txt` (every live word on one page: look there first) |
+| "show me the new words" / "is X in the game?" | `?words=new` or `?words=x,y` leans every draw to them; the grown-ups page's page 2 shows the newest in blue |
 | "Julia knows X" / "she doesn't know what X is" | remove / add `odd: true` on X's `BANK` entry (an odd word is never a picture to match) |
-| "store X" / "X frustrates her" / "bring back X" | add / delete X's line, with its reason, in `STORED_WHY` (`content/phonics/bank.ts`), then the checks in README, *Stored words* (raise any target lowered for it) |
-| "more wake-up lines" / "another sorry for X" | `WAKE_LINES` in `content/voice/script.ts` (`up_<n>`, `good_<n>`, `door_<n>`, `WAKE_VARIANTS`); `reformed.sorry` / `.ending` on X in the roster; then `voice:lines`, `voice:build` |
-| "add a sentence / frame" / "what X does in battle" | `FRAMES` in `content/phonics/sentences.ts`; X's effect in `content/phonics/effects.ts`; the three commands |
-| "add a hub scene / quest line" | `HUB_SCENES` in `content/house/scenes.ts`; a quest's `lines` in `content/house/quests.ts` (reference, "A hub scene", "A quest"), the three commands |
+| "store X" / "X frustrates her" / "bring back X" | add / delete X's line, with its reason, in `STORED_WHY` (`bank.ts`), then the checks in README, *Stored words* (raise any target lowered for it) |
+| "more wake-up lines" / "another sorry for X" | `WAKE_LINES` in `content/voice/script.ts` (`up_`, `good_`, `door_<n>`; `WAKE_VARIANTS`); `reformed.sorry` / `.ending` on X in the roster; then `voice:lines`, `voice:build` |
+| "add a sentence / frame" / "what X does in battle" | `FRAMES` in `content/phonics/sentences.ts` / X in `content/phonics/effects.ts`; the three commands |
+| "add a hub scene / quest line" | reference, "A hub scene", "A quest"; the three commands |
 | "X casts spells" / "X's gift should sound like a spell" | `CASTERS` in `content/house/scenes.ts`; `spell` on `BANK` entries marks spell-sounding words |
 | "make it harder / easier" / "let the help fade" / "back to base" | `DIFFICULTY` (1 to 3: `docs/episode.md`, *Difficulty and variety*) |
 | "longer / shorter words in X" | `GRAB.maxUnits`, `BRIDGE.maxUnits`, `WORD_MACHINE.maxUnits`, `CHARGE.units` (sound units: SH is one). No level gate otherwise |
 | "she sees X too often" / "repeats too soon" | `VARIETY` (`rotations`, `words`, `wordWeight`, `gameWeight`; `docs/episode.md`, *Variety across episodes*) |
-| "more / fewer new words" / "she keeps getting words she knows" / "bring the easy words back" | `NEW_FIRST` (`unread`, `barely`: how far new words lead; `least`, `refill`: how rare a well-read word gets; `missed`: the ones she still misses). Judge it with `npm run variety:save` (`docs/tools.md`) |
-| "add a bedroom" | *Add a bedroom* below |
-| "for the ice palace I pick n" (from `magic_bedrooms_rooms`) | `npm run art:bedroom -- ice_palace n` (every pair in one run), look at it, commit: the room is in her episodes from then on |
+| "more / fewer new words" / "she keeps getting words she knows" / "bring the easy words back" | `NEW_FIRST` (`unread`, `barely`: how far new words lead; `least`, `refill`: how rare a well-read word gets; `missed`: the ones she still misses); judge it with `npm run variety:save` (`docs/tools.md`) |
+| "add a bedroom" / "for the ice palace I pick n" | `docs/bedrooms.md`, *Add a bedroom* / its step 6 |
 | "add a side room / villain mood" | `content/house/house.ts` or the villain's `house` in the roster, the three commands |
 | "turn the pick screens back on" / "always the same cast" | `EPISODE_DEFAULTS` (`pickScreens`, `randomCast: false`) |
 | "Matt should wake her more / less often" | `CAST_ODDS` |
 | "switch X on / off" (in the random cast) | `ACTIVE_CAST` (allies, villains; persons, a dad in all his forms); her family (`NEVER_VILLAINS`) is never a villain (Matt) |
-| "add a dad form" / "add a quest" / "add a minigame" | a roster entry with `person` ("A dad's form" below); `QUESTS` + `PLACES`; `MINIGAMES` (reference) |
-| "give her an outfit for X" / "she should wear X with Y" | a record in `OUTFITS` (`content/battle/outfits.ts`, "An outfit" below), `art:placeholders`, then `art:alts`; its `fill` once the art is picked |
+| "add a dad form" / "add a quest" / "add a minigame" | "A dad's form" below / `QUESTS` + `PLACES` / `MINIGAMES` (reference) |
+| "give her an outfit for X" / "she should wear X with Y" | "An outfit" below |
 | "add a word family / silly word" / "more or fewer machine words" | `RIMES` in `content/phonics/families.ts` (then `voice:lines`, `voice:build`); `WORD_MACHINE` |
-| "add a victory scene" / "change what they say at the end" | `ENDINGS` in `content/house/endings.ts` (reference, "A victory scene"), the three commands, then `art:alts` |
-| "give X a story fight" | a `StoryScript` in `content/battle/stories/` and a `kind: 'story'` style in `FIGHTS` (reference, "A story fight"), then the three commands |
+| "add a victory scene" / "change what they say at the end" | `ENDINGS` (reference, "A victory scene"), the three commands, then `art:alts` |
+| "give X a story fight" | reference, "A story fight"; the three commands |
 | "make X a race / a cook-off" / "chef Jason should cook more" | `fight` on X in the roster; `fightNudge.chance` on `dada_jason` (reference, "A fight style") |
 | "make it the chef episode" | `?ally=dada_jason` (Julia's chef outfit follows) |
 | "here is real art for X" | copy it to `public/art/<id>.png` (ids in `docs/art.md`) |
@@ -46,7 +44,7 @@ CAPITALS with no file named is in `src/config.ts`.
 | "a word she misses should come back sooner" / "a missed move word should calm down sooner" | `NEW_FIRST` (`due`, `readWell`) |
 | "a longer / shorter beat on each of Charge's sounds" / "the spell should wait longer for her" | `CHARGE` (`withMeMs`, `castMs`) |
 | "a longer look at the finished recap" / "at the ending" | `RECAP_LOOK_MS` / `ENDING_PAUSE` |
-| "a new gesture for X" / "X's rune should fire Y" | X's entry in `RUNES` (`content/phonics/runes.ts`: `gesture`, `move`); no voice commands (the gesture's `text` is not voiced) |
+| "a new gesture for X" / "X's rune should fire Y" | X's `gesture` / `move` in `RUNES` (`content/phonics/runes.ts`); no voice commands |
 | "higher / floatier jumps" / "more or fewer shots" / "charge sooner" | `FREE_PLAY` (`jump`, `maxShots`, `chargeMs`, `fullChargeMs`, `shotSpeed`, `shotLifeMs`) |
 | "stop forcing the phonics room" | `FORCE_PHONICS_ROOM` (`CHARGE.weight`, `BRIDGE.weight` then) |
 | "Smaug's story fight more / less often" | `STORY_FIGHT` (`afterOne`, `afterNone`: its chance after his episode with / without it; 0 and 0 never) |
@@ -54,10 +52,10 @@ CAPITALS with no file named is in `src/config.ts`.
 | "the rhyme room more / less often" / "more / fewer rhymes" | `RHYME` (`weight` among door b's games; `rounds`, `minRounds`) |
 | "rhyme room: sound it out less" | `RHYME.startLevel` (2: only on yellow) |
 | "more / fewer bridge words" / "slower slide" | `BRIDGE` (`words`, `slide`, `maxUnits`, `startLevel`) |
-| "the bridge needs pictures like X" | a familiar `BANK` thing starting like X (words, "The Stretchy Bridge's pictures"), the three commands, `art:gen` |
+| "the bridge needs pictures like X" | a familiar thing starting like X (words, "The Stretchy Bridge's pictures", "A word") |
 | "the warm-up is too hard / too easy" / "start new words at level N" | `GRAB.startLevel` (and `helpAfter`) |
-| "for X I pick n" / "keep Y" (from an `art_alts_*` sheet) | `npm run art:pick -- X n Y keep` (every pair in one run), commit what it lists; only a character's or `HAND` brief it prints is written by hand (`docs/voice-art-pipeline.md`, *Candidates*) |
-| "try a new look for X" / "draw X as …" | a brief file in the scratch home, then `npm run art:alts -- X --n=2 --brief=scratch/<name>.txt --sheet=art_alts_<item>_<name>` (readonly; Matt picks; same section) |
+| "for X I pick n" / "keep Y" (from an `art_alts_*` sheet) | `npm run art:pick -- X n Y keep` (every pair in one run), commit what it lists (`docs/voice-art-pipeline.md`, *Candidates*) |
+| "try a new look for X" / "draw X as …" | `npm run art:alts -- X --n=2 --brief=scratch/<name>.txt --sheet=art_alts_<item>_<name>`, the brief a file in the scratch home (readonly; Matt picks; same section) |
 
 ## A character (`content/battle/roster/`)
 
@@ -177,30 +175,3 @@ parts (`who`, `body`, `faceLook`, `glyph`) and `fill`. First match wins. Add: th
 measured like `ADULT_FILL`; `outfitTall`, `src/rules/heights.ts`; `tests/unit/heights.test.ts`).
 Anything shown after she wakes asks `castArt(id)` / `castFace(id)` (`src/episode/Episode.ts`), never
 `charArt`.
-
-## Add a bedroom (`content/house/bedrooms.ts`)
-
-One `magic({...})` entry in `BEDROOMS` plus its pictures; layout, draw, art ids and the news follow.
-
-1. **The entry:** `id`, `name` (the picker's row), `look`, `palette`, `show` (which showpiece),
-   `colors` (its sparks), `set` (a brief per piece) and three `toys`, each `instead` of one of the
-   nine and with a `reaction`. An old reaction or showpiece costs nothing. A new reaction is a case in
-   `src/world/toys.ts`; a new showpiece is a class in `src/world/showpieces/` (extend `Showpiece`,
-   `show.ts`), its pieces in `SHOW_PIECES`, a line in `showpieces/index.ts`, its spots in `tests/bedrooms.spec.ts` and two
-   moments in `tests/shots/bedrooms.pw.ts`. Its rules: it answers at
-   once, does something new over several presses and never ends dead; it plays over the whole room; it
-   keeps off the talkers and the door (`clearOf`); things may turn, people stay upright; no letters.
-2. **The drawings:** rows `<id>_room` (`mode: 'room'`), `_things` (`pieces`: the bed and the
-   showpiece's), `_door`, `_friends` when the showpiece has any, and `_toys` in
-   `art-originals/picks/magic_bedrooms/spec.json`, two or three `looks` each (copy a room's rows),
-   then `npm run art:freeform -- art-originals/picks/magic_bedrooms/spec.json --n=1` (one picture per look; without
-   `--n=1` it draws every older room again).
-3. **The measures:** `"<id>-<look>"` in `measures.json` beside it: where the pillow, the glass, the
-   clock's face are in each look (`BedroomAt`, `content/house/bedroomAt.ts`).
-4. **A first picture:** `npm run art:bedroom -- <id> 1 --first --toys`, `npm run
-   art:placeholders -- --doc-only`, then `?scene=bedroom&bedroom=<id>`: ten presses of everything, with
-   Ellie and with Tiamat. `tests/bedrooms.spec.ts` and `tests/unit/bedrooms.test.ts` take the room by themselves.
-5. **The picker:** `npm run art:bedroom -- --cards <id>` makes a card per look in the real game (about
-   20 s each) and the manifest `art-originals/picks/magic_bedrooms_<id>.json`.
-6. **His pick:** `npm run art:bedroom -- <id> <look>`. Until then no episode draws the room; from then
-   on it is the next one she wakes up in.

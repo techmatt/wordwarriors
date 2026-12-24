@@ -986,8 +986,9 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     this.fps.sample(this.game.loop.delta);
     const info = (f: Fighter) => {
       const b = f.sprite.getBounds();
-      return { id: f.init.id, hp: Math.round((100 * f.hp) / f.maxHp), status: f.floored ? 'floored' : (f.status?.kind ?? null), art: f.init.art, drawn: Math.round(f.sprite.height * f.baseScale), box: [b.left, b.top, b.right, b.bottom].map(Math.round), onStage: f.onStage };
+      return { id: f.init.id, hp: Math.round((100 * f.hp) / f.maxHp), status: f.floored ? 'floored' : (f.status?.kind ?? null), sure: Boolean(f.status?.sure), art: f.init.art, drawn: Math.round(f.sprite.height * f.baseScale), box: [b.left, b.top, b.right, b.bottom].map(Math.round), onStage: f.onStage };
     };
+    const side = this.villain ? this.sim.enemiesOf(this.villain).map((f) => f.x) : [];
     hookState.battle = {
       part: this.part,
       fight: this.fight.id,
@@ -999,6 +1000,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
       villains: [info(this.villain)],
       minions: this.fighters.filter((f) => f.active && !f.isMain).length,
       heroClones: this.fighters.filter((f) => f.active && f.init.kind === 'clone' && f.team === 'hero').length,
+      heroSpan: side.length ? [Math.min(...side), Math.max(...side)] : null,
       ...this.stats,
       me: this.heroes[0] ? { x: Math.round(this.heroes[0].x), y: Math.round(this.heroes[0].y) } : null,
       choice: this.choices.info(),
