@@ -13,6 +13,7 @@
 
 import { test, expect } from '@playwright/test';
 
+import { CHOICES_PER_PART } from '../src/rules/moves';
 import { SLOW, boot, collectErrors, driver, expectFightLength, expectNoErrors, leaveBedroom, playBattle, playEpisode, playSentenceRoom, press, state, toTheEnd, until } from './harness';
 
 /** Real time: real voice and her own walking (the harness's teleport off), for the test's length. */
@@ -60,7 +61,7 @@ test('real time: battle 1', SLOW, async ({ page }) => {
   await until(page, (s) => s.scene === 'Battle', 30_000, 'battle 1');
   const after = await playBattle(page, 1);
   expect(after.battle?.ultimates).toBe(1);
-  expect(after.battle?.movePicks).toBe(3);
+  expect(after.battle?.movePicks).toBe(CHOICES_PER_PART);
   // The ultimate floors them, then the retreat stands them back up: never a floored team at the end.
   expect(after.battle?.heroes.every((h) => h.status !== 'floored')).toBe(true);
   expectFightLength(after);

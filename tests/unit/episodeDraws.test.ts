@@ -196,7 +196,6 @@ test("Dad's 2 in the bedroom (item 174): the dropped episode's cast and plan go 
 });
 
 test('door b (items 126, 137): the Shape-Shifter in about 3 drawn episodes of 7, never two running, else a sentence frame, the word machine or (item 139) the rhyme room', () => {
-  const random = Math.random;
   // A seed's luck: 126 drew no word machine in 24 once MOM and DAD left the warm-up's words (hunt 10, M45);
   // over seeds 120 to 135 every other seed draws it 1 to 5 times. 125 drew no rhyme room once the N and A
   // runes' pictures became the bank words NEST and ANT (item 146); 120 to 130 bar it all pass. Item 157's
@@ -204,13 +203,10 @@ test('door b (items 126, 137): the Shape-Shifter in about 3 drawn episodes of 7,
   // 120 and 122 to 130 pass. Item 191: the rules (never twice running, only door b's games) hold on every
   // seed drawn; the counts (8 to 12 shifters, a rhyme room, a sentence) on one of the
   // first four seeds from 122, so a word going live (`art:pick`) never needs a new seed here.
-  try {
-    const misses: string[] = [];
-    for (let seed = 122; seed < 126; seed++) {
-      Math.random = seededRand(seed);
-      progress.reset();
-      setCastOptions({ fixed: false, rand: Math.random, overrides: {} });
-      const doorB: string[] = [];
+  const misses: string[] = [];
+  for (let seed = 122; seed < 126; seed++) {
+    const doorB: string[] = [];
+    withDrawnCast(seed, {}, () => {
       for (let e = 0; e < 24; e++) {
         resetEpisode();
         rememberCast();
@@ -218,45 +214,38 @@ test('door b (items 126, 137): the Shape-Shifter in about 3 drawn episodes of 7,
         doorB.push(b.game);
         progress.episodeDone();
       }
-      doorB.forEach((g, i) => assert.ok(!(g === 'shifter' && doorB[i - 1] === 'shifter'), `seed ${seed}: twice running at ${i + 1}: ${doorB.join(' ')}`));
-      for (const g of doorB) assert.ok(g === 'shifter' || g === 'word_machine' || g === 'rhyme' || g.startsWith('sentence:'), g);
-      const shifters = doorB.filter((g) => g === 'shifter').length;
-      // Item 139: drawn episodes put the rhyme room behind door b too.
-      const counts = shifters >= 8 && shifters <= 12 && doorB.some((g) => g.startsWith('sentence:')) && doorB.includes('rhyme');
-      if (counts) break;
-      misses.push(`seed ${seed}: ${shifters} shifters of 24: ${doorB.join(' ')}`);
-    }
-    assert.ok(misses.length < 4, misses.join('\n'));
-  } finally {
-    Math.random = random;
-    setCastOptions({ overrides: {}, fixed: !EPISODE_DEFAULTS.randomCast });
+    });
+    doorB.forEach((g, i) => assert.ok(!(g === 'shifter' && doorB[i - 1] === 'shifter'), `seed ${seed}: twice running at ${i + 1}: ${doorB.join(' ')}`));
+    for (const g of doorB) assert.ok(g === 'shifter' || g === 'word_machine' || g === 'rhyme' || g.startsWith('sentence:'), g);
+    const shifters = doorB.filter((g) => g === 'shifter').length;
+    // Item 139: drawn episodes put the rhyme room behind door b too.
+    const counts = shifters >= 8 && shifters <= 12 && doorB.some((g) => g.startsWith('sentence:')) && doorB.includes('rhyme');
+    if (counts) break;
+    misses.push(`seed ${seed}: ${shifters} shifters of 24: ${doorB.join(' ')}`);
   }
+  assert.ok(misses.length < 4, misses.join('\n'));
 });
 
 test("bedroom toys (item 184, Matt): a toy shown in the bedroom never keeps its word out of the rooms' reading", () => {
   // Hunt 9 kept DRUM, LAMP and DUCK out by their glyphs (the toys' 🥁 💡 🦆), ROBOT by its 🤖. Favoured, each comes up.
   const toys = ['drum', 'lamp', 'duck', 'robot'];
-  const random = Math.random;
   // A seed's luck: item 190 (BALL live) found seeds 184 and 187 never read ROBOT in 12 episodes and
   // re-seeded. Item 191: read until every toy has come up, up to 24 episodes, so a word going live
   // (`art:pick`) never needs a new seed here; a toy kept out would still never come up.
-  Math.random = seededRand(186);
   favourWords(toys);
   try {
-    progress.reset();
-    setCastOptions({ fixed: false, rand: Math.random, overrides: {} });
-    const read = new Set<string>();
-    for (let e = 0; e < 24 && !toys.every((t) => read.has(t)); e++) {
-      resetEpisode();
-      rememberCast();
-      for (const p of housePlan()) for (const w of [p.key, ...p.fetches]) read.add(w);
-      progress.episodeDone();
-    }
-    for (const w of toys) assert.ok(read.has(w), `${w} never read in 24: ${[...read].join(' ')}`);
+    withDrawnCast(186, {}, () => {
+      const read = new Set<string>();
+      for (let e = 0; e < 24 && !toys.every((t) => read.has(t)); e++) {
+        resetEpisode();
+        rememberCast();
+        for (const p of housePlan()) for (const w of [p.key, ...p.fetches]) read.add(w);
+        progress.episodeDone();
+      }
+      for (const w of toys) assert.ok(read.has(w), `${w} never read in 24: ${[...read].join(' ')}`);
+    });
   } finally {
     favourWords([]);
-    Math.random = random;
-    setCastOptions({ overrides: {}, fixed: !EPISODE_DEFAULTS.randomCast });
   }
 });
 

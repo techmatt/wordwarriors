@@ -131,6 +131,7 @@ export const NARRATOR_LINES: Template[] = [
   { key: 'room_gap', text: 'One word is missing!' },
   { key: 'room_gap_2', text: 'Oh no, a word fell out!' },
   { key: 'room_gap_3', text: "There's a hole where a word goes!" },
+  // The story fight's end of part 1 (src/battle/story/StoryDirector.ts).
   { key: 'to_be_continued', text: 'To be continued!' },
   // The attic's damaged note (amendment 7057): before it is read to her, and once its smudge has cleared.
   { key: 'note_listen', text: 'Oh no, this note is damaged! Listen!', say: 'Oh no, this note is damaged, listen!' },

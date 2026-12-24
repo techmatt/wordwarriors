@@ -148,6 +148,24 @@ export async function runCodex(prompt: string, image?: string): Promise<CodexRun
   return run;
 }
 
+/**
+ * One image of `id`, with its reference if it has one; a run that brings back no image is retried
+ * with the text alone. Every run is a line of `art-originals/log.jsonl`, with `extra`'s fields
+ * (`art:alts`; an undefined one is left out). `tag` starts the retry's message.
+ */
+export async function drawWithRef(tag: string, id: string, prompt: (withRef: boolean) => string, ref: string | undefined, extra: { alt?: number; brief?: string; design?: string } = {}): Promise<{ run: CodexRun; withRef: boolean }> {
+  const { alt, brief, design } = extra;
+  const draw = async (withRef: boolean): Promise<CodexRun> => {
+    const r = await runCodex(prompt(withRef), withRef ? ref : undefined);
+    await appendFile(path.join(ORIGINALS, 'log.jsonl'), `${JSON.stringify({ id, alt, brief, at: new Date().toISOString(), ref: withRef, design, seconds: r.seconds, thread: r.thread, image: r.image, limit: r.limit, usage: r.usage, message: r.lastMessage })}\n`);
+    return r;
+  };
+  const run = await draw(!!ref);
+  if (!ref || run.image || run.limit) return { run, withRef: !!ref };
+  console.error(`${tag}: ${id}: no image with the photo reference (${run.lastMessage ?? '?'}); retrying with text alone`);
+  return { run: await draw(false), withRef: false };
+}
+
 /** The allowance Codex logged for this thread (the last `rate_limits` in its session file). Nothing else is read. */
 async function rateLimits(thread: string): Promise<unknown> {
   const root = path.join(CODEX_HOME, 'sessions');
@@ -383,18 +401,8 @@ export async function generate(argv: string[]): Promise<void> {
         }
         console.log(`art: [${k + 1}/${ids.length}] ${id}: asking codex…`);
         const ref = noRef ? undefined : await refCrop(id);
-        const log = (r: CodexRun, withRef: boolean) =>
-          appendFile(path.join(ORIGINALS, 'log.jsonl'), `${JSON.stringify({ id, at: new Date().toISOString(), ref: withRef, seconds: r.seconds, thread: r.thread, image: r.image, limit: r.limit, usage: r.usage, message: r.lastMessage })}\n`);
-        let run = await runCodex(codexPrompt(id, !!ref), ref);
-        await log(run, !!ref);
-        let usedRef = !!ref && !!run.image;
-        if (ref && !run.image && !run.limit) {
-          console.error(`art: ${id}: no image with the photo reference (${run.lastMessage ?? '?'}); retrying with text alone`);
-          run = await runCodex(codexPrompt(id));
-          await log(run, false);
-          usedRef = false;
-        }
-        if (run.image && refFor(id)) console.log(`art: ${id}: drawn ${usedRef ? 'with' : 'without'} a photo reference`);
+        const { run, withRef } = await drawWithRef('art', id, (r) => codexPrompt(id, r), ref);
+        if (run.image && refFor(id)) console.log(`art: ${id}: drawn ${withRef ? 'with' : 'without'} a photo reference`);
         if (!run.image) {
           console.error(`art: ${id}: no image after ${run.seconds}s. ${run.limit ?? run.lastMessage ?? ''}`);
           if (run.limit) break;

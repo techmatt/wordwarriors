@@ -12,7 +12,7 @@ import { ACTIONS, BANK, BANK_BY_WORD, LIVE, THINGS, tag, unitsOf } from '../../c
 import { SOUND_BY_UNIT } from '../../content/phonics/letters';
 import { NEW_FIRST, VARIETY } from '../../src/config';
 import { PICTURE_WORDS } from '../../content/phonics/words';
-import { BAG_WORDS, VOWEL_ONSET, bagPool, coverage, coverageTable, distractorsFor, drawWords, isFirm, need, recentWords, refill, sharesSound, wordWeight } from '../../src/rules/bank';
+import { BAG_WORDS, VOWEL_ONSET, bagPool, coverage, coverageTable, distractorsFor, drawWords, firstSound, isFirm, need, recentWords, refill, sharesSound, wordWeight } from '../../src/rules/bank';
 import { BRIDGE_PICTURES, CROSS_WORDS } from '../../src/rules/bridge';
 import { CHARGE_WORDS } from '../../src/rules/charge';
 import { GRAB_WORDS } from '../../src/rules/grab';
@@ -187,7 +187,7 @@ test('coverage favours unmet vowels and first sounds', () => {
   assert.ok(a < 300 / pool.length, `short A drawn ${a}/300`);
 });
 
-test('distractorsFor: a new word gets other first letters; a firm word (from difficulty 2) one sharing its onset or rime; banned never', () => {
+test('distractorsFor: a new word gets other first sounds; a firm word (from difficulty 2) one sharing its onset or rime; banned never', () => {
   const pool = THINGS.map((w) => w.word);
   const store = new ProgressStore(memory());
   const rand = seeded(5);
@@ -196,12 +196,12 @@ test('distractorsFor: a new word gets other first letters; a firm word (from dif
     const d = distractorsFor(store, 'cat', pool, 2, rand, ['hat']);
     assert.equal(d.length, 2);
     assert.ok(!d.includes('cat') && !d.includes('hat'));
-    for (const w of d) assert.notEqual(w[0], 'c', `${w} beside a new CAT`);
+    for (const w of d) assert.notEqual(firstSound(w), 'k', `${w} beside a new CAT`);
   }
   solid(store, 'cat');
-  // At base (item 067) a solid CAT still gets other first letters.
+  // At base (item 067) a solid CAT still gets other first sounds.
   withDifficulty(1, () => {
-    for (let i = 0; i < 20; i++) for (const w of distractorsFor(store, 'cat', pool, 2, rand, ['hat'])) assert.notEqual(w[0], 'c', `${w} beside CAT at base`);
+    for (let i = 0; i < 20; i++) for (const w of distractorsFor(store, 'cat', pool, 2, rand, ['hat'])) assert.notEqual(firstSound(w), 'k', `${w} beside CAT at base`);
   });
   withDifficulty(2, () => {
     assert.ok(isFirm(store, 'cat'));

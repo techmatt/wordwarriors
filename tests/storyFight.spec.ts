@@ -13,7 +13,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { STORY_BY_ID, padBeats } from '../content/battle/stories/index';
 import { LITTLE_SHOWN } from '../content/phonics/little';
 import { REACH } from '../src/config';
-import { BATTLE_SPEED, SLOW, boot, collectErrors, place, press, shotIn, until, type WWState } from './harness';
+import { BATTLE_SPEED, SLOW, boot, collectErrors, pickPad, place, press, shotIn, state, until, type WWState } from './harness';
 
 const SMAUG = STORY_BY_ID.smaug!;
 const answersOf = (beat: string | null | undefined): string[] | 'gift' | null => {
@@ -50,7 +50,7 @@ async function playStory(page: Page, part: number): Promise<Seen> {
       await shot(page, `${part}_${walk.kind}_${walk.spot.id}_b`);
       if (walk.kind === 'grab') {
         for (let tries = 0; tries < 40; tries++) {
-          const now = await until(page, () => true, 1000);
+          const now = await state(page);
           if (!now.battle?.story?.walk) break;
           await press(page, 'green');
           await page.waitForTimeout(150);
@@ -67,26 +67,13 @@ async function playStory(page: Page, part: number): Promise<Seen> {
     const nearest = Math.min(...c.spots.map((sp) => Math.hypot(sp.x - c.from.x, sp.y - c.from.y)));
     if (c.kind === 'throw') seen.throws.push(c.right);
     else seen.picks.push({ beat: b.story?.beat ?? null, right: c.right, words: c.words, nearest });
-    const pick = async (word: string) => {
-      const pad = c.spots.find((sp) => sp.word === word)!;
-      for (let tries = 0; tries < 10; tries++) {
-        const now = await until(page, (st) => !st.battle?.choice || st.battle.choice.open, 30_000, 'choice open again');
-        if (!now.battle?.choice) return;
-        const misses = now.battle.choice.misses;
-        await place(page, pad.x, pad.y);
-        await press(page, 'green');
-        const taken = await until(page, (st) => !st.battle?.choice || st.battle.choice.misses !== misses, 2_000, 'green taken').catch(() => null);
-        if (taken) return;
-      }
-      throw new Error(`green on ${word} never taken`);
-    };
     if (wrongFirst) {
       wrongFirst = false;
-      await pick(c.words.find((w) => w !== c.right)!);
+      await pickPad(page, c.words.find((w) => w !== c.right)!);
       const missed = await until(page, (st) => (st.battle?.choice?.misses ?? 0) >= 1, 10_000, 'the miss counted');
       seen.misses = missed.battle!.choice!.misses;
     }
-    await pick(c.right);
+    await pickPad(page, c.right);
     await until(page, (st) => st.scene !== 'Battle' || !st.battle?.choice, 30_000, 'choice closed');
   }
 }

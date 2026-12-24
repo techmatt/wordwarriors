@@ -6,7 +6,7 @@
 
 import { test, expect } from '@playwright/test';
 
-import { collectErrors, boot, expectNoErrors, press, until, walkTo } from './harness';
+import { collectErrors, boot, expectNoErrors, press, state, until, walkTo } from './harness';
 
 // Hunt 11: out of debug mode by the debug room's door from the attic, house part 2's whole arrival played again
 // (what they need, the secret door popping in) with her back at the front door.
@@ -23,7 +23,7 @@ test("out of debug mode from the attic: back at the secret door, part 2's arriva
   const hub = await until(page, (st) => st.scene === 'Hub' && Boolean(st.room?.spots.some((sp) => sp.id === 'door_counter')), 30_000, 'the hub');
   const said = hub.voice.history.length;
   await page.waitForTimeout(1500);
-  const after = await until(page, () => true, 5_000, 'state');
+  const after = await state(page);
   expect(after.voice.history.slice(said).filter((id) => /_need_counter_|_secret_door/.test(id)), 'no arrival lines').toEqual([]);
   const p = after.room!.player;
   const d = after.room!.spots.find((sp) => sp.id === 'door_counter')!;
@@ -60,5 +60,5 @@ test('Tab is yellow: it says the instruction again', async ({ page }) => {
   await page.waitForTimeout(120);
   await page.keyboard.up('Tab');
   const after = await until(page, (st) => st.voice.history.length > n, 2_500, 'a line after Tab');
-  expect(after.voice.history.slice(n).some((id) => id.includes('room_your_turn') || id.includes('room_'))).toBe(true);
+  expect(after.voice.history.slice(n).some((id) => id.includes('_room_your_turn'))).toBe(true);
 });

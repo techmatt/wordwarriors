@@ -121,7 +121,7 @@ A `CharacterSpec`:
 - its id in `ACTIVE_CAST` (silent), the counts in `tests/unit/rules.test.ts` and
   `cast.test.ts`, then `npm run golden`.
 
-As an ally it narrates: ~700 lines (`nar_<id>`, 6–8 MB of untracked voice).
+As an ally it narrates: ~1,100 lines (`nar_<id>`, untracked voice).
 
 ## A dad's form (`person` in the roster)
 

@@ -93,7 +93,7 @@ export function orderBreaks(positions: Position[]): number {
 }
 
 /** The words differing from `word` only at `pos`, from `pool`. */
-export function siblings(word: string, pos: Position, pool: string[] = SHIFT_WORDS): string[] {
+function siblings(word: string, pos: Position, pool: string[]): string[] {
   return pool.filter((w) => w !== word && changedAt(word, w) === pos);
 }
 
@@ -175,7 +175,7 @@ export function placesOf(chain: string[]): number {
 /** Hunt 9, M39: a chain changing this many places is as good as one changing all three (`planShifter`)... */
 const TWO_PLACES = 2;
 /** ...but one changing all three, the vowel too, is this much likelier in the draw. */
-export const THREE_PLACES_WEIGHT = 2;
+const THREE_PLACES_WEIGHT = 2;
 
 /** Fix it's stones for the letter `right` replacing `old`: `right` and n - 1 others of its kind (vowels with a vowel), no two the same sound, never `old`. */
 export function stonesFor(right: string, old: string, n: number, rand: Rand): string[] {

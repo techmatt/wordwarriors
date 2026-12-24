@@ -4,6 +4,8 @@
  * step back, the villain across from them. Everybody faces the contest, sways
  * a little on the spot and is eased back after a knock; her stick still sways
  * her hero (`nudge`). Minions, clones and the combo's cameo roam as in the brawl.
+ * The car chase (chase.ts) takes the clock, the lead and the villain's spot
+ * from here and seats its heroes itself.
  */
 
 import Phaser from 'phaser';
@@ -61,7 +63,6 @@ export abstract class SpotStage extends BaseStage {
     if (h.choosing && f === h.heroes[0]) return false;
     const spot = this.spot(f);
     if (!spot) return false;
-    if (f.floored) return true;
     f.vx = 0;
     f.vy = 0;
     // The rest hold where the choice found them: the pads were placed off them there (hunt 11).

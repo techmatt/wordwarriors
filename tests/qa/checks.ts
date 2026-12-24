@@ -11,6 +11,7 @@ import type { QaLayout, QaSince, Rect } from '../../src/qa/probe';
 import type { VoiceManifest } from '../../src/voice/manifest';
 import type { WWState } from '../harness';
 import { wordLine } from '../../content/voice/ids';
+import { GAME_HEIGHT, GAME_WIDTH } from '../../src/config';
 import { isPlaceholder } from '../../tools/shared';
 
 export interface Issue {
@@ -51,12 +52,10 @@ export function heroIssues(l: Pick<Layout, 'texts' | 'heroes'> & Partial<Pick<La
     for (const t of l.texts) {
       if (t.scene !== h.scene || t.size < 40 || t.depth >= h.depth || !/[A-Za-z]/.test(t.text) || onTarget(t.b)) continue;
       const b = t.ink ?? t.b;
-      const ix = Math.min(b[2], body[2]) - Math.max(b[0], body[0]);
-      const iy = Math.min(b[3], body[3]) - Math.max(b[1], body[1]);
-      const area = (b[2] - b[0]) * (b[3] - b[1]);
-      if (ix <= 0 || iy <= 0 || area <= 0 || (ix * iy) / area < 0.2) continue;
+      const o = inter(b, body);
+      if (o <= 0 || o / area(b) < 0.2) continue;
       const name = t.text.replace(/\s+/g, ' ').slice(0, 30);
-      out.push({ kind: 'text-under-hero', severity: 'look', scene, detail: `she stands over "${name}" (${Math.round((100 * ix * iy) / area)}% of it)`, key: `underhero:${scene}:${name}` });
+      out.push({ kind: 'text-under-hero', severity: 'look', scene, detail: `she stands over "${name}" (${Math.round((100 * o) / area(b))}% of it)`, key: `underhero:${scene}:${name}` });
     }
     // Hunt 10: a big picture glyph (no letters: Charge's gesture, a prop) drawn over her head and shoulders,
     // by more than a quarter of it (the cake slice sat on her face as the M sound played).
@@ -64,11 +63,9 @@ export function heroIssues(l: Pick<Layout, 'texts' | 'heroes'> & Partial<Pick<La
     for (const t of l.texts) {
       if (t.scene !== h.scene || t.size < 60 || t.depth <= h.depth || /[A-Za-z0-9]/.test(t.text) || !t.text.trim()) continue;
       const b = t.b;
-      const ix = Math.min(b[2], head[2]) - Math.max(b[0], head[0]);
-      const iy = Math.min(b[3], head[3]) - Math.max(b[1], head[1]);
-      const area = (b[2] - b[0]) * (b[3] - b[1]);
-      if (ix <= 0 || iy <= 0 || area <= 0 || (ix * iy) / area < 0.25) continue;
-      out.push({ kind: 'glyph-on-hero', severity: 'look', scene, detail: `${t.text.trim()} over her head (${Math.round((100 * ix * iy) / area)}% of it)`, key: `glyphhero:${scene}:${t.text.trim()}` });
+      const o = inter(b, head);
+      if (o <= 0 || o / area(b) < 0.25) continue;
+      out.push({ kind: 'glyph-on-hero', severity: 'look', scene, detail: `${t.text.trim()} over her head (${Math.round((100 * o) / area(b))}% of it)`, key: `glyphhero:${scene}:${t.text.trim()}` });
     }
   }
   return out;
@@ -167,9 +164,6 @@ export function coverIssues(l: Pick<Layout, 'texts' | 'targets' | 'covers' | 'hu
  */
 export type Since = Omit<QaSince, 'lateArt'> & Partial<Pick<QaSince, 'lateArt'>>;
 
-const W = 1280;
-const H = 720;
-
 /** An `[l, t, r, b]` box's area (a `Box`, or a hook's `number[]`); 0 when it is empty. */
 export const area = (b: readonly number[]) => Math.max(0, b[2]! - b[0]!) * Math.max(0, b[3]! - b[1]!);
 /** The area two `[l, t, r, b]` boxes share; 0 when they do not overlap. */
@@ -215,7 +209,7 @@ export function layoutIssues(l: Layout, scene: string, placeholders: Set<string>
   for (const t of l.texts) {
     const name = t.text.replace(/\s+/g, ' ').slice(0, 40);
     // An emoji particle flying off the edge is fine; words are not.
-    if (lettered(t) && (t.b[0] < -2 || t.b[1] < -2 || t.b[2] > W + 2 || t.b[3] > H + 2)) {
+    if (lettered(t) && (t.b[0] < -2 || t.b[1] < -2 || t.b[2] > GAME_WIDTH + 2 || t.b[3] > GAME_HEIGHT + 2)) {
       out.push({ kind: 'text-offscreen', severity: 'bug', scene, detail: `"${name}" at ${t.b.join(',')}`, key: `offscreen:${t.scene}:${name}` });
     }
     // Each text by its own scene (item 092: a capture taken as the room came back from the
@@ -278,8 +272,9 @@ export function leakIssues(s: WWState, l: Layout, voiceSinceRound: Since['voice'
     if (shown > banner) out.push({ kind: 'shows-target', severity: 'bug', scene: s.scene, detail: `${where}: ${T} on screen ${shown}x`, key: `shows:${where}:${T}` });
   };
   const sent = s.room?.sentence;
-  // A sentence with a gap (item 206) says both its last word and the one she finds, by design.
-  if (sent && !sent.gap && sent.pass !== 'done') check(sent.key, `sentence ${sent.frame}`, 1);
+  // A side room's sentence with a gap (item 206) says both its last word and the one she finds, by design; the
+  // attic's note keeps its smudged last word unsaid (item 207).
+  if (sent && (!sent.gap || sent.smudged) && sent.pass !== 'done') check(sent.key, `sentence ${sent.frame}`, 1);
   const m = s.room?.machine;
   // The machine's word is built from its rime and a tile, never printed whole before it is made.
   if (m && (m.phase === 'pick' || m.phase === 'intro') && m.word) check(m.word, `machine ${m.rime}`, 0);

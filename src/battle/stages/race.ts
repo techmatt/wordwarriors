@@ -386,7 +386,6 @@ export class RaceStage extends BaseStage {
       const hid = this.host.choosing && v.active && Math.abs(f.x - v.x) < v.bodyHalf + f.bodyHalf * 0.5;
       f.depthOver = hid ? v.y + 2 : null;
     }
-    if (f.floored) return true;
     const her = f === this.host.heroes[0];
     if (her && this.host.choosing) return false;
     // The rest hold where the choice found them, as in the tug: the pads were placed off them there.

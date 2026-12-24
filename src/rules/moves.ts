@@ -98,7 +98,7 @@ export function helperAbilityFor(word: string, helper: string): AbilitySpec | un
  * is the helper's gift), or null when the helper has none (then the word's
  * own effect).
  */
-export function giftOwner(gift: string, hero: string, helper: string): MoveOwner | null {
+function giftOwner(gift: string, hero: string, helper: string): MoveOwner | null {
   const ab = helperAbilityFor(gift, helper);
   return ab ? { fighter: hero, ability: ab.id, from: helper } : null;
 }
@@ -159,9 +159,9 @@ export function drawGift(store: ProgressStore, input: { helper: string }, rand: 
  * Shakiness is no reason to show a wrong pad, so the rest of `wordWeight`
  * is left out.
  */
-export function padWeights(store: ProgressStore, pool: string[], need: number): (w: string) => number {
+export function padWeights(store: ProgressStore, need: number): (w: string) => number {
   const left = () => new Set(store.bag('pads').left);
-  if (pool.filter((w) => left().has(w)).length < need) store.refillBag(MOVE_WORDS, 'pads');
+  if (MOVE_WORDS.filter((w) => left().has(w)).length < need) store.refillBag(MOVE_WORDS, 'pads');
   const inBag = left();
   const m = met(store);
   return (w) => (inBag.has(w) ? 1 : PAD_SHOWN_WEIGHT) * coverage(store, w, m);
@@ -217,7 +217,7 @@ export function littleChoice(store: ProgressStore, input: Pick<MoveInput, 'hero'
 export function planMoves(store: ProgressStore, input: MoveInput, rand: Rand = Math.random): MovePlan {
   const gift = input.gift;
   // An episode shows at most 2 wrong pads per choice.
-  const padWeight = padWeights(store, MOVE_WORDS, CHOICES_PER_PART * 2 * 2);
+  const padWeight = padWeights(store, CHOICES_PER_PART * 2 * 2);
   const rights: string[] = [];
   const shown = new Set<string>();
   const choice = (first: boolean): MoveChoicePlan | null => {

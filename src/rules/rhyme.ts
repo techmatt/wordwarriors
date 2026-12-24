@@ -32,11 +32,10 @@
 
 import { BANK, BANK_BY_WORD, LIVE, THINGS, type BankWord } from '../../content/phonics/bank';
 import { rimeOf } from '../../content/phonics/families';
-import { heardAs } from '../../content/phonics/letters';
 import { lookalikesOf } from '../../content/phonics/sentences';
 import { RHYME } from '../config';
 import type { ProgressStore } from '../state/ProgressStore';
-import { drawWords } from './bank';
+import { drawWords, firstSound } from './bank';
 import { clampLevel, helpLevel, type HelpLevel } from './difficulty';
 import { shuffle, type Rand } from './random';
 import { lastRead } from './recent';
@@ -86,11 +85,6 @@ const RHYME_FAMILY_BY_RIME: Record<string, RhymeFamily> = Object.fromEntries(RHY
 /** Every word the room can print: its families' things. */
 export const RHYME_WORDS: string[] = RHYME_FAMILIES.flatMap((f) => f.things);
 
-/** A word's first sound, C and K as one (CAT and KING start alike). */
-export function firstSound(word: string): string {
-  return heardAs(BANK_BY_WORD[word]?.sounds[0] ?? word[0]!);
-}
-
 /** The things that neither rhyme nor nearly rhyme with a word, worked out once a word: every draw asks it of every word (item 202). */
 const UNLIKE = new Map<string, BankWord[]>();
 function unlikeRhymes(word: string): BankWord[] {
@@ -102,6 +96,9 @@ function unlikeRhymes(word: string): BankWord[] {
 /** Do two words rhyme (the same rime: `rimeOf`, the bank's, so FROG's OG rhymes with DOG)? */
 export const rhymes = (a: string, b: string): boolean => rimeOf(a) === rimeOf(b);
 
+/** A rime's ending by sound, not spelling: CK, C and K are one sound, X is K and S (SOCK, ROCK... BOX). */
+const codaOf = (rime: string): string => rime.replace(/^[aeiou]+/, '').replace(/ck|c|k/g, 'k').replace(/x/g, 'ks');
+
 /**
  * Do two words nearly rhyme to her ear (hunt 11): the same vowel, and endings alike once M, N, NG and MB
  * count as one nasal, or one ending the other plus a sound. VAN, CAN... HAM (or ANT); SUN, RUN... THUMB;
@@ -111,8 +108,7 @@ export function nearRhyme(a: string, b: string): boolean {
   const ra = rimeOf(a);
   const rb = rimeOf(b);
   if (ra[0] !== rb[0]) return false;
-  // By sound, not spelling: CK, C and K are one sound, X is K and S (SOCK, ROCK... BOX).
-  const coda = (r: string) => r.replace(/^[aeiou]+/, '').replace(/ck|c|k/g, 'k').replace(/x/g, 'ks').replace(/^(ng|mb|n|m)/, 'N');
+  const coda = (r: string) => codaOf(r).replace(/^(ng|mb|n|m)/, 'N');
   const ca = coda(ra);
   const cb = coda(rb);
   return ca === cb || (ca.length > 0 && cb.length > 0 && (ca.startsWith(cb) || cb.startsWith(ca)));
@@ -128,9 +124,8 @@ export function nasalNear(a: string, b: string): boolean {
   const ra = rimeOf(a);
   const rb = rimeOf(b);
   if (ra[0] !== rb[0]) return false;
-  const coda = (r: string) => r.replace(/^[aeiou]+/, '').replace(/ck|c|k/g, 'k').replace(/x/g, 'ks');
-  const ca = coda(ra);
-  const cb = coda(rb);
+  const ca = codaOf(ra);
+  const cb = codaOf(rb);
   const plus = (x: string, y: string) => y.length > 0 && /^[mn]/.test(x) && x.slice(1) === y;
   return plus(ca, cb) || plus(cb, ca);
 }

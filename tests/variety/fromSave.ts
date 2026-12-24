@@ -13,7 +13,7 @@
  * that many episodes, until every word unread in the save has been read.
  * Run r is seeded `seed + r`, so neighbouring seeds share their runs: space seeds at least `--runs` apart
  * (100, 200, 300) or they are one sample.
- * Reads a file only:the store has no storage here, so nothing is ever saved.
+ * Reads a file only: the store has no storage here, so nothing is ever saved.
  */
 
 import './clock';
@@ -25,11 +25,10 @@ import { ACTIONS, BANK_BY_WORD, LIVE, THINGS } from '../../content/phonics/bank'
 import * as config from '../../src/config';
 import { resetEpisode, rememberCast, setCastOptions } from '../../src/episode/draws';
 import * as plans from '../../src/episode/plans';
-import { chargeRunes } from '../../src/rules/charge';
 import { progress } from '../../src/state/progress';
 import { seeded, spread } from '../unit/seeds';
 import { sentenceRounds } from '../../src/rules/rooms';
-import { answerSentences, answerPads, answerReads, answerThrows } from './answer';
+import { answerFixed, answerSentences, answerPads, answerReads, answerThrows, modelCharge } from './answer';
 
 const arg = (name: string, fallback: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const SAVE = arg('save', '');
@@ -92,22 +91,16 @@ function play(): Record<string, string[]> {
       out[p.slot === 'counter' ? 'counter' : 'key words']!.push(...answerSentences(p, right, () => Math.random() < 0.9));
       continue;
     }
-    // Charge's words and sounds are modelled, never judged (item 207).
     if (p.kind === 'charge') {
-      for (const r of chargeRunes(p.charge)) progress.model('sounds', r);
-      for (const w of p.fetches) progress.model('words', w);
+      modelCharge(p);
       continue;
     }
-    if (p.kind === 'machine') for (const r of p.machine.rounds) progress.record('rimes', r.rime, true, 0);
-    if (p.kind === 'machine') for (const r of p.machine.rounds) progress.record('onsets', r.onset, true, 0);
-    if (p.kind === 'rhyme') for (const r of p.rhyme.rounds) progress.record('rimes', r.rime, true, 0);
-    // As ShifterRoom's recordFixed: a fixed word is spelling, no read, but leans back like one.
-    if (p.kind === 'shifter') for (const l of p.shifter.links) {
-      if (l.beat === 'read') continue;
-      const ok = right(l.to);
-      progress.record('spelling', l.to, ok, ok ? 0 : 1);
-      if (ok) progress.remember('words', l.to, config.VARIETY.words);
+    if (p.kind === 'machine') for (const r of p.machine.rounds) {
+      progress.record('rimes', r.rime, true, 0);
+      progress.record('onsets', r.onset, true, 0);
     }
+    if (p.kind === 'rhyme') for (const r of p.rhyme.rounds) progress.record('rimes', r.rime, true, 0);
+    if (p.kind === 'shifter') answerFixed(p.shifter.links, right);
     const reads = p.kind === 'shifter' ? p.shifter.links.filter((l) => l.beat === 'read').map((l) => l.to) : p.fetches;
     out['side games']!.push(...reads);
     answerReads(reads, right);

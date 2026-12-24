@@ -22,8 +22,8 @@ export function variant(key: string): string {
 export const BY_YOURSELF = 'right_5';
 
 /**
- * The next praise for a word read (`right`), never "by yourself" after help or a miss (hunt 6, M30: the
- * Shape-Shifter's; hunt 10: the bridge and the word machine said it after Dad's hint or the sparkle).
+ * The next praise for a word read (`right`), never "by yourself" after help or a miss (hunt 6, M30; hunt 10:
+ * the bridge and the word machine too).
  */
 export function readPraise(unaided: boolean): string {
   const v = variant('right');

@@ -86,13 +86,14 @@ A `Frame` in `FRAMES`: `{ id, text, use, numbers?, not? }`.
 
 - `text` upper case; slots `{villain}`, `{helper}`, `{hero}`, `{x}`; at most one name
   slot; `{x}` (the key word) last.
-- `use: 'fetch'` fills the two side rooms (two different per episode); `use: 'counter'`
+- `use: 'fetch'` fills the two side rooms (two different per visit); `use: 'counter'`
   the attic (one, naming the villain). Both drawn weighted toward shaky frames.
 - `numbers`: a number word reads right as its key; `not`: key words that read wrong in it
   (`ran_away_from_the` takes no ZOO).
-- Keep to the little words and a few more (WE, CAN, NO, FOR); few frames (10 fetch, 11 counter),
+- Keep to the little words and a few more (WE, CAN, NO, FOR); few frames (10 fetch, 15 counter),
   so they recur. Every little word (`content/phonics/little.ts`: its look-alikes too) stands in one,
-  since a sentence can have it missing. `one`: the frame ends in A.
+  since a sentence can have it missing. `one`: it asks for one thing with
+  no A just before the key (WHAT A BIG {x}), so no `NO_ARTICLE` word.
   A frame word that is a bank word is fine: a sentence never takes a word it prints as its key.
 - `NOT_FETCHED` (MOM, DAD, ZOO, HAND, places and stuff like POND) read wrong as a fetch
   key: a new such word joins it; `NO_BAG_COPY` (MOM, DAD)
@@ -176,7 +177,7 @@ both letters. No line says a letter's name (`docs/rulings.md`).
 A `RUNES` entry is one sound unit she can charge: `rune(sound, tier, glyph, motion, text,
 kind, color, extra)`. `tier` (1 continuous, 2 quick, 3 digraph) is a label only. The
 narrator's sprite bobs while `glyph` (an emoji, never a bank word's picture but S's SNAKE, R's
-TIGER and D's DINOSAUR, which `gestureWords` counts as shown) does
+TIGER, D's DINOSAUR, I's NOSE and CH's TRAIN, which `gestureWords` counts as shown) does
 `motion`, saying only `letter_<sound>_sound`, which she says back. `text` is the gesture
 in words, unvoiced, kept for a teaching mode (`docs/rulings.md`): it never names the
 letter or spells the sound (`tests/unit/charge.test.ts`). The rest is the move her hero fires (no `pic_` art). It
@@ -203,7 +204,7 @@ narrator's `bridge_*` (none says a letter or a word).
 ## The home warm-up (`GRAB` in `src/config.ts`, `src/rules/grab.ts`)
 
 Any short pictured bank word (`GRAB.maxUnits`) can be asked for, by shakiness times
-coverage times need, never one of her last 3 grabs. `GRAB.startLevel` is where a new word starts
+coverage times need, never one of her last 6 grabs (`RECENT_GRABS`). `GRAB.startLevel` is where a new word starts
 and, at base `DIFFICULTY`, stays (1 and 2: sounds with the letters shown; 3: sounds
 only; no level says a letter's name or the word). `GRAB.helpAfter` is misses before the
 slow sound-out with letters; `GRAB.objects` how many pictures stand in the hall

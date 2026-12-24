@@ -13,8 +13,8 @@
  *   as it was, its levels untouched (slow lane);
  * - level 1: a stone she reaches while the instruction plays sounds once the room is
  *   quiet (fix 108), its letter lifted beside her head (hunt 9, M42; slow lane);
- * - minigame debug mode: Dad's 2 in the same frame as key 0 out of a debug Charge
- *   read records nothing in the real store (fix 116; slow lane);
+ * - minigame debug mode: her green in the same frame as key 0 out of a debug Charge
+ *   cast records nothing in the real store (fix 116; slow lane);
  * - THE END with chef Dada Jason, the tallest grown-up: no figure bobs up into the
  *   title (fix 117; slow lane).
  */
@@ -295,13 +295,13 @@ test('minigame debug mode: her green in the same frame as key 0 out of a debug C
   await page.keyboard.press('0');
   await until(page, (st) => st.scene === 'Debug' && (st.room?.spots.length ?? 0) > 0 && !st.room!.locked, 30_000, 'debug room');
   await choose(page, 'debug:charge');
-  const read = await until(page, (st) => st.room?.charge?.phase === 'cast', 60_000, 'the cast');
+  const cast = await until(page, (st) => st.room?.charge?.phase === 'cast', 60_000, 'the cast');
   // Key 0 back to the debug room and her green at once, before Phaser stops the room.
   await page.evaluate(() => {
     for (const [code, key] of [['Digit0', '0'], ['Space', ' ']]) window.dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true }));
   });
   const back = await until(page, (st) => st.scene === 'Debug' && Boolean(st.room?.debug), 30_000, 'the debug room again');
-  expect(back.episode.read).not.toContain(read.room!.charge!.word);
+  expect(back.episode.read).not.toContain(cast.room!.charge!.word);
   expect(await storedBlob(page)).toBe(blob);
   expectNoErrors(errors);
 });

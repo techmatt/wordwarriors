@@ -1,14 +1,15 @@
 /**
  * Item 150: Matt heard Jasmine's lines fail to load. Every cast member's voice
  * groups, the ones an episode with them in it loads (`episodeGroups`: narrator,
- * fighter, villain form, victory scene), are in the manifest, each line of them
- * composed (`lines.json`) is there under its own group, and every clip is on
- * disk and not empty. Skipped with no manifest (a fresh checkout before `voice:build`).
+ * fighter, villain form, victory scene), are in the manifest, and each line of them
+ * composed (`lines.json`) is there under its own group. That every clip is on disk and not
+ * empty is qacategories.test.ts's (`voiceBuildIssues`): one look a file, about 14,000 on the
+ * Drive folder. Skipped with no manifest (a fresh checkout before `voice:build`).
  * `npx tsx --test tests/unit/castVoice.test.ts` (also part of `npm run test:unit`).
  */
 
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { PERSONS, ROSTER, personOf } from '../../content/battle/roster';
@@ -18,7 +19,7 @@ import { composeLines } from '../../tools/voice/compose';
 
 const MANIFEST = 'public/voice-gen/manifest.json';
 
-test('every cast member: their voice groups are built, every line in them has its clip', { skip: !existsSync(MANIFEST) && 'no voice manifest' }, () => {
+test('every cast member: their voice groups are built, every line in them under its own group', { skip: !existsSync(MANIFEST) && 'no voice manifest' }, () => {
   const built = (JSON.parse(readFileSync(MANIFEST, 'utf8')) as VoiceManifest).lines;
   const byId = new Map(built.map((l) => [l.id, l]));
   const composed = composeLines();
@@ -37,13 +38,6 @@ test('every cast member: their voice groups are built, every line in them has it
       const b = byId.get(l.id);
       if (!b) missing.push(`${l.id} (${g}) not built`);
       else if (b.group !== g) missing.push(`${l.id} built under ${b.group}, not ${g}`);
-      else {
-        const file = `public/${b.audio}`;
-        // One look a file, not two: about 14,000 clips on the Drive folder (item 202).
-        const size = statSync(file, { throwIfNoEntry: false })?.size;
-        if (size === undefined) missing.push(`${l.id}: ${file} missing`);
-        else if (size === 0) missing.push(`${l.id}: ${file} empty`);
-      }
     }
   }
   assert.deepEqual(missing.slice(0, 20), [], `${missing.length} problems; npm run voice:build`);

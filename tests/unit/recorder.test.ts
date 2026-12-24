@@ -35,7 +35,7 @@ test('recorder (item 172): the hosted copy follows a rewrite, and a machine with
   }
 });
 
-const cards =(search: string) => pageCards(html, search).cards;
+const cards = (search: string) => pageCards(html, search).cards;
 const words = (search: string) => cards(search).groups.map((g) => g.map((e) => e.word));
 
 test('recorder: ?only=f,a is two cards, F as FAN and A as CAT, the takes item 108\'s ?missing had', () => {

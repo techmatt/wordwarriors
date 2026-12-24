@@ -9,9 +9,10 @@
  * jump out (or she pops out by herself after WAKE_WAIT_MS, so nothing stalls).
  * "Good news!" Some mornings the other dad follows him in. The helper pops in. Then the room goes dark, the villain's mood
  * thumps in over the room (EvilRilla's footprints, a cracked window:
- * `CharacterSpec.house`, so it is data), a far-off taunt, and "Come on, let us
- * go! Find the door!" The door pops back out of the wall (it is not there while
- * she cannot use it) and the grown-ups step over beside it, glowing.
+ * `CharacterSpec.house`, so it is data), and a far-off taunt. The door pops back
+ * out of the wall, glowing and hers at once (it is not there while she cannot use
+ * it), the grown-ups step over beside it, and the helper says where they will
+ * train; "Find the door!" comes after only if she has not set off (item 207).
  *
  * No reading here, and no text: it is the room she explores for fun first.
  * Every toy is a spot that does something silly on green (Stardew's "poke
@@ -68,9 +69,6 @@ const SOUND: Record<ReactionSound, () => void> = {
 
 /** Where the other dad stands: at the foot of her bed, clear of the toys and the door. */
 const SECOND_SPOT = { x: 140, y: 690 };
-
-/** She has set off for the door once she is this far, px, from where she stood as it opened. */
-const SET_OFF = 50;
 
 /** The corner cue for Dad's 2 (item 174), as THE END's. */
 const CHOOSE_CUE = 'PRESS <b>2</b> TO CHOOSE';
@@ -272,7 +270,6 @@ export class BedroomScene extends RoomScene {
 
     // The door pops out and is hers at once; the helper says where they will train as she goes
     // (item 025's quest line; item 207: she waited out this line and "Find the door!" too).
-    this.round = 'bedroom:quest';
     if (this.doorSpot) {
       this.showDoor();
       sfxSummon();
@@ -291,7 +288,7 @@ export class BedroomScene extends RoomScene {
     this.round = 'bedroom:door';
     const heard = await quest;
     // Not told to find a door she is already walking to, or has just asked about.
-    if (heard && !this.leaving && Phaser.Math.Distance.Between(from.x, from.y, this.player.x, this.player.y) < SET_OFF) await this.tellLines(wakeLine(w, wakeKey('door')));
+    if (heard && !this.leaving && !this.setOff(from)) await this.tellLines(wakeLine(w, wakeKey('door')));
   }
 
   /** Walk a grown-up to a new place (bob stopped for the walk, then again). */

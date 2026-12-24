@@ -96,8 +96,9 @@ test('fights: a style\'s lines fit any villain it may be drawn against: no he or
 });
 
 test('fights: every style line is voiced for every narrator', () => {
-  const ids = new Set(composeLines().map((l) => l.id));
-  const narrators = new Set(composeLines().filter((l) => l.id.endsWith('_battle_start')).map((l) => l.speaker));
+  const lines = composeLines();
+  const ids = new Set(lines.map((l) => l.id));
+  const narrators = new Set(lines.filter((l) => l.id.endsWith('_battle_start')).map((l) => l.speaker));
   assert.ok(narrators.size > 5);
   for (const f of FIGHTS) {
     for (const beat of FIGHT_BEATS) {

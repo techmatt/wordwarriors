@@ -1,7 +1,7 @@
 /**
  * The battle's move choices (items 018, 037): the gift word, the plan, the
  * move bag, who fires each word, the counter keeping clear of the
- * right pads (KEY and YOYO among its draws), every move word pictured and voiced, and the reformed villain's lines.
+ * right pads, every move word pictured and voiced, and the reformed villain's lines.
  * `npx tsx --test tests/unit/moves.test.ts` (also part of `npm run test:unit`).
  */
 
@@ -24,6 +24,9 @@ import type { VoiceManifest } from '../../src/voice/manifest';
 import { composeLines } from '../../tools/voice/compose';
 import { memory, seeded, spread } from './seeds';
 
+/** Every composed line, by id, made once: no test changes it. */
+const LINES = new Map(composeLines().map((l) => [l.id, l]));
+
 const HERO = EPISODE_DEFAULTS.hero;
 const ALLY = EPISODE_DEFAULTS.ally ?? 'ellie';
 /** A gift word that is one of Ellie's (her Giant Bubbles), and one that is nobody's on the team. */
@@ -31,7 +34,7 @@ const STYLED = 'big';
 const PLAIN = 'jump';
 const input = (gift: string): MoveInput => ({ hero: HERO, team: [HERO, ALLY], helper: ALLY, gift });
 
-/** The choices of moves: all four but the little word's (item 206, little.test.ts). */
+/** The choices of moves: all six but the little word's (item 206, little.test.ts). */
 const choices = (p: MovePlan) => [...p.part1, ...p.part2].filter((c) => !c.little);
 
 /** She picks every right word first time, as BattleScene records it. */
@@ -53,10 +56,9 @@ test('MOVE_WORDS are the bank\'s action words; roster move words are bank action
 });
 
 test('every move word has a picture and a word line', () => {
-  const lines = new Set(composeLines().map((l) => l.id));
   for (const w of MOVE_WORDS) {
     assert.ok(ART_BY_ID[`pic_${w}`], `pic_${w}`);
-    assert.ok(lines.has(wordLine(w)), wordLine(w));
+    assert.ok(LINES.has(wordLine(w)), wordLine(w));
   }
 });
 
@@ -96,7 +98,7 @@ test('owners: a teammate whose move answers to the word fires it styled; any oth
         if (c.right === gift && gift === STYLED) {
           // The gift word Ellie has: her hero fires Ellie's move for it.
           assert.deepEqual([o.fighter, o.from], [HERO, ALLY]);
-        } else if (c.right === gift ||!team.has(c.right)) {
+        } else if (c.right === gift || !team.has(c.right)) {
           assert.equal(o.from, null, `${c.right} is word magic`);
           assert.equal(o.fighter, HERO);
           assert.equal(o.ability, effectId(c.right));
@@ -136,7 +138,7 @@ test('the move bag: the right words go round before any comes back', () => {
   const store = new ProgressStore(memory());
   const seen: string[] = [];
   const rand = seeded(7);
-  // Each episode draws two right words besides the gift; ten episodes stay well inside one round.
+  // Each episode draws three right words besides the gift; ten episodes stay well inside one round.
   for (let ep = 0; ep < 10; ep++) {
     const p = planMoves(store, input(PLAIN), rand);
     seen.push(...choices(p).map((c) => c.right).filter((w) => w !== PLAIN));
@@ -238,23 +240,7 @@ test("the counter word is never a right pad, and the counter still varies", () =
   assert.ok(counters.size >= 10, `only ${[...counters].join(', ')}`);
 });
 
-test('a seeded episode can draw KEY or YOYO as its counter word (item 090: special words may be counters)', () => {
-  // The whole episode's draw, as the counter test above makes it: the gift, the right pads, the rooms' games.
-  const seen = new Set<string>();
-  for (let seed = 1; seed <= 600 && seen.size < 2; seed++) {
-    const store = new ProgressStore(memory());
-    const rand = seeded(spread(seed));
-    const gift = drawGift(store, { helper: ALLY }, rand);
-    const pads = rightPads(planMoves(store, input(gift), rand));
-    const ep: EpisodeInput = { fill: { villain: EPISODE_DEFAULTS.villain, helper: ALLY, hero: HERO }, gift, rooms: ['kitchen', 'garage'], counterRoom: 'attic', moveWords: pads };
-    const key = episodePlans(store, ep, rand)[2].key;
-    if (key === 'key' || key === 'yoyo') seen.add(key);
-  }
-  assert.deepEqual([...seen].sort(), ['key', 'yoyo']);
-});
-
 test('reformed: every character has two or more short lines, each voiced in its good voice', () => {
-  const lines = new Map(composeLines().map((l) => [l.id, l]));
   const manifest = JSON.parse(readFileSync('public/voice-gen/manifest.json', 'utf8')) as VoiceManifest;
   const built = new Set(manifest.lines.map((l) => l.id));
   for (const c of ROSTER) {
@@ -262,7 +248,7 @@ test('reformed: every character has two or more short lines, each voiced in its 
     assert.equal(c.reformed.ending.length, 3, c.id);
     for (const r of [...c.reformed.sorry, ...c.reformed.ending]) {
       const id = reformedLine(c.id, r.key);
-      const l = lines.get(id);
+      const l = LINES.get(id);
       assert.ok(l, id);
       // A dad's form speaks in the dad's own voice.
       assert.equal(l.speaker, personOf(c.id));

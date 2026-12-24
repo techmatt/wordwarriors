@@ -45,7 +45,6 @@ import Phaser from 'phaser';
 
 import { tokenWord } from '../../content/phonics/sentences';
 import { WORD_BY_ID } from '../../content/phonics/words';
-import { SIDE_ROOM_BY_ID } from '../../content/house/house';
 import { narratorLine, villainKey, wordLine } from '../../content/voice/ids';
 import { voiceBus, type Utterance } from '../voice/VoiceBus';
 import { sfxRight, sfxStep, sfxSummon } from '../audio/sfx';
@@ -63,7 +62,7 @@ import { bannerArt, bannerPanelWidth, inkOf, PANEL_MARGIN, tagPanel } from '../u
 import { makeButtonDot } from '../ui/ButtonDot';
 import type { CaptionMode, KeepOut } from '../ui/Caption';
 import { voiceBank } from '../voice/VoiceBank';
-import type { Spot } from '../world/RoomScene';
+import { NEAR_SCALE, type Spot } from '../world/RoomScene';
 import { ARRIVE_MS, HouseSideRoom, INK, LIT, sidePlan } from '../world/SideRoom';
 import type { SceneKey } from './keys';
 
@@ -93,8 +92,6 @@ const PIC_TOP = 250;
 const PIC_BOB = 5;
 /** The picture's square slot (a standing person's or a wide picture's box is its own shape, M48). */
 const PIC_H = 150;
-/** How much the thing she stands next to grows (RoomScene's near tween). */
-const NEAR_SCALE = 1.1;
 /** Clear air between the banner's bottom edge and the tallest picture's top. */
 const BANNER_GAP = 10;
 /** The silent beat on the key word at the end of the listening pass. */
@@ -120,8 +117,6 @@ const SIGN_MIN_W = 130;
 const KEY_LIT_MS = 400;
 /** The smudge over the note's last word. */
 const SMUDGE = 0x6b5a7a;
-/** She has set off for a picture once she is this far from where the sounds found her, px: the find line is not needed. */
-const SET_OFF = 50;
 
 export class SentenceRoom extends HouseSideRoom {
   private plan!: SentencePlan;
@@ -263,7 +258,7 @@ export class SentenceRoom extends HouseSideRoom {
     // Each room its own stable mess; calm, because she is reading in here. Off the pictures' row and 250 px
     // either side (hunt 11, fix 150's kind: a bone pile by the MOM pedestal read as a thing to pick; at 150 the
     // attic's question mark and penguins still stood just past its end).
-    const roomSpots = SIDE_ROOM_BY_ID[this.plan.room]!.spots;
+    const roomSpots = this.spec.spots;
     const xs = roomSpots.map(([x]) => x);
     const top = Math.min(...roomSpots.map(([, y]) => y)) - 230;
     // 250 only at the pictures' height: down to the floor's foot it left no floor spot at all, and an outdoor room
@@ -292,7 +287,7 @@ export class SentenceRoom extends HouseSideRoom {
   private startTask(fresh: boolean): void {
     const { sentence: s, gap, mended } = this.task;
     this.round = `sentence:${this.slot}:${this.answer}`;
-    const room = SIDE_ROOM_BY_ID[this.plan.room]!;
+    const room = this.spec;
     // The mended note is the banner already up (made whole after the parent page).
     if (!fresh || !mended) {
       if (fresh) this.banner.destroy();
@@ -347,7 +342,7 @@ export class SentenceRoom extends HouseSideRoom {
       pic.setData('qaTarget', word);
       spot.enabled = false;
       spot.obj.setAlpha(0.75);
-      bob(this, pic, 5, 900 + i * 120);
+      bob(this, pic, PIC_BOB, 900 + i * 120);
       popIn(this, spot.obj, 1, (fresh ? 0 : 200) + i * 120);
     });
 
@@ -540,12 +535,12 @@ export class SentenceRoom extends HouseSideRoom {
   }
 
   /**
-   * The green dot sits under the lit word while she reads (the first word before any is lit), bobbing; hidden otherwise.
+   * Before her green in `read`, the green dot bobs under the first word; hidden otherwise.
    * On the banner's bottom trim, just under the cream band (hunt 9: under the whole banner, item 128's taller art hung
    * it 115 px below the word, over the top of the left picture, where a green dot means "take this").
    */
   private placeReadDot(time: number): void {
-    const box = this.tokenBoxes[Math.max(0, this.index)];
+    const box = this.tokenBoxes[0];
     const show = this.pass === 'read' && !this.locked && !!box;
     this.readDot.setVisible(show);
     if (show) this.readDot.setPosition(this.banner.x + box.x, this.banner.y + this.panelBottom + 14 + Math.sin(time / 180) * 4);
@@ -600,7 +595,6 @@ export class SentenceRoom extends HouseSideRoom {
     await this.wait(this.nth ? 400 : ARRIVE_MS);
     if (this.pass !== 'listen') return; // F4 jumped ahead meanwhile
     if (!this.skipped) {
-      this.pass = 'listen';
       await this.narrate('room_listen');
       if (this.pass !== 'listen') return;
       this.locked = true;
@@ -687,11 +681,11 @@ export class SentenceRoom extends HouseSideRoom {
   private async soundsAndFind(): Promise<void> {
     await this.startFind(false);
     this.locked = false;
-    const { x, y } = this.player;
+    const from = { x: this.player.x, y: this.player.y };
     const n = this.sounding + 1;
     await this.soundOutAt(this.nearestSpot());
     // Answered, a hint asked for, or on her way: nothing more to say.
-    if (this.pass !== 'find' || this.sounding !== n || Phaser.Math.Distance.Between(x, y, this.player.x, this.player.y) > SET_OFF) return;
+    if (this.pass !== 'find' || this.sounding !== n || this.setOff(from)) return;
     await this.narrate('room_find');
   }
 

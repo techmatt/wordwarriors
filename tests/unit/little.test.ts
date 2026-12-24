@@ -11,11 +11,10 @@ import { LITTLE as RULES } from '../../src/config';
 import { difficulty, setDifficulty } from '../../src/rules/difficulty';
 import { drawLittle, littleAsk, littleLevel } from '../../src/rules/little';
 import { littlePad, planMoves, rightPads } from '../../src/rules/moves';
-import { episodePlans, sentenceRounds, type EpisodeInput } from '../../src/rules/rooms';
+import { episodePlans, sentenceRounds } from '../../src/rules/rooms';
 import { ProgressStore } from '../../src/state/ProgressStore';
+import { houseInput } from './plans';
 import { memory, seeded, spread } from './seeds';
-
-const input = (over: Partial<EpisodeInput> = {}): EpisodeInput => ({ fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', little: { avoid: [] }, ...over });
 
 test('the list: no little word or look-alike is a bank word, and every little word stands in a sentence frame', () => {
   for (const l of LITTLE) for (const w of [l.word, ...l.like]) assert.ok(!BANK_BY_WORD[w], `${w} is a bank word`);
@@ -101,7 +100,7 @@ test('sentence gaps: always one in the attic, one in about LITTLE.sentence of th
   const asked = new Set<string>();
   const store = new ProgressStore(memory());
   for (let seed = 1; seed <= 250; seed++) {
-    const plans = episodePlans(store, input({ little: { avoid: ['was'], sides: true } }), seeded(spread(seed)));
+    const plans = episodePlans(store, houseInput({ little: { avoid: ['was'], sides: true } }), seeded(spread(seed)));
     const inEpisode: string[] = [];
     for (const p of plans) {
       if (p.kind !== 'sentence') continue;

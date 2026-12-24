@@ -22,7 +22,7 @@ import { DEPTH, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { advance, castArt, castScale, episode, podiumSecond } from '../episode/Episode';
 import { burst, fitImage } from '../fx/juice';
 import { Controls } from '../input/Controls';
-import { dadPress, openDadButtons, setDadAsking } from '../input/dadButtons';
+import { dadPress, openDadButtons } from '../input/dadButtons';
 import { hookState } from '../hookState';
 import type { SceneKey } from './keys';
 import { openParent } from './ParentScene';
@@ -107,8 +107,7 @@ export class TheEndScene extends Phaser.Scene {
       sfxSelect();
       advance(this);
       // No DAD on it: DAD is a bank word, and THE END shows every episode.
-    }, 'PRESS <b>2</b> TO GO AGAIN');
-    setDadAsking(true);
+    }, 'PRESS <b>2</b> TO GO AGAIN', true);
   }
 
   override update(): void {

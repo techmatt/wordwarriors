@@ -47,7 +47,6 @@ export const ODDBALLS: CharacterSpec[] = [
       taunts: [
         { key: 'tiny', text: 'Tiny but terrible!' },
         { key: 'target', text: 'Target locked!' },
-        // Hunt 9, M40: was "You can't win!" (CAN is a reading word).
         { key: 'resist', text: 'You will never win!' },
         { key: 'core', text: 'My core is full of power!' },
         { key: 'stomp', text: 'Here come my rockets!' },
@@ -102,7 +101,6 @@ export const ODDBALLS: CharacterSpec[] = [
         { key: 'where', text: 'Where did I go?' },
         { key: 'magic', text: 'Want to see a magic trick?' },
         { key: 'which', text: 'Which one is me?' },
-        // Was "Look in my hat!": HAT is Evil Tiamat's counter word (item 013).
         { key: 'sleeve', text: 'What is up my sleeve?' },
         { key: 'cards', text: 'I have so many cards!' },
         // Item 114: as an ally a playful puzzle-loving gentleman.
@@ -121,8 +119,7 @@ export const ODDBALLS: CharacterSpec[] = [
       ],
       ultimate: ult('hall_of_mirrors', 'Mirror Maze', 'clones',0x9d4edd, 3, { count: 8, color2: 0x1b1b2f }),
       taunts: [
-        // Item 115: silly, not scary. Was "Catch me if you can!" (CAN is a reading
-        // word) and "Watch your step!" (a little ominous).
+        // Item 115: silly, not scary ("Watch your step!" was a little ominous).
         { key: 'fooled', text: 'Fooled you! That one was a copy!', say: 'Fooled you, that one was a copy!' },
         { key: 'which', text: 'Which one is the real me?' },
         { key: 'riddle', text: 'Riddle me this, riddle me that!' },
@@ -392,7 +389,6 @@ export const ODDBALLS: CharacterSpec[] = [
     // Item 195 (Matt): mostly a huge, looming, imposing titan, with time as his
     // trim: hourglasses, gears, clock faces, slowing and freezing time. Kid-safe:
     // his threat is a house where time stands still, nothing of the myth's.
-    // KEY (his Clockwork Key) is said by none of his names, moves or taunts.
     id: 'kronos',
     description: 'A towering titan of time who freezes moments, hurls hourglasses and sends little alarm clocks marching.',
     arena: 'clocktower',

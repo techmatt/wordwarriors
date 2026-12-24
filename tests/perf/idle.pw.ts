@@ -102,6 +102,8 @@ function install(): void {
     let act: (() => void) | null = null;
     const r = s.room;
     const b = s.battle;
+    // Builds before item 211 call it `throw`, a row of words: this bot plays older builds too.
+    const herWord = b?.herWord ?? (b as { throw?: string[] | null } | null)?.throw?.join('+');
     const walkAndPress = (me: { x: number; y: number }, to: { x: number; y: number }) => () => {
       if (go(me, to)) green(now);
     };
@@ -111,10 +113,10 @@ function install(): void {
         kind = 'answer';
         key = `${b.choice.kind ?? 'move'}:${b.part}:${b.movePicks}:${b.choice.right}`;
         if (pad) act = walkAndPress(b.me, pad);
-      } else if ((b as { throw?: string[] | null }).throw) {
-        // A charged word, or the counter's (item 207), to read and throw: hers, but nobody judges it. The bag's are a choice, above.
+      } else if (herWord) {
+        // A charged word, or the counter's (item 207), to read and use: hers, but nobody judges it. The bag's are a choice, above.
         kind = 'do';
-        key = `throw:${b.part}:${(b as { throw?: string[] }).throw!.join('+')}`;
+        key = `word:${b.part}:${herWord}`;
         const at = since.key === key ? since.at : now;
         if (now - at >= THINK_MS) act = () => green(now);
       } else if (b.story?.walk && b.me) {

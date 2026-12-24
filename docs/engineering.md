@@ -153,7 +153,7 @@ cannot be better (first measured in Seraphina's Secret,
 ## Play timings (real speed, measured in the last bug hunt)
 
 Boot to title about 0.7 s, to a quiet hub about 1.8 s; a two-word Charge visit about
-28 s; a rhyme-room visit about 31 s; battle part 1 to PICK A MOVE! about 30 s; F's "fuh"
+28 s; a rhyme-room visit about 31 s; F's "fuh"
 clip 0.6 s.
 
 ## Phaser facts that bit

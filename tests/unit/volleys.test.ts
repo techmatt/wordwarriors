@@ -9,6 +9,7 @@ import { NO_BAG_COPY } from '../../content/phonics/sentences';
 import { seededRand } from '../../src/rules/random';
 import { fetchBeats, planThrows } from '../../src/rules/volleys';
 import { ProgressStore } from '../../src/state/ProgressStore';
+import { memory } from './seeds';
 
 test("fetchBeats: each room's words one volley, the entry hall's two as well (item 207); a word from no room its own", () => {
   // The warm-up (LAMP, KING), a bridge (3) and a Shape-Shifter (4): nine things, three beats.
@@ -21,7 +22,7 @@ test("fetchBeats: each room's words one volley, the entry hall's two as well (it
   assert.deepEqual(fetchBeats(['hat', 'pig'], []), [['hat'], ['pig']]);
 });
 
-const store = () => new ProgressStore({ getItem: () => null, setItem: () => undefined });
+const store = () => new ProgressStore(memory());
 
 test("planThrows (item 209): each volley asks for one of its own words, beside others still in her bag", () => {
   const beats = [['lamp', 'king'], ['sun', 'map', 'fish'], ['bat', 'jug']];

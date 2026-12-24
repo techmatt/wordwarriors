@@ -82,7 +82,7 @@ Times on this machine (the GPU, four workers, nothing beside); how the suite wor
 | `npm run typecheck` | | `src`, `tests`, `content`, `tools` (~2 s). The test runs do not typecheck |
 | `npm run test:browser` | Before a commit (~1.5 min) | Every browser test not tagged `@slow`, plus the specs covering what changed (`npx playwright test <spec>`). Stops itself at 6 minutes |
 | `npm run test:slow` / `test:all` | Not by default (Matt): only for a change touching every scene | The `@slow` lane (~6 min) / the full run, units and every browser test (~8 min) |
-| `npm run test:pairs` | When asked | Every ally × villain pair (~2.5 h; `docs/testing.md`) |
+| `npm run test:pairs` | When asked | Every ally × villain pair (~2.9 h; `docs/testing.md`) |
 
 `npx playwright test --list` (with `--grep @slow` or `--grep-invert @slow`) gives the counts.
 The suite serves a build made as the run starts, so edits mid-run reach no page under test.

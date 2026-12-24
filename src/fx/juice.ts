@@ -49,8 +49,10 @@ export class FpsMeter {
 /** Effects fired since boot, by kind: the test hooks report it, and the QA probe logs each flash. */
 export const fxStats = { bursts: 0, shakes: 0, hitstops: 0, slowmos: 0, flashes: 0 };
 
+type Scaled = Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject;
+
 /** A gentle idle bob. Returns the tween so callers can stop it. */
-export function bob(scene: Phaser.Scene, target: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject, amount = 6, ms = 900): Phaser.Tweens.Tween {
+export function bob(scene: Phaser.Scene, target: Scaled, amount = 6, ms = 900): Phaser.Tweens.Tween {
   return scene.tweens.add({
     targets: target,
     y: `-=${amount}`,
@@ -63,7 +65,7 @@ export function bob(scene: Phaser.Scene, target: Phaser.GameObjects.Components.T
 }
 
 /** Squash then stretch back: a landing, a hit, a press. */
-export function squash(scene: Phaser.Scene, target: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject, baseX: number, baseY: number, amount = 0.25, ms = 120): void {
+export function squash(scene: Phaser.Scene, target: Scaled, baseX: number, baseY: number, amount = 0.25, ms = 120): void {
   scene.tweens.add({
     targets: target,
     scaleX: baseX * (1 + amount),
@@ -76,8 +78,6 @@ export function squash(scene: Phaser.Scene, target: Phaser.GameObjects.Component
     },
   });
 }
-
-type Scaled = Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject;
 
 /** Does this tween (or chain of them) move `target` alone, and nothing of it but its scale? */
 function scalesOnly(tween: Phaser.Tweens.BaseTween, target: Scaled): boolean {
@@ -108,13 +108,13 @@ export function pulse(scene: Phaser.Scene, target: Scaled, rest: number, peak: n
 }
 
 /** Pop in from nothing with an overshoot, to `scale` over `ms`. */
-export function popIn(scene: Phaser.Scene, target: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject, scale = 1, delay = 0, ms = 380): void {
+export function popIn(scene: Phaser.Scene, target: Scaled, scale = 1, delay = 0, ms = 380): void {
   target.setScale(0);
   scene.tweens.add({ targets: target, scale, duration: ms, delay, ease: 'Back.easeOut' });
 }
 
 /** A side-to-side wiggle: the "no, try again" motion. */
-export function wiggle(scene: Phaser.Scene, target: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject): void {
+export function wiggle(scene: Phaser.Scene, target: Scaled): void {
   const x = target.x;
   scene.tweens.add({
     targets: target,

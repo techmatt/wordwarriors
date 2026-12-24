@@ -1,12 +1,12 @@
 /**
  * Planning the episode's three rooms (`episodePlans`): which game each plays,
  * what each reads, and the key words. Pure: no Phaser, unit-tested. The
- * sentence game's own word rules
- * (`distractors`, when a frame is solid) stay there.
+ * sentence game's own word rules (`distractors`, when a frame is solid) are
+ * src/rules/sentences.ts.
  *
  * Item 015: the episode picks its three frames first (two different fetch
  * frames for the side rooms, one counter frame for the attic, each weighted
- * toward shaky frames), then draws three different key words from her word
+ * toward shaky frames), then draws a different key word for each sentence from her word
  * bag (ProgressStore `bag`): without replacement across episodes, weighted
  * toward shaky words. The counter word is drawn like the others, so any
  * pictured word can beat any villain. Each sentence shows three objects: the
@@ -33,7 +33,7 @@
 import { CHARACTER_BY_ID } from '../../content/battle/roster';
 import { FETCH_ITEMS, FRAME_BY_ID, NO_ARTICLE, NOT_FETCHED, NUMBER_WORDS, sentence, tokenWord, type Fill, type Sentence } from '../../content/phonics/sentences';
 import { ACTIONS } from '../../content/phonics/bank';
-import { NAMED_COUNTER_BOOST } from '../config';
+import { LITTLE, NAMED_COUNTER_BOOST } from '../config';
 import { MINIGAMES, SENTENCE_GAMES, drawGames, drawSecondFrame, lastGames, repeatsLast, type Minigame, type MinigameKind } from './minigames';
 import { machineWords, planMachine, type MachinePlan } from './wordMachine';
 import { chargeRunes, chargeWords, gestureWords, planCharge, type ChargePlan } from './charge';
@@ -43,7 +43,6 @@ import { planRhyme, rhymeWords, type RhymePlan } from './rhyme';
 import type { SceneKey } from '../scenes/keys';
 import type { ProgressStore } from '../state/ProgressStore';
 import { BAG_WORDS, drawKey } from './bank';
-import { LITTLE } from '../config';
 import { LITTLE_WORDS } from '../../content/phonics/little';
 import { drawLittle, littleAsk, type LittleAsk } from './little';
 import { pick, shuffle, type Rand } from './random';
@@ -59,7 +58,7 @@ interface PlanBase {
   scene: SceneKey;
   /** The word the room ends in: its prize (the picture on the hub door), the counter in the attic. */
   key: string;
-  /** Every word she reads there, in order, `key` last: from a fetch room, each is a battle item. */
+  /** The room's words, in order, `key` last: from a fetch room, each is a battle item. She reads them all but a side room's gapped sentence's (`saidOnly`). */
   fetches: string[];
 }
 
@@ -191,7 +190,7 @@ type RoomBase = Omit<PlanBase, 'fetches'>;
 
 /**
  * How a kind with words of its own plans its room (the word machine, the
- * bridge, the Shape-Shifter, Charge the Spell): before any key is drawn, kept clear of the rooms
+ * bridge, the Shape-Shifter, the rhyme room, Charge the Spell): before any key is drawn, kept clear of the rooms
  * planned before it, its key the last word it reads, so a fetch room only.
  */
 interface OwnWordsPlanner<P> {
@@ -307,7 +306,7 @@ function planOwn<P>(planner: OwnWordsPlanner<P>, ctx: PlanContext, g: Minigame):
 const littleIn = (frame: string): string[] => FRAME_BY_ID[frame]!.text.split(' ').map(tokenWord).filter((t) => LITTLE_WORDS.includes(t));
 
 /** A sentence's gap on its little word `right` (one drawn from it when not given), with the words on show. */
-export function gapIn(store: ProgressStore, s: Sentence, rand: Rand, right = drawLittle(store, rand, [], littleIn(s.frame))): LittleAsk & { at: number } {
+export function gapIn(store: ProgressStore, s: Sentence, rand: Rand, right = drawLittle(store, rand, littleIn(s.frame))): LittleAsk & { at: number } {
   return { ...littleAsk(store, right, rand), at: s.tokens.findIndex((t) => tokenWord(t) === right) };
 }
 
@@ -335,7 +334,7 @@ function drawGaps(store: ProgressStore, games: Minigame[], seconds: (Minigame | 
     const asked = all.filter((w) => w === only);
     const words = only && (asked.length || slot === 'fetch') ? asked : all;
     if (!words.length) return [];
-    const word = drawLittle(store, rand, [], words);
+    const word = drawLittle(store, rand, words);
     const has = pool.filter((s) => littleIn(s.frame!).includes(word));
     const to = has.includes(own) ? own : pick(has, rand);
     // `?blank=`: the one frame with the word may be another sentence's already: they change places.

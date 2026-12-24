@@ -4,7 +4,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { ART_ASSETS } from '../../content/art/assets';
@@ -34,6 +34,9 @@ import { align } from '../../tools/voice/align';
 import { composeLines } from '../../tools/voice/compose';
 import { trimMp3 } from '../../tools/voice/mp3';
 import { memory, seeded, spread } from './seeds';
+
+/** Every composed line, made once: no test changes it. */
+const LINES = composeLines();
 
 test('ProgressStore records, persists and survives a corrupt blob', () => {
   const mem = memory();
@@ -166,12 +169,11 @@ test('"read" is said as she means it: the past tense is spelled "red" for edge-t
     'inst_picture', 'note_read', 'room_your_turn', 'room_your_turn_2', 'room_your_turn_3', 'room_your_turn_4',
     'bridge_quiet', 'bridge_find', 'shifter_read', 'shifter_again', 'shifter_cue_read', 'rhyme_read', 'rhyme_cue',
   ].flatMap((k) => PERSONS.map((p) => narratorLine(p.id, k))));
-  for (const l of composeLines()) if (/\bread\b/i.test(l.say ?? l.text)) assert.ok(REED.has(l.id), `${l.id}: "${l.say ?? l.text}" says "read": reed or red?`);
+  for (const l of LINES) if (/\bread\b/i.test(l.say ?? l.text)) assert.ok(REED.has(l.id), `${l.id}: "${l.say ?? l.text}" says "read": reed or red?`);
 });
 
 test('voice: every line id the game derives exists in lines.json and the manifest', () => {
-  const lines = composeLines();
-  const ids = new Set(lines.map((l) => l.id));
+  const ids = new Set(LINES.map((l) => l.id));
   const manifest = JSON.parse(readFileSync('public/voice-gen/manifest.json', 'utf8')) as VoiceManifest;
   const built = new Set(manifest.lines.map((l) => l.id));
   const want: string[] = [];
@@ -226,7 +228,7 @@ test('voice: every line id the game derives exists in lines.json and the manifes
       want.push(...ids.lines, ids.circle, ids.done);
     });
   }
-  assert.ok(!lines.some((l) => /_teach_(1|circle|done|word_)/.test(l.id)), 'the old teach-a-spell lines are gone');
+  assert.ok(!LINES.some((l) => /_teach_(1|circle|done|word_)/.test(l.id)), 'the old teach-a-spell lines are gone');
   for (const p of allPrefixes()) want.push(p.id);
   for (const t of allFrameTokens()) want.push(wordLine(t));
   for (const f of FETCH_ITEMS) want.push(wordLine(f.word));
@@ -238,21 +240,21 @@ test('voice: every line id the game derives exists in lines.json and the manifes
       want.push(s.prefixLine, wordLine(s.key), ...s.tokens.map((t) => wordLine(tokenWord(t))));
     }
   }
-  assert.equal(new Set(lines.map((l) => l.id)).size, lines.length, 'no two lines share an id');
+  assert.equal(new Set(LINES.map((l) => l.id)).size, LINES.length, 'no two lines share an id');
   const missing = want.filter((id) => !ids.has(id));
   assert.deepEqual(missing, [], 'composed');
   const unbuilt = want.filter((id) => !built.has(id));
   assert.deepEqual(unbuilt, [], 'built into the manifest (run npm run voice:build)');
   // Item 062: every composed line is in lines.json as composed, and every line has a clip for its current text.
-  const file = JSON.parse(readFileSync('content/voice/lines.json', 'utf8')) as typeof lines;
+  const file = JSON.parse(readFileSync('content/voice/lines.json', 'utf8')) as typeof LINES;
   const inFile = new Map(file.map((l) => [l.id, JSON.stringify(l)]));
-  const drift = [...lines.filter((l) => inFile.get(l.id) !== JSON.stringify(l)).map((l) => l.id), ...file.filter((l) => !ids.has(l.id)).map((l) => l.id)];
+  const drift = [...LINES.filter((l) => inFile.get(l.id) !== JSON.stringify(l)).map((l) => l.id), ...file.filter((l) => !ids.has(l.id)).map((l) => l.id)];
   assert.deepEqual(drift.slice(0, 20), [], 'lines.json is what compose makes (run npm run voice:lines)');
   const texts = new Map(manifest.lines.map((l) => [l.id, l.text]));
-  const stale = lines.filter((l) => built.has(l.id) && texts.get(l.id) !== l.text).map((l) => l.id);
+  const stale = LINES.filter((l) => built.has(l.id) && texts.get(l.id) !== l.text).map((l) => l.id);
   assert.deepEqual(stale, [], 'every clip says its line as written now (run npm run voice:build)');
-  assert.deepEqual(lines.filter((l) => !built.has(l.id)).map((l) => l.id), [], 'every line in lines.json is built');
-  assert.ok(!lines.some((l) => /\b(Ha|Hmph)!/.test(l.text)), 'interjections are SFX, not lines');
+  assert.deepEqual(LINES.filter((l) => !built.has(l.id)).map((l) => l.id), [], 'every line in lines.json is built');
+  assert.ok(!LINES.some((l) => /\b(Ha|Hmph)!/.test(l.text)), 'interjections are SFX, not lines');
 });
 
 test('speech rule: a line said while she is asked for a word is never that word', () => {
@@ -311,7 +313,7 @@ test('speech rule: a line said while she is asked for a word is never that word'
 test('art: every asset id is unique and has a painted file', () => {
   const ids = ART_ASSETS.map((a) => a.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const id of ids) assert.ok(readFileSync(`public/art/${id}.png`).length > 100, id);
+  for (const id of ids) assert.ok(statSync(`public/art/${id}.png`).size > 100, id);
 });
 
 test('align splits a merged two-word boundary and stays strict otherwise', () => {

@@ -6,9 +6,10 @@
  * in content/battle/roster/abilities.ts) using one of these kinds with its own colours, counts, glyphs and statuses.
  * A new *kind* is one new function here.
  *
- * `mult` scales everything: 1 normal, ~1.3-1.8 for the fetched things and
- * runes, 2.4 for the supercharged pick, 2-2.6 for ultimates. Particles are deliberately
- * overdone, because the spectacle is the reward.
+ * `mult` scales everything: 1 normal, 1.3 for a rune, 1.8 for a fetched thing,
+ * 2.2 for Charge's whole word and the combo's lead, 2.4 for the supercharged
+ * pick, 2-2.6 for ultimates. Particles are deliberately overdone, because the
+ * spectacle is the reward.
  */
 
 import Phaser from 'phaser';
@@ -108,7 +109,7 @@ export interface BattleWorld {
    * of carrying it over to the villain.
    */
   held(f: Fighter): boolean;
-  /** The next word her letter arrows spell, its sound units upper-cased, one a letter box (item 172: `src/rules/arrowLetters.ts`); empty with none, or none short enough for a row. */
+  /** The next word her letter arrows spell, its sound units upper-cased, one a letter box (item 172: `src/rules/arrowLetters.ts`): her own name with none read yet; empty for a super whose word is too long for a row. */
   arrowLetters(): string[];
 }
 
@@ -248,7 +249,7 @@ function fireBolt(w: BattleWorld, f: Fighter, ab: AbilitySpec, target: Fighter, 
       homing: Boolean(ab.homing) || mult > 1.5,
       power: ab.power * mult * f.power,
       color: ab.color,
-      ...(ab.status ? { status: statusOf(ab, 3)! } : {}),
+      status: statusOf(ab, 3),
       life: 2.2,
       from: f,
       trail: t,

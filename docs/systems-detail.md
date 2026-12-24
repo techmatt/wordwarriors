@@ -59,7 +59,7 @@ visible texts with `offscreen`.
 
 `RoomScene` is the base for the bedroom, entry hall, hub, Debug, Pick, retreat and every
 side room. A room's await chain stops when its scene ends (`guard()`, SceneGen); a room
-whose yellow, green or Dad's buttons can interrupt its own chain keeps a `flow` token,
+whose yellow or green can interrupt its own chain keeps a `flow` token,
 bumped per chain and checked after awaits (Charge, Shifter, Bridge, Rhyme). Shared: `giggle()`, `doorGlow()` /
 `sparkleSpot()`, `nearestSpot()` (use it, not a copied reach loop). A spot with `correct:
 true` is what F4 walks to. Stick hint: before she first moves, and after `STICK_HINT_MS`
@@ -71,7 +71,7 @@ still in a move choice. Player moves one axis at a time against the floor rectan
 - **Hub:** phases `intro → circle → doors → secret → front → leaving`. Part 1: story scene,
   its `prop` with the gift word, the `circle` spot (`src/world/giftSpot.ts`), doors `a` and `b`. Part 2: the attic's `counter` door. Backdrop
   `hubArt(episode.place)`; away from home the way out is `prop_portal`, lines `away_*`.
-- **Entry hall:** `grabPlan()` draws the word (`pickGrab`, clear of the right pads and
+- **Entry hall:** `grabPlan()` draws the two words (`pickGrabs`, clear of the right pads and
   the villain's named counter word), then the house plan, then the pictures (`hallObjects`).
   `clue(word, level, help)`: the sounds by unit (`show` writes letters on the board), never
   `word_<w>` nor a letter name; after `GRAB.helpAfter` misses, the sounds alone
@@ -88,7 +88,7 @@ still in a move choice. Player moves one axis at a time against the floor rectan
 games take the counter slot. `drawGames`: two fetch games and a counter game, no repeat;
 recent games (`recent.games`) weigh `VARIETY.gameWeight`, each kind leans by `LEAN`.
 `episodePlans` runs each planner (`PLANNERS`, `PLAN_ORDER`: machine, bridge, shifter,
-rhyme, charge) into a `RoomPlan`. Key words: three by `drawKey` from her word bag
+rhyme, charge) into a `RoomPlan`. Key words: one a sentence by `drawKey` from her word bag
 (`BAG_WORDS`), never one the episode asks for elsewhere (the gift, a right pad: `moveWords`,
 the warm-up's: `warmup`, another room's), nor one its own sentence prints.
 `Episode.counterWord` / `namedCounter` / `counterArt` read the attic's plan.
@@ -139,8 +139,8 @@ checks it off. DOM `#debug-tag`; hook `room.debug`.
 
 Dad lock (`installDadLock`): `Controls` drops every button edge but directions (not on the
 grown-ups page), `TextEntry` drops letters, idle help and move-choice prompts wait. DOM
-`#dad-lock`; hook `__ww.dadLock(on?)`. `openDadButtons(fn)` returns the closer (close on
-SHUTDOWN); DOM `#dad-buttons`, lit by `setDadAsking(true)`; tests `__ww.dad('yes')`.
+`#dad-lock`; hook `__ww.dadLock(on?)`. `openDadButtons(fn, label, lit)` returns the closer (close on
+SHUTDOWN); DOM `#dad-buttons`, bright when `lit`; tests `__ww.dad('yes')`.
 
 ## Cast, story, variety
 
@@ -164,10 +164,11 @@ SHUTDOWN); DOM `#dad-buttons`, lit by `setDadAsking(true)`; tests `__ww.dad('yes
 - **Word bank:** `tag()` gives `units`, `level`, `vowel`, `onset`, `rime`. `wordWeight` =
   shakiness × coverage (least-met vowels, onsets, levels) × recency × `need` (new words first,
   `NEW_FIRST`); every word is in play. `refill` starts a bag's new round without most well-read words.
-  `distractorsFor`: other first letters while new, a shared onset or rime once `isFirm`.
+  `distractorsFor`: other first sounds while new, a shared onset or rime once `isFirm`.
   `COVERAGE` measured by `coverageRows`; `tests/unit/coverage.test.ts` fails on a gap.
 - **Moves:** `drawGift`: an action word, the helper's own moves weighted double, not spent.
-  `planMoves`: four choices, 2–3 pads, the gift first in each part, others from `moveBag`;
+  `planMoves`: six choices (`CHOICES_PER_PART` a part), 2–3 pads, the gift first in each part, one
+  a little word (`drawLittle`), others from `moveBag`;
   `ownerFor`: the gift is her hero with the helper's move, a teammate's ability word that
   teammate's move, else her hero with the word's effect. `rightPads` keeps the rooms off them.
 - **Difficulty:** `helpLevel(recorded, start)` for `grabLevel`, `bridgeLevel`,
@@ -178,7 +179,7 @@ SHUTDOWN); DOM `#dad-buttons`, lit by `setDadAsking(true)`; tests `__ww.dad('yes
 ## Progress
 
 Kinds `sounds` (letters, SH CH TH CK), `words`, `spelling`, `frames`, `rimes`, `onsets`,
-`grabs`; bags `bag`, `moveBag`, `padBag`; levels `grabLevels`, `bridgeLevels`,
+`grabs`, `little`; bags `bag`, `moveBag`, `padBag`; levels `grabLevels`, `bridgeLevels`,
 `shifterLevels`, `rhymeLevels`; `recent`. A missing kind loads empty; a stale
 `chargeLevels` is dropped. `topUpBag` adds new words mid-round, drops retired ones. A
 `storage` event (another tab) calls `reload()`; a newer build's blob stops this tab
@@ -190,7 +191,7 @@ writing; under `hold` it replaces what `release` restores.
 and implements every host (`BattleWorld`, `StageHost`, `ChoiceHost`,
 `StoryHost`). `BattleSim`: `think()`, `hit()` the one damage path (`HEALTH_FLOORS`,
 `PART1_VILLAIN_FLOOR`), projectiles, taunts, `separate()`. `BattleVolleys`:
-`useAllFetched()` (each volley opens on `throwChoice`, `throwPlan`), `useCharged()`; `herGreen(words)` holds `wordPlates`. `BattleBeats`: combo, `wordFx`, ultimate, `finish`.
+`useAllFetched()` (each volley opens on `throwChoice`, `throwPlan`), `useCharged()`; `herGreen(word)` holds `wordPlate`. `BattleBeats`: combo, `wordFx`, ultimate, `finish`.
 `MoveChoice`: pads (`padPlace.ts`: `placeContestPads`, `choiceKeepOff`). `ownerOf(owner,
 word)`; `ambience()` (`ARENAS`).
 

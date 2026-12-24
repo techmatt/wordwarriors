@@ -21,6 +21,7 @@ import { CHARGE_GAME, MINIGAMES, MINIGAME_BY_ID, drawGames } from '../../src/rul
 import { episodePlans } from '../../src/rules/rooms';
 import { ProgressStore, STORE_KEY } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
+import { houseInput } from './plans';
 import { memory, seeded } from './seeds';
 
 /** The ability kinds BattleScene can cast (abilities.ts CASTS is keyed by them). */
@@ -177,7 +178,7 @@ test('pool: Charge the Spell is a fetch room only; its plan spells a word', () =
   assert.equal(MINIGAME_BY_ID.charge, CHARGE_GAME);
   const store = new ProgressStore(memory());
   const [, b, counter] = drawGames(store, seeded(3), MINIGAMES.filter((g) => g !== CHARGE_GAME));
-  const plans = episodePlans(store, { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [CHARGE_GAME, b, counter] }, seeded(4));
+  const plans = episodePlans(store, houseInput({ games: [CHARGE_GAME, b, counter] }), seeded(4));
   const a = plans[0];
   assert.equal(a.kind, 'charge');
   assert.equal(a.scene, 'ChargeRoom');
@@ -189,7 +190,7 @@ test('pool: Charge the Spell is a fetch room only; its plan spells a word', () =
   for (const w of a.fetches) assert.ok(CHARGE_WORDS.includes(w), w);
   assert.ok(plans[1].key && plans[2].key, 'door b and the attic still read their words');
   for (const w of a.fetches) assert.ok(!plans[1].fetches.includes(w) && plans[2].key !== w, w);
-  assert.throws(() => episodePlans(store, { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [b, b, CHARGE_GAME] }, seeded(4)));
+  assert.throws(() => episodePlans(store, houseInput({ games: [b, b, CHARGE_GAME] }), seeded(4)));
 });
 
 test('a word it spelled lately stays out while others fit, though a cast is only modelled (item 207)', () => {

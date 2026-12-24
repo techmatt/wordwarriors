@@ -158,7 +158,7 @@ export const NOTES: Record<string, string> = {
  * which the row quotes by itself).
  */
 export const PICK_NOTES: Record<string, string> = {
-  // Item 178's new words, promoted by item 182 (HELMET still the painted placeholder, stored).
+  // Item 178's new words, promoted by item 182 (HELMET by item 187).
   pic_frost: "New word FROST (item 178, level 2, short O, a final blend). `current` is candidate 1, promoted by item 182 (Matt's pick in art_alts_178). `0` is the painted placeholder. Watch: she may say ice, snow or window.",
   pic_pond: "New word POND (item 178, level 2, short O, a final blend). `current` is candidate 1, promoted by item 182 (Matt's pick in art_alts_178). `0` is the painted placeholder. Watch: she may say water, lake or puddle.",
   pic_sand: "New word SAND (item 178, level 2, a final blend). `current` is candidate 1, promoted by item 182 (Matt's pick in art_alts_178). `0` is the painted placeholder. Watch: a spade in it may read as dig or beach.",
@@ -169,7 +169,7 @@ export const PICK_NOTES: Record<string, string> = {
   pic_cave: "New word CAVE (item 178, silent E, long A). `current` is candidate 3, promoted by item 182 (Matt's pick in art_alts_178). `0` is the painted placeholder. Watch: she may say hole, rock or mountain.",
   pic_flame: "New word FLAME (item 178, silent E, long A). `current` is candidate 1, promoted by item 182 (Matt's pick in art_alts_178). `0` is the painted placeholder. Watch: she will likely say fire.",
   pic_smoke: "New word SMOKE (item 178, silent E, long O). `current` is candidate 2, promoted by item 182 (Matt's pick in art_alts_178). `0` is the painted placeholder. Watch: she may say cloud or chimney.",
-  pic_sword: "New word SWORD (item 178, untaught: a silent W and the new OR sound). Ellie's Spinny Swords keep it out of her episodes. `current` is candidate 2, promoted by item 182 (Matt's pick in art_alts_178). `0` is the painted placeholder.",
+  pic_sword: "New word SWORD (item 178, untaught: a silent W and the new OR sound). `current` is candidate 2, promoted by item 182 (Matt's pick in art_alts_178). `0` is the painted placeholder.",
   pic_shield: "New word SHIELD (item 178, untaught: IE says long E). `current` is candidate 1, promoted by item 182 (Matt's pick in art_alts_178). `0` is the painted placeholder.",
   pic_bow: "New word BOW (item 178, a bow and arrow; its OW is long O, not COW's). `current` is candidate 1, promoted by item 182 (Matt's pick in art_alts_178). `0` is the painted placeholder. Watch: she may say arrow.",
   pic_dragon: "New word DRAGON (item 178, untaught: its O a schwa). `current` is candidate 1, promoted by item 182 (Matt's pick in art_alts_178). `0` is the painted placeholder. Watch: should not look like Smaug or Tiamat, or she says their name.",
@@ -764,7 +764,8 @@ const PICTURES: Record<string, string> = {
   swish: "a swish: one long fluffy horse's tail swishing through the air in a big curved sweep, with curved motion lines following it and two little flies being swished away, only the back of the horse showing; the swishing tail is the point; no people, no tools",
   smash: 'a smash: a big cartoon hammer smashing down onto a pile of rocks, pieces flying out and a burst of stars at the hit',
   crash: 'a crash: a tall wobbly stack of plates crashing to the floor, plates tumbling through the air and pieces bursting out with a big burst of dust; clearly falling and crashing',
-  splash: 'a splash: a cartoon kid in rain boots jumping into a big puddle, a huge splash of water spraying up all around; the splash is the point',  // Item 126: a mom and a dad as a four-year-old knows them (with their little one), and a cow.
+  splash: 'a splash: a cartoon kid in rain boots jumping into a big puddle, a huge splash of water spraying up all around; the splash is the point',
+  // Item 126: a mom and a dad as a four-year-old knows them (with their little one), and a cow.
   mom: "a mom: one friendly cartoon mom kneeling to give her little girl a big warm hug, both smiling, the mom in a red top and blue jeans with long brown hair, the girl small in a yellow dress; clearly a mommy and her child, not a teacher, a princess or two girls the same size; no green",
   dad: "a dad: one friendly cartoon dad carrying his little boy up on his shoulders, both laughing, the dad in a blue shirt and jeans with short dark hair and a short beard, the boy small in an orange shirt, holding on to his dad's head; clearly a daddy and his child, not one man alone, not a king; no green",
   cow: 'a cow: one cartoon dairy cow standing side-on, white with big black patches, a pink nose, two small horns, a swishing tail and a little bell on a collar, standing on plain ground; clearly a cow, not a goat, a dog or a horse; no grass',
@@ -890,7 +891,7 @@ const HAND: Record<string, string> = {
     "A cozy little girl's bedroom seen side-on from a slight top-down game angle, wide landscape 16:9. Star wallpaper, a window with curtains, bookshelves with books, a closed toy chest, a castle playset on a shelf, fairy lights and children's drawings pinned on the walls, all along the back wall and the edges. A wooden floor with a rug fills the lower half and is left open and uncluttered for the player to walk on. No bed and no door: the game draws those on top. No loose toys anywhere: no teddy bears or plush animals, no rockets, no drums, no balls, no robots, no rubber ducks, no blocks, no unicorns and no lamps on the floor, because the game puts its own toys there.",
   room_hub:
     'The small cosy main room of a family house, seen side-on from a slight top-down game angle, wide landscape 16:9. A sofa and a staircase at the far left, a bookshelf, a lamp and family picture frames (simple shapes, no faces) on warm wallpaper. A wooden floor with a big round rug fills the lower half, left open for the player to walk on. NO doors anywhere: the back wall between the sofa and the right edge is a plain wall with only a skirting board, because the game draws its own doors there.',
-  // Item 033: the home warm-up's entry hall. Nine pictures with their words stand on the floor.
+  // Item 033: the home warm-up's entry hall. Nine pictures, with no words on them (item 059), stand on the floor.
   room_entry:
     'The front entry hall of a cosy family house, seen side-on from a slight top-down game angle, wide landscape 16:9. A coat rack with coats and a striped scarf and a little wooden bench at the far left, a mirror, a potted plant and a shoe mat with wellington boots along the back wall, warm wallpaper and a skirting board. A wooden plank floor with a long runner rug fills the lower half and is left open and uncluttered: the game puts nine things there. NO door anywhere: the right end of the back wall is a plain wall, because the game draws its own front door there. No loose objects on the floor, no text.',
   room_side_kitchen:

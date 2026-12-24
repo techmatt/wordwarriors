@@ -5,12 +5,12 @@
  * she said (item 207). They are always live, dad lock included (the lock stops
  * her presses, not his), and do nothing where nothing asks.
  *
- * A scene that asks calls `openDadButtons(onPress, label)` while it is open,
+ * A scene that asks calls `openDadButtons(onPress, label, lit)` while it is open,
  * with its own cue label, and the closer it returns when it leaves (item 082).
  * While they are open the cue sits in the canvas's bottom-right corner (the dad-lock badge has the
- * bottom-left), and `setDadAsking(true)` lights it while a question is
- * actually waiting. The cue is a DOM element like the dad-lock badge: it is
- * for him, not her, and never shows up as game text.
+ * bottom-left), dim, or lit (`lit`) where the scene waits for him. The cue is
+ * a DOM element like the dad-lock badge: it is for him, not her, and never
+ * shows up as game text.
  *
  * Tests press the real keys (`page.keyboard.press('2')`) or call
  * `dadPress('yes')` through the hooks (`__ww.dad`).
@@ -31,6 +31,7 @@ const cue = new CornerTag('dad-buttons', 'bottom-right', {
   font: `bold 14px ${FONT_HEAVY}`,
   transition: 'opacity 150ms, border-color 150ms',
 });
+/** The cue is lit: the open scene waits for Dad. */
 let asking = false;
 
 /** Installed once, from main.ts. Capture phase, so the keys reach nothing else while a scene asks. */
@@ -61,14 +62,13 @@ export function dadPress(a: DadAnswer): void {
   handler(a);
 }
 
-/** A scene that asks Dad opens the buttons while it runs, with its cue; call the closer when it leaves. */
-export function openDadButtons(onPress: Handler, label: string): () => void {
+/** A scene that asks Dad opens the buttons while it runs, with its cue (`lit`: it waits for him); call the closer when it leaves. */
+export function openDadButtons(onPress: Handler, label: string, lit = false): () => void {
   handler = onPress;
-  asking = false;
+  asking = lit;
   showCue(label);
-  const mine = onPress;
   return () => {
-    if (handler !== mine) return;
+    if (handler !== onPress) return;
     handler = null;
     asking = false;
     cue.hide();
@@ -78,12 +78,6 @@ export function openDadButtons(onPress: Handler, label: string): () => void {
 /** Whether the buttons are open (the hooks report it). */
 export function dadButtonsOpen(): boolean {
   return handler !== null;
-}
-
-/** A question is waiting for Dad now: the cue lights up. */
-export function setDadAsking(on: boolean): void {
-  asking = on;
-  style();
 }
 
 function showCue(label: string): void {

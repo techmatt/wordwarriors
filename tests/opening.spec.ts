@@ -6,8 +6,8 @@
  * (src/rules/volleys.ts), opened by her picking the word of the thing asked for (item 209). Real voice, full
  * battle beats: slow (~15 s).
  *
- * Hunt 11, M62 and M63: with Charge the Spell (two words, item 140) its words
- * fly as one volley and its runes fire back to back (`RUNE_GAP`); part 1's
+ * Hunt 11, M63: with Charge the Spell its two words wait for their runes, after
+ * the second choice (their order and beats: tests/charge.spec.ts); part 1's
  * villain floor starts high and steps down with each super and the combo
  * (`PART1_VILLAIN_FLOOR`), so her first super takes a visible bite.
  */

@@ -10,8 +10,8 @@
  *   spoke last needs a longer gap (CALLS.turn). A villain's comes with a roar, cackle or growl
  *   (content/battle/cries.ts), or is only that when the name was said lately. A small move now
  *   and then has a grunt.
- * - `soon`: a combo's, a finisher's or a counter's name: it waits for its gap, CALLS.superWait at
- *   most, ahead of any move's.
+ * - `soon`: a combo's, a finisher's or a counter's name: it waits for its gap, ahead of any move's,
+ *   CALLS.superWait at most for each name in the queue up to it.
  *
  * The super her own word fires, and the villain's ultimate, are said by the director itself.
  */
@@ -97,7 +97,7 @@ export class BattleCalls {
     return this.waiting.length > 0 || Boolean(this.next.hero ?? this.next.villain);
   }
 
-  /** A super's name is still waiting to be said. */
+  /** A combo's, a finisher's or a counter's name (`soon`) is still waiting to be said. */
   get pending(): boolean {
     return this.waiting.length > 0;
   }
@@ -131,7 +131,7 @@ export class BattleCalls {
 
   /** Every frame. */
   update(): void {
-    if (this.held || !this.open) return;
+    if (!this.open) return;
     const now = performance.now();
     this.waiting = this.waiting.filter((w) => w.until > now && w.f.active);
     const sup = this.waiting.shift();

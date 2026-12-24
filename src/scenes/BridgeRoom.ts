@@ -19,7 +19,7 @@
  * the one she read and presses green.
  *
  * Help fades per word (`bridgeLevel`, ProgressStore `bridgeLevels`):
- *   1. the stones sound themselves as she slides; the pictures show from the start;
+ *   1. the stones sound themselves as she slides;
  *   2. the stones are silent until help: her yellow plays them as a hint, and
  *      they sound on the retry after a wrong picture (hunt 14, Matt). Each
  *      counts as help;
@@ -48,7 +48,7 @@
 import Phaser from 'phaser';
 
 import { bridgeMode } from '../../content/phonics/letters';
-import { gapFor, SIDE_ROOM_BY_ID, type BridgeGap } from '../../content/house/house';
+import { gapFor, type BridgeGap } from '../../content/house/house';
 import { letterSoundLine, narratorLine, wordLine } from '../../content/voice/ids';
 import { readPraise } from '../episode/lineVariants';
 import { voiceBus, type HeldSound } from '../voice/VoiceBus';
@@ -72,7 +72,7 @@ import type { SceneKey } from './keys';
 /**
  * `intro`: a new bridge appears and the helper talks; she waits on the near
  * bank. `slide`: she crosses. `replay`: the stones sound themselves in turn (a hint).
- * `pick`: the pictures are up; she walks to one. `check`: a pick is playing
+ * `pick`: she is on the far bank and walks to a picture. `check`: a pick is playing
  * out. `done`: back to the hub.
  */
 type Phase = 'intro' | 'slide' | 'replay' | 'pick' | 'check' | 'done';
@@ -137,8 +137,6 @@ export class BridgeRoom extends HouseSideRoom {
   private lit = -1;
   private bag!: Bag;
   private gapLook = GAP_LOOK.lava;
-  /** Where to go back to after a replay: the phase it interrupted. */
-  private resumePhase: Phase = 'slide';
 
   constructor() {
     super('BridgeRoom' satisfies SceneKey);
@@ -195,7 +193,7 @@ export class BridgeRoom extends HouseSideRoom {
     const gap = gapFor(this.roomId);
     this.gapLook = GAP_LOOK[gap];
     this.drawGap(gap);
-    this.enter(NEAR.x - 60, Math.min(SIDE_ROOM_BY_ID[this.roomId]?.entry.y ?? NEAR.y, NEAR.y));
+    this.enter(NEAR.x - 60, Math.min(this.spec.entry.y, NEAR.y));
     for (const r of this.plan.rounds) void voiceBank.ensure(wordLine(r.word));
     // A stone's held sound plays only if decoded (VoiceBus.hold does not wait): its sounds go first (item 062).
     for (const s of new Set(this.plan.rounds.flatMap((r) => r.sounds))) if (s) void voiceBank.ensure(letterSoundLine(s));
@@ -406,7 +404,6 @@ export class BridgeRoom extends HouseSideRoom {
       const [x, y] = PICTURES[i] ?? PICTURES[PICTURES.length - 1]!;
       const shadow = this.add.ellipse(0, 0, PICTURE_SIZE * 0.8, 22, 0x000000, 0.3);
       const spot = this.addSpot(word, x, y, [shadow, this.standingPicture(word, PICTURE_SIZE)], word === r.word);
-      spot.obj.setDepth(y);
       popIn(this, spot.obj, 1, i * 110);
     });
   }
@@ -515,7 +512,7 @@ export class BridgeRoom extends HouseSideRoom {
    */
   private async replay(before: string, after?: string): Promise<void> {
     const f = ++this.flow;
-    this.resumePhase = this.phase;
+    const resume = this.phase;
     this.phase = 'replay';
     this.locked = true;
     this.releaseHeld();
@@ -540,7 +537,7 @@ export class BridgeRoom extends HouseSideRoom {
     if (after) await this.narrate(after);
     if (f !== this.flow) return;
     // Back to where she was; her stone (if any) lights again.
-    this.phase = this.resumePhase;
+    this.phase = resume;
     this.onStone = -2;
     this.locked = false;
   }
@@ -574,8 +571,8 @@ export class BridgeRoom extends HouseSideRoom {
     if (f !== this.flow) return;
     await this.narrate('bridge_picked');
     if (f !== this.flow) return;
-    // Her pick's letters over its picture, each lit while its sound plays.
-    // Over its picture, kept on the screen (the rightmost picture's row would run off it).
+    // Her pick's letters over its picture, each lit while its sound plays; kept on the screen (the
+    // rightmost picture's row would run off it).
     const { row, letters, steps } = this.letterRow(picked, Math.min(spot.x, GAME_WIDTH - letterRowWidth(picked) / 2 - 12), spot.y - PICTURE_SIZE - 50);
     if (!(await this.soundRow(letters, steps))) {
       row.destroy();

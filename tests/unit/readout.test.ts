@@ -1,5 +1,5 @@
 /**
- * Her progress as chart data (item 205, tests/progress/readout.ts): the three tables from a run of saves
+ * Her progress as chart data (item 205, tests/progress/readout.ts): the four tables from a run of saves
  * the store itself made, and that they add up to the last one.
  * `npx tsx --test tests/unit/readout.test.ts`.
  */
@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { LITTLE_WORDS } from '../../content/phonics/little';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { mismatches, readout, sinceErase, type Save } from '../progress/readout';
 import { memory } from './seeds';
@@ -26,6 +27,8 @@ function history(): Save[] {
   store.record('words', 'dog', true, 0);
   store.record('frames', 'we_need_a', true, 0);
   store.record('grabs', 'sun', false, 1);
+  store.record('little', 'they', false, 1);
+  store.record('little', 'they', true, 0);
   store.episodeDone();
   save();
   t = new Date(2026, 10, 18, 9).getTime();
@@ -39,7 +42,7 @@ function history(): Save[] {
   return saves;
 }
 
-test('readout: a row a word, the unmet live ones after her own, tries oldest first by `recent` alone', () => {
+test('readout: a row a word, the unmet live ones after her own, tries oldest first by `recent` alone; the little words in their own table', () => {
   const r = readout(history(), ['dog', 'zoo', 'ant']);
   assert.deepEqual(r.words, [
     { word: 'pig', letters: 3, reads: 7, tries: '111111', last: '2026-11-19' },
@@ -48,6 +51,8 @@ test('readout: a row a word, the unmet live ones after her own, tries oldest fir
     { word: 'ant', letters: 3, reads: 0, tries: '', last: null },
     { word: 'zoo', letters: 3, reads: 0, tries: '', last: null },
   ]);
+  assert.deepEqual(r.little[0], { word: 'they', letters: 4, reads: 2, tries: '01', last: '2026-11-17' });
+  assert.deepEqual(r.little.map((w) => w.word).sort(), [...LITTLE_WORDS].sort(), 'each little word once, met or not');
 });
 
 test('readout: a row a play day, by the later save\'s own local date; a try `recent` no longer holds is unjudged, not guessed', () => {
@@ -64,7 +69,7 @@ test('readout: the games since the first save, and every total agrees with her s
   const r = readout(saves, ['zoo']);
   assert.deepEqual(r.games, [
     { game: 'Reading a word', right: 8, tried: 9, percent: 89 },
-    { game: 'Little words', right: 0, tried: 0, percent: null },
+    { game: 'Little words', right: 1, tried: 2, percent: 50 },
     { game: 'Sentences', right: 1, tried: 1, percent: 100 },
     { game: 'Rhymes and word building', right: 0, tried: 0, percent: null },
     { game: 'Shape-Shifter fix-its', right: 1, tried: 1, percent: 100 },

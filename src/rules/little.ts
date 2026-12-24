@@ -31,12 +31,11 @@ function resting(store: ProgressStore): Set<string> {
   return new Set(met.sort((a, b) => store.stat('little', b).last - store.stat('little', a).last).slice(0, LITTLE.rest));
 }
 
-/** One of `pool` (default: them all), new and missed ones first; never one of `avoid` while another is left. */
-export function drawLittle(store: ProgressStore, rand: Rand, avoid: readonly string[] = [], pool: readonly string[] = LITTLE_WORDS): string {
-  const open = pool.filter((w) => !avoid.includes(w));
+/** One of `pool` (default: them all), new and missed ones first. */
+export function drawLittle(store: ProgressStore, rand: Rand, pool: readonly string[] = LITTLE_WORDS): string {
   const rest = resting(store);
   const weight = (w: string) => store.shakiness('little', w) * need(store, w, 'little') * (rest.has(w) && !missedLately(store, w, 'little') ? VARIETY.wordWeight : 1);
-  return pickWeighted(open.length ? open : [...pool], weight, 1, rand)[0]!;
+  return pickWeighted([...pool], weight, 1, rand)[0]!;
 }
 
 /** How steady she is on it, as a help level: 1 plainly different wrong words, 2 one look-alike, 3 all look-alikes. Capped by DIFFICULTY. */

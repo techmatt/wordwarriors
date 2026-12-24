@@ -38,7 +38,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { appendFile, copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { Page } from '@playwright/test';
@@ -47,7 +47,7 @@ import { ART_BY_ID } from '../../content/art/assets.js';
 import { NOTES, PICK_NOTES, refFor } from '../../content/art/prompts.js';
 import { scratchArg } from '../scratch.js';
 import { ART_DIR, candidateNumbers, exists, fromDataUrl, pngDataUrl, runMain } from '../shared.js';
-import { ORIGINALS, codexPrompt, cut, describeUsage, gamePng, isBackground, openPage, refCrop, runCodex } from './generate.js';
+import { ORIGINALS, codexPrompt, cut, describeUsage, drawWithRef, gamePng, isBackground, openPage, refCrop } from './generate.js';
 import { PROMPTS_FILE, archiveRoot, archiveRound, decide, getEntry, noteWithCurrent, pictureFromBrief, readDecided, readManifest, roundsFor, setEntry } from './promote.js';
 import { writeWaiting } from './waiting.js';
 
@@ -129,17 +129,7 @@ async function draw(argv: string[]): Promise<void> {
     for (let i = 0; i < n; i++) {
       const k = Math.max(0, ...(await candidates(id))) + 1;
       console.log(`art:alts: ${id} candidate ${k} (${i + 1}/${n}): asking codex…`);
-      const log = (r: Awaited<ReturnType<typeof runCodex>>, withRef: boolean) =>
-        appendFile(path.join(ORIGINALS, 'log.jsonl'), `${JSON.stringify({ id, alt: k, ...(brief ? { brief: brief.name } : {}), at: new Date().toISOString(), ref: withRef, ...(design ? { design } : {}), seconds: r.seconds, thread: r.thread, image: r.image, limit: r.limit, usage: r.usage, message: r.lastMessage })}\n`);
-      let withRef = !!ref;
-      let run = await runCodex(prompt(id, withRef), ref);
-      await log(run, withRef);
-      if (ref && !run.image && !run.limit) {
-        console.error(`art:alts: ${id}: no image with the photo reference (${run.lastMessage ?? '?'}); retrying with text alone`);
-        withRef = false;
-        run = await runCodex(prompt(id));
-        await log(run, false);
-      }
+      const { run, withRef } = await drawWithRef('art:alts', id, (r) => prompt(id, r), ref, { alt: k, brief: brief?.name, design: design || undefined });
       const keep = async (image: string) => {
         await copyFile(image, altFile(id, k));
         if (brief) {

@@ -80,7 +80,7 @@ export interface ChoiceHost {
   killFighter(f: Fighter, quiet?: boolean): void;
 }
 
-/** A move word standing in the arena as a place she walks to. */
+/** A choice's word standing in the arena as a place she walks to. */
 interface MovePad {
   word: string;
   x: number;
@@ -173,7 +173,7 @@ export class MoveChoice {
    * whose held team three rings cannot keep off, M65). The fight is already frozen
    * and `me` freed and placed at `at`.
    */
-  open(words: string[], right: string, key: string, me: Fighter, at: { x: number; y: number; lift: number }, kind: ChoiceKind = 'move'): Promise<{ misses: number; shown: string[] }> {
+  open(words: string[], right: string, key: string, me: Fighter, at: { x: number; y: number; lift: number }, kind: ChoiceKind): Promise<{ misses: number; shown: string[] }> {
     const scene = this.host.stage;
     // Her team's clones (MASK's "three of her pop up") poof as the pads go down: copies of her stood on the
     // pads' rings and under the signs, and beside her, a choice of which one is her (hunt 11, the story fight).
@@ -336,7 +336,7 @@ export class MoveChoice {
     return props === null ? placeContestPads(input, held) : placePads(input);
   }
 
-  /** One move word as a place: a glowing rune ring on the floor and its word on a sign above. */
+  /** One word as a place: a glowing rune ring on the floor and its word on a sign above. */
   private makePad(word: string, x: number, y: number, bornAt: number, color: number): MovePad {
     const add = this.host.stage.add;
     const glow = add.image(0, 0, TEX.glow).setTint(color).setScale(3.2, 1.3).setAlpha(0.8).setBlendMode(Phaser.BlendModes.ADD);

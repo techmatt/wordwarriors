@@ -31,13 +31,16 @@ const KEEP_HUNTS = 3;
 /** A shot or sheet: PNG before item 185, JPEG from it. */
 const SHOT = /\.(?:png|jpe?g)$/i;
 
+/** `s` as a RegExp matches it literally. */
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /** The hunt a tag belongs to, or null for a run outside any hunt. */
 export const huntOf = (tag: string): number | null => {
   const m = /^h(\d+)/.exec(tag);
   return m ? Number(m[1]) : null;
 };
 
-export interface Run {
+interface Run {
   tag: string;
   /** When it was last written, ms. */
   mtimeMs: number;
@@ -45,7 +48,7 @@ export interface Run {
 
 /** Does `text` cite run `tag`: a path into it, its `QA_TAG=`, or the tag in backticks? */
 export function cites(text: string, tag: string): boolean {
-  const t = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const t = esc(tag);
   // Not followed by what a tag can go on with (`h9a` is not cited by `h9a-2`, `h9a2` or `h9a.x`; a full stop is fine).
   const end = '(?![\\w-]|\\.\\w)';
   return new RegExp(`qa[\\\\/]${t}${end}|QA_TAG=${t}${end}|\`${t}\``).test(text);
@@ -93,7 +96,6 @@ export function landed(findings: string, hunt: number): boolean {
  */
 export function citesShot(text: string, tag: string, rel: string): boolean {
   const r = rel.replace(/\\/g, '/');
-  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Either extension (item 185 re-encoded PNG shots as JPEG): a path cited as `.png` keeps its `.jpg`.
   const stem = r.replace(SHOT, '');
   if (new RegExp(`qa[\\\\/]${esc(tag)}[\\\\/]${esc(stem).replace(/\//g, '[\\\\/]')}\\.(?:png|jpe?g)\\b`, 'i').test(text)) return true;
@@ -167,7 +169,7 @@ function thinRun(runDir: string, tag: string, text: string, dry: boolean): { sho
 }
 
 /** Prune `qa/` in the scratch home, and thin the runs of hunts whose rulings have landed; returns what went whole. */
-export function prune(dry = false, current = process.env.QA_TAG ?? 'now'): string[] {
+function prune(dry = false, current = process.env.QA_TAG ?? 'now'): string[] {
   const dir = scratchPath('qa');
   if (!existsSync(dir)) return [];
   const runs: Run[] = readdirSync(dir).map((tag) => ({ tag, mtimeMs: statSync(path.join(dir, tag)).mtimeMs }));

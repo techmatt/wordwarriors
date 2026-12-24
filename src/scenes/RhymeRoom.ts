@@ -1,7 +1,6 @@
 /**
  * The rhyme room (item 139, designed with Matt): a side room where a rhyme
- * helps her read. Walking and green only, nothing for Dad's 1 / 2: she can
- * play it alone.
+ * helps her read. Walking and green only.
  *
  * A round (src/rules/rhyme.ts): two rhyming words of one family stand at the
  * back of the room as cards, each its picture and its printed word, and each
@@ -39,7 +38,7 @@ import { narratorLine, wordLine } from '../../content/voice/ids';
 import { readPraise } from '../episode/lineVariants';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxRight, sfxSelect, sfxSummon } from '../audio/sfx';
-import { DEPTH, FONT_COMIC, GAME_WIDTH, REACH, SOUND_GAP_MS } from '../config';
+import { DEPTH, FONT_COMIC, GAME_WIDTH, SOUND_GAP_MS } from '../config';
 import { narrator, type Slot, type Step } from '../episode/Episode';
 import { burst, fitImage, floatText, pictureSize, popIn, pulse, shockwave } from '../fx/juice';
 import { TEX } from '../fx/textures';
@@ -252,13 +251,13 @@ export class RhymeRoom extends HouseSideRoom {
   }
 
   /** A card's word, lit while it is said. */
-  private async sayCard(i: number, id = wordLine(this.current.shown[i]!)): Promise<void> {
+  private async sayCard(i: number): Promise<void> {
     const t = this.cardWords[i];
     const card = this.cards[i];
     t?.setColor(LIT);
     // Back to its own size after, though it may still be popping in (hunt 11: the two cards stood bigger than the third).
     if (card) pulse(this, card, 1, 1.08, 160);
-    await this.say(id);
+    await this.say(wordLine(this.current.shown[i]!));
     t?.setColor(INK);
   }
 
@@ -313,7 +312,7 @@ export class RhymeRoom extends HouseSideRoom {
     // A round's pictures stand where the last round's were: she steps up out of their reach, or a
     // green mashed through the instruction would pick one she never walked to (the Shape-Shifter's hunt 6).
     // Stepping up behind the cards hid her behind the middle one (hunt 11): she stands between the pictures.
-    if (this.spots.some((sp) => Phaser.Math.Distance.Between(this.player.x, this.player.y, sp.x, sp.y) < REACH)) {
+    if (this.nearestSpot()) {
       const [x, y] = this.player.x < GAME_WIDTH / 2 ? CLEAR_SPOTS[0]! : CLEAR_SPOTS[1]!;
       this.player.place(x, y);
     }
@@ -345,9 +344,9 @@ export class RhymeRoom extends HouseSideRoom {
     await this.sayCard(1);
     if (f !== this.flow) return;
     // Her pick, its picture swelling (saying the word she picked is fine: she has picked it).
-    spot.obj.setScale(spot.baseScale * 1.15);
+    spot.obj.setScale(1.15);
     await this.say(wordLine(spot.id));
-    spot.obj.setScale(this.nearestSpot() === spot ? spot.baseScale * 1.1 : spot.baseScale);
+    spot.obj.setScale(this.restScale(spot));
     if (f !== this.flow) return;
     await this.narrate('rhyme_listen');
     if (f !== this.flow) return;

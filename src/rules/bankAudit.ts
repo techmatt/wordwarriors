@@ -32,7 +32,7 @@ const SOUNDS = [...LETTERS, ...DIGRAPH_SOUNDS].map((s) => s.letter);
  * so the X row counts X-RAY, the one familiar X picture there is.
  */
 const COUNTS_AS: Record<string, string> = { x_name: 'x' };
-const firstSound = (w: BankWord) => COUNTS_AS[w.sounds[0]!] ?? w.sounds[0]!;
+const startsOn = (w: BankWord) => COUNTS_AS[w.sounds[0]!] ?? w.sounds[0]!;
 /** The last sound heard: CHEESE ends on Z, its E silent. */
 const lastSound = (w: BankWord) => w.sounds.filter(Boolean).at(-1)!;
 
@@ -54,7 +54,7 @@ export function coverageRows(words: BankWord[] = THINGS): AuditRow[] {
   const rows: AuditRow[] = [];
   const row = (tag: string, ws: BankWord[], t: { target: number; why?: string }) =>
     rows.push({ tag, words: ws.map((w) => w.word), target: t.target, ...(t.why ? { why: t.why } : {}) });
-  for (const s of SOUNDS) row(`first ${s}`, words.filter((w) => firstSound(w) === s), COVERAGE.first[s] ?? { target: COVERAGE.firstTarget });
+  for (const s of SOUNDS) row(`first ${s}`, words.filter((w) => startsOn(w) === s), COVERAGE.first[s] ?? { target: COVERAGE.firstTarget });
   for (const s of [...SOUNDS, ...LONG_VOWEL_SOUNDS.map((l) => l.letter)]) {
     const t = COVERAGE.last[s];
     if (t) row(`last ${s}`, words.filter((w) => lastSound(w) === s), t);
@@ -65,7 +65,7 @@ export function coverageRows(words: BankWord[] = THINGS): AuditRow[] {
     if (!FAMILIES.some((f) => f.rime === rime)) row(`family ${rime}`, [], { target: COVERAGE.familyTarget, why: 'lost its family' });
   }
   // The bridge's far bank: early words sharing a first sound, so two pictures beside the word start like it and differ later.
-  for (const s of COVERAGE.bridgeStarts) row(`bridge ${s}`, words.filter((w) => early(w) && firstSound(w) === s), COVERAGE.bridge[s] ?? { target: COVERAGE.bridgeTarget });
+  for (const s of COVERAGE.bridgeStarts) row(`bridge ${s}`, words.filter((w) => early(w) && startsOn(w) === s), COVERAGE.bridge[s] ?? { target: COVERAGE.bridgeTarget });
   // The long vowels; not the untaught sounds (item 058) the list ends with, which have no target.
   for (const l of LONG_VOWEL_SOUNDS.filter((s) => !isUntaught(s.letter))) row(`long ${l.letter}`, words.filter((w) => w.sounds.includes(l.letter)), COVERAGE.long[l.letter] ?? { target: 1 });
   return rows;

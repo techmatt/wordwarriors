@@ -39,7 +39,8 @@
  * - 8 per short vowel; 2 pictures per word-machine family, the listed
  *   families staying families;
  * - the Stretchy Bridge: 3 early words (levels 1-2, short vowel) per first
- *   sound it lists (COVERAGE.bridgeStarts; N T G V have 2, R J 1), so its far bank can show two that start alike and differ later;
+ *   sound it lists (COVERAGE.bridgeStarts), so its far bank can show two that
+ *   start alike and differ later;
  * - long vowels: E 3, O A I 2 each, U has UNICORN (item 188, live since item 189), no target.
  *
  * tests/unit/coverage.test.ts fails on any row under target; `npm run
@@ -65,8 +66,8 @@ export interface BankEntry {
   /** It sounds like a spell (ZAP, HEX, POP; not MUD or NAP): a caster's gift leans to it (item 038, `drawGift`). */
   spell?: true;
   /**
-   * A typical four-year-old would not know it from its picture (YAK, VAT, COG;
-   * item 040). It never fills a role where she matches the word to a picture
+   * A typical four-year-old would not know it from its picture (item 040; no word
+   * has it since item 178). It never fills a role where she matches the word to a picture
    * (a room's key word, the counter, the warm-up, the word machine): a `both`
    * word keeps its action role (pads, the gift), a `thing` drops out of play.
    */
@@ -270,7 +271,7 @@ const ENTRIES: BankEntry[] = [
   // Cool words with sounds she has not been taught, `late` like ZEBRA and COW. SWORD's W is silent
   // and its OR a new untaught sound (`or`); BOW's OW is long O, not COW's OW; CASTLE's T is silent
   // (ST says S) and its L carries the "ul" as APPLE's does; DRAGON's O is a schwa.
-  // SWORD has no glyph: ⚔️ is the journey map's battle stop, shown every episode.
+  // SWORD has no glyph, as HUT (⚔️ is the journey map's battle stop; since item 191 that keeps nothing out).
   T('sword', undefined, { ...NEW_178, late: true, spelled: [['s', 's'], ['w', ''], ['or', 'or'], ['d', 'd']] }),
   T('shield', '🛡️', { ...NEW_178, late: true, spelled: [['sh', 'sh'], ['ie', 'long_e'], ['l', 'l'], ['d', 'd']] }),
   T('bow', '🏹', { ...NEW_178, late: true, say: 'boh', spelled: [['b', 'b'], ['ow', 'long_o']] }),
@@ -492,7 +493,7 @@ export const BANK_BY_WORD: Record<string, BankWord> = Object.fromEntries(BANK.ma
 export const THINGS: BankWord[] = BANK.filter((w) => w.role !== 'action' && !w.odd && !w.stored);
 /** Words with a battle effect of their own: move pads and the ally's gift. An `odd` `both` word stays one; a stored one does not. */
 export const ACTIONS: BankWord[] = BANK.filter((w) => w.role !== 'thing' && !w.stored);
-/** Every word she can be given to read: a thing or an action. Not an `odd` thing (YAK) or a stored word, which are out of play. */
+/** Every word she can be given to read: a thing or an action. Not an `odd` thing or a stored word, which are out of play. */
 export const LIVE: BankWord[] = BANK.filter((w) => THINGS.includes(w) || ACTIONS.includes(w));
 /** The `odd` things out of play (item 040): kept with their pictures and lines, in case Matt overrules one. Not the stored words (STORED). */
 export const DROPPED: BankWord[] = BANK.filter((w) => !LIVE.includes(w) && !w.stored);
@@ -533,8 +534,8 @@ export const COVERAGE = {
     n: { target: 3 }, p: { target: 3 }, s: { target: 3 }, t: { target: 3 }, x: { target: 3 },
     ck: { target: 3 }, ng: { target: 3 },
     sh: { target: 2, why: 'FISH, BRUSH; BUSH is stored (hunt 11, M66: its U is not SUN\'s), DISH and CASH no picture yet' },
-    f: { target: 1, why: 'ELF, and LEAF once its picture is picked (item 206); CLIFF is no clear picture' },
-    z: { target: 1, why: 'CHEESE; QUIZ and FIZZ are no picture' },
+    f: { target: 2, why: 'ELF, LEAF; CLIFF is no clear picture' },
+    z: { target: 2, why: 'CHEESE, NOSE; QUIZ and FIZZ are no picture' },
     ch: { target: 2, why: 'BENCH, WITCH; PEACH to come' },
     th: { target: 2, why: 'BATH, MOTH; TEETH to come' },
   } as Record<string, CoverageTarget>,

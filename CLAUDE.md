@@ -79,11 +79,8 @@ voice:build && npm run art:placeholders`. Any content or tuning request from Mat
 harder", "for X I pick n"): `docs/content.md`, *Matt says X → run Y*; "add a character": its
 *A new roster character also needs*.
 
-**Art rounds:** a candidate round (`art:alts`) changes nothing tracked, so it may run as
-a **readonly** item; a new look is a `--brief` file in the scratch home, not an edit to
-`content/art/prompts.ts`. Its sheet, picker manifest and preview cuts go to
-`art-originals/picks/` (a junction, so `pick:` can name it). It ends with `pick:` in the report's
-header, never by asking Matt; promotion (`art:pick`) rides a later, normal item.
+**Art rounds** (a readonly item ending in `pick:`, promoted by a later one):
+`docs/voice-art-pipeline.md`, *Candidates*.
 
 ## Standing contract
 
@@ -97,10 +94,8 @@ header, never by asking Matt; promotion (`art:pick`) rides a later, normal item.
 - **LF line endings** (`.gitattributes` `* text=auto eol=lf`).
 - **Operational facts learned while working go into the README** (*Operational facts*)
   or the docs file of their subject, never only into a report.
-- **Specs are named by subject, not by bug hunt** (Matt). The hunt-named specs (`hunt4`–
-  `hunt7`, `hunt10`, `hunt11`, `lenses`, `rulings`) empty out gradually: when an item next
-  touches a test in one, it moves that test (and its neighbours on the same subject) to the
-  subject's spec. No sweep.
+- **Specs are named by subject, not by bug hunt** (Matt): touch a test in a hunt-named
+  spec and it moves to its subject's (`docs/testing.md`, *What the specs play*).
 
 ## House rules
 
@@ -136,7 +131,7 @@ header, never by asking Matt; promotion (`art:pick`) rides a later, normal item.
   (`docs/rulings.md`).
 - **Move choice holds until she is right.** A wrong pad fires nothing: the fight stays
   frozen, the pad wiggles with the fizzle-and-giggle SFX, and the partner says what she
-  picked and what to find ("That wasn't ICE, that was HUG! Find ICE!": `not_move_<right>`,
+  picked and what to find ("That wasn't ZAP, that was HUG! Find ZAP!": `not_move_<right>`,
   `was_move_<picked>`, `find_move_<right>`), as often as it takes. Saying the wrong pad's
   word is fine: she has already picked it. The right pad fires the supercharged move.
 - **Sentence game:** the sentence's last word is the **key word**, never spoken until she
@@ -186,8 +181,8 @@ header, never by asking Matt; promotion (`art:pick`) rides a later, normal item.
 - **Keyboard:** A–Z belongs to spelling. Arrows move, Space/Enter green, Esc red, Tab
   yellow, 3 blue (never Shift: five presses open Sticky Keys). In free play green jumps
   and blue / red / yellow cast wherever they mean nothing else. **1 / 2 are Dad's no /
-  yes** (`src/input/dadButtons.ts`): live even under dad lock, only where a game asks him,
-  with a small 1 ✗ / 2 ✓ cue in a corner. Dev keys are F-keys only. Backquote / tilde
+  yes** (`src/input/dadButtons.ts`): live even under dad lock, only in the bedroom
+  (2: choice mode) and at THE END (2: play again), with a small cue in a corner. Dev keys are F-keys only. Backquote / tilde
   toggles **dad lock**: she walks, no press does anything, timed re-prompts wait. **0**
   toggles **minigame debug mode** in a game room, lock or not; nothing played there counts.
   Details: `docs/episode.md`.

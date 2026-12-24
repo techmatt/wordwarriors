@@ -13,7 +13,7 @@
 
 import { test, expect } from '@playwright/test';
 
-import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, place, press, state, until } from './harness';
+import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, pickPad, place, press, state, until } from './harness';
 import { outfitFill } from '../src/rules/heights';
 
 /** Her dress, then each wave 1-2 ally's outfit for her: by hand, so a new outfit in content/battle/outfits.ts needs its line here. */
@@ -83,13 +83,8 @@ test('story fight: yellow mashed at the gold grab says Dad\'s line again, not on
       await until(page, (st) => !st.battle?.story?.walk, 60_000, 'walk over');
       continue;
     }
-    const c = s.battle!.choice!;
-    const pad = c.spots.find((sp) => sp.word === c.right)!;
-    for (let tries = 0; tries < 20 && (await state(page)).battle?.choice; tries++) {
-      await place(page, pad.x, pad.y);
-      await press(page, 'green');
-      await page.waitForTimeout(300);
-    }
+    await pickPad(page, s.battle!.choice!.right);
+    await until(page, (st) => !st.battle?.choice, 30_000, 'choice closed');
   }
   expectNoErrors(errors);
 });

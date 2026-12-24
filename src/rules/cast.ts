@@ -32,7 +32,6 @@ import { fresh } from './recent';
 /** The two dads (content/battle/roster/dads.ts): the only wakers (their wake-up lines are voiced). */
 export { DADS };
 
-
 export interface Cast {
   /** Roster ids throughout: a dad's id is his form's (`dada_matt_lifter`). */
   hero: string;

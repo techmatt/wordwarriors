@@ -140,10 +140,6 @@ export class FortStage extends SpotStage {
     if (by) this.throwAt(by, f === this.hero ? this.villainFort : this.hero, 46);
   }
 
-  private other(f: Fighter): Fort {
-    return f.team === 'hero' ? this.villainFort : this.hero;
-  }
-
   /** `by` throws a snowball `size` px across at a fort; it lands in a soft splat, a big one with a shudder. */
   private throwAt(by: Fighter, at: Fort, size: number, tint: number | null = null, onLand?: () => void): void {
     const s = this.scene;
@@ -205,7 +201,7 @@ export class FortStage extends SpotStage {
   override superMove(f: Fighter, ab: AbilitySpec, _word: string): void {
     this.kick = Math.min(0.8, this.kick + 0.4);
     sfxWhoosh();
-    this.throwAt(f, this.other(f), 120, ab.color, () => {
+    this.throwAt(f, this.villainFort, 120, ab.color, () => {
       const v = this.villainFort;
       sfxBoing();
       shockwave(this.scene, v.x, v.y - 90, ab.color, 220);

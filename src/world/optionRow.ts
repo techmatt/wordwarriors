@@ -23,8 +23,6 @@ export const PICTURE_SIZE = 116;
  * as the instruction starts, and "Find the letter that fixes it!" sat over all three, hunt 6).
  */
 export const optionKeepOut = (s: { x: number; y: number }): KeepOut => ({ x: s.x - 70, y: s.y - PICTURE_SIZE - 30, w: 140, h: PICTURE_SIZE + 40, weight: 40 });
-/** Where she walks in when the room is not one of the house's (no `entry` to read): the far left. */
-const NO_ROOM_ENTRY = { x: 130, y: 610 };
 
 /**
  * Where she walks in: her room's `entry`, kept on `floor` (its bottom 10 px clear, like the
@@ -32,7 +30,7 @@ const NO_ROOM_ENTRY = { x: 130, y: 610 };
  * entry: 520, 580).
  */
 export function entryOf(roomId: string, floor: Phaser.Geom.Rectangle): { x: number; y: number } {
-  const e = SIDE_ROOM_BY_ID[roomId]?.entry ?? NO_ROOM_ENTRY;
+  const e = SIDE_ROOM_BY_ID[roomId]!.entry;
   const y = Phaser.Math.Clamp(e.y, floor.top, floor.bottom - 10);
   let x = Phaser.Math.Clamp(e.x, floor.left, floor.right);
   if (OPTIONS.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < REACH)) x = (OPTIONS[0]![0] + OPTIONS[1]![0]) / 2;

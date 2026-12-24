@@ -34,14 +34,14 @@ import { isMain } from '../../tools/shared';
 /** The parts of a save the readout uses. */
 export type Save = Pick<ProgressData, 'episodes' | 'words'> & Partial<Record<ItemKind, Record<string, Stat>>> & { savedAt?: number };
 
-export interface WordRow {
+interface WordRow {
   word: string;
   letters: number;
   reads: number;
   tries: string;
   last: string | null;
 }
-export interface DayRow {
+interface DayRow {
   date: string;
   met: number;
   right: number;
@@ -50,7 +50,7 @@ export interface DayRow {
   new_words: string;
   missed_words: string;
 }
-export interface GameRow {
+interface GameRow {
   game: string;
   right: number;
   tried: number;
@@ -163,7 +163,7 @@ export function mismatches(saves: readonly Save[], r: ReturnType<typeof readout>
 }
 
 /** The dated saves of `dir`, oldest first, then the save itself; not the `aside-` and `merged-` copies. */
-export function loadSaves(dir: string): Save[] {
+function loadSaves(dir: string): Save[] {
   const dated = readdirSync(dir).filter((f) => /^progress-\d{4}-\d\d-\d\d\.json$/.test(f)).sort();
   return [...dated, SAVE_FILE].map((f) => {
     const d = JSON.parse(readFileSync(join(dir, f), 'utf8')) as ProgressData;

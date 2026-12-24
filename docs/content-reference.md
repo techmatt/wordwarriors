@@ -39,20 +39,12 @@ reveal | restore | shutdown | calm | scare` (`swallow`: the item sucks the ultim
 with `scare` the swarm is the item's `glyph`). A new item `id` needs `item_<id>` art
 (`npm run art:gen -- item_<id>`). `tests/unit/namedCounters.test.ts` lists the items
 that can never come up and why: BED shows on her bed before any room, so it is never a key
-word or the counter (`notKeys`).
+word or the counter (`notKeys`). The family's evil sides (`?villain=` only) have theirs in
+`roster/family.ts` and `dadForms.ts`.
 
 | Villain | Word | Battle-2 item | `how` |
 | --- | --- | --- | --- |
-| Evil Julia | BED | Cozy Bed | calm |
-| Evil Ellie | TUB | Bubble Tub | calm |
 | Evil Seraphina | NUT | Golden Nut | calm |
-| Evil Dada Matt | LOG | Giant Log | block |
-| Evil Dada Jason | VAN | Clean-Up Van | restore |
-| `dada_matt_lifter` | BOX | Juice Box | calm |
-| `dada_matt_cyber` | PEN | Magic Pen | shutdown |
-| `dada_matt_blade` | POT | Shiny Pot | reflect |
-| `dada_jason_warrior` | MOP | Slippy Mop | block |
-| `dada_jason_warlock` | BUS | Sunshine Bus | reveal |
 | Evil Elsa | CUP | Cocoa Cup | restore |
 | Evil Anna | CAT | Cuddly Cat | calm |
 | Evil Jasmine | BAT | Flappy Bat | reflect |
@@ -80,7 +72,7 @@ A place is `{ id, name, glyph, look, palette, rooms: [two side rooms], secret, g
 optional `outdoor: true` (open sky: decals all lie on the floor; hub only, an open-air
 side room goes in `OUTDOOR_ROOMS`) and `moodFloor: [x, y, w, h]` (where floor decals lie
 when the floor is not the house hub's). Art `room_place_<id>` (laid out like the house
-hub; the game draws helper, magic circle, doors and a `prop_portal` on top) and
+hub; the game draws helper, two gift spots, doors and a `prop_portal` on top) and
 `room_side_<room id>`. Places may be shared; tier-two places share `secret_hideout`. The
 glyph is the journey map's stop and the secret door's plaque. View: `?place=<id>`.
 
@@ -115,11 +107,10 @@ Each episode draws three games, one per room (two fetch, then the counter), weig
 never the same entry twice, apart from the quest; a recent game (`recent.games`) weighs
 `VARIETY.gameWeight`. An entry is `{ id, kind, scene, glyph, name, weight, slots, frame? }`, `kind`
 one of `sentence machine charge bridge shifter rhyme`. Each sentence frame is an entry
-(`sentence:<frame>`, weight × the frame's shakiness); `word_machine` weighs
+(`sentence:<frame>`, weight × the frame's shakiness, the fetch frames together weighing
+`FETCH_FRAMES_WEIGH` however many there are); `word_machine` weighs
 `WORD_MACHINE.weight` × family shakiness; `charge`, `bridge`, `shifter`, `rhyme`
 (`RHYME.weight` × rime shakiness) are one each; all but sentence frames are fetch-only.
-Rhyme families (`RHYME_FAMILIES`, `src/rules/rhyme.ts`: three-unit words, one-letter
-onset, three or more words, a thing among them) follow the bank by themselves.
 
 A new game of an existing kind is an entry and its scene. A new kind also needs a
 `MinigameKind`, its `LEAN`, a `RoomPlan` variant and a planner in `PLANNERS`
@@ -165,7 +156,6 @@ under 30 s. Then the three commands and `art:alts`. View: `?scene=victory&ending
   `banner` opens each part, `tooStrong` floats over the floored heroes, `win` is the last
   hit's banner. `lines` (`start`, `start2`, `retreat`, `finish`) are voiced per narrator
   (`nar_<narrator>_fight_<id>_<beat>`), else the brawl's. Props are `prop_fight_<id>`.
-  No banner prints a move word (`tests/unit/fights.test.ts`); the lines may say any word.
 - **Whose**: `fight` on the villain (default `brawl`); `fightNudge: { fight, chance }`
   makes a style likelier with that ally (chef Dada Jason: cook-off, 70%). Drawn once per
   episode (`src/rules/fights.ts`); `?fight=<id>` fixes it.
@@ -186,7 +176,7 @@ the tops of the doors down in front, with the seats, wheels and bumper at fixed 
 Then the three commands and `art:alts`. View: `?scene=battle&part=1&fight=<id>`.
 Check a new style with every word as well as every ally (item 199 did only the allies: hunt 14 found
 breaths that died short of the villain and shields that ate the word): add it to `OWN_FIGHT` in
-`tests/qa/qa.pw.ts` and run `qa status` (`docs/tools.md`), then `WW_PAIRS=+<villain>`, then a
+`tests/qa/battles.pw.ts` and run `qa status` (`docs/tools.md`), then `WW_PAIRS=+<villain>`, then a
 small, a big and a flying ally in `tests/shots/polish.pw.ts`, both parts.
 
 ## A story fight (`STORIES`, `content/battle/stories/`)
@@ -199,7 +189,8 @@ A turn-based showdown told as a story: a `FightSpec` with `kind: 'story'`, `stor
 - **Spots**: `{ id, x, y, lift?, prop, propDx?, propDy? }`, `prop` one of the style's
   props. **Splashes**: a big move's burst (`fx_story_<id>`).
 - **Beats** (`part1`, `part2`): `talk`, `fetched` (`all`, else the charged runes),
-  `counter` (a pad; right word from `answers`, `'gift'` the gift word), `attack` (`fire
+  `counter` (a pad; right word from `answers`, `'gift'` the gift word; the last pad beat asks
+  a little word, `planStoryMoves`), `attack` (`fire
   rain tail guards`; a `dodge` to a spot or `dodgePads`), `support`, `ultimate` (part 1's
   end), `finale`. `big` gives a beat's move the stage.
 - **Lines**: `{ who: 'villain' | 'dad' | 'ally', key, text, say? }`, `lines` before and

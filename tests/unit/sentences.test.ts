@@ -15,7 +15,7 @@ import { FETCH_ITEMS, FRAMES, FRAME_BY_ID, allFrameTokens, allPrefixes, lookalik
 import { LITTLE_WORDS } from '../../content/phonics/little';
 import { PICTURE_WORDS } from '../../content/phonics/words';
 import { wordLine } from '../../content/voice/ids';
-import { BAG_WORDS, LEGACY_BAG_WORDS, drawKey, favourWords } from '../../src/rules/bank';
+import { BAG_WORDS, LEGACY_BAG_WORDS, drawKey, favourWords, firstSound, sharesSound } from '../../src/rules/bank';
 import type { EpisodeInput, SentencePlan } from '../../src/rules/rooms';
 import { distractors, frameIsSolid, skipsListening } from '../../src/rules/sentences';
 import { sentencePlans } from './plans';
@@ -254,7 +254,6 @@ test('new words (MUG RUG JUG, then 037\'s) join a round under way; a fresh bag a
   // Every word since the 30 of before item 035: MUG RUG JUG, and item 037's bank words.
   const NEW = BAG_WORDS.filter((w) => !LEGACY_BAG_WORDS.includes(w));
   assert.equal(LEGACY_BAG_WORDS.length, 30);
-  // MUG and JUG are stored (item 127).
   assert.ok(['rug', 'frog', 'ship'].every((w) => NEW.includes(w)));
   // Item 040: only an `odd` word left it (PIN did, until item 043); item 127: or a stored one.
   assert.ok(LEGACY_BAG_WORDS.every((w) => BAG_WORDS.includes(w) || BANK_BY_WORD[w]?.odd || BANK_BY_WORD[w]?.stored), 'no pre-035 word left the bag but the odd and stored ones');
@@ -367,13 +366,13 @@ test('room objects: no look-alike of the key, no word of the sentence', () => {
   for (let seed = 1; seed <= 50; seed++) assert.ok(!distractors(firm, 'fish', seeded(spread(seed))).includes('fin'));
 });
 
-test("room objects for a new key word never share its first letter (no MAP beside the MOP)", () => {
+test("room objects for a new key word never share its first sound (no MAP beside the MOP, no JET beside the GIANT)", () => {
   const store = new ProgressStore(memory());
   for (const key of BAG_WORDS) {
     for (let seed = 1; seed <= 30; seed++) {
       const objs = distractors(store, key, seeded(spread(seed)), 2, ['we', 'can', 'use', 'the']);
       assert.equal(objs.length, 2, key);
-      for (const o of objs) assert.notEqual(o[0], key[0], `${o} starts like ${key}`);
+      for (const o of objs) assert.notEqual(firstSound(o), firstSound(key), `${o} starts like ${key}`);
     }
   }
 });
@@ -381,17 +380,17 @@ test("room objects for a new key word never share its first letter (no MAP besid
 test('room objects for a firm key word (from difficulty 2, item 067): one shares its first sound or rime (CAT beside HAT or CAN), the other does not start like it', () => {
   const store = new ProgressStore(memory());
   for (let i = 0; i < 4; i++) store.record('words', 'cat', true, 0);
-  // At base the firm CAT still stands among other first letters.
+  // At base the firm CAT still stands among other first sounds.
   withDifficulty(1, () => {
-    for (let seed = 1; seed <= 20; seed++) for (const o of distractors(store, 'cat', seeded(spread(seed)), 2, ['we', 'can', 'use', 'the'])) assert.notEqual(o[0], 'c', `${o} beside CAT at base`);
+    for (let seed = 1; seed <= 20; seed++) for (const o of distractors(store, 'cat', seeded(spread(seed)), 2, ['we', 'can', 'use', 'the'])) assert.notEqual(firstSound(o), 'k', `${o} beside CAT at base`);
   });
   withDifficulty(2, () => {
     for (let seed = 1; seed <= 40; seed++) {
       const objs = distractors(store, 'cat', seeded(spread(seed)), 2, ['we', 'can', 'use', 'the']);
       assert.equal(objs.length, 2);
-      const share = objs.filter((o) => o[0] === 'c' || o.endsWith('at'));
+      const share = objs.filter((o) => sharesSound('cat', o));
       assert.ok(share.length >= 1, `seed ${seed}: ${objs.join(', ')} share nothing with cat`);
-      assert.ok(objs.some((o) => o[0] !== 'c'), `seed ${seed}: both start like cat`);
+      assert.ok(objs.some((o) => firstSound(o) !== 'k'), `seed ${seed}: both start like cat`);
       assert.ok(!objs.includes('rat') && !objs.includes('bat'), 'never a look-alike');
     }
   });

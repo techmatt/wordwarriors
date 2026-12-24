@@ -62,8 +62,6 @@ test('Stretchy Bridge, level 1: the stones sound as she slides, held while she s
   const shown = (await texts(page)).map((t) => t.text);
   for (const u of b0.units) expect(shown).toContain(u.toUpperCase());
   expect(shown).not.toContain(b0.word.toUpperCase());
-  // No room asks Dad anything: no cue.
-  await expect(page.locator('#dad-buttons')).toHaveCount(0);
 
   // Onto the first held stone (a stop like BAG's B plays once: since item 067 the first word
   // may start with one; every word has a vowel) and stand still: its sound is held.
@@ -127,7 +125,7 @@ test('Stretchy Bridge, level 1: the stones sound as she slides, held while she s
   expectNoErrors(errors);
 });
 
-test('Stretchy Bridge, level 3: silent stones, the pictures there from the start, nobody asked; a miss sounds the stones on the retry', async ({ page }) => {
+test('Stretchy Bridge, level 3: silent stones, the pictures there from the start; a miss sounds the stones on the retry', async ({ page }) => {
   test.setTimeout(150_000);
   const errors = collectErrors(page);
   await seedLevels(page, 3);
@@ -137,7 +135,6 @@ test('Stretchy Bridge, level 3: silent stones, the pictures there from the start
   expect([b0.level, b0.voiced]).toEqual([3, false]);
   const pictures = (s: WWState) => s.room!.spots.map((sp) => sp.id).sort();
   expect(pictures(s0)).toEqual([...b0.pictures].sort());
-  await expect(page.locator('#dad-buttons')).toHaveCount(0);
   await slideAcross(page);
   const pick = await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'far bank');
   // Silent stones: no letter sound on the way over, and the word is not said.

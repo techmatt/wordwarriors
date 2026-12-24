@@ -31,7 +31,7 @@ import { FAMILIES } from '../../content/phonics/families';
 import { LITTLE_WORDS } from '../../content/phonics/little';
 import { FRAMES } from '../../content/phonics/sentences';
 import { RUNES } from '../../content/phonics/runes';
-import { ACTIVE_CAST, SHIFTER, VARIETY } from '../../src/config';
+import { ACTIVE_CAST, SHIFTER } from '../../src/config';
 import { helper, waker } from '../../src/episode/cast';
 import { rememberCast, resetEpisode, setCastOptions } from '../../src/episode/draws';
 import * as plans from '../../src/episode/plans';
@@ -46,7 +46,7 @@ import { variantKeys } from '../../src/rules/story';
 import { progress } from '../../src/state/progress';
 import { seeded, spread } from '../unit/seeds';
 import { saidOnly, sentenceRounds } from '../../src/rules/rooms';
-import { answerSentences, answerPads, answerReads, answerThrows } from './answer';
+import { answerFixed, answerSentences, answerPads, answerReads, answerThrows, modelCharge } from './answer';
 
 const arg = (name: string, fallback: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const EPISODES = Number(arg('episodes', '300'));
@@ -191,9 +191,7 @@ for (let e = 0; e < EPISODES; e++) {
     }
     if (p.kind === 'charge') {
       saw(e, 'phonics', 'charge runes', chargeRunes(p.charge), RUNES.map((r) => r.sound));
-      // Modelled, never judged (item 207).
-      for (const r of chargeRunes(p.charge)) progress.model('sounds', r);
-      for (const w of p.fetches) progress.model('words', w);
+      modelCharge(p);
       continue;
     }
     if (p.kind === 'bridge') saw(e, 'pictures', 'bridge far-bank pictures (not the word)', p.bridge.rounds.flatMap((r) => r.pictures.filter((w) => w !== r.word)));
@@ -206,11 +204,8 @@ for (let e = 0; e < EPISODES; e++) {
       saw(e, 'words', 'shifter words (start and links)', [p.shifter.start, ...p.shifter.links.map((l) => l.to)], SHIFT_WORDS);
       saw(e, 'pictures', 'shifter wrong pictures', p.shifter.links.filter((l) => l.beat === 'read').flatMap((l) => l.options.filter((o) => o !== l.to)));
       pictureChoice(e, 'shifter', [p.shifter.start, ...p.shifter.links.flatMap((l) => [l.to, ...(l.beat === 'read' ? l.options : [])])]);
-      for (const l of p.shifter.links) if (l.beat === 'fix') {
-        // As ShifterRoom's recordFixed.
-        progress.record('spelling', l.to, true, 0);
-        progress.remember('words', l.to, VARIETY.words);
-      }
+      // Always right, with no draw for it: the seeds' past reports stand.
+      answerFixed(p.shifter.links, () => true);
     }
     if (p.kind === 'rhyme') {
       rhymeVisits.set(p.rhyme.rounds.length, (rhymeVisits.get(p.rhyme.rounds.length) ?? 0) + 1);

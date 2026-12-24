@@ -24,7 +24,7 @@ interface Said {
 }
 
 /** A line that says a power's name: a move, an ultimate or super, a combo, a fetched thing (`word_`). */
-const isName = (id: string) => /^(move|ult|combo|super)_/.test(id) || (/^word_/.test(id));
+const isName = (id: string) => /^(move|ult|combo|super|word)_/.test(id);
 
 driver.walk = false;
 
@@ -35,7 +35,6 @@ for (const [i, pair] of BATTLES.entries())
       await boot(page, `?scene=battle&part=${part}&ally=${ally}&villain=${villain}&nojourney=1&seed=${SEED + i}`, 1, { voice: 'real' });
       await page.evaluate(() => {
         const w = window as unknown as { __said: Said[]; __cries: number; __ww: { state(): { voice: { speaking: string | null; history: string[] }; battle: { choice: { open: boolean } | null; cries?: number } | null } } };
-        interface Said { id: string; at: number; end: number; choice: boolean }
         w.__said = [];
         w.__cries = 0;
         let last: string | null = null;

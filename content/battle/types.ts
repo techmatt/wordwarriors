@@ -119,8 +119,8 @@ export interface AbilitySpec {
    * The move words this move answers to (["zap", "zip"]), flavour since item
    * 037: a pad or gift word it answers to fires this move, styled
    * (`abilityWords`). Each is a bank action word (ALL_ACTIONS: a stored one is
-   * flavour that never comes up, item 127), or POW / ICE, which are never on a
-   * pad. Every character's good side has at least two moves with words
+   * flavour that never comes up, item 127), or POW / ICE, which are never a move
+   * choice's word (ICE is a thing: it can be fetched and thrown). Every character's good side has at least two moves with words
    * (rules.test.ts). One list since item 047 (it was `word` plus `words`).
    */
   words?: string[];
@@ -193,7 +193,7 @@ export interface CounterItem {
   how: 'block' | 'reflect' | 'swallow' | 'reveal' | 'restore' | 'shutdown' | 'calm' | 'scare';
   /**
    * The word this item is named for. Since item 015 the attic's counter word
-   * is drawn from her word bag each episode (any pictured CVC word can beat
+   * is drawn from her word bag each episode (any pictured bank word can beat
    * any villain); when the draw lands on this word, battle 2 shows this item
    * and its `how` instead of the generic picture swarm. A flavour, not a rule.
    */

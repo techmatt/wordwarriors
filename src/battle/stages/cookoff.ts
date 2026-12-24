@@ -30,9 +30,7 @@ import { pick } from '../../rules/random';
 /** One side of the contest: its station, its dish and the score the dish shows. */
 interface Side {
   team: 'hero' | 'villain';
-  /** The station's centre, and the dish's spot on the counter (its plate). */
-  stationX: number;
-  stationTop: number;
+  /** The dish's spot on the counter (its plate). */
   dishX: number;
   baseY: number;
   station: Phaser.GameObjects.Image;
@@ -125,7 +123,7 @@ export class CookoffStage extends BaseStage {
       .particles(dishX, baseY, TEX.star, { speed: { min: 30, max: 110 }, angle: { min: 200, max: 340 }, scale: { start: 0.55, end: 0 }, alpha: { start: 1, end: 0 }, lifespan: 800, frequency: 280, gravityY: 120, tint: [0xffffff, 0xffd23f, 0xff9ad5], blendMode: Phaser.BlendModes.ADD })
       .setDepth(DEPTH.fx);
     return {
-      team, stationX, stationTop, dishX, baseY, station, dish, steam, sparkle,
+      team, dishX, baseY, station, dish, steam, sparkle,
       colours: team === 'hero' ? HERO_COLOURS : VILLAIN_COLOURS,
       food: [...(team === 'hero' ? HERO_FOOD : VILLAIN_FOOD)],
       disp: 0.12, override: null, fast: false, bonus: 0, monster: 0, monsterTarget: 0,
@@ -158,8 +156,7 @@ export class CookoffStage extends BaseStage {
 
   override steer(f: Fighter, dt: number): boolean {
     const h = this.host;
-    // Floored heroes stay where they lie; her hero is hers during a move choice.
-    if (f.floored) return true;
+    // Her hero is hers during a move choice.
     if (h.choosing && f === h.heroes[0]) return false;
     if (!this.holds(f)) return false;
     const i = h.heroes.indexOf(f);

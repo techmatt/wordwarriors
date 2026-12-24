@@ -53,7 +53,7 @@ export const moveKey = (kind: MoveKind, word: string) => `${kind}_${word}`;
 export function moveKeyWord(id: string, kinds: readonly MoveKind[]): string | undefined {
   return new RegExp(`_(?:${kinds.join('|')})_([a-z]+)$`).exec(id)?.[1];
 }
-/** A fight style's own beat line (item 031, content/battle/fights.ts): `fight_race_start`. */
+/** A fight style's own beat line (item 031, content/battle/fights.ts): `fight_sky_race_start`. */
 export const fightKey = (fight: string, beat: string) => `fight_${fight}_${beat}`;
 /**
  * A story fight's line (item 107, content/battle/stories/): the villain's

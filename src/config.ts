@@ -250,7 +250,7 @@ export const CHARGE = {
  * G, and H W Y X CH) plays once, its burst only, each time she steps on;
  * F (Matt's "fuh", item 162) plays its whole clip.
  * Each word has its own help level: 1 = the
- * stones sound themselves and the pictures show from the start; 2 = silent
+ * stones sound themselves; 2 = silent
  * stones, her yellow is a hint (they sound in turn, each
  * stone `replayMs`, a stop sound's `replayOnceMs`: each 250 ms or so longer than its sound, since a hint
  * says the sounds one by one, hunt 14; it was 100 ms), and after a miss they sound; 3 = silent stones, no hint until a miss.
@@ -535,12 +535,12 @@ export const LITTLE = { sentence: 1 / 3, steady: [2, 4] as [number, number], res
 
 /**
  * Power names said aloud in battle (item 206, src/battle/calls.ts). A call never talks over a
- * line, never cuts one off, and waits while a word choice is open. Milliseconds of real time.
+ * line, never cuts one off, and waits while a word choice is open. Milliseconds of real time, but `taunt`.
  * - `breath`: quiet since the last line of any kind before a call may start;
  * - `repeat`: a fighter says the same name again only after this long;
  * - `moveWait`: a big move's name waits up to this long for a gap, still on that move;
  * - `turn`: the side that spoke last needs this long a quiet, so the other side's name goes between;
- * - `superWait`: a super's or a finisher's name waits up to this long for its gap (longer than any director's line and a breath), then is let go;
+ * - `superWait`: a combo's, a finisher's or a counter's name (`soon`) waits up to this long for its gap (longer than any director's line and a breath), as long again for each name ahead of it, then is let go;
  * - `cryGap`: between two roars, cackles, growls or grunts of one side;
  * - `cryLead`: a villain's cry before the name it goes with;
  * - `grunt`: the chance a small move has a grunt or a "Hyah!";

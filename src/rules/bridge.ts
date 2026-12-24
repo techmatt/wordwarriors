@@ -22,7 +22,7 @@
  *   3. blends and digraphs.
  *
  * Each word has a help level on a ramp, like the warm-up's:
- *   1. the stones sound themselves as she slides; the pictures show from the start;
+ *   1. the stones sound themselves as she slides;
  *   2. the stones are silent until a hint (her yellow) or a wrong picture;
  *   3. the stones are silent, with no hint, until a wrong picture.
  * The pictures show from the start at every level (item 207: nothing waits for Dad).

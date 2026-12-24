@@ -19,7 +19,7 @@ the rest is a human look (contact sheet, `lines.json`, a played round).
 | Clipped or incomplete lines instead of complete, natural sentences. | TOO STRONG, LET GO (meant: let's go). | `clipped-line` (look; a heuristic, battle shouts excluded) |
 | Words or phrases that feel odd in their moment. | SUPER POWER. | human look: read each line where it plays |
 | Missing voice lines: a caption shows and nothing is said. | Item 062: clips not decoded in time played silent. | `voice-silent` (bug: a line played with no clip, with why: `queued`, `decoding`, `failed`, `none`, `suspended`); `voice-unbuilt`, `voice-stale`, `voice-no-clip` (bug: a line in `lines.json` with no manifest entry, a clip for old text, or no mp3); `voice-no-line`; `tests/unit/qacategories.test.ts` and `rules.test.ts` hold every line built |
-| Pacing: anything slow, repetitive, or asking for presses that don't teach; every minigame snappy for an impatient four-year-old. | Charge the Spell asked a press per rune and more; it frustrated her. Now one press a word, two words in at most 40 s. | `slow-room` (look; per-room budgets in `ROOM_BUDGET_MS`), `locked-long`, `locked-silent` |
+| Pacing: anything slow, repetitive, or asking for presses that don't teach; every minigame snappy for an impatient four-year-old. | Charge the Spell asked a press per rune and more; it frustrated her. Now one press a word, two words in at most 36 s. | `slow-room` (look; per-room budgets in `ROOM_BUDGET_MS`), `locked-long`, `locked-silent` |
 
 ## Writing up a hunt
 
@@ -44,11 +44,11 @@ Beyond the per-shot checks in `docs/tools.md` and the categories above (bug unle
 
 | Area | Kinds |
 | --- | --- |
-| Layout | `text-off-panel` (a word's ink over its panel's edge; a panel is tagged `qaPanel` by `tagPanel`, `src/ui/banner.ts`); `target-covered-ruled` (look: W5, W12, W21, W44 in `ruledCover`, `checks.ts`; W30, W33, W35, W57 in `Recorder.capture`, `qa.pw.ts`; a picked picture under its own word line is no cover); `glyph-on-hero`, `decal-by-target` (not bedroom, hub, battle, grown-ups or doors), `fighter-offscreen`, `pad-under-fighter`, `pad-in-reach` (looks) |
+| Layout | `text-off-panel` (a word's ink over its panel's edge; a panel is tagged `qaPanel` by `tagPanel`, `src/ui/banner.ts`); `target-covered-ruled` (look: W5, W12, W21, W44 in `ruledCover`, `checks.ts`; W30, W33, W35, W57 in `Recorder.capture`, `recorder.ts`; a picked picture under its own word line is no cover); `glyph-on-hero`, `decal-by-target` (not bedroom, hub, battle, grown-ups or doors), `fighter-offscreen`, `pad-under-fighter`, `pad-in-reach` (looks) |
 | Choices | `spawn-in-reach` (a choice appearing within her reach); a pad that never takes green stops the run naming her position |
 | Speech | `letter-name` (a line naming a letter); `sound-gap` (two letter sounds under 200 ms apart, the battle's runes included, the bridge not); `variant-repeat` (look); `taunt-over-cap` (over two an episode); `debug-restart-line` (look) |
 | Rotation | `repeat` (the villain or victory scene of the episode before; ally or rooms a look), `repeat-word`, `chain-repeat` (look), `door-b-streak` (look) |
-| Probes | `status-missed`, `status-untried` (`qa status`: a super left nothing on the villain; a word never cast); `no-help` (`qa help`: yellow or a miss that sounds nothing out); `green-ignored` (look: a green the room never took); `reload-store`; `dadlock-leak`, `dadlock-badge`, `dadlock-flow`; `parent-return`, `parent-store`; `debug-leak`, `debug-return`, `debug-check`, `debug-tag`; `end-leak`, `end-store`; `erase-return`; `solo-lost`; `flag-stuck` (`qa flags`) |
+| Probes | `status-missed`, `status-untried` (`qa status`: a super left nothing on the villain; a word never cast); `no-help` (`qa help`: yellow or a miss that sounds nothing out); `green-ignored` (look: a green the room never took); `reload-store`; `dadlock-leak`, `dadlock-badge`, `dadlock-flow`; `parent-return`, `parent-store`; `debug-leak`, `debug-return`, `debug-check`, `debug-tag`; `end-leak`, `end-store`; `erase-return`; `flag-stuck` (`qa flags`) |
 | Free play | `shots-over-cap`, `mash-dead` |
 
 **Left out on purpose:** `spawn-in-reach` skips doors and a lone answer (the bed, the secret
@@ -100,7 +100,6 @@ Left as they are, each for its reason; a hunt does not re-report them.
 | W40 | Victory | VICTORY!'s box overshoots the top by 4 px at its pop-in; the ink stays inside. |
 | W43 | Victory | The first recap card pops over the face card for a moment. |
 | W44, W49, W52 | Sentence and rhyme rooms | Under a two-row banner the find box sits on a picture's foot (22 px at most); the green dot under the second row; a three-line box over the cards' top 25 px. |
-| W46 | Charge | "You read that all by yourself!" after Dad's 2 on a helped word: blending is her own read. |
 | W47 | Taunts | Elsa's "Ready, little sister?" with no Anna: a fond name. |
 | W48, W61 | Grown-ups, dev | The DEBUG tag over the title in a small window; the parked pick screen's box on the cards' top 10 px. |
 | W50 | Victory | Two dev-only villains' reformed lines near the closing line. |
@@ -134,8 +133,6 @@ them): `jorm_edge` 052, 085, 129; `shifter_lock` 069; `bridge_f_parent` 096;
   (the harness unlocks audio by key or click).
 - **The sea tug's two pads** keep off the water where they can; with no dry floor between her reach and the
   serpent the lower ring can still stand in it. Watch it live.
-- **`fights.spec`'s contest floor** is 40 s of battle time (a boot straight in runs 43.6 to 44.7 s); if it bites,
-  measure an episode's parts, not a boot.
 
 ## Hunt 13 (2026-11-16)
 

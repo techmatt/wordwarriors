@@ -26,7 +26,7 @@ import type { BattleCalls } from './calls';
 import type { BattleHud } from './hud';
 import { BRAWL, type BattleSim, type BattleStats } from './sim';
 import type { FightStage, Phase } from './stages/stage';
-import { revealSpot, wordPlates } from './volleys';
+import { revealSpot, wordPlate } from './volleys';
 
 /**
  * The villain's ultimate wound up (`ultimateWindUp`), handed whole to Part 1's `ultimateFloors` or
@@ -72,8 +72,8 @@ export interface BeatsHost extends BattleWorld {
   wait(s: number): Promise<void>;
   say(key: string): Promise<boolean>;
   guard<T>(p: Promise<T>): Promise<T>;
-  /** Her green, or a few seconds without it (BattleScene): `words` are up for her to read. */
-  herGreen(words: string[]): Promise<void>;
+  /** Her green, or a few seconds without it (BattleScene): `word` is up for her to read. */
+  herGreen(word: string): Promise<void>;
   team(): Fighter[];
   /** Her own drawn height, the outfit's extra taken off. */
   heroHeight(): number;
@@ -213,8 +213,7 @@ export class BattleBeats {
     const v = b.villain;
     const ult = v.init.ultimate!;
     // The villain winds up as itself, not as a pig or an ice block.
-    v.status = null;
-    v.clearOverlay();
+    v.clearStatus();
     // A giant (Tiamat, Kronos) steps to the front of her half, so growing for the
     // ultimate fills the screen from the floor to near the top, head still in view.
     const giant = v.giant;
@@ -222,8 +221,7 @@ export class BattleBeats {
     if (!b.show.anchored) scene.tweens.add({ targets: v, x: giant ? BRAWL.ult.giantX : BRAWL.ult.villain.x, y: giant ? FLOOR_BOTTOM : BRAWL.ult.villain.y, duration: 600 });
     // Everyone back to their own side, so the big moment reads left against right.
     b.heroes.forEach((h, i) => {
-      h.status = null;
-      h.clearOverlay();
+      h.clearStatus();
       if (!b.show.anchored) scene.tweens.add({ targets: h, x: BRAWL.ult.x + i * BRAWL.ult.dx, y: BRAWL.ult.y + i * BRAWL.ult.dy, duration: 600, ease: 'Quad.easeOut' });
     });
     await b.wait(0.6);
@@ -318,12 +316,11 @@ export class BattleBeats {
     // Its word first, written over her head: she reads it, and her green uses it (item 207). The villain
     // stays grown, roaring, until it lands.
     v.growUntil = b.now + 60_000;
-    const { plates, ready, pressed } = wordPlates(scene, [word], at.x, at.y - 60);
+    const plate = wordPlate(scene, word, at.x, at.y - 60);
     if (!b.inStory) await b.say('use_item');
-    ready();
-    await b.herGreen([word]);
-    pressed();
-    for (const p of plates) p.destroy();
+    plate.ready();
+    await b.herGreen(word);
+    plate.down();
     // A standing person or a wide picture by its own shape (M48).
     const item = fitPicture(scene.add.image(at.x, at.y - 95, counterArt()), 130, 130).setDepth(DEPTH.fx + 5);
     const s = item.scale;

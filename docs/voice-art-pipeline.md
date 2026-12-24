@@ -131,7 +131,8 @@ npm run art:alts -- <ids…> [--n=3] [--sheet=<name>] [--sheet-only] [--manifest
 npm run art:pick -- <id> <n|keep|0> [<id> <n|keep|0>…] [--round=<name>]
 ```
 
-A round changes nothing tracked (candidates in `art-originals/alts/<id>-<n>.png`, numbered on;
+A round may run as a **readonly** item: it ends with `pick:` in the report's header, never by asking
+Matt, and `art:pick` rides a later item. It changes nothing tracked (candidates in `art-originals/alts/<id>-<n>.png`, numbered on;
 sheet, picker manifest `<name>.json` and preview cuts in `art-originals/picks/`).
 `--sheet=<name>` names the round; without it, by the minute it started, so two runs started
 together collide: name each. The sheet shows the current image, then each candidate cut as

@@ -59,9 +59,9 @@ const CASTS: { name: string; query: string }[] = [
   { name: 'ally_moriarty_tiamat', query: 'villain=tiamat&ally=moriarty' },
   // Item 208: the car chase, with allies who ride in the car and allies who go beside it.
   { name: 'chase_alone', query: 'villain=rilla&ally=none' },
-  { name: 'chase_ellie',query: 'villain=rilla&ally=ellie' },
+  { name: 'chase_ellie', query: 'villain=rilla&ally=ellie' },
   { name: 'chase_chef', query: 'villain=rilla&ally=dada_jason&fight=car_chase' },
-  { name: 'chase_warrior',query: 'villain=rilla&ally=dada_jason_warrior' },
+  { name: 'chase_warrior', query: 'villain=rilla&ally=dada_jason_warrior' },
   { name: 'chase_ozymandias', query: 'villain=rilla&ally=ozymandias' },
   { name: 'chase_jasmine', query: 'villain=rilla&ally=jasmine' },
   { name: 'chase_bavmorda', query: 'villain=rilla&ally=bavmorda' },

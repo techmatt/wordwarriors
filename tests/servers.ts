@@ -14,7 +14,12 @@ process.env.WW_PROGRESS_MIRROR ??= '0';
  * build is skipped when its inputs are unchanged (tests/testBuild.ts, item 105).
  */
 export function buildServerCommand(port: number): string {
-  return `node --import tsx tests/testBuild.ts && node node_modules/vite/bin/vite.js preview -c tests/vite.test.config.ts --port ${port}`;
+  return `node --import tsx tests/testBuild.ts && ${previewCommand(port)}`;
+}
+
+/** That build served as it stands, not made first. */
+export function previewCommand(port: number): string {
+  return `node node_modules/vite/bin/vite.js preview -c tests/vite.test.config.ts --port ${port}`;
 }
 
 /** The dev server with watching and hot reload on: the suite's under `WW_DEV_SERVER=1`. */

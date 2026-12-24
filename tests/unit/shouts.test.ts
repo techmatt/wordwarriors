@@ -9,7 +9,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { BANK } from '../../content/phonics/bank';
-import { withStems } from './stems';
+import { withStems, wordsOf } from './stems';
 
 /** Every `.ts` file under `dir`. */
 function sources(dir: string): string[] {
@@ -36,8 +36,7 @@ test('no fixed upper-case text the game prints is a bank word (hunt 9: DAD at TH
     for (const m of code.matchAll(/(['`])((?:<[^>]*>|[A-Z0-9][A-Z0-9!?.,:' ]*|\s|&nbsp;|[✗✓🔒]|\$\{[^}]*\})+)\1/g)) {
       const text = m[2]!.replace(/<[^>]*>|&nbsp;|\$\{[^}]*\}/g, ' ');
       if (!/[A-Z]{2,}/.test(text)) continue;
-      const words = text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
-      for (const w of withStems(words).filter((x) => bank.has(x) && !FILTERED.has(x))) bad.push(`${path.basename(file)}: ${text.trim()} (${w})`);
+      for (const w of withStems(wordsOf(text)).filter((x) => bank.has(x) && !FILTERED.has(x))) bad.push(`${path.basename(file)}: ${text.trim()} (${w})`);
     }
   }
   assert.deepEqual(bad, []);

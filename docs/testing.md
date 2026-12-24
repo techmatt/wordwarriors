@@ -41,8 +41,7 @@ turns the test hooks on in a production build.
   '?room=…' }`, as `tests/variety/simulate.ts` drives the episode.
 - **Art loads on demand:** a `?scene=` boot may pass through the Wait scene (`s.scene ===
   'Wait'`) while art loads, so wait for the scene you want, never for "anything but Boot".
-  Every browser test fails on an `art: not ready` warning (`collectErrors(page, { voice,
-  art })`, `art` on by default); the fight, pairs, story-fight and villains sweeps pass
+  Every browser test fails on an `art: not ready` warning (`collectErrors`); the fight, pairs, story-fight and villains sweeps pass
   `voice: true` too, so a missing or undecodable line is an error there.
 - **Forcing a key word:** seed the progress blob with `bag: { left: [word], round: 1 }`
   **and** `bagKnown: BAG_WORDS` (`tests/soundout.spec.ts`); without `bagKnown` the store
@@ -79,9 +78,10 @@ Rooms: `charge.spec`, `bridge.spec` (three help levels, a wrong picture), `shift
 multi-letter unit said once, as its sound), `ending.spec` (recap → THE END → only Dad's 2).
 The battle's move choice is `moveChoice.spec`, F9 at awkward moments `f9.spec`.
 Also `lazyart.spec` (every picture slowed 150 ms: the hub waits, then opens complete),
-`hiddenTab.spec` (the voice holds), `heights.spec`, `opening.spec` (a battle opening timed at
-real speed). The hunt-named specs (`hunt4`–`hunt7`, `hunt10`, `hunt11`, `lenses`, `rulings`)
-hold bug-hunt fixes; move a test to its subject's spec when you next touch it (CLAUDE.md).
+`hiddenTab.spec` (the voice holds), `heights.spec`, `opening.spec` (a battle opening with
+real voice, in game time). The hunt-named specs (`hunt4`–`hunt7`, `hunt10`, `hunt11`, `lenses`, `rulings`)
+hold bug-hunt fixes: an item that next touches a test in one moves it, and its neighbours on the
+subject, to the subject's spec. No sweep.
 
 Unit tests that guard content: `rules.test.ts` fails when `lines.json` is not what `voice:lines`
 composes, or a built clip says older text (run `voice:build`); `qacategories.test.ts` holds
@@ -93,7 +93,7 @@ Shared steps in `tests/harness.ts`: `playRoom(page, opts)` / `playSentenceRoom` 
 red back), `dadLock(page, on?)`, `seedSolidFrames(page, extra)` (before `boot`), `toTheEnd`,
 `playAgain`. `leaveBedroom` plays the entry hall's warm-up too unless given `{ grab: false }`.
 
-`playEpisode` checks each battle part's length (40-120 s of simulation time) for whatever
+`playEpisode` checks each battle part's length (25-120 s of simulation time) for whatever
 fight style the cast drew, and its one ultimate and three move choices. The brawl is the default
 episode's own; the fight of every villain in `EPISODE_VILLAINS` (eight contests, `magic_show`,
 `titan_showdown`) is left to `villains.spec`, both parts. `tests/fights.spec.ts` (slow lane, about
@@ -106,7 +106,8 @@ Smaug (about 10 s a part, plus no ally and a dad ally); its walks are answered w
 `--fully-parallel`; by that rate about 2.9 h for all 294). Off unless run by that script or with `WW_PAIRS` set; otherwise
 `pairs.spec.ts` shows one skipped test. An npm script cannot set `WW_PAIRS` under cmd, so the
 spec reads `npm_lifecycle_event` (`test:pairs`) as `WW_PAIRS=+`. `WW_PAIRS` is a substring of
-`<ally>+<villain>` (`WW_PAIRS=scar+ npm run test:pairs` one ally, `+elsa` one villain); add
+`<ally>+<villain>` (`WW_PAIRS=scar+ npm run test:pairs` one ally, `+elsa` one villain).
+`WW_PAIRS_FROM=battle` plays only the battles and the victory: use it when the question is how a fight looks. Add
 `--fully-parallel` to spread one run over the workers. A test's title is `<ally> + <villain>:
 …`, so several allies: `WW_PAIRS=+ npx playwright test tests/pairs.spec.ts -g "(elsa|anna) \+ "`.
 Never beside art generation (the machine ran out of memory).
@@ -114,7 +115,7 @@ Never beside art generation (the machine ran out of memory).
 ## Speed, GPU and workers
 
 The page's clocks run 5× fast (`WW_SPEED`, default 5): timers, tweens, the game loop and
-voice playback. `setSpeed(page, k)` changes it mid-run; `playEpisode(page, speeds)` sets it
+voice playback. `setSpeed(page, k)` changes it mid-run; `playEpisode` sets it
 per part. Whole episodes and `fights.spec` play battles at 10 (`BATTLE_SPEED`,
 `WW_BATTLE_SPEED`; a run setting only `WW_SPEED` gets it for battles too). Never above 10: at 16 a
 fight took 45 s against 9 (docs/engineering.md, *Browser and tests*). Real pacing is
@@ -139,7 +140,7 @@ Test-only shortcuts (tests assert on state and line ids, not audio or walking):
   ADULT_FILL[art]` (`src/config.ts`), hers `drawn × outfitFill(art)` (`src/rules/heights.ts`).
 - **Timing at real speed**: boot with `{ voice: 'real' }` and read game time, not wall time
   (`performance.now()` in the page is warped; `state().battle.t` is the battle's clock).
-  `?warmup=1` puts the warm-up's word first in a battle boot's fetched things (a second boot
+  `?warmup=1` puts the warm-up's words first in a battle boot's fetched things (a second boot
   with `fetched=` copied from the first draws other rooms: the list feeds the draw). A cold
   `?scene=room` boot loads its voice as the room opens, so a visit measures 3 to 4 s long:
   warm it first (F9 for 2 s and back) or time it inside an episode, same seeds before and
@@ -151,8 +152,8 @@ Test-only shortcuts (tests assert on state and line ids, not audio or walking):
 The voice and art fetch timeouts run on the wall clock (`src/realTime.ts`; the harness
 keeps the real `setTimeout` as `__wwRealSetTimeout`), so a sped-up clock does not abort
 fetches. Load still stretches a Charge round's game time beside a second worker, so the
-snappy round in `charge.spec.ts` asserts its limits only on one worker; elsewhere it logs a
-`timing` annotation. Timing run: `npx playwright test tests/charge.spec.ts -g snappy
+timed visit in `charge.spec.ts` asserts its limit only on one worker; elsewhere it logs a
+`timing` annotation. Timing run: `npx playwright test tests/charge.spec.ts -g "each sound twice"
 --workers=1`.
 
 The browser draws with the GPU (full `chromium`, `--use-angle=d3d11`; `gpuProjects` in
@@ -207,14 +208,8 @@ first. On the dev server, "Execution context was destroyed" is a reload
 under edits. On the GPU, vite's terminal shows `voice: could not decode ... Failed to fetch`
 when a test ends mid-decode: harmless.
 
-**Known flakes:** none. `banner.spec` "the widest fetch / counter sentence" (the dialogue box 20 px
-over Dad) once failed one run in six; 24 of 24 in item 202. `cover.spec`'s
-shape-shifter failed 3 in 4 once its sampling shifted, and was real: the starting word's box faded out
-over the left picture as it popped in (`Caption.drop`, item 202).
-`charge.spec` "M83: the battle's runes leave a 250 ms beat" was one until item 197, and its short
-gaps (170 to 225 ms) were real: the beat waited 250 ms of the battle's `now`, which moves once a
-frame by Phaser's smoothed delta, so a wait asked as a clip ended counted from the last frame and
-ran 185 to 225 ms of page clock after slow frames (worse at speed 5, where a frame is 5× the game
-time). It now waits on the page clock (`waitHeard`): 12 of 12 passed, gaps 257 ms and up. A
-silence she hears belongs on `waitHeard`, not `wait`; long gaps (to ~2 s) in a loaded speed-5
-run are frame lateness, never a short beat.
+**Known flakes:** none. Two causes to look for in a new one: a silence she hears belongs on
+`waitHeard` (the page clock), not `wait`; and two things that move are read in one
+`page.evaluate` and polled, never one look (M81's coil, item 211). Long gaps (to ~2 s) in a loaded speed-5 run are
+frame lateness, never a short beat. `castVoice.spec` measures real loading (a Wait screen, a late
+line), so on a busy machine it fails: rerun it alone, `--workers=1`.

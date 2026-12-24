@@ -11,6 +11,7 @@ import { test, expect } from '@playwright/test';
 import { FIGHTS } from '../content/battle/fights';
 import { ROSTER } from '../content/battle/roster';
 import { ownFight } from '../src/rules/fights';
+import { CHOICES_PER_PART } from '../src/rules/moves';
 import { BATTLE_SPEED, SLOW, boot, collectErrors, expectFightLength, expectNoErrors, playBattle, setSpeed, shotIn, state, until, pastPicks } from './harness';
 import { EPISODE_VILLAINS } from './episodeVillains';
 import { qaLayout } from './qa/probe';
@@ -45,7 +46,7 @@ test('the cast draw picks the villain\'s own style; ?fight= fixes another', asyn
 // default whole episode and smoke's Battle part 2 already play it with these checks,
 // the length too (`expectFightLength` in playEpisode): only the contests are swept here.
 // So is a brawl with its own id (item 115, Evil Moriarty's magic show): tests/villains.spec.ts
-// plays his whole episode (booted straight into part 2, a brawl ran 44.5 s, under the 45 s floor then; the floor is 40 s since hunt 12).
+// plays his whole episode.
 // A story fight (item 107) is not a contest: tests/storyFight.spec.ts plays it.
 for (const f of FIGHTS.filter((x) => x.kind !== 'brawl' && x.kind !== 'story' && !IN_EPISODES.has(x.id))) {
   test(`${f.id}: battle ${PART[f.id] ?? 1} keeps the episode's shape`, SLOW, async ({ page }) => {
@@ -86,9 +87,9 @@ for (const f of FIGHTS.filter((x) => x.kind !== 'brawl' && x.kind !== 'story' &&
     await Promise.all(shots);
     expect(await flagged, 'the finish flag is up as the line names it').toBe(true);
     expect(end.battle?.ultimates).toBe(1);
-    expect(end.battle?.movePicks).toBe(3);
+    expect(end.battle?.movePicks).toBe(CHOICES_PER_PART);
     if (part === 1) expect(end.battle?.heroes.every((h) => h.status !== 'floored')).toBe(true);
-    // About as long as the brawl (each part is ~70-80 s of simulation time there).
+    // About as long as the brawl.
     expectFightLength(end);
     expect(problems).toEqual([]);
   });
@@ -134,7 +135,7 @@ test('a spell clash adds no rings at the clash point while a move choice is open
     counts.push(await atClash());
     await page.waitForTimeout(400);
   }
-  expect((await until(page, () => true, 5_000, 'state')).battle?.choice, 'still choosing').toBeTruthy();
+  expect((await state(page)).battle?.choice, 'still choosing').toBeTruthy();
   expect(counts.filter((n) => n > 0), counts.join(' ')).toEqual([]);
   expectNoErrors(errors);
 });

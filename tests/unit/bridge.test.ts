@@ -22,12 +22,13 @@ import { BRIDGE } from '../../src/config';
 import { stepLevel } from '../../src/rules/difficulty';
 import { BRIDGE_PICTURES, CROSS_WORDS, bridgeLevel, bridgePictures, bridgeEase, bridgeWords, planBridge, recordedBridgeLevel, sharedStart, whereDiffers } from '../../src/rules/bridge';
 import { grabSays } from '../../src/rules/grab';
-import { firstSound } from '../../src/rules/rhyme';
+import { firstSound } from '../../src/rules/bank';
 import { BRIDGE_GAME, MINIGAMES, MINIGAME_BY_ID, PHONICS_GAMES, drawGames } from '../../src/rules/minigames';
 import { episodePlans } from '../../src/rules/rooms';
 import { ProgressStore, STORE_KEY } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
 import { withDifficulty } from './difficulty';
+import { houseInput } from './plans';
 import { memory, noise, seeded, spread } from './seeds';
 
 // ---- Held sounds ----------------------------------------------------------
@@ -345,7 +346,7 @@ test('episodePlans with the bridge: its words are the fetches, its last the key;
     const store = new ProgressStore(memory());
     const plans = episodePlans(
       store,
-      { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [BRIDGE_GAME, sentence, counter] },
+      houseInput({ games: [BRIDGE_GAME, sentence, counter] }),
       seeded(spread(seed)),
     );
     const b = plans[0];

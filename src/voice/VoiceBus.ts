@@ -161,10 +161,7 @@ class Bus {
       return this.start(id, priority, anchor);
     }
     if (this.current?.u.priority === 'bark') this.cut();
-    if (!this.current && this.queue.length === 0) return this.start(id, priority, anchor);
-    return new Promise((resolve) => {
-      this.queue.push(Object.assign(() => void this.start(id, priority, anchor).then(resolve), { drop: () => resolve(false) }));
-    });
+    return this.sayNext(id, anchor);
   }
 
   /**

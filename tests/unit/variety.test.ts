@@ -25,7 +25,7 @@ import { lineVariantKeys } from '../../content/voice/script';
 import { drawLines, drawStory, pickVariant } from '../../src/rules/story';
 import { ProgressStore, STORE_KEY } from '../../src/state/ProgressStore';
 import { withDifficulty } from './difficulty';
-import { memory } from './seeds';
+import { memory, spread } from './seeds';
 
 // ---- The difficulty knob ----------------------------------------------------
 
@@ -150,7 +150,7 @@ test('cast: her recent allies and each dad\'s recent forms sit out across episod
   const jason = formsOf('dada_jason').map((f) => f.id);
   assert.equal(jason.length, 3);
   for (let s = 1; s <= 30; s++) {
-    const c = drawCast({ hero: 'julia', recentAllies: [], recentForms: { dada_jason: [jason[0]!, jason[1]!] } }, seededRand(s * 104729));
+    const c = drawCast({ hero: 'julia', recentAllies: [], recentForms: { dada_jason: [jason[0]!, jason[1]!] } }, seededRand(spread(s)));
     const form = [c.primary, c.secondary, c.ally, c.villain].find((id) => id && personOf(id) === 'dada_jason');
     if (form) assert.equal(form, jason[2], `seed ${s}`);
   }
@@ -166,7 +166,7 @@ test('story and line variants: her last one sits out (two-variant lines alternat
   }
   // Item 121: a line of three goes round all three before one comes back (the wake-up said one again two episodes on half the time).
   for (let s = 1; s <= 30; s++) {
-    const rand = seededRand(s * 104729);
+    const rand = seededRand(spread(s));
     const said: number[] = [];
     for (let e = 0; e < 9; e++) said.push(pickVariant(3, rand, false, said.slice(-2)));
     for (let e = 2; e < said.length; e++) assert.equal(new Set(said.slice(e - 2, e + 1)).size, 3, `seed ${s}: ${said}`);

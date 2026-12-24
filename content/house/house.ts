@@ -105,8 +105,8 @@ export const COUNTER_ROOM = 'attic';
 /**
  * Quest places (item 025): where an ally takes her to train instead of the
  * house (content/house/quests.ts says who goes where). A place is a hub of its
- * own (`room_place_<id>`, laid out like the house's hub: the helper, the magic
- * circle, two doors, a secret door and the way out) and its side rooms
+ * own (`room_place_<id>`, laid out like the house's hub: the helper, the two
+ * gift spots, two doors, a secret door and the way out) and its side rooms
  * (`room_side_<id>`): two fetch rooms and the secret room for the counter
  * sentence. `home` is the house itself, for an ally with no quest place.
  */
@@ -378,9 +378,10 @@ export const ENTRY_HALL = {
 } as const;
 
 /**
- * The hub: a small main room with the helper, a magic circle where she learns
- * the gift word, two side-room doors, a hidden counter door (appears after the
- * retreat) and the front door (opens once both side rooms are done).
+ * The hub: a small main room with the helper, two gift spots (she finds the
+ * gift word written over one, item 207), two side-room doors, a hidden counter
+ * door (appears after the retreat) and the front door (opens once both side
+ * rooms are done).
  */
 export const HUB = {
   look: 'The small main room of a cosy house seen side-on: a sofa, a rug, a staircase, family pictures, a wooden floor across the lower half; three inner doors along the back wall and a big front door on the right',

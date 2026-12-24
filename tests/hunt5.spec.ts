@@ -26,7 +26,7 @@ import { FRAMES } from '../content/phonics/sentences';
 import { RUNE_SOUNDS } from '../src/rules/charge';
 import { RHYME_WORDS } from '../src/rules/rhyme';
 import { SHIFT_WORDS } from '../src/rules/shifter';
-import { SLOW, boot, choose, collectErrors, debugTagShown, expectNoErrors, grabSecond, mash, press, seedProgress, state, texts, until } from './harness';
+import { SLOW, boot, choose, collectErrors, debugTagShown, entryClue, expectNoErrors, grabSecond, mash, press, seedProgress, state, texts, until } from './harness';
 import { layoutIssues } from './qa/checks';
 import { qaLayout } from './qa/probe';
 
@@ -155,7 +155,7 @@ test('green mashed after each choice: the bedroom door, the warm-up grab and its
   const start = (await state(page)).episode.stepIndex;
   await choose(page, 'door');
   await mashGreen(page);
-  const ask = await until(page, (s) => s.scene === 'Entry' && s.room?.round === 'entry:find' && !s.room.locked, 90_000, 'warm-up clue');
+  const ask = await entryClue(page);
   expect(ask.episode.stepIndex, 'one step on from the bedroom').toBe(start + 1);
   const word = ask.room!.grab!.word;
   await choose(page, `grab_${word}`);

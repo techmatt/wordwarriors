@@ -33,8 +33,8 @@
 import Phaser from 'phaser';
 
 import { RUNE_BY_SOUND, runeArt, type GestureMotion } from '../../content/phonics/runes';
-import { SIDE_ROOM_BY_ID } from '../../content/house/house';
 import { letterSoundLine, narratorLine, wordLine } from '../../content/voice/ids';
+import { variant } from '../episode/lineVariants';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxRight, sfxSelect, sfxSummon, sfxWhoosh, sfxZap } from '../audio/sfx';
 import { CHARGE, DEPTH, FONT_COMIC, GAME_WIDTH, SOUND_GAP_MS } from '../config';
@@ -70,7 +70,7 @@ const LETTER = 150;
 /** The helper stands at the altar's left and performs the gestures there. */
 const HELPER = { x: ALTAR.x - 330, y: 620 };
 /**
- * The word at the top: her face, then a slot per sound unit; its picture shows at the right once read.
+ * The word at the top: her face, then a slot per sound unit; its picture shows at the right once cast.
  * Below the bag's row of fetched things (hunt 11): at y 78 the bar sat over the row from its sixth thing
  * (the warm-up's and four of the word machine's, then the first word's here), hiding them under the plate.
  */
@@ -100,10 +100,10 @@ export class ChargeRoom extends HouseSideRoom {
   private index = 0;
   private phase: Phase = 'sounds';
   private finished = false;
-  /** Scene time at the start of the visit and of the round, and when the word was ready to cast, from the round's start (in game time, for the tests). */
+  /** Scene time at the start of the visit (-1 until the first frame), for the tests' `elapsedMs`. */
   private startedAt = 0;
-  private roundAt = 0;
-  private castAt = 0;
+  /** The cast line said this visit: yellow says the same words again. */
+  private castLine = 'charge_cast';
   /** The timed beat running now (after a rune's sound, or before the word casts itself): its time left (it stands still under dad lock). */
   private beat: { left: number; done: () => void } | null = null;
   private altar!: Phaser.GameObjects.Image;
@@ -142,6 +142,7 @@ export class ChargeRoom extends HouseSideRoom {
     const at = episode.charged?.at;
     this.index = at?.word === this.cur.word ? Math.min(at.index, this.cur.runes.length) : 0;
     this.phase = 'sounds';
+    this.castLine = 'charge_cast';
     this.flow++;
     this.stopGesture = null;
     this.castDot = null;
@@ -187,7 +188,6 @@ export class ChargeRoom extends HouseSideRoom {
 
   protected build(): void {
     this.floor.setTo(80, 420, GAME_WIDTH - 160, 260);
-    const room = SIDE_ROOM_BY_ID[this.roomId];
     // The villain's mess keeps off the word's bar and the picture beside it (hunt 11: a wall decal showed through
     // its see-through cells, behind the letter she was sounding), the altar, the helper and her; and its floor
     // pieces keep to the upper floor (in the boulder yard the bottom of the floor is the stream).
@@ -202,7 +202,7 @@ export class ChargeRoom extends HouseSideRoom {
     this.houseMood(avoid, new Phaser.Geom.Rectangle(80, 420, GAME_WIDTH - 160, 160));
     // She stands beside the altar from the start: nothing to walk to or press. Clear of its
     // footprint (item 069: 20 px inside it, the altar was drawn over her arm and dress all round).
-    this.enter(ALTAR.x - ALTAR.w / 2 - 50, Math.min(room?.entry.y ?? ALTAR.y + 40, this.floor.bottom - 10));
+    this.enter(ALTAR.x - ALTAR.w / 2 - 50, Math.min(this.spec.entry.y, this.floor.bottom - 10));
 
     // The helper beside the altar, who performs the gestures.
     this.friend = this.castSprite(helper(), HELPER.x, HELPER.y).setDepth(HELPER.y);
@@ -245,9 +245,6 @@ export class ChargeRoom extends HouseSideRoom {
    */
   private async startRound(fresh: boolean): Promise<void> {
     const f = ++this.flow;
-    // The visit's first round counts from her arrival.
-    this.roundAt = fresh ? this.time.now : this.startedAt;
-    this.castAt = 0;
     this.phase = 'sounds';
     if (fresh) {
       this.slotPulse?.stop();
@@ -559,10 +556,12 @@ export class ChargeRoom extends HouseSideRoom {
     this.castDot?.destroy();
     this.castDot = makeButtonDot(this, CAST_DOT.x, CAST_DOT.y, 'green', 44).setDepth(DEPTH.prompt);
     popIn(this, this.castDot, 1);
-    this.castAt = this.time.now - this.roundAt;
     // Her green casts at once, over the line too: nothing is skipped by it but a wait.
     this.locked = false;
-    if (this.wordIndex === 0) await this.say(narratorLine(narrator(), 'charge_cast'));
+    if (this.wordIndex === 0) {
+      this.castLine = variant('charge_cast');
+      await this.say(narratorLine(narrator(), this.castLine));
+    }
     if (f !== this.flow) return;
     await this.waitUnlocked(CHARGE.castMs);
     if (f !== this.flow) return;
@@ -590,7 +589,7 @@ export class ChargeRoom extends HouseSideRoom {
     this.locked = true;
     this.beat = null;
     voiceBus.hush();
-    this.recordModelled(word, { last: this.lastRound });
+    this.recordModelled(word, this.lastRound);
     episode.charged?.spells.push({ word, runes: [...this.cur.runes] });
     this.tweens.killTweensOf(this.bar);
     this.bar.setScale(1);
@@ -667,7 +666,7 @@ export class ChargeRoom extends HouseSideRoom {
   protected override hint(idle = false): void {
     if (idle || this.phase !== 'cast' || voiceBus.busy) return;
     if (this.beat) this.beat.left = CHARGE.castMs;
-    void this.say(narratorLine(narrator(), 'charge_cast'));
+    void this.say(narratorLine(narrator(), this.castLine));
   }
 
   /** F4: casts the word; otherwise nothing (the runes move on by themselves). */
@@ -693,7 +692,6 @@ export class ChargeRoom extends HouseSideRoom {
         phase: this.phase,
         charged: this.plan.rounds.flatMap((r, i) => (i < this.wordIndex || this.phase === 'done' ? r.runes : i === this.wordIndex ? r.runes.slice(0, this.index) : [])),
         elapsedMs: this.time.now - this.startedAt,
-        castAtMs: this.castAt,
         sizes: this.barSlots.map((r, i) => ({ slot: r.scaleX, letter: this.barTexts[i]!.scaleX })),
       },
     };

@@ -69,7 +69,7 @@ test('debug mode: every other game opens from its pedestal in house part 2; key 
   const before = (await state(page)).progress;
   const blob = await stored(page);
   await page.keyboard.press('0');
-  for (const [id, scene] of [['word_machine', 'WordMachine'], ['charge', 'ChargeRoom'], ['bridge', 'BridgeRoom'], ['shifter', 'ShifterRoom'], ['sentence', 'SentenceRoom']] as const) {
+  for (const [id, scene] of [['word_machine', 'WordMachine'], ['charge', 'ChargeRoom'], ['bridge', 'BridgeRoom'], ['shifter', 'ShifterRoom'], ['rhyme', 'RhymeRoom'], ['sentence', 'SentenceRoom']] as const) {
     await until(page, (st) => st.scene === 'Debug' && (st.room?.spots.length ?? 0) > 0 && !st.room!.locked, 30_000, `debug room before ${id}`);
     await choose(page, `debug:${id}`);
     const s = await until(page, (st) => st.scene === scene && Boolean(st.room?.player), 30_000, `${id} open`);

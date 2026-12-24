@@ -14,13 +14,15 @@
  * the simulation clock; the fetched things and the runes are volleys.ts, the
  * combo, the ultimate, the counter and the finish beats.ts:
  *
- *   Part 1: charge → the things she fetched in the house pop out of her bag
- *   and are used → move choice → team combo → move choice → the villain's
- *   ultimate floors the heroes → "Too strong! Retreat!" (never "you lost").
- *   Part 2: round two → the fetched things again → move choice → combo → move
- *   choice → the ultimate starts, the counter-item visibly blocks, reverses or
- *   scares it off → the villain is stunned → everyone's finisher → victory.
- *   Charge the Spell's runes fire straight after the fetched things.
+ *   Part 1: move choice (the gift word) → the things she fetched in the house
+ *   pop out of her bag and are used → move choice → Charge the Spell's runes,
+ *   or with none charged for this part the team combo → move choice → the
+ *   villain's ultimate floors the heroes → "Too strong! Retreat!" (never "you
+ *   lost").
+ *   Part 2: move choice → the fetched things again → the runes or the combo →
+ *   move choice → the ultimate starts, the counter-item visibly blocks,
+ *   reverses or scares it off → the villain is stunned → everyone's finisher →
+ *   the finishing move choice → victory.
  *
  * The move choice pauses the fight in near-freeze: 2–3 move words appear as
  * glowing pads on the arena floor, each with its word on a sign. The partner
@@ -92,7 +94,7 @@ import { openParent } from '../scenes/ParentScene';
 const HUD_BAND = new Phaser.Geom.Rectangle(0, 0, GAME_WIDTH, 128);
 /** The tallest VS card, either side: 380, above chef Dada Jason's 357, so no card is cut and the two sides compare true to height. */
 const CARD_MAX = 380;
-/** The move choice's prompt lines that say the right word (`use_move_zap`, `find_move_zap`, `not_move_zap`): its caption hides it. */
+/** A word choice's prompt lines that say the right word (`use_move_zap`, `find_move_zap`, `not_move_zap`, `find_quick_they`, `throw_it_flag`): its caption hides it. */
 const CHOICE_PROMPT: readonly MoveKind[] = ['use_move', 'find_move', 'not_move', 'find_quick', 'throw_it'];
 /** `?battle=short`: the director's waits at this share of their length (item 083). */
 const SHORT_BEATS = 0.2;
@@ -139,8 +141,8 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   private runs = new SceneGen(this);
   /** The move choice's pads and her walk to them (moveChoice.ts). */
   private readonly choices = new MoveChoice(this);
-  /** Words up for her to read before her green throws them (`herGreen`). */
-  private green: { words: string[]; left: number; go: () => void } | null = null;
+  /** A word up for her to read before her green uses it (`herGreen`). */
+  private green: { word: string; left: number; go: () => void } | null = null;
   /** The last move choice's lines (its super's name, "Great move!"): the bag's choice and the runes wait for them. */
   private praise: Promise<void> = Promise.resolve();
   /** Free play (item 060): her jump and casts while she steers her hero. */
@@ -461,11 +463,11 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   }
 
   /**
-   * `words` are up for her to read (item 207: a charged word, the counter): resolves on her green, or by
+   * `word` is up for her to read (item 207: a charged word, the counter): resolves on her green, or by
    * itself after `BATTLE_PACE.herGreen`, which dad lock holds. Nobody judges the read, so nothing is recorded.
    */
-  async herGreen(words: string[]): Promise<void> {
-    await this.guard(new Promise<void>((resolve) => (this.green = { words, left: this.beat(BATTLE_PACE.herGreen), go: resolve })));
+  async herGreen(word: string): Promise<void> {
+    await this.guard(new Promise<void>((resolve) => (this.green = { word, left: this.beat(BATTLE_PACE.herGreen), go: resolve })));
     this.green = null;
   }
 
@@ -607,7 +609,10 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     await this.wait(this.beat(0.8));
   }
 
-  /** As part 1, but the third choice is the finishing move: it lands the winning hit (`BattleBeats.finish`). */
+  /**
+   * The bag, then the runes or the combo, straight after the gift; the third choice is the finishing move: it
+   * lands the winning hit (`BattleBeats.finish`).
+   */
   private async part2(): Promise<void> {
     await this.intro();
     await this.wait(this.beat(0.3));
@@ -656,8 +661,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
       h.busyUntil = Infinity;
       this.after(i * 120, () => {
         h.floored = false;
-        h.status = null;
-        h.clearOverlay();
+        h.clearStatus();
         h.lean = -0.25;
         h.squash(0.3);
         sfxWhoosh();
@@ -686,9 +690,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   async throwChoice({ words, right }: ThrowAsk, n: number): Promise<void> {
     const phase = this.phase;
     const release = this.calls.hold();
-    this.story?.veilProps(true);
     const { misses, first } = await this.frozenPick(words, right, `throw:${this.part}:${n}`, 'throw');
-    this.story?.veilProps(false);
     this.stats.throwPicks++;
     if (first) recordRead(progress, right, misses === 0, misses);
     sfxRight();
@@ -736,13 +738,6 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     return arrowLetters(episode.fetched, this.arrowVolleys++);
   }
 
-  /** A fighter's taunts that fit now. */
-  private safeTaunts(f: Fighter): string[] {
-    // Nor one that does not fit today's outfit (a knight has no wand).
-    const skip = f.team === 'hero' ? outfitFor(f.init.id, episode)?.skipTaunts ?? [] : [];
-    return (f.init.taunts ?? []).filter((k) => !skip.includes(k));
-  }
-
   /** The move-choice pause. */
   async moveChoice(): Promise<void> {
     // The words were planned with the episode (src/rules/moves.ts): the first
@@ -776,8 +771,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     if (!little && !episode.read.includes(right)) episode.read.push(right);
     const { f, ab } = owner;
     // The super frees its hero from any pig or ice.
-    f.status = null;
-    f.clearOverlay();
+    f.clearStatus();
     sfxRight();
     flash(this, 0xffffff, 200);
     slowmo(this, 0.3, 1200);
@@ -827,12 +821,12 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
    */
   private async frozenPick(words: string[], right: string, key: string, kind: ChoiceKind): Promise<{ misses: number; shown: string[]; first: boolean }> {
     const me = this.heroes[0]!;
+    this.story?.veilProps(true);
     await this.nameDone();
     this.phase = 'choice';
     this.simRate = 0.04;
     // She has to be able to walk: no pig, no ice block during the choice.
-    me.status = null;
-    me.clearOverlay();
+    me.clearStatus();
     // ...and nothing half-done: no move in flight, no hop, no leap height. She is free at once.
     me.busyUntil = this.now;
     delete me.mem.stepTo;
@@ -851,6 +845,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     // contest's held team (hunt 11, M65): `shown`.
     const { misses, shown } = await this.choices.open(words, right, key, me, at, kind);
     this.choices.close();
+    this.story?.veilProps(false);
     this.sim.defuseNear(me);
     me.lean = 0;
     this.simRate = 1;
@@ -916,9 +911,11 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   /**
    * A fighter's next taunt (item 087): the least said this episode, and none
    * a third time (a fighter who has said all of them twice goes quiet).
+   * None that does not fit today's outfit (a knight has no wand).
    */
   pickTaunt(f: Fighter): string | undefined {
-    return pickTaunt(f.init.id, this.safeTaunts(f), TAUNT_MAX);
+    const skip = f.team === 'hero' ? (outfitFor(f.init.id, episode)?.skipTaunts ?? []) : [];
+    return pickTaunt(f.init.id, (f.init.taunts ?? []).filter((k) => !skip.includes(k)), TAUNT_MAX);
   }
 
   // -- frame -------------------------------------------------------------------------
@@ -961,7 +958,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
       const open = !this.choices.active && me.active && !me.floored && (this.phase === 'fight' || this.phase === 'combo');
       const wasUp = this.play.airborne;
       const body = { x: me.cx, y: me.y, mid: me.y - me.cy + me.height * 0.05, face: Math.sign(this.villain.x - me.x) || 1 };
-      // Her green throws the words that are up, and is no jump till then.
+      // Her green uses the word that is up, and is no jump till then.
       const hers = this.green;
       this.play.update(this.controls, realDt, body, open, { green: !hers, cast: ['blue', 'red', 'yellow'] });
       if (this.play.airborne) {
@@ -1023,7 +1020,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
       ...this.stats,
       me: this.heroes[0] ? { x: Math.round(this.heroes[0].x), y: Math.round(this.heroes[0].y) } : null,
       choice: this.choices.info(),
-      throw: this.green?.words ?? null,
+      herWord: this.green?.word ?? null,
       story: this.story?.info() ?? null,
     };
   }

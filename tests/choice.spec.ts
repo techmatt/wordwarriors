@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
 
 import { ACTIVE_CAST } from '../src/config';
 import { STORE_KEY } from '../src/state/ProgressStore';
-import { boot, choose, collectErrors, dad, expectNoErrors, leaveBedroom, place, press, shotIn, state, until, type WWState } from './harness';
+import { boot, choose, collectErrors, dad, expectNoErrors, leaveBedroom, otherTab, place, press, shotIn, state, until, type WWState } from './harness';
 
 const shot = shotIn('174');
 
@@ -113,16 +113,13 @@ test('F2 and F4 on the pick screens never strand her: the bedroom comes, with a 
   expectNoErrors(errors);
 });
 
-test("choice mode with a second tab: Dad's 2 keeps what the other tab wrote", async ({ page, context }) => {
+test("choice mode with a second tab: Dad's 2 keeps what the other tab wrote", async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?seed=4');
   await until(page, (s) => s.scene === 'Title', 30_000, 'the title');
   await press(page, 'green');
   await until(page, (x) => x.scene === 'Bedroom' && Boolean(x.progress.recent.villain?.length), 30_000, 'the bedroom');
-  const other = await context.newPage();
-  const blank = new URL('/__other_tab__', page.url()).href;
-  await other.route(blank, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>other tab</title>' }));
-  await other.goto(blank);
+  const other = await otherTab(page);
   await other.evaluate(([key]) => {
     const blob = JSON.parse(localStorage.getItem(key!)!) as { recent: Record<string, string[]> };
     localStorage.setItem(key!, JSON.stringify({ ...blob, episodes: 7, recent: { ...blob.recent, villain: ['tiamat'], ending: ['boat'] } }));

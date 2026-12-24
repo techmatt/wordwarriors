@@ -1,7 +1,8 @@
 /**
  * The sentence rooms' plans, for tests about the sentence game: the episode's
  * plans drawn from the sentence game alone (no word machine), so every room
- * has a sentence. And a run of drawn episodes on a seed (`withDrawnCast`).
+ * has a sentence. A run of drawn episodes on a seed (`withDrawnCast`), and the
+ * default episode at home as `episodePlans` takes it (`houseInput`).
  */
 
 import { EPISODE_DEFAULTS } from '../../src/config';
@@ -25,6 +26,9 @@ export function withDrawnCast(seed: number, overrides: Parameters<typeof setCast
     setCastOptions({ overrides: {}, fixed: !EPISODE_DEFAULTS.randomCast });
   }
 }
+
+/** The default cast's episode at home, ZAP its gift; `over` is what a test changes. */
+export const houseInput = (over: Partial<EpisodeInput> = {}): EpisodeInput => ({ fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', ...over });
 
 /** A room's plan as the sentence game's (the live sentence room narrows its own with `sidePlan`). */
 function asSentence(plan: RoomPlan): SentencePlan {

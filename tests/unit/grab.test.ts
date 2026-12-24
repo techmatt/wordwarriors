@@ -13,6 +13,7 @@ import { NO_BAG_COPY, lookalikesOf } from '../../content/phonics/sentences';
 import { PICTURE_WORDS } from '../../content/phonics/words';
 import { letterSoundLine, narratorLine, wordLine } from '../../content/voice/ids';
 import { GRAB, RECENT_GRABS } from '../../src/config';
+import { firstSound } from '../../src/rules/bank';
 import { stepLevel } from '../../src/rules/difficulty';
 import { GRAB_WORDS, clue, grabLevel, grabSays, hallObjects, grabsApart, pickGrab, pickGrabs, recordedGrabLevel } from '../../src/rules/grab';
 import { episodePlans, type EpisodeInput } from '../../src/rules/rooms';
@@ -21,7 +22,11 @@ import { MINIGAME_BY_ID } from '../../src/rules/minigames';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
 import { withDifficulty } from './difficulty';
+import { houseInput } from './plans';
 import { memory, seeded, spread } from './seeds';
+
+/** Every composed line, made once: no test changes it. */
+const LINES = composeLines();
 
 test('ramp: a new word starts at GRAB.startLevel (1); right first time is harder, a first-try miss easier, kept within 1..3', () => {
   const store = new ProgressStore(memory());
@@ -54,16 +59,15 @@ test('clue: levels 1 and 2 the sounds, letters shown; 3 the sounds, blank; help 
 });
 
 test('no letter names (item 137): no clue step at any level is a name or a bridge from one, and no such line is composed', () => {
-  const lines = composeLines();
   for (const w of GRAB_WORDS) for (const l of [1, 2, 3] as const) for (const help of [false, true]) for (const s of clue(w, l, help)) assert.ok(s.id === '' || /^letter_.+_sound$/.test(s.id), `${w} level ${l}: ${s.id}`);
-  assert.deepEqual(lines.filter((l) => /^letter_.+_(name|hides)$/.test(l.id)).map((l) => l.id), []);
+  assert.deepEqual(LINES.filter((l) => /^letter_.+_(name|hides)$/.test(l.id)).map((l) => l.id), []);
   // THREE (Matt heard "TH, R's name is Ar... squeeze off the front, EE"): its three sounds, nothing else.
   assert.deepEqual(clue('three', 1).map((s) => s.id), ['th', 'r', 'long_e'].map(letterSoundLine));
-  for (const l of lines) assert.ok(!/name is|squeeze off the front|keep just the start/i.test(`${l.text} ${l.say ?? ''}`), l.id);
+  for (const l of LINES) assert.ok(!/name is|squeeze off the front|keep just the start/i.test(`${l.text} ${l.say ?? ''}`), l.id);
 });
 
 test('clue: never the word (amendment 1549): no step is its word_ line or a line whose text has it, at any level, with or without help', () => {
-  const byId = new Map(composeLines().map((l) => [l.id, l]));
+  const byId = new Map(LINES.map((l) => [l.id, l]));
   for (const w of GRAB_WORDS) {
     for (const l of [1, 2, 3] as const) {
       for (const help of [false, true]) {
@@ -93,8 +97,7 @@ test('clue: sounds by sound unit (SH of SHIP is one sound lighting two letters, 
 });
 
 test('voice: every clue line, and the warm-up narrator lines, exist', () => {
-  const lines = composeLines();
-  const byId = new Map(lines.map((l) => [l.id, l]));
+  const byId = new Map(LINES.map((l) => [l.id, l]));
   // A silent letter's step (KITE's E, item 056) has no line: it only lights.
   for (const w of GRAB_WORDS) for (const l of [1, 2, 3] as const) for (const s of [...clue(w, l), ...clue(w, l, true)]) assert.ok(s.id === '' || byId.has(s.id), s.id);
   assert.deepEqual(clue('kite', 3).map((s) => [s.index, s.id === '']), [[0, false], [1, false], [2, false], [3, true]]);
@@ -135,8 +138,7 @@ test('the warm-up (item 205): CLOCK in the hall is not asked for again, but LOCK
     const store = new ProgressStore(memory());
     store.refillBag(['clock', 'lock', 'cat', 'pig', 'hen', 'cup', 'map', 'sun', 'bus']);
     const games = [bridge, MINIGAME_BY_ID['sentence:we_can_use_the']!, MINIGAME_BY_ID['sentence:scared_of_the']!] as EpisodeInput['games'];
-    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', warmup: ['clock'], games };
-    const words = episodePlans(store, input, seeded(spread(seed))).flatMap((p) => p.fetches);
+    const words = episodePlans(store, houseInput({ warmup: ['clock'], games }), seeded(spread(seed))).flatMap((p) => p.fetches);
     assert.ok(!words.includes('clock'), `seed ${seed}: ${words.join(' ')}`);
     if (words.includes('lock')) lock++;
   }
@@ -203,7 +205,8 @@ test('pickGrabs and the hall (item 207): two words told apart by first sound and
     assert.equal(new Set(objs).size, objs.length);
     for (const w of words) {
       assert.ok(objs.includes(w));
-      for (const o of objs) if (!words.includes(o)) assert.ok(grabsApart(w, o), `${o} beside ${w}`);
+      // A picture holding her word gives it away (TWIG beside WIG); one her word holds does not (WIG beside TWIG).
+      for (const o of objs) if (!words.includes(o)) assert.ok(firstSound(o) !== firstSound(w) && !lookalikesOf(w).includes(o) && !grabSays(o).includes(w), `${o} beside ${w}`);
     }
   }
   // `?grab=` picks the first.
@@ -216,8 +219,7 @@ test('the warm-up\'s word is never a room key, the counter or a word machine wor
     const store = new ProgressStore(memory());
     const word = pickGrab(store, ['zap'], seeded(spread(seed)));
     const games = machine && seed % 2 ? { games: [machine, MINIGAME_BY_ID['sentence:we_can_use_the']!, MINIGAME_BY_ID['sentence:scared_of_the']!] as EpisodeInput['games'] } : {};
-    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', warmup: [word], ...games };
-    const plans = episodePlans(store, input, seeded(spread(seed + 100)));
+    const plans = episodePlans(store, houseInput({ warmup: [word], ...games }), seeded(spread(seed + 100)));
     for (const p of plans) {
       assert.notEqual(p.key, word, `seed ${seed}: ${p.slot} key`);
       assert.ok(!p.fetches.includes(word), `seed ${seed}: ${p.slot} fetches`);

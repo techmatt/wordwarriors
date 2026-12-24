@@ -20,8 +20,9 @@ test('art:pick: PICTURES and PICK_NOTES entries are set in place, a trailing com
   const cat = setEntry(src, 'PICTURES', 'cat', "a cat: a cat's \"best\" pose");
   assert.equal(getEntry(cat, 'PICTURES', 'cat'), "a cat: a cat's \"best\" pose");
   assert.equal(cat.split('\n').length, src.split('\n').length);
-  const splash = setEntry(src, 'PICTURES', 'splash', 'a splash');
-  assert.match(splash, /^ {2}splash: "a splash", {2}\/\/ Item 126/m);
+  const noted = src.replace(/^( {2}splash: .*,)$/m, '$1  // Item 9: a note');
+  assert.notEqual(noted, src);
+  assert.match(setEntry(noted, 'PICTURES', 'splash', 'a splash'), /^ {2}splash: "a splash", {2}\/\/ Item 9: a note$/m);
   const added = setEntry(src, 'PICTURES', 'zzz', 'a zzz');
   assert.equal(getEntry(added, 'PICTURES', 'zzz'), 'a zzz');
   assert.equal(getEntry(added, 'PICK_NOTES', 'zzz'), undefined);

@@ -198,16 +198,14 @@ export class StoryDirector {
     await this.homeAgain();
   }
 
-  /** The battle's move choice, the story's props faded back. */
+  /** The battle's move choice, back in the story's phase after it. */
   private async choice(): Promise<void> {
     const b = this.b;
-    this.veilProps(true);
     await b.moveChoice();
-    this.veilProps(false);
     b.phase = 'story';
   }
 
-  /** The story's props back in sight, or faded so no pad hides behind the stone or the hoard (the bag's choices too, item 209). */
+  /** The story's props back in sight, or faded so no pad hides behind the stone or the hoard (BattleScene `frozenPick`). */
   veilProps(on: boolean): void {
     for (const p of this.props.values()) p.setAlpha(on ? 0.35 : 1);
   }
@@ -390,8 +388,7 @@ export class StoryDirector {
   private tidy(): void {
     for (const f of [...this.b.heroes, this.b.villain]) {
       if (f.floored) continue;
-      f.status = null;
-      f.clearOverlay();
+      f.clearStatus();
       f.busyUntil = this.b.now;
     }
   }

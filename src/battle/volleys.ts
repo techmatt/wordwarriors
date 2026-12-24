@@ -9,6 +9,7 @@
 
 import Phaser from 'phaser';
 
+import type { AbilitySpec } from '../../content/battle/types';
 import { RUNE_BY_SOUND, runeArt } from '../../content/phonics/runes';
 import { FETCH_BY_WORD } from '../../content/phonics/sentences';
 import { letterSoundLine, wordLine } from '../../content/voice/ids';
@@ -27,10 +28,13 @@ import { INK } from '../ui/banner';
 import { makeButtonDot } from '../ui/ButtonDot';
 import { fitText } from '../ui/fitText';
 
-/** A volley of fetched things (hunt 6, M28): its pictures this far apart over the bag, px; plates in a row too. */
+/** A volley of fetched things (hunt 6, M28): its pictures this far apart over the bag, px. */
 const VOLLEY_SPREAD = 136;
 /** A word's plate: written big enough to read across the arena. */
 const PLATE = { w: 126, h: 72, font: 46 };
+
+/** A white move's banner is outlined in blue: white on white does not read. */
+const bannerColor = (c: number): number => (c === 0xffffff ? 0x7ad9ff : c);
 
 /** What the volleys use from the battle (BattleScene). */
 export interface VolleyHost extends BattleWorld {
@@ -47,8 +51,8 @@ export interface VolleyHost extends BattleWorld {
   waitHeard(ms: number): Promise<void>;
   say(key: string): Promise<boolean>;
   guard<T>(p: Promise<T>): Promise<T>;
-  /** Her green, or a few seconds without it (BattleScene): `words` are up for her to read. */
-  herGreen(words: string[]): Promise<void>;
+  /** Her green, or a few seconds without it (BattleScene): `word` is up for her to read. */
+  herGreen(word: string): Promise<void>;
   /** The volley's word choice, the part's `n`-th: resolves once she has picked the right one. */
   throwChoice(ask: ThrowAsk, n: number): Promise<void>;
   readyThrows(asks: readonly ThrowAsk[]): void;
@@ -65,19 +69,22 @@ interface Flying {
 }
 
 /**
- * Words written on plates in a row about `x`, for her to read before her green throws them (item 207), with
- * the green dot under them, shown by `ready` once a press counts. The caller takes the plates down.
+ * A word written on a plate at (`x`, `y`), for her to read before her green uses it (item 207), with the
+ * green dot over it, shown by `ready` once a press counts; `down` takes both away.
  */
-export function wordPlates(scene: Phaser.Scene, words: string[], x: number, y: number): { plates: Phaser.GameObjects.Container[]; ready(): void; pressed(): void } {
-  const plates = words.map((word, i) => {
-    const plate = scene.add.rectangle(0, 0, PLATE.w, PLATE.h, 0xfffaf0).setStrokeStyle(6, 0x5a4a8a);
-    const text = fitText(scene.add.text(0, 0, word.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: `${PLATE.font}px`, color: INK }).setOrigin(0.5), PLATE.w - 14, PLATE.h - 8);
-    const c = scene.add.container(x + (i - (words.length - 1) / 2) * VOLLEY_SPREAD, y, [plate, text]).setDepth(DEPTH.fx + 9);
-    popIn(scene, c, 1, i * 90, 240);
-    return c;
-  });
+export function wordPlate(scene: Phaser.Scene, word: string, x: number, y: number): { ready(): void; down(): void } {
+  const card = scene.add.rectangle(0, 0, PLATE.w, PLATE.h, 0xfffaf0).setStrokeStyle(6, 0x5a4a8a);
+  const text = fitText(scene.add.text(0, 0, word.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: `${PLATE.font}px`, color: INK }).setOrigin(0.5), PLATE.w - 14, PLATE.h - 8);
+  const plate = scene.add.container(x, y, [card, text]).setDepth(DEPTH.fx + 9);
+  popIn(scene, plate, 1, 0, 240);
   const dot = makeButtonDot(scene, x, y - PLATE.h / 2 - 34, 'green', 20).setDepth(DEPTH.fx + 9).setVisible(false);
-  return { plates, ready: () => void dot.setVisible(true), pressed: () => dot.destroy() };
+  return {
+    ready: () => void dot.setVisible(true),
+    down: () => {
+      dot.destroy();
+      plate.destroy();
+    },
+  };
 }
 
 /**
@@ -152,11 +159,10 @@ export class BattleVolleys {
   private async readFirst(word: string): Promise<void> {
     const b = this.b;
     const spot = revealSpot(b, b.heroes[0]!, PLATE.w, PLATE.h + 60, 10);
-    const { plates, ready, pressed } = wordPlates(b.stage, [word], spot.x, spot.y - PLATE.h / 2);
-    ready();
-    await b.herGreen([word]);
-    pressed();
-    for (const p of plates) p.destroy();
+    const plate = wordPlate(b.stage, word, spot.x, spot.y - PLATE.h / 2);
+    plate.ready();
+    await b.herGreen(word);
+    plate.down();
   }
 
   /**
@@ -184,7 +190,7 @@ export class BattleVolleys {
     // The gap runs from the stone's sound, so back to back is `gap` apart, not the 0.3 s below as well.
     const gapDone = b.wait(gap);
     await b.wait(0.3);
-    b.banner(`${sound.toUpperCase()}!`, color === 0xffffff ? 0x7ad9ff : color, true);
+    b.banner(`${sound.toUpperCase()}!`, bannerColor(color), true);
     speedLines(scene, at.x, at.y, color, 400);
     h.castFrom = at;
     cast(b, h, rune.move, b.villain, 1.3);
@@ -231,22 +237,32 @@ export class BattleVolleys {
     scene.tweens.add({ targets: halo, scale: 4.4, alpha: 0.6, duration: 400, yoyo: true, repeat: 1, onComplete: () => halo.destroy() });
     sfxBoom(2);
     burst(scene, at.x, at.y, { count: 90, speed: 520, texture: TEX.star, colors: [0xfff3a0, color, 0xffffff] });
-    b.banner(`${word.toUpperCase()}!`, color === 0xffffff ? 0x7ad9ff : color, true);
+    b.banner(`${word.toUpperCase()}!`, bannerColor(color), true);
     const heard = b.guard(voiceBus.say(wordLine(word)));
     await b.wait(0.4);
     if (h.active && !h.floored) {
       slowmo(scene, 0.4, 600);
       speedLines(scene, at.x, at.y, color, 600);
-      h.castFrom = at;
-      b.sim.openVillain();
-      cast(b, h, { ...item.ability, sure: true }, b.villain, 2.2);
-      b.after(900, () => h.castFrom === at && (h.castFrom = null));
-      b.stats.abilitiesFired++;
-      b.stats.itemsUsed++;
+      this.fire(h, at, item.ability, 2.2);
     }
     scene.tweens.add({ targets: pic, x: b.villain.cx, y: b.villain.cy, scale: ps * 0.6, alpha: 0, delay: 350, duration: 450, ease: 'Quad.easeIn', onComplete: () => pic.destroy() });
     // The next word's first rune keeps clear of this one's name.
     await Promise.all([heard.then(() => b.waitHeard(RUNE_SOUND_BEAT_MS)), b.wait(0.9)]);
+  }
+
+  /**
+   * Her hero fires `ability` out of the picture at `from`, not out of her: a volley of big caps hid her (item
+   * 034). A word she read, so the villain is open to it and its status lands.
+   */
+  private fire(h: Fighter, from: { x: number; y: number }, ability: AbilitySpec, mult: number): void {
+    const b = this.b;
+    h.castFrom = from;
+    b.sim.openVillain();
+    cast(b, h, { ...ability, sure: true }, b.villain, mult);
+    // A volley's next picture may have taken over as the bolts' source: clear only this one.
+    b.after(900, () => h.castFrom === from && (h.castFrom = null));
+    b.stats.abilitiesFired++;
+    b.stats.itemsUsed++;
   }
 
   /**
@@ -311,20 +327,12 @@ export class BattleVolleys {
     const scene = b.stage;
     const item = FETCH_BY_WORD[word]!;
     const color = item.ability.color;
-    b.banner(`THE ${word.toUpperCase()}!`, color === 0xffffff ? 0x7ad9ff : color, true);
+    b.banner(`THE ${word.toUpperCase()}!`, bannerColor(color), true);
     // Its name said as it lands: she has read it, or heard it in the hall.
     const heard = b.guard(voiceBus.sayNext(wordLine(word)));
     slowmo(scene, 0.4, 700);
     speedLines(scene, x, y, color, 600);
-    // Its bolts fly out of the picture, not out of her: a volley of big caps hid her (item 034).
-    // A volley's next picture takes over as the bolts' source; its own clears it.
-    const from = { x, y };
-    h.castFrom = from;
-    b.sim.openVillain();
-    cast(b, h, { ...item.ability, sure: true }, b.villain, 1.8);
-    b.after(900, () => h.castFrom === from && (h.castFrom = null));
-    b.stats.abilitiesFired++;
-    b.stats.itemsUsed++;
+    this.fire(h, { x, y }, item.ability, 1.8);
     // The picture flies off towards the villain and fades.
     scene.tweens.add({ targets: pic, x: b.villain.cx, y: b.villain.cy, scale: scale * 0.6, alpha: 0, delay: 300, duration: 500, ease: 'Quad.easeIn', onComplete: () => pic.destroy() });
     scene.tweens.add({ targets: halo, alpha: 0, delay: 300, duration: 400, onComplete: () => halo.destroy() });

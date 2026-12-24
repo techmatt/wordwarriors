@@ -1,12 +1,13 @@
 /**
  * `npm run recorder:missing` (item 158): the phonics recorder's `?missing`,
- * derived. Every sound a live bank word sounds out (`LIVE`'s `sounds`) whose
- * `letter_<x>_sound` line has no good recording (no clip, or a stale one:
- * `clipStateFor`; or, item 162, a recording Matt wants done again: the sound's
- * `rerecord` in content/phonics/letters.ts, until a new take replaces that
- * clip) goes into the page's `MISSING`, and every such sound the
- * page's full set has no card for gets one of its own in `EXTRA` (the word
- * from the bank, the sound's `record` tip from content/phonics/letters.ts).
+ * derived. Every sound a live bank word, or one waiting only for its picture,
+ * sounds out (`WANTED`'s `sounds`) whose `letter_<x>_sound` line has no good
+ * recording (no clip, or a stale one: `clipStateFor`; or, item 162, a
+ * recording Matt wants done again: the sound's `rerecord` in
+ * content/phonics/letters.ts, until a new take replaces that clip) goes into
+ * the page's `MISSING`, and every such sound the page's full set has no
+ * card for gets one of its own in `EXTRA` (the word from the bank, the sound's
+ * `record` tip from content/phonics/letters.ts).
  * It rewrites the page's `missing:begin` / `missing:end` block and prints
  * each missing sound with the live words that use it.
  *
@@ -20,7 +21,7 @@ import { copyFile, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { WAITING_FOR_ART } from '../../content/art/waiting.js';
-import { BANK, LIVE as IN_PLAY, type BankWord } from '../../content/phonics/bank.js';
+import { BANK, LIVE, type BankWord } from '../../content/phonics/bank.js';
 import { SOUND_BY_UNIT, canHold } from '../../content/phonics/letters.js';
 import { letterSoundLine } from '../../content/voice/ids.js';
 import { readLines, runMain } from '../shared.js';
@@ -28,7 +29,7 @@ import { clipStateFor, readClipIndex, type ClipIndex } from '../voice/clips.js';
 import type { LineSpec } from '../voice/types.js';
 
 /** The words in play, and those waiting only for their picture (item 206): their sounds are wanted before they go live. */
-const LIVE: BankWord[] = BANK.filter((w) => IN_PLAY.includes(w) || WAITING_FOR_ART.includes(w.word));
+const WANTED: BankWord[] = BANK.filter((w) => LIVE.includes(w) || WAITING_FOR_ART.includes(w.word));
 
 export const RECORDER_PAGE = path.join('tools', 'recorder', 'phonics-recorder.html');
 /** Matt's GitHub Pages repo, which serves the hosted copy of the page. */
@@ -61,14 +62,14 @@ export function pageCards(html: string, search = ''): { ALL_GROUPS: RecorderEntr
 }
 
 /** The live words' sounds, in SOUND_BY_UNIT's order, each with the words that sound it out. */
-function liveSounds(words: BankWord[] = LIVE): Map<string, string[]> {
+function liveSounds(words: BankWord[] = WANTED): Map<string, string[]> {
   const by = new Map<string, string[]>();
   for (const w of words) for (const s of new Set(w.sounds)) if (s) by.set(s, [...(by.get(s) ?? []), w.word]);
   const order = Object.keys(SOUND_BY_UNIT);
   return new Map([...by].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)));
 }
 
-export function missingSounds(lines: LineSpec[], index: ClipIndex, words: BankWord[] = LIVE): MissingSound[] {
+export function missingSounds(lines: LineSpec[], index: ClipIndex, words: BankWord[] = WANTED): MissingSound[] {
   const byId = new Map(lines.map((l) => [l.id, l]));
   const out: MissingSound[] = [];
   for (const [sound, ws] of liveSounds(words)) {
@@ -94,7 +95,7 @@ function extraEntry(sound: string, words: BankWord[]): RecorderEntry {
 }
 
 /** The page's generated block for these missing sounds. */
-export function missingBlock(html: string, missing: MissingSound[], words: BankWord[] = LIVE): string {
+export function missingBlock(html: string, missing: MissingSound[], words: BankWord[] = WANTED): string {
   const full = pageCards(html).ALL_GROUPS;
   const inFull = new Set(full.flat().map((e) => e.id));
   const extras = [...liveSounds(words).keys()].filter((s) => !inFull.has(SAME_AS[s] ?? s));

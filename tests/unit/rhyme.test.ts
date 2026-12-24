@@ -13,11 +13,13 @@ import { CHARACTER_BY_ID } from '../../content/battle/roster';
 import { narratorLine } from '../../content/voice/ids';
 import { RHYME } from '../../src/config';
 import { MINIGAMES, MINIGAME_BY_ID, RHYME_GAME, drawGames } from '../../src/rules/minigames';
-import { LAST_RHYMES, RHYME_FAMILIES, RHYME_WORDS, firstSound, nearRhyme, planRhyme, rhymeLevel, rhymeWords, rhymes, shownFor, wrongPictures } from '../../src/rules/rhyme';
+import { firstSound } from '../../src/rules/bank';
+import { LAST_RHYMES, RHYME_FAMILIES, RHYME_WORDS, nearRhyme, planRhyme, rhymeLevel, rhymeWords, rhymes, shownFor, wrongPictures } from '../../src/rules/rhyme';
 import { episodePlans } from '../../src/rules/rooms';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
 import { withDifficulty } from './difficulty';
+import { houseInput } from './plans';
 import { memory, seeded, spread } from './seeds';
 
 const things = new Set(THINGS.map((w) => w.word));
@@ -153,7 +155,7 @@ test('episodePlans with the rhyme room: its words are the fetches, its last the 
   for (let seed = 1; seed <= 20; seed++) {
     const plans = episodePlans(
       new ProgressStore(memory()),
-      { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', moveWords: ['jump', 'splash', 'chomp', 'spin'], games: [MINIGAME_BY_ID.bridge!, RHYME_GAME, counter] },
+      houseInput({ moveWords: ['jump', 'splash', 'chomp', 'spin'], games: [MINIGAME_BY_ID.bridge!, RHYME_GAME, counter] }),
       seeded(spread(seed)),
     );
     const r = plans[1];

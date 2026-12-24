@@ -66,7 +66,7 @@ export class StoryWalk {
     readonly kind: 'dodge' | 'grab',
     private readonly seconds: number,
     /** Said again on yellow, and in a grab when she stands still. */
-    private readonly reprompt: () => Promise<unknown> = async () => undefined,
+    private readonly reprompt: () => Promise<unknown>,
   ) {
     const me = host.heroes[0]!;
     this.baseLift = me.lift;

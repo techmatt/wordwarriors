@@ -11,7 +11,7 @@
  * tests/screenshots/ (ignored).
  */
 
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { BANK_BY_WORD, THINGS } from '../content/phonics/bank';
 import { DEPTH } from '../src/config';
 import { inter } from './qa/checks';
@@ -32,15 +32,10 @@ const sounds = (w: string) => unitSounds(w).flatMap(([, s]) => (s ? [letterSound
 // bank, not listed: a hand list missed VET and BIN, so a draw of either started at 2 (item 047).
 const allAt = (level: number) => Object.fromEntries(THINGS.map((w) => [w.word, level]));
 
-/** Into the hall with the clue given and her free to walk. */
-async function clued(page: Page): Promise<WWState> {
-  return entryClue(page);
-}
-
 test('warm-up, a new player: the sounds, never a letter name (item 137) nor the word, nine pictures with no words; right first time moves the word up to 2; out to the hub', SLOW, async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=grab&nojourney=1');
-  const s = await clued(page);
+  const s = await entryClue(page);
   const g = s.room!.grab!;
   expect(g.level).toBe(1);
   expect(g.objects).toHaveLength(9);
@@ -87,7 +82,7 @@ test('warm-up levels (at ?difficulty=3): 2 gives the sounds with the letters sho
   const errors = collectErrors(page);
   await seedProgress(page, { grabLevels: allAt(2) });
   await boot(page, '?scene=grab&nojourney=1&difficulty=3');
-  const two = await clued(page);
+  const two = await entryClue(page);
   const w2 = two.room!.grab!.word;
   expect(two.room!.grab!.level).toBe(2);
   expect(clueLines(two)).toEqual([`nar_ellie_grab_ask`, ...sounds(w2)]);
@@ -104,7 +99,7 @@ test('warm-up levels (at ?difficulty=3): 2 gives the sounds with the letters sho
   await page3.bringToFront();
   await seedProgress(page3, { grabLevels: allAt(3) });
   await boot(page3, '?scene=grab&nojourney=1&difficulty=3');
-  const three = await clued(page3);
+  const three = await entryClue(page3);
   const w3 = three.room!.grab!.word;
   expect(three.room!.grab!.level).toBe(3);
   expect(clueLines(three)).toEqual([`nar_ellie_grab_ask`, ...sounds(w3)]);
@@ -115,7 +110,7 @@ test('warm-up levels (at ?difficulty=3): 2 gives the sounds with the letters sho
   await base.bringToFront();
   await seedProgress(base, { grabLevels: allAt(3) });
   await boot(base, '?scene=grab&nojourney=1&difficulty=1');
-  const one = await clued(base);
+  const one = await entryClue(base);
   const w1 = one.room!.grab!.word;
   expect(one.room!.grab!.level).toBe(1);
   expect(clueLines(one)).toEqual([`nar_ellie_grab_ask`, ...sounds(w1)]);
@@ -130,7 +125,7 @@ test('warm-up misses: "that\'s the CAT, we need the ...", the clue again at the 
   test.setTimeout(180_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=grab&nojourney=1');
-  const s = await clued(page);
+  const s = await entryClue(page);
   const g = s.room!.grab!;
   const others = g.objects.filter((w) => !g.words.includes(w));
   const marks: number[] = [];
@@ -138,7 +133,7 @@ test('warm-up misses: "that\'s the CAT, we need the ...", the clue again at the 
     marks.push(clueLines(await state(page)).length);
     await choose(page, `grab_${others[i]}`);
     await until(page, (st) => st.room?.grab?.misses === i + 1, 30_000, `miss ${i + 1}`);
-    await clued(page);
+    await entryClue(page);
   }
   const after = await state(page);
   const lines = clueLines(after);
@@ -168,16 +163,16 @@ test('F9 and back: a miss before it still counts; after the first grab it is on 
   test.setTimeout(180_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=grab&nojourney=1');
-  const s = await clued(page);
+  const s = await entryClue(page);
   const g = s.room!.grab!;
   await choose(page, `grab_${g.objects.find((w) => w !== g.word)!}`);
   await until(page, (st) => st.room?.grab?.misses === 1, 30_000, 'a miss');
-  await clued(page);
+  await entryClue(page);
   await page.keyboard.press('F9');
   await until(page, (st) => st.scene === 'Parent', 10_000, 'parent');
   await shot(page, 'parent');
   await press(page, 'red');
-  const back = await clued(page);
+  const back = await entryClue(page);
   expect(back.room!.grab).toMatchObject({ word: g.word, level: 1, misses: 1 });
   await choose(page, `grab_${g.word}`);
   const w2 = (await entryClue(page, 1)).room!.grab!.word;
@@ -189,9 +184,8 @@ test('F9 and back: a miss before it still counts; after the first grab it is on 
   expect(between.episode.fetched).toEqual([g.word]);
   await grabSecond(page);
   const got = await until(page, (st) => st.room?.round === 'entry:door' && !st.room.locked, 60_000, 'door open');
-  const rec = () => got.progress;
-  expect(rec().grabs[g.word]).toMatchObject({ seen: 1, recent: [false] });
-  expect(rec().grabLevels[g.word]).toBe(1);
+  expect(got.progress.grabs[g.word]).toMatchObject({ seen: 1, recent: [false] });
+  expect(got.progress.grabLevels[g.word]).toBe(1);
 
   await page.keyboard.press('F9');
   await until(page, (st) => st.scene === 'Parent', 10_000, 'parent again');
@@ -217,7 +211,7 @@ for (const seed of [3, 25]) {
     const errors = collectErrors(page);
     await boot(page, `?scene=bedroom&seed=${seed}&nojourney=1&games=all`);
     await leaveBedroom(page, { grab: false });
-    const s = await clued(page);
+    const s = await entryClue(page);
     const g = s.room!.grab!;
     // The drawn cast (item 025): every role filled; the quest's setup line was
     // said (the helper's own, or the narrator's home one); the helper's wake-up
@@ -248,7 +242,7 @@ for (const seed of [3, 25]) {
 test('the letter board keeps clear of the dialogue on the miss lines (item 069)', SLOW, async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=grab&nojourney=1&qa=1');
-  const s = await clued(page);
+  const s = await entryClue(page);
   const g = s.room!.grab!;
   await choose(page, `grab_${g.objects.find((w) => w !== g.word)!}`);
   // The miss lines ("We need the...") play now: at BOARD_Y 118 the board, drawn over the box, hid them.

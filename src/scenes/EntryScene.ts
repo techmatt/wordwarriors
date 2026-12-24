@@ -341,7 +341,7 @@ export class EntryScene extends RoomScene {
     await this.giveClue();
   }
 
-  /** The right thing: a burst, its word, and into the bag; the level moves; the door appears. */
+  /** The right thing: a burst, its word, and into the bag; the level moves; then the second word, or after it the door. */
   private async found(spot: Spot): Promise<void> {
     this.setPhase('got');
     this.locked = true;

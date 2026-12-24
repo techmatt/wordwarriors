@@ -44,6 +44,10 @@ import { keyOf } from '../scenes/keys';
 const GIGGLES = ['OOPS!', 'HEE HEE!', 'SILLY!', 'BOING!'];
 /** The beat between a miss's fizzle-and-giggle (`giggle`) and its line, so the giggle is heard (hunt 11). */
 export const GIGGLE_BEAT_MS = 350;
+/** How much the spot she stands next to grows. */
+export const NEAR_SCALE = 1.1;
+/** She has set off once she is this far from where a line found her, px: what it leads to need not be said. */
+const SET_OFF = 50;
 
 export interface Spot {
   id: string;
@@ -55,7 +59,6 @@ export interface Spot {
   enabled: boolean;
   /** Called when she walks into reach (e.g. say a name, sound a tile). */
   onNear?: () => void;
-  baseScale: number;
   /** Where she stood the first frame this spot was published (`SpotInfo.from`, hunt 9). */
   from?: { x: number; y: number };
   /**
@@ -183,7 +186,7 @@ export abstract class RoomScene extends Phaser.Scene {
   protected addSpot(id: string, x: number, y: number, children: Phaser.GameObjects.GameObject[], correct: boolean | null = null, onNear?: () => void): Spot {
     // `qaTarget`: the bug-hunt checker's probe reports its bounds, so nothing may cover it (item 059).
     const obj = this.add.container(x, y, children).setDepth(y).setData('qaTarget', id);
-    const spot: Spot = { id, x, y, obj, correct, enabled: true, baseScale: 1, ...(onNear ? { onNear } : {}) };
+    const spot: Spot = { id, x, y, obj, correct, enabled: true, ...(onNear ? { onNear } : {}) };
     this.spots.push(spot);
     return spot;
   }
@@ -329,7 +332,7 @@ export abstract class RoomScene extends Phaser.Scene {
       // At its full size: a thing popping in as a line starts measures nothing
       // yet, and the box used to settle over it (item 039).
       const { scaleX, scaleY } = s.obj;
-      s.obj.setScale(s.baseScale);
+      s.obj.setScale(1);
       const b = s.obj.getBounds();
       s.obj.setScale(scaleX, scaleY);
       out.push({ x: b.x, y: b.y, w: b.width, h: b.height, weight: s.enabled ? 3 : 1 });
@@ -439,6 +442,16 @@ export abstract class RoomScene extends Phaser.Scene {
     return best;
   }
 
+  /** A spot's size when nothing else swells it: grown while she stands next to it. */
+  protected restScale(spot: Spot): number {
+    return this.nearestSpot() === spot ? NEAR_SCALE : 1;
+  }
+
+  /** Has she set off since she stood at `from`? Then the line that would send her is not needed. */
+  protected setOff(from: { x: number; y: number }): boolean {
+    return Phaser.Math.Distance.Between(from.x, from.y, this.player.x, this.player.y) > SET_OFF;
+  }
+
   override update(_time: number, deltaMs: number): void {
     const dt = Math.min(0.05, deltaMs / 1000);
     this.controls.update();
@@ -447,9 +460,9 @@ export abstract class RoomScene extends Phaser.Scene {
 
     const best = this.nearestSpot();
     if (best !== this.lastNear) {
-      if (this.lastNear) this.tweens.add({ targets: this.lastNear.obj, scale: this.lastNear.baseScale, duration: 120 });
+      if (this.lastNear) this.tweens.add({ targets: this.lastNear.obj, scale: 1, duration: 120 });
       if (best) {
-        this.tweens.add({ targets: best.obj, scale: best.baseScale * 1.1, duration: 120, ease: 'Back.easeOut' });
+        this.tweens.add({ targets: best.obj, scale: NEAR_SCALE, duration: 120, ease: 'Back.easeOut' });
         best.onNear?.();
       }
       this.lastNear = best;
@@ -543,12 +556,8 @@ export abstract class RoomScene extends Phaser.Scene {
     // Idle time counts from the last instruction's end (hunt 11: time idled before the bedroom's "Find the door!"
     // carried over, and it was said again 3 s after).
     // Nor while a line she may act over plays (`tell`, item 207).
-    if (this.locked || voiceBus.busy) {
-      this.idleMs = 0;
-      return;
-    }
-    // Dad lock: no re-prompt nags while a grown-up is talking with her.
-    if (dadLock.locked) {
+    // Nor under dad lock: no re-prompt nags while a grown-up is talking with her.
+    if (this.locked || voiceBus.busy || dadLock.locked) {
       this.idleMs = 0;
       return;
     }

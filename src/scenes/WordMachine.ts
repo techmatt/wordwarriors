@@ -30,7 +30,6 @@ import Phaser from 'phaser';
 
 import { FAMILY_BY_RIME } from '../../content/phonics/families';
 import { LETTER_BY_CHAR } from '../../content/phonics/letters';
-import { SIDE_ROOM_BY_ID } from '../../content/house/house';
 import { letterSoundLine, narratorLine, rimeLine, sillyLine, wordLine } from '../../content/voice/ids';
 import { readPraise, variant } from '../episode/lineVariants';
 import { voiceBus, type Utterance } from '../voice/VoiceBus';
@@ -150,9 +149,8 @@ export class WordMachine extends HouseSideRoom {
     // Off the tiles' row and 150 px either side (hunt 11: Elsa's icicles stood between the tiles, fix 150's kind).
     const avoid = [new Phaser.Geom.Rectangle(MACHINE_X - TILE_GAP - 150, TILE_Y - 140, 2 * TILE_GAP + 300, 220)];
     this.bag = this.moodAndBag(avoid);
-    const room = SIDE_ROOM_BY_ID[this.roomId];
     // In from the side, clear of the tiles (a tile in reach would speak at once).
-    this.enter(170, Math.min(room?.entry.y ?? 600, this.floor.bottom - 10));
+    this.enter(170, Math.min(this.spec.entry.y, this.floor.bottom - 10));
     this.walking = false;
 
     this.machine = this.art('prop_word_machine', MACHINE_W, MACHINE_H, MACHINE_X, MACHINE_Y).setDepth(MACHINE_Y);
@@ -178,7 +176,7 @@ export class WordMachine extends HouseSideRoom {
     const t = this.pendingTile;
     if (!t || this.phase !== 'pick' || this.locked || voiceBus.busy) return;
     this.pendingTile = null;
-    if (t.enabled && Phaser.Math.Distance.Between(this.player.x, this.player.y, t.x, t.y) < REACH) this.sayTile(t);
+    if (this.nearestSpot() === t) this.sayTile(t);
   }
 
   /** A point on the machine art, from fractions of the image. */

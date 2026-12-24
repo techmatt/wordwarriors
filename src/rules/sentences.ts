@@ -15,10 +15,10 @@ import { rampsAdvance } from './difficulty';
  * Two picture words for the room's other objects: not the key word, not a
  * look-alike of it (LOOKALIKES), and nothing in `avoid` (the sentence's own
  * words, so no CAN picture under WE CAN USE THE). Chosen for reading (`distractorsFor`): while
- * the key word is new neither starts with its first letter, her strongest
+ * the key word is new neither starts with its first sound, her strongest
  * clue and all the hint gives for a non-decodable word (no MAP beside the
  * MOP); once it is firm one shares its first sound or its rime (CAT beside
- * HAT), so the first letter is not enough. If a rule leaves too few, it gives way.
+ * HAT), so the start is not enough. If a rule leaves too few, it gives way.
  */
 export function distractors(store: ProgressStore, key: string, rand: Rand = Math.random, n = 2, avoid: string[] = []): string[] {
   return distractorsFor(store, key, BAG_WORDS, n, rand, [...lookalikesOf(key), ...avoid]);

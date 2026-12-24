@@ -3,9 +3,19 @@
  * objects found by name through `__ww.named`.
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
-import { boot, collectErrors, expectNoErrors, pastPicks, pickPad, SPEED, setSpeed, shotIn, state, until, type WW } from './harness';
+import { boot, castLands, collectErrors, expectNoErrors, inTheFight, pastPicks, pickPad, SPEED, setSpeed, shotIn, state, until, type WW } from './harness';
+
+/** The word, cast by her hero at `mult` times its power, leaves its status on the villain; cast again if a choice cut into it. */
+async function leaves(page: Page, word: string, mult: number, status: string): Promise<void> {
+  const landed = await inTheFight(page, async () => {
+    const end = await castLands(page, word, mult, status);
+    expect(end, `${word} at ${mult} leaves ${status}`).not.toBe('missed');
+    return end === 'landed';
+  });
+  expect(landed, `${word} landed before the battle ended`).toBe(true);
+}
 
 // Hunt 12, M81 (Matt's call (a)): Evil Jormungandr's Crushing Coil was 26 flat discs at effect depth, over the
 // heroes' faces and speech bubbles. It is a serpent now: one drawn, tapered body and a head, under the fighters.
@@ -26,13 +36,16 @@ test('M81: the Crushing Coil is one drawn serpent, body and head, under the figh
   for (const o of [...body!, ...head!]) expect(o.type).toBe('Graphics');
   const under = Math.min(...depths!);
   for (const o of [...body!, ...head!]) expect(o.depth, 'the coil is under every fighter').toBeLessThan(under);
-  // Round the heroes' feet, wherever they have moved to since it was cast.
-  const heroes = (await until(page, () => true, 5_000, 'state')).battle!.heroes.filter((h) => h.onStage);
-  const left = Math.min(...heroes.map((h) => h.box[0]!));
-  const right = Math.max(...heroes.map((h) => h.box[2]!));
-  const now = await page.evaluate(() => (window as unknown as WW).__ww.named('coil_body'));
-  expect(now[0]!.x, `the coil's middle between the heroes (${left} to ${right})`).toBeGreaterThan(left - 40);
-  expect(now[0]!.x).toBeLessThan(right + 40);
+  // Round the heroes' feet, wherever they have moved to since it was cast. It follows a frame behind, and a hero can leap
+  // 200 px in one slow frame: polled, coil and heroes read together, never one look (item 211: failed on a busy machine).
+  const between = () =>
+    page.evaluate(() => {
+      const ww = (window as unknown as WW).__ww;
+      const heroes = ww.state().battle!.heroes.filter((h) => h.onStage);
+      const x = ww.named('coil_body')[0]?.x;
+      return x !== undefined && x > Math.min(...heroes.map((h) => h.box[0]!)) - 40 && x < Math.max(...heroes.map((h) => h.box[2]!)) + 40;
+    });
+  await expect.poll(between, { message: "the coil's middle between the heroes", timeout: 1_200, intervals: [30] }).toBe(true);
   // Gone when it ends (3 s of the fight's clock), or out of sight at once if a move choice freezes the fight first.
   await expect.poll(() => page.evaluate(() => (window as unknown as WW).__ww.named('coil_body').filter((o) => o.visible).length), { timeout: 10_000 }).toBe(0);
   expectNoErrors(errors);
@@ -44,12 +57,13 @@ test('SHRINK: the villain goes small for a moment, then is his own size again', 
   const errors = collectErrors(page);
   await boot(page, '?scene=battle&part=1&battle=short&nojourney=1&villain=jormungandr&fight=brawl');
   await pastPicks(page);
-  const s = await until(page, (st) => st.battle?.phase === 'fight' && st.battle.villains.some((v) => v.onStage && !v.status), 30_000, 'the fight');
+  expect(await inTheFight(page, async () => true), 'a stretch of fight').toBe(true);
+  const s = await state(page);
   await setSpeed(page, 1);
   const tall = (box: number[]) => box[3]! - box[1]!;
   const before = tall(s.battle!.villains[0]!.box);
   // One cast is enough: part 1's villain shrugs off half the other statuses, never this one.
-  expect(await page.evaluate(() => (window as unknown as WW).__ww.cast('shrink'))).not.toBeNull();
+  await leaves(page, 'shrink', 1, 'tiny');
   const small = await until(page, (st) => st.battle?.villains[0]?.status === 'tiny', 5_000, 'shrunk');
   await shotIn('198')(page, 'shrink');
   expect(tall(small.battle!.villains[0]!.box)).toBeLessThan(before * 0.6);
@@ -87,11 +101,11 @@ test('a word read right breaks through the villain\'s shield', async ({ page }) 
 test('a breath reaches the villain across a row fight', async ({ page }) => {
   test.setTimeout(60_000);
   const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=2&battle=short&nojourney=1&villain=meryl&fight=archery_contest');
+  // The battle at its full length: on a busy machine a short one's few stretches of fight were each cut into by a choice.
+  await boot(page, '?scene=battle&part=2&nojourney=1&villain=meryl&fight=archery_contest');
   await pastPicks(page);
   await setSpeed(page, 2);
-  expect(await page.evaluate(() => (window as unknown as WW).__ww.cast('sand', 1.3))).not.toBeNull();
-  await until(page, (st) => st.battle?.villains[0]?.status === 'stun', 5_000, 'sand in her eyes');
+  await leaves(page, 'sand', 1.3, 'stun');
   expectNoErrors(errors);
 });
 
@@ -101,7 +115,7 @@ test('a breath reaches a villain on the far side of a brawl', async ({ page }) =
   const errors = collectErrors(page);
   await boot(page, '?scene=battle&part=2&battle=short&nojourney=1&villain=tiamat&fight=brawl');
   await pastPicks(page);
-  await until(page, (st) => st.battle?.phase === 'fight' && st.battle.villains.some((v) => v.onStage && !v.status), 30_000, 'the fight');
+  expect(await inTheFight(page, async () => true), 'a stretch of fight').toBe(true);
   await setSpeed(page, 1);
   // Both on their own edges as the breath sets off, whatever the brawl was doing.
   await page.evaluate(() => {
@@ -119,7 +133,7 @@ test('a word she read always leaves its status in battle 1; an ordinary move can
   const errors = collectErrors(page);
   await boot(page, '?scene=battle&part=1&battle=short&nojourney=1&villain=jormungandr&fight=brawl');
   await pastPicks(page);
-  await until(page, (st) => st.battle?.phase === 'fight' && st.battle.villains.some((v) => v.onStage && !v.status), 30_000, 'the fight');
+  expect(await inTheFight(page, async () => true), 'a stretch of fight').toBe(true);
   await setSpeed(page, 1);
   // Every shrug drawn (the roll is under a half), so only a sure status gets through. Never one fixed number: Phaser
   // makes its texture ids with it, and two alike lose a text its canvas.
@@ -127,11 +141,9 @@ test('a word she read always leaves its status in battle 1; an ordinary move can
     const roll = Math.random;
     Math.random = () => 0.2 + 0.25 * roll();
   });
-  const cast = (mult: number) => page.evaluate((m) => (window as unknown as WW).__ww.cast('freeze', m), mult);
-  await cast(1);
+  await page.evaluate(() => (window as unknown as WW).__ww.cast('freeze', 1));
   await page.waitForTimeout(1200);
   expect((await state(page)).battle!.villains[0]!.status, 'an ordinary freeze is shrugged off').not.toBe('freeze');
-  await cast(2.4);
-  await until(page, (st) => st.battle?.villains[0]?.status === 'freeze', 5_000, 'SUPER FREEZE lands');
+  await leaves(page, 'freeze', 2.4, 'freeze');
   expectNoErrors(errors);
 });

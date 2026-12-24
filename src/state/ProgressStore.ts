@@ -27,8 +27,8 @@ export interface Stat {
   recent: boolean[];
   last: number;
   /**
-   * Said with the helper, not read by her (item 106: Charge the Spell with no
-   * Dad to judge). Counted apart: seen, right, wrong and recent (so
+   * Said with the helper, not read by her (Charge the Spell, always: nobody
+   * judges it, item 207). Counted apart: seen, right, wrong and recent (so
    * shakiness and the bags) never see it. Absent in an older blob.
    */
   modelled?: number;
@@ -56,8 +56,8 @@ export interface ProgressData {
   grabLevels: Record<string, number>;
   /**
    * The Stretchy Bridge (item 054): per word, its help level (1 the stones
-   * sound themselves and the pictures show, 2 silent stones, 3 she says the
-   * word to Dad before the pictures come); absent = BRIDGE.startLevel. Her
+   * sound themselves, 2 silent until a hint or a wrong picture, 3 silent, with
+   * no hint, until a wrong picture); absent = BRIDGE.startLevel. Her
    * reads there are recorded under `words`.
    */
   bridgeLevels: Record<string, number>;
@@ -96,8 +96,9 @@ export interface ProgressData {
    * drawn villain played their story fight, `storyKey`), `last_episode_words`
    * (`LAST_READ`, src/rules/recent.ts: every word the episode had her read),
    * `last_games` (`LAST_GAMES`, src/rules/minigames.ts: last episode's three
-   * games, one string) and `last_rhyme_rimes` (`LAST_RHYMES`, src/rules/rhyme.ts:
-   * the rhyme room's families).
+   * games, one string), `last_rhyme_rimes` (`LAST_RHYMES`, src/rules/rhyme.ts:
+   * the rhyme room's families) and `charged_words` (`CHARGED`,
+   * src/rules/charge.ts: the words Charge spelled lately).
    */
   recent: Record<string, string[]>;
   /**

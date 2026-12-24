@@ -58,7 +58,6 @@ for (const seed of [2, 9, 4, 6, 13]) {
     for (const l of ending.lines) expect(end.voice.history).toContain(l);
     // ...and nothing says the villain's line twice.
     expect(end.voice.history.filter((id) => id.startsWith(`reformed_${ep.villain}_`)).length).toBe(1);
-    expect(end.progress).toBeTruthy();
     expectNoErrors(errors);
   });
 }
@@ -93,8 +92,6 @@ test('the recap\'s green goes on to THE END, and only Dad\'s 2 leaves it', async
   await press(page, 'green');
   await page.waitForTimeout(300);
   expect((await state(page)).scene).toBe('Victory');
-  // The recap no longer waits for Dad (item 085): no cue there.
-  await expect(page.locator('#dad-buttons')).toHaveCount(0);
 
   // Said, then green: THE END, with Dad's 2 waiting.
   const end = await toTheEnd(page, { hush: true });

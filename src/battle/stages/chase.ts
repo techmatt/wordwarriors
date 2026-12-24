@@ -144,7 +144,7 @@ export class ChaseStage extends SpotStage {
     this.roadG = s.add.graphics().setDepth(DEPTH.floor + 3);
 
     const key = fightPropArt('chase_car');
-    this.back = fitImage(s.add.image(this.carX, CAR.ground, key).setOrigin(0.5, 1), CAR.w, CAR.h).setDepth(CAR.depth - 2);
+    this.back = this.prop('chase_car', this.carX, CAR.ground, CAR.w, CAR.h, CAR.depth - 2);
     this.front = s.add.image(this.carX, CAR.ground, key).setOrigin(0.5, 1).setScale(this.back.scale).setDepth(CAR.depth + 2);
     this.cropFront();
     this.shade = s.add.ellipse(this.carX, SHADE_Y, CAR.w * 0.96, 30, 0x000000, 0.3).setDepth(CAR.depth - 2.2);
@@ -223,7 +223,6 @@ export class ChaseStage extends SpotStage {
     if (f === h.villain) return super.steer(f, dt);
     if (!h.heroes.includes(f)) return false;
     if (h.choosing) return f !== h.heroes[0];
-    if (f.floored) return true;
     f.vx = 0;
     f.vy = 0;
     f.lean = 0;

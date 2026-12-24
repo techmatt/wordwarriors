@@ -28,7 +28,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Browser keys | `src/input/browserKeys.ts` | `installBrowserKeys` (from `main.ts`) prevents F1, F3, F6, F7, F10, the menu key, Firefox's quick find, and Tab's focus move. |
 | Spelling keys | `src/input/TextEntry.ts` | `openTextEntry(fn)` while a spelling scene is open; returns the closer. |
 | Dad lock | `src/input/dadLock.ts` | Backquote / tilde. `docs/episode.md`, *Dad lock*. |
-| Dad buttons | `src/input/dadButtons.ts` | Keys 1 (no) / 2 (yes), only under `openDadButtons(fn)`. |
+| Dad buttons | `src/input/dadButtons.ts` | Keys 1 (no) / 2 (yes), only under `openDadButtons(fn, label, lit)`. |
 | Minigame debug mode | `src/episode/debug.ts`, `src/scenes/DebugRoom.ts`, `src/input/debugKey.ts` | Key 0 in a game room. Test: `tests/debug.spec.ts`. |
 
 ## Voice and audio

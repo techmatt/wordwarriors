@@ -15,18 +15,12 @@ import { narratorLine, rimeLine, sillyLine } from '../../content/voice/ids';
 import { NARRATOR_LINES } from '../../content/voice/script';
 import { WORD_MACHINE } from '../../src/config';
 import { MINIGAMES, MINIGAME_BY_ID, SENTENCE_GAMES, WORD_MACHINE_GAME, drawGames } from '../../src/rules/minigames';
-import { episodePlans, type EpisodeInput } from '../../src/rules/rooms';
+import { episodePlans } from '../../src/rules/rooms';
 import { machineWords, planMachine } from '../../src/rules/wordMachine';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
+import { houseInput } from './plans';
 import { memory, seededLcg as seeded, spread } from './seeds';
-
-const INPUT: EpisodeInput = {
-  fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' },
-  gift: 'pop',
-  rooms: ['kitchen', 'garage'],
-  counterRoom: 'attic',
-};
 
 test('families: every bank rime in RIMES with two or more one-letter-onset words; make mode builds only the pictured ones', () => {
   const pictured = new Set(PICTURE_WORDS.filter((w) => w.decodable).map((w) => w.word));
@@ -170,7 +164,7 @@ test('episodePlans with the machine: its words are the room\'s fetches, kept out
     const store = new ProgressStore(memory());
     const fetchSentence = SENTENCE_GAMES.find((g) => g.slots.includes('fetch'))!;
     const counter = SENTENCE_GAMES.find((g) => g.slots.includes('counter'))!;
-    const plans = episodePlans(store, { ...INPUT, games: [machineGame, fetchSentence, counter] }, seeded(spread(seed)));
+    const plans = episodePlans(store, houseInput({ gift: 'pop', games: [machineGame, fetchSentence, counter] }), seeded(spread(seed)));
     const [a, b, c] = plans;
     assert.equal(a.kind, 'machine');
     assert.equal(a.scene, 'WordMachine');

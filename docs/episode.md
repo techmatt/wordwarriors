@@ -37,8 +37,8 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
    A finished room hangs its prize on its door; with both done the front door appears.
 6. **Battle part 1** runs itself (she can steer; green hops), three **move choices** a part
    (`CHOICES_PER_PART`): the fight freezes, 2-3 word pads glow, the partner says which word;
-   she walks onto it and presses green. A wrong pad fires nothing ("That wasn't ICE, that was
-   HUG! Find ICE!") until she is right. The first, straight after the opening, is the gift
+   she walks onto it and presses green. A wrong pad fires nothing ("That wasn't ZAP, that was
+   HUG! Find ZAP!") until she is right. The first, straight after the opening, is the gift
    word. A pad casts a teammate's move that answers to the word, else the word's own effect.
    One of the six, either part's last, asks for a little word ("Quick, find THEY!"): her own
    super fires. Between them her bag, a volley a room: "Throw the FLAG!", and she picks that word
@@ -57,7 +57,7 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
    **victory scene** (`content/house/endings.ts`; random, never last episode's): the reformed
    villain and everyone do something nice, four voiced lines, about 16 s. Then **THE END**
    (`src/scenes/TheEndScene.ts`): the hub, her heroes bouncing, a fanfare, no voice. Only
-   **Dad's 2** plays again (cue `PRESS 2 TO PLAY AGAIN`).
+   **Dad's 2** plays again (cue `PRESS 2 TO GO AGAIN`).
 
 A journey map shows before each battle, the trip home and the victory.
 
@@ -136,14 +136,14 @@ timed re-prompts hold; off again, play carries on.
 ### Dad buttons
 
 Keyboard **1** = no, **2** = yes (`openDadButtons`, `src/input/dadButtons.ts`). Always
-live, dad lock included. No game asks him (item 207); parked ones that do show `1 ✗ 2 ✓`
-bottom-right. At THE END 2 is the only way on; 1 does nothing.
+live, dad lock included. No game asks him: only the bedroom (2: choice mode) and
+THE END, where 2 is the only way on; the cue sits bottom-right.
 
 ### Minigame debug mode
 
 Key **0** (or numpad 0) toggles it in a game room (hub, warm-up, side rooms, attic), in real play, dad
 lock or not. The Debug scene (`src/scenes/DebugRoom.ts`): the room's background, the door
-out open, one pedestal per pool game (each sentence frame one). Green plays it on a fresh plan; finishing returns with
+out open, one pedestal per pool game (the sentence frames share one). Green plays it on a fresh plan; finishing returns with
 a ✔ (0 or F2 in the game returns without). The open door, or F2, leaves debug and moves on.
 0 in the debug room turns it off and restarts the room. Nothing played counts
 (`src/episode/debug.ts`): the store is held (`ProgressStore.hold`) and the episode and draws'
@@ -183,8 +183,8 @@ gets the episode it would have had by then (gift given, rooms done, bag filled).
 | `?scene=pick`, `?scene=parent` | The parked hero pick; the grown-ups page |
 | `?scene=sound` / `blend` / `picture` / `spell` / `alarm` / `retreat` | Parked steps |
 
-Extras: `little=they` (battle 1's little word), `blank=was` (a gap); `fetched=net,fan` (battle items); `warmup=1` (the warm-up's word
-fetched too); `nojourney`; `difficulty=2`; `grab=king` (the warm-up's word);
+Extras: `little=they` (battle 1's little word), `blank=was` (a gap); `fetched=net,fan` (battle items); `warmup=1` (the warm-up's words
+fetched too); `nojourney`; `difficulty=2`; `grab=king` (its first);
 `sentence=no_match_for_the:octopus` (frame and key word: the attic's for a counter frame,
 door a's with `game=sentence:<frame>`); `bridge=mom,dad` (door a's bridge words, with
 `room=bridge`); `prep=sound,blend`; `games=sentence` / `all` (the pool; tests default to
@@ -222,7 +222,7 @@ family words.
 Each rotation keeps recent picks in the store (`recent`, `src/rules/recent.ts`; counts in
 `VARIETY`) and avoids them while two choices are left (one, for forms and line variants): the ally, each dad's form, the
 villain (last 4), quest line, hub scene and line variants (so a line of three goes round),
-the victory scene, the side rooms, the games, the warm-up's last 3 words. Games rotate
+the victory scene, the side rooms, the games, the warm-up's last 6 words. Games rotate
 strictly: no side room plays a game either played last episode while another fits (fetch
 frames count as one), and the attic never repeats last episode's frame (`repeatsLast`,
 `recent.last_games`). So door a alternates Charge and the Bridge. A game of her last two episodes weighs

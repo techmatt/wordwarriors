@@ -28,9 +28,9 @@
  *
  * Distractors (a room's other pictures, the other move pads, the hall's other
  * pictures) are chosen for reading too: while a word is new they differ from it
- * in the first sound, so the first letter is enough; once it is firm (and
+ * in the first sound (`firstSound`), so its start is enough; once it is firm (and
  * only from DIFFICULTY 2, item 067) one of them shares its first sound or its
- * rime, so she has to read past the first letter.
+ * rime, so she has to read past the start.
  */
 
 import { BANK, BANK_BY_WORD, LEVELS, LIVE, THINGS, VOWEL_LIST, type BankWord } from '../../content/phonics/bank';
@@ -107,7 +107,7 @@ export function favourWords(words: Iterable<string>): void {
 export const missedLately = (store: ProgressStore, word: string, kind: 'words' | 'little' = 'words'): boolean => store.stat(kind, word).recent.includes(false);
 
 /** Read more than NEW_FIRST.barelyReads times, and right every time lately: the words that step back (item 198). */
-export function wellRead(store: ProgressStore, word: string): boolean {
+function wellRead(store: ProgressStore, word: string): boolean {
   return store.stat('words', word).seen > NEW_FIRST.barelyReads && !missedLately(store, word);
 }
 
@@ -186,7 +186,7 @@ export function bagPool(store: ProgressStore, which: BagKind, catalogue: string[
  * any eligible word only if even a full bag has none.
  *
  * Drawing does not spend the word: it leaves the bag only when she reads it
- * right first time (the room's `recordRead`, src/world/SideRoom.ts, calls `takeFromBag`), so an episode she
+ * right first time (`recordRead` below, for a room's word or a throw's), so an episode she
  * abandons, or a dev `?scene=` jump, costs her bag nothing, and a word she
  * missed simply stays in.
  */
@@ -241,8 +241,10 @@ export function isFirm(store: ProgressStore, word: string, kind: 'words' | 'grab
   return s.recent.length >= 2 && s.recent[s.recent.length - 1]! && store.shakiness(kind, word) <= BANK_DRAW.firm;
 }
 
-/** A word's first sound, as far as two letters can share one: a hard C and K are one (CH is its own). */
-const firstSound = (w: string) => (w.startsWith('ch') ? 'ch' : heardAs(w.charAt(0)));
+/** A word's first sound, by sound and not by letter: SHIP starts with SH, GIANT with J, CAT and KING alike (`heardAs`). */
+export function firstSound(word: string): string {
+  return heardAs(BANK_BY_WORD[word]?.sounds[0] ?? word[0]!);
+}
 
 /** Does `other` share `target`'s first sound (a non-empty onset) or its rime? */
 export function sharesSound(target: string, other: string): boolean {
@@ -263,9 +265,9 @@ export function recordRead(store: ProgressStore, word: string, firstTry: boolean
 /**
  * `n` distractors for `target` from `pool` (never `target`, nothing in
  * `banned`: its look-alikes, the episode's words). While the word is new they
- * start with another letter. Once it is firm (`isFirm`), one of them shares
- * its first sound or its rime (CAT beside CAN or HAT), so the first letter is
- * not enough; the rest still start with another letter. If a rule leaves too
+ * start with another sound (SUN may stand beside SHIP). Once it is firm (`isFirm`), one of them shares
+ * its first sound or its rime (CAT beside CAN or HAT), so the start is
+ * not enough; the rest still start with another sound. If a rule leaves too
  * few, it gives way. `firm` overrides the judgement (the hall judges by grabs).
  * `weight` weighs the candidates (uniform by default; the move pads lean to
  * words still in their bag, item 038).
@@ -282,8 +284,8 @@ export function distractorsFor(
 ): string[] {
   const out = new Set([target, ...banned]);
   const all = [...new Set(pool)].filter((w) => !out.has(w));
-  // Another first letter and another first sound: KIT is no "other start" for CAT (item 039).
-  const unlike = all.filter((w) => w.charAt(0) !== target.charAt(0) && firstSound(w) !== firstSound(target));
+  // By sound alone (Matt, item 211): SUN may stand beside a new SHIP, KIT never beside CAT nor JET beside GIANT.
+  const unlike = all.filter((w) => firstSound(w) !== firstSound(target));
   const picked: string[] = [];
   if (firm && n > 0) {
     const share = all.filter((w) => sharesSound(target, w));
@@ -303,7 +305,6 @@ export interface CoverageRow {
   readWords: number;
   /** Words solid: read, and shakiness at or under BANK_DRAW.solid. */
   solid: number;
-  reads: number;
 }
 
 /** The coverage table's one row for every word starting with a vowel. */
@@ -328,7 +329,6 @@ export function coverageTable(store: ProgressStore): { vowel: CoverageRow[]; ons
         words: ws.length,
         readWords: stats.filter((s) => s.seen > 0).length,
         solid: ws.filter((w, i) => stats[i]!.seen > 0 && store.shakiness('words', w.word) <= BANK_DRAW.solid).length,
-        reads: stats.reduce((n, s) => n + s.seen, 0),
       };
     });
   return {

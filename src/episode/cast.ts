@@ -13,7 +13,7 @@ import type { CharacterSpec, Taunt } from '../../content/battle/types';
 import { HOME, PLACE_BY_ID } from '../../content/house/house';
 import { questSetup } from '../../content/house/quests';
 import { hubStory, type HubStory, type HubStoryIds } from '../../content/house/scenes';
-import { wakeCastKey, type SpokenLine } from '../../content/voice/ids';
+import { wakeCastKey } from '../../content/voice/ids';
 import { wakeVariant } from '../../content/voice/script';
 import { CAST_SCALE_MAX } from '../config';
 import { helperOf, mayBeVillain, wakerOf } from '../rules/cast';
@@ -139,14 +139,9 @@ export function castFace(id: string, state: EpisodeState = episode): string {
   return outfitFor(c, state)?.face ?? `face_${c}`;
 }
 
-/** The quest's setup line this episode (its id and words), said in the bedroom in the helper's voice: theirs, or the narrator's "right here at home". */
-function questSetupOf(state: EpisodeState = episode): { id: string; line: SpokenLine } {
-  return questSetup(helper(state), narrator(state), state.story.quest);
-}
-
-/** The quest's setup line id, for the bedroom. */
+/** The quest's setup line id this episode, said in the bedroom in the helper's voice: theirs, or the narrator's "right here at home". */
 export function questSetupLine(state: EpisodeState = episode): string {
-  return questSetupOf(state).id;
+  return questSetup(helper(state), narrator(state), state.story.quest).id;
 }
 
 /** The hub scene this episode (item 037, content/house/scenes.ts): the helper's lines that give her the gift word. */

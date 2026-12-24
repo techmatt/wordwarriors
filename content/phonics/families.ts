@@ -75,7 +75,7 @@ const RIMES: Record<string, { say: string; silly: SillyOnset[] }> = {
   // PIG WIG FIG. Out: never N; BIG DIG JIG GIG RIG ZIG (words), CIG (slang), MIG (a jet),
   // TIG, LIG (British slang), SIG, VIG (abbreviations, slang), YIG (a storybook god).
   ig: { say: 'Ihg', silly: [{ letter: 'h', say: 'Hihg' }, { letter: 'k', say: 'Kig' }] },
-  // PIN BIN (item 043: Matt says PIN is familiar; FIN is odd). Every other onset is a word, a name or a drink (BIN DIN GIN KIN SIN TIN WIN
+  // PIN BIN FIN. Every other onset is a word, a name or a drink (BIN DIN GIN KIN SIN TIN WIN
   // YIN; JIN LIN RIN MIN VIN; ZIN slang; CIN sounds like SIN), so -IN lays two tiles, with HIN.
   in: { say: 'Inn', silly: [{ letter: 'h', say: 'Hin' }] },
   // LEG PEG. Out: BEG KEG (words), MEG GREG (names), REG VEG (slang), NEG (slang), FEG
@@ -123,7 +123,7 @@ export const rimeOf = (word: string): string => BANK_BY_WORD[word]?.rime ?? word
 /** The bank's words with a one-letter onset (not a blend, not a digraph): the ones a family's tile can make. A long-vowel word (KEY, YOYO) is in none. */
 const SINGLE = BANK.filter((w) => w.onset.length === 1 && w.vowel);
 
-/** The families `pictured` words make, in rime order: two pictures to build at least (item 040: an `odd` word like WIG is no picture). */
+/** The families `pictured` words make, in rime order: two pictures to build at least (item 040: an `odd` word is no picture). */
 const familiesOf = (pictured: (w: BankWord) => boolean): Family[] =>
   Object.entries(RIMES)
     .map(([rime, r]) => {

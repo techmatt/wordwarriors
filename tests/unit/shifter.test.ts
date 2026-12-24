@@ -22,6 +22,7 @@ import { soundLines } from '../../src/rules/soundOut';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
 import { withDifficulty } from './difficulty';
+import { houseInput } from './plans';
 import { memory, seeded, spread } from './seeds';
 
 /** Seed 1's chain since hunt 9's M39 (two places are as good as three: it keeps the vowel); item 157's words and its read it at the first letter moved it, and item 178's live pool (BIN, PEG) again. */
@@ -160,7 +161,7 @@ test('episodePlans with the Shape-Shifter: its words are the fetches, its last t
   for (let seed = 1; seed <= 20; seed++) {
     const plans = episodePlans(
       new ProgressStore(memory()),
-      { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [MINIGAME_BY_ID.bridge!, SHIFTER_GAME, counter] },
+      houseInput({ games: [MINIGAME_BY_ID.bridge!, SHIFTER_GAME, counter] }),
       seeded(spread(seed)),
     );
     const s = plans[1];

@@ -22,7 +22,7 @@ import { planStoryMoves } from '../../src/rules/storyFight';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
 import { memory, seeded, spread } from './seeds';
-import { withStems } from './stems';
+import { withStems, wordsOf } from './stems';
 
 const HERO = EPISODE_DEFAULTS.hero;
 const ALLY = EPISODE_DEFAULTS.ally ?? 'ellie';
@@ -97,7 +97,7 @@ test('story fights: the lines leading into a pad beat say none of its answers', 
       const i = b.input;
       if ((i?.kind !== 'pad' && i?.kind !== 'dodgePads') || i.answers === 'gift') continue;
       for (const l of b.lines ?? []) {
-        const said: Set<string> = new Set(withStems(`${l.text} ${l.say ?? ''}`.toLowerCase().split(/[^a-z]+/).filter(Boolean)));
+        const said: Set<string> = new Set(withStems(wordsOf(`${l.text} ${l.say ?? ''}`)));
         assert.deepEqual(i.answers.filter((w) => said.has(w)), [], `${s.id}.${b.id}: "${l.text}" says an answer`);
       }
     }

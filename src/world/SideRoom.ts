@@ -17,14 +17,14 @@
 
 import Phaser from 'phaser';
 
-import { OUTDOOR_ROOMS } from '../../content/house/house';
+import { OUTDOOR_ROOMS, SIDE_ROOM_BY_ID, type SideRoomSpec } from '../../content/house/house';
 import { NO_BAG_COPY } from '../../content/phonics/sentences';
 import { recordRead } from '../rules/bank';
 import { WORD_BY_ID, pictureFor } from '../../content/phonics/words';
 import { narratorLine } from '../../content/voice/ids';
 import { variant } from '../episode/lineVariants';
 import { sfxWhoosh } from '../audio/sfx';
-import { DEPTH, FONT_COMIC, REACH, SOUND_GAP_MS } from '../config';
+import { DEPTH, FONT_COMIC, SOUND_GAP_MS } from '../config';
 import { backToHub, castFace, episode, narrator, planFor, type Slot, type Step } from '../episode/Episode';
 import { burst, fitImage, pictureSize, popIn } from '../fx/juice';
 import { TEX } from '../fx/textures';
@@ -126,6 +126,11 @@ export abstract class HouseSideRoom extends SideRoom {
   /** The side room it plays in (content/house/house.ts): its art, entry and gap. Each room sets it from its plan in init. */
   protected roomId = '';
 
+  /** That room's spec: every plan's room is in the house's data. */
+  protected get spec(): SideRoomSpec {
+    return SIDE_ROOM_BY_ID[this.roomId]!;
+  }
+
   override init(data: { step?: Step; slot?: Slot }): void {
     super.init(data);
     this.slot = data.slot ?? 'a';
@@ -150,8 +155,8 @@ export abstract class HouseSideRoom extends SideRoom {
   }
 
   /** The room's mood (`houseMood`), then her bag of fetched things: every live room's build but Charge's, which makes its bag later. */
-  protected moodAndBag(avoid: Phaser.Geom.Rectangle[], floor = this.floor): Bag {
-    this.houseMood(avoid, floor);
+  protected moodAndBag(avoid: Phaser.Geom.Rectangle[]): Bag {
+    this.houseMood(avoid);
     return new Bag(this);
   }
 
@@ -259,7 +264,7 @@ export abstract class HouseSideRoom extends SideRoom {
    * hunt 6). Within `halfWidth` of `cx` (the thing she reads behind them) she steps to its side too (hunt 9).
    */
   protected stepClearOf(cx: number, halfWidth: number, y: number): void {
-    if (!this.spots.some((sp) => Phaser.Math.Distance.Between(this.player.x, this.player.y, sp.x, sp.y) < REACH)) return;
+    if (!this.nearestSpot()) return;
     const x = Math.abs(this.player.x - cx) < halfWidth ? cx + Math.sign(this.player.x - cx || -1) * halfWidth : this.player.x;
     this.player.place(x, y);
   }
@@ -292,9 +297,9 @@ export abstract class HouseSideRoom extends SideRoom {
   }
 
   /** Said with the helper, nobody judging a read (Charge the Spell, item 207): modelled in the store (no read, the bag untouched), and done for the episode like a read. */
-  protected recordModelled(word: string, { fetch = true, last = true } = {}): void {
+  protected recordModelled(word: string, last: boolean): void {
     progress.model('words', word);
-    this.recordDone(word, { fetch, last });
+    this.recordDone(word, { fetch: true, last });
   }
 
   /**

@@ -6,6 +6,7 @@
 
 import { HOME } from '../../content/house/house';
 import { EPISODE_DEFAULTS } from '../config';
+import type { ChargedSpell } from '../rules/charge';
 import type { RoomPlan } from '../rules/rooms';
 import type { MovePlan } from '../rules/moves';
 import type { ThrowAsk } from '../rules/volleys';
@@ -62,8 +63,8 @@ export interface EpisodeState {
    *
    * `at`: the round charging now and how many of its runes are charged, for F9 and back.
    */
-  charged: { spells: { word: string; runes: string[] }[]; part: 1 | 2; at?: { word: string; index: number } } | null;
-  /** The battles' move choices (item 018), planned with the house: battle 1's words never become the counter word. */
+  charged: { spells: ChargedSpell[]; part: 1 | 2; at?: { word: string; index: number } } | null;
+  /** The battles' move choices (item 018), planned before the house: no room asks for one of their right words (`rightPads`). */
   moves: MovePlan | null;
   /**
    * The house: which room holds which sentence, and which rooms are done.
@@ -81,11 +82,11 @@ export interface EpisodeState {
    * before the house plan, which keeps the words out of its reading.
    */
   grab: { words: string[]; at: number; objects: string[]; level: number | null; misses: number } | null;
-  /** The victory scene (content/house/endings.ts id), drawn when it starts (item 027). */
+  /** The victory scene (content/house/endings.ts id), drawn by the second battle, for its art, or as the victory step opens (`drawEnding`). */
   ending: string | null;
-  /** The victory scene has been counted (progress `remember('ending')`, `episodeDone`): it may be drawn earlier than it opens. */
+  /** The win has been counted (`countWin`: `remember('ending')`, `episodeDone`), as the victory step opened. */
   endingCounted: boolean;
-  /** The showdown's fight style (content/battle/fights.ts id), drawn at the first battle (item 031). */
+  /** The showdown's fight style (content/battle/fights.ts id), drawn on first need, before either battle (`fightStyle`, item 031). */
   fight: string | null;
   /** Which quest setup line and hub scene the helper plays (item 037, src/rules/story.ts), drawn with the cast. */
   story: Story;

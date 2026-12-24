@@ -121,19 +121,19 @@ server. `tests/unit/listen.test.ts` checks the cover.
 
 `QA_TAG=<tag> npm run qa` plays whole episodes at clock speed 5 across casts, dads' forms,
 places, every fight style, the word machine, wrong answers, dad lock, seeded progress and
-episodes back to back (`SCENARIOS` in `tests/qa/qa.pw.ts`). It records, it does not test:
+episodes back to back (`SCENARIOS` in `tests/qa/scenarios.ts`). It records, it does not test:
 about 1.5 minutes an episode, 26 minutes the first batch. Batches: `QA_SET=quick` (three),
-`more`, `new`, `lenses`, `recent`, `cast`, `hunt8` … `hunt14`, `all`; what each plays and
-the checks each hunt added: `docs/qa-findings.md`. A scenario outside the first batch needs
+`more`, `new`, `lenses`, `recent`, `cast`, `hunt8` … `hunt14`, `all`; what each plays:
+the comment on `Scenario.batch`. A scenario outside the first batch needs
 its set (or `QA_SET=all`) even with `-g` (`QA_SET=recent -- -g "qa variants6$"`), else "No
 tests found"; its batch is its `batch` field (none: the first batch; `quick: true` adds it to
-the quick three), and a new hunt's batch is a new name in `BATCHES` plus an entry in
+the quick three), and a new hunt's batch is a new name in `BATCHES` (there too) plus an entry in
 `docs/qa-findings.md`. Known issues and Matt's calls are in `docs/qa-findings.md`; a hunt
 reads it first and does not re-report them.
 
 **Hunt 14's batch** (`QA_SET=hunt14`) adds three probes and two kinds of progress:
 
-- `-g "qa help"`: every room at difficulty 2 with every ramp recorded at level 2, alone (no Dad).
+- `-g "qa help"`: every room at difficulty 2 with every ramp recorded at level 2.
   Each round's yellow and a wrong answer must sound something out, else `no-help`.
 - `-g "qa fight"`: each of the seven newest villains' fights against small, grown-up, giant, flying,
   riding and snake allies and nobody, both parts, a shot every 700 ms. `-g "qa fight anna"` for one.

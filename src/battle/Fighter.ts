@@ -275,7 +275,13 @@ export class Fighter {
     }
   }
 
-  clearOverlay(): void {
+  /** Free of its status: no pig, ice, stars or bubble. */
+  clearStatus(): void {
+    this.status = null;
+    this.clearOverlay();
+  }
+
+  private clearOverlay(): void {
     if (this.overlay) this.scene.tweens.killTweensOf(this.overlay);
     if (this.overlay instanceof Phaser.GameObjects.Container) this.scene.tweens.killTweensOf(this.overlay.list);
     this.overlay?.destroy();
@@ -306,8 +312,7 @@ export class Fighter {
         burst(this.scene, this.x, this.y - this.float - this.height * 0.5, { count: 24, speed: 260, colors: [0xffb8e6, 0x9ad8ff, 0xffffff] });
         sfxPoof();
       }
-      this.status = null;
-      this.clearOverlay();
+      this.clearStatus();
     }
     // Bubbled: rise and drift away from the fight, wobbling; popped: drop back down.
     // A giant (Evil Tiamat, Evil Kronos) only bobs up a little and stays in her half, so her

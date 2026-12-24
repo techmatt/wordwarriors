@@ -8,6 +8,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { wordLine } from '../content/voice/ids';
+import { CHOICES_PER_PART } from '../src/rules/moves';
 
 import {
   SLOW,
@@ -390,7 +391,7 @@ test('Battle part 2: a wrong and a right walking pick, counter-item, finish, vic
   expect(end.voice.history.some((id) => /_was_move_/.test(id))).toBe(true);
   expect(end.voice.history.some((id) => /_find_move_/.test(id))).toBe(true);
   expect(end.battle?.ultimates).toBe(1);
-  expect(end.battle?.movePicks).toBe(3);
+  expect(end.battle?.movePicks).toBe(CHOICES_PER_PART);
   expect(end.battle?.combos).toBe(1);
   expect(end.battle?.villains[0]?.hp).toBe(0);
   expect(end.battle?.itemsUsed).toBeGreaterThan(0);

@@ -13,8 +13,8 @@
  * reads it as "ess").
  *
  * The gesture texts may say any word (docs/rulings.md), but no glyph is a bank
- * word's own picture, except S's SNAKE, R's TIGER and D's DINOSAUR, which count
- * as gesture words (tests/unit/charge.test.ts) (a 🥁
+ * word's own picture, except S's SNAKE, R's TIGER, D's DINOSAUR, I's NOSE and
+ * CH's TRAIN, which count as gesture words (tests/unit/charge.test.ts) (a 🥁
  * would show DRUM before she reads it; a mouse reads as RAT, a plane as JET, a
  * ladybird as BUG). A glyph close to one (M's cake slice, E's hatching chick)
  * makes that word a gesture word (`GLYPH_LOOKS_LIKE`, src/rules/charge.ts), so
@@ -131,7 +131,8 @@ export const RUNES: RuneSound[] = [
  * Each taught rune's picture letter. The rune's own gesture is the thing where it
  * draws well (S's snake, F's fire, D's dinosaur, J's jelly as a jellyfish); short
  * vowels take a short-vowel word (Ant, not Apron). A bank word here (ANT, NEST,
- * IGLOO, OCTOPUS, UMBRELLA, VASE, ROBOT, SNAKE, SHARK, DINOSAUR) is kept out of reading as a gesture word is.
+ * IGLOO, OCTOPUS, UMBRELLA, VASE, ROBOT, SNAKE, SHARK, DINOSAUR, HOUSE) is kept
+ * out of reading as a gesture word is.
  * Item 146 (hunt 11's art calls, M67): N a NEST, not a NOODLE (noodles on a fork
  * read as SPAGHETTI), A one ANT, not an ALLIGATOR (often a CROCODILE).
  */
@@ -166,4 +167,4 @@ const PICTURES: Record<string, RunePicture> = {
 
 for (const r of RUNES) r.picture = PICTURES[r.sound];
 
-export const RUNE_BY_SOUND: Record<string, RuneSound> =Object.fromEntries(RUNES.map((r) => [r.sound, r]));
+export const RUNE_BY_SOUND: Record<string, RuneSound> = Object.fromEntries(RUNES.map((r) => [r.sound, r]));

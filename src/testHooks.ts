@@ -239,7 +239,7 @@ function makeHooks(game: Phaser.Game) {
       if (on !== undefined) setDadLock(on);
       return dadLock.locked;
     },
-    /** Dad buttons (item 053): press one (`'yes'` is key 2, `'no'` key 1); returns whether a game is asking. */
+    /** Dad buttons (item 053): press one (`'yes'` is key 2, `'no'` key 1); returns whether a scene is asking. */
     dad: (a?: DadAnswer) => {
       if (a) dadPress(a);
       return dadButtonsOpen();

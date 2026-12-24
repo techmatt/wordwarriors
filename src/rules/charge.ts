@@ -52,13 +52,16 @@ export function chargeRunes(p: ChargePlan): string[] {
   return [...new Set(p.rounds.flatMap((r) => r.runes))];
 }
 
-/** A visit's words as the battle fires them (`episode.charged`): each with its runes in spelling order. */
-export function chargedSpells(p: ChargePlan): { word: string; runes: string[] }[] {
+/** A word as the battle fires it (`episode.charged`): its runes in spelling order, then the word. */
+export type ChargedSpell = Pick<ChargeWord, 'word' | 'runes'>;
+
+/** A visit's words as the battle fires them. */
+export function chargedSpells(p: ChargePlan): ChargedSpell[] {
   return p.rounds.map(({ word, runes }) => ({ word, runes: [...runes] }));
 }
 
 /** A word she might charge, by name (`?charged=frog`); null for anything else. */
-export function chargeWord(word: string): { word: string; runes: string[] } | null {
+export function chargeWord(word: string): ChargedSpell | null {
   return CHARGE_WORDS.includes(word) ? { word, runes: [...BANK_BY_WORD[word]!.sounds] } : null;
 }
 
@@ -136,14 +139,14 @@ export const CHARGED_KEPT = 16;
 export interface ChargeInput {
   /** Words she reads elsewhere this episode (the warm-up's, the gift, the right pads, other rooms' words): never the charge word. */
   avoid: string[];
-  /** Words she reads after the room (the gift and move pads, other rooms' words, the attic's): no gesture of the word's runes says one (item 074). */
+  /** Words she reads after the room (the gift and move pads, other rooms' words, the attic's): no gesture of the word's runes shows one (item 074). */
   later?: string[];
 }
 
 /**
  * One round's word: drawn by the bank's weight × how shaky its sounds are (½
- * to 1½), never a word in `avoid`, nor one whose runes' gestures say itself
- * or a word in `later` (the /e/ rune's "Tap the egg" would read EGG for her);
+ * to 1½), never a word in `avoid`, nor one whose runes' gestures show itself
+ * or a word in `later` (the /e/ rune's hatching chick shows CHICK);
  * with every word avoided, the avoid list gives way, then the gestures' rule
  * (a visit always has a word). `apart`: sounds the rounds before it had, which
  * it shares as few of as the pool allows (item 140: none, where the bank can).
@@ -177,7 +180,7 @@ export function drawChargeWord(store: ProgressStore, input: ChargeInput = { avoi
 /**
  * A visit's words (item 140: CHARGE.words rounds), each drawn as
  * `drawChargeWord` draws one. A later round is never an earlier one, nor a
- * word an earlier round's gestures said (it is read after them), and shares
+ * word an earlier round's gestures showed (it is read after them), and shares
  * as few of their sounds as the bank allows.
  */
 export function planCharge(store: ProgressStore, input: ChargeInput = { avoid: [] }, rand: Rand = Math.random): ChargePlan {

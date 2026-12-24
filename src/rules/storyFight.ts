@@ -29,7 +29,7 @@ import type { Rand } from './random';
 export function planStoryMoves(store: ProgressStore, story: StoryScript, input: MoveInput, rand: Rand = Math.random): MovePlan {
   const gift = input.gift;
   const beats = [...padBeats(story, 1), ...padBeats(story, 2)];
-  const padWeight = padWeights(store, MOVE_WORDS, beats.length * 2);
+  const padWeight = padWeights(store, beats.length * 2);
   const rights: string[] = [];
   const shown = new Set<string>();
   const choice = (answers: string[] | 'gift'): MoveChoicePlan | null => {

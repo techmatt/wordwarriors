@@ -1,7 +1,6 @@
 /**
  * The Shape-Shifter (item 096): a side room where she reads every letter of
- * a word, not just the first. Walking and green only, nothing for Dad's 1 / 2:
- * she can play it alone.
+ * a word, not just the first. Walking and green only.
  *
  * The villain's polymorph spell walks a creature down a chain of pictured
  * words, one letter changed a link (CAT, BAT, BAG, BUG, MUG; the chain and
@@ -70,9 +69,10 @@ type Phase = 'intro' | 'pick' | 'check' | 'done';
 /** The creature at the back of the room, and its label under it. */
 const CREATURE = { x: GAME_WIDTH / 2, y: 255, size: 200 };
 const LABEL = { x: GAME_WIDTH / 2, y: 400, gap: 84 };
+const LABEL_PLATE_W = LABEL.gap * 3 + 40;
 const LABEL_PLATE_H = 100;
 /** How far from the label's middle she stands when she steps up out of the options' reach: its plate's half width and hers, clear of it (hunt 9). */
-const LABEL_CLEAR = (LABEL.gap * 3 + 40) / 2 + 50;
+const LABEL_CLEAR = LABEL_PLATE_W / 2 + 50;
 const STONE = { w: 120, h: 96 };
 /** The spell's colours. */
 const MAGIC = [0xb04cff, 0xff4cd8, 0xffffff];
@@ -179,7 +179,7 @@ export class ShifterRoom extends HouseSideRoom {
     this.tweens.add({ targets: halo, alpha: 0.2, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // It bobs, alive.
     this.tweens.add({ targets: this.creatureImg, y: -8, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    const plate = this.add.rectangle(0, 0, LABEL.gap * 3 + 40, LABEL_PLATE_H, 0xfff6dc, 0.96).setStrokeStyle(5, 0x1a1030, 0.85);
+    const plate = this.add.rectangle(0, 0, LABEL_PLATE_W, LABEL_PLATE_H, 0xfff6dc, 0.96).setStrokeStyle(5, 0x1a1030, 0.85);
     this.labelBox = this.add.container(LABEL.x, LABEL.y, [plate]).setDepth(LABEL.y - 19);
     for (let i = 0; i < 3; i++) {
       const t = this.add.text((i - 1) * LABEL.gap, 0, '', { fontFamily: FONT_COMIC, fontSize: '78px', color: INK, stroke: '#ffffff', strokeThickness: 8 }).setOrigin(0.5);
@@ -491,7 +491,7 @@ export class ShifterRoom extends HouseSideRoom {
       const letter = spot.obj.getData('letter') as string;
       await this.flyLetter(spot, letter, true);
       if (f !== this.flow) return;
-      await this.soundStone(spot, 'shifter_stone');
+      await this.soundStone(spot);
       if (f !== this.flow) return;
       await this.narrate('shifter_nope');
     }
@@ -515,7 +515,7 @@ export class ShifterRoom extends HouseSideRoom {
     const rowW = letterRowWidth(word);
     // Clear of the label's plate (hunt 12: over the left picture, PAN's row sat on the corner of CAN's plate):
     // beside it where the row is level with it, on the picture's side; over the middle picture, just under it.
-    const plate = { l: LABEL.x - (LABEL.gap * 3 + 40) / 2 - 10, r: LABEL.x + (LABEL.gap * 3 + 40) / 2 + 10, t: LABEL.y - LABEL_PLATE_H / 2, b: LABEL.y + LABEL_PLATE_H / 2 };
+    const plate = { l: LABEL.x - LABEL_PLATE_W / 2 - 10, r: LABEL.x + LABEL_PLATE_W / 2 + 10, t: LABEL.y - LABEL_PLATE_H / 2, b: LABEL.y + LABEL_PLATE_H / 2 };
     if (y - 39 < plate.b && y + 39 > plate.t && x + rowW / 2 > plate.l && x - rowW / 2 < plate.r) {
       if (Math.abs(x - LABEL.x) < rowW / 2) y = plate.b + 39 + 4;
       else x = x < LABEL.x ? plate.l - rowW / 2 : plate.r + rowW / 2;
@@ -525,9 +525,10 @@ export class ShifterRoom extends HouseSideRoom {
     this.tweens.add({ targets: row, alpha: 0, duration: 300, onComplete: () => row.destroy() });
   }
 
-  /** The label's letter at `pos` flashes while `ids` are said; it stops once a newer flow takes over. */
-  private async flashLetter(pos: number, ids: string[]): Promise<void> {
+  /** The new word's letter at `pos` flashes on the label while its sound is said; it stops once a newer flow takes over. */
+  private async flashNewLetter(pos: Position): Promise<void> {
     const f = this.flow;
+    const ids = soundLines(soundAt(this.current.to, pos));
     const t = this.letters[pos];
     if (t) {
       t.setColor(LIT);
@@ -540,32 +541,26 @@ export class ShifterRoom extends HouseSideRoom {
     if (t && !(this.lit && pos === this.current.pos)) t.setColor(INK);
   }
 
-  /** The new word's letter at `pos` flashes while its sound is said. */
-  private flashNewLetter(pos: Position): Promise<void> {
-    const word = this.current.to;
-    return this.flashLetter(pos, soundLines(soundAt(word, pos)));
-  }
-
   /**
-   * A stone swells while its letter is sounded; it stops once a
+   * A stone swells while its line and its letter's sound are said; it stops once a
    * newer flow takes over. It settles back to the size it shows in reach, or at rest once she has walked off.
    * Its letter is lifted beside her while it sounds, as at level 1 (hunt 10: a miss or a hint sounds the stone
    * she stands at, her figure over its letter; M42's case).
    */
-  private async soundStone(spot: Spot, prefix?: string): Promise<void> {
+  private async soundStone(spot: Spot): Promise<void> {
     const f = this.flow;
     const letter = spot.obj.getData('letter') as string;
-    spot.obj.setScale(spot.baseScale * 1.15);
+    spot.obj.setScale(1.15);
     // Lifted before its line too (hunt 12): standing on the stone her figure covers its letter, and "This letter
     // says..." played with nothing on screen showing which letter it meant.
     const lift = this.showLift(letter);
-    if (prefix && f === this.flow) await this.narrate(prefix);
+    await this.narrate('shifter_stone');
     for (const id of soundLines(letter)) {
       if (f !== this.flow) break;
       await this.say(id);
     }
     this.dropLift(lift);
-    spot.obj.setScale(this.nearestSpot() === spot ? spot.baseScale * 1.1 : spot.baseScale);
+    spot.obj.setScale(this.restScale(spot));
   }
 
   /** A stone's letter flies from it into the label's changed place; `bounce`, it pops back off and away. */
@@ -739,7 +734,7 @@ export class ShifterRoom extends HouseSideRoom {
         await this.narrate('shifter_hint');
         if (f === this.flow) await this.flashNewLetter(l.pos);
       } else {
-        await this.soundStone(near!, 'shifter_stone');
+        await this.soundStone(near!);
       }
       if (f !== this.flow) return;
       this.hinting = false;

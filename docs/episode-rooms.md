@@ -90,7 +90,7 @@ three a visit, easier first: CVC words starting with a holdable sound, then stop
 words, then the bank's blends and digraphs. `?bridge=mom,dad` names door a's words.
 
 Help per word (`bridgeLevels`; shown in the word's dot on page 2 of the grown-ups page;
-base difficulty: always 1): **1** stones sound and pictures show from the start; **2**
+base difficulty: always 1): **1** stones sound; **2**
 silent stones; her yellow is a hint (the stones sound in turn, then as she slides), and after a
 wrong picture they sound on the retry, both counting as help; **3** silent stones, no hint till a
 miss. The pictures are there from the start at every level. Right first time with no help is one
@@ -112,7 +112,7 @@ zero crossings per second, not per sample (the browser decodes at 48 kHz, usuall
 ## The Shape-Shifter
 
 `src/scenes/ShifterRoom.ts`, `src/rules/shifter.ts`, `SHIFTER` in `src/config.ts`. She reads
-every letter of a word, not just the first, alone: walking and green only, no Dad buttons.
+every letter of a word, not just the first.
 The villain's spell walks a creature down a chain of pictured CVC words, one letter changed
 a link (CAT BAT BAG BUG MUG), `SHIFTER.links` (4) links. Chains changing two or three
 places come first (all three twice as likely in the draw), in the order first letter, last,
@@ -130,10 +130,10 @@ two beats mixed through the chain:
   the creature morphs (swell, squash, shrink, a poof, pop back) and the word is said.
 - **Fix it:** the creature morphs into a picture but its label keeps the old word (a bat
   labelled CAT); three letter stones with different sounds stand in the room; she walks to
-  the one that fixes the label, it flies in and the word is said ("You fixed it!").
+  the one that fixes the label, it flies in and the word is said ("You made it match!").
 
 The first link of each beat says the whole instruction; later ones a short cue ("Read
-it!", "Fix it!"), the next spell striking under the last word's praise. Help per word
+it!", "Make it match!"), the next spell striking under the last word's praise. Help per word
 (`shifterLevels`, page 1 of the grown-ups page; base: 1): **1** the changed letter lit and
 each stone sounds as she nears it; **2** lit, silent stones; **3** nothing lit. Yellow
 sounds the new letter (read it) or the stone in reach (fix it): its sound, never its name.
@@ -149,7 +149,7 @@ as the last creature it waves and stays; neither is ever fired.
 ## The rhyme room
 
 `src/scenes/RhymeRoom.ts`, `src/rules/rhyme.ts`, `RHYME` in `src/config.ts` (Matt's design).
-A rhyme helps her read, alone: walking and green only. A visit is `RHYME.rounds` (3) rounds
+A rhyme helps her read. A visit is `RHYME.rounds` (3) rounds
 from different word families (at least `minRounds`, else a sentence frame plays).
 
 A round: two rhyming cards at the back, each picture and printed word lit as said (BUG,

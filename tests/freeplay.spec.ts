@@ -14,7 +14,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 import { FREE_PLAY, REACH } from '../src/config';
 import type { Button } from '../src/input/Controls';
-import { SLOW, SMOKE, boot, collectErrors, dadLock, expectNoErrors, moveOpen, pastPicks, press, stick, until, walkTo, state, type WW, type WWState } from './harness';
+import { SLOW, SMOKE, boot, collectErrors, dadLock, entryClue, expectNoErrors, moveOpen, pastPicks, press, stick, until, walkTo, state, type WW, type WWState } from './harness';
 
 type Play = WWState['play'];
 
@@ -177,7 +177,7 @@ test('dad lock: blue, red and green do nothing in play until it is off again', S
 test('an open answer closes play: blue fires nothing while the entry hall waits for her pick', SLOW, async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=grab&nojourney=1');
-  const s = await until(page, (st) => st.scene === 'Entry' && st.room?.round === 'entry:find' && !st.room.locked, 60_000, 'clue given');
+  const s = await entryClue(page);
   const p0 = s.play;
   for (let i = 0; i < 4; i++) {
     await press(page, 'blue');

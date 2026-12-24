@@ -13,8 +13,7 @@ export const wordsOf = (s: string | undefined): string[] => (s ?? '').toLowerCas
  * (LEGS: LEG, FOXES: FOX), an ending on a doubled last letter (PIGGY, PIGGIES,
  * BIGGEST, TOPPING, YUMMIEST), a plain ending (JUMPING), or a compound whose
  * other half is a word (CUPCAKES, PANCAKES, SUNSHINE, PIGLETS, PIGGYBACK), or
- * a compound's second half after a listed first half (DUMBBELL: BELL). Exact-word
- * matching let Smaug's "piggy bank" threat come before PIG as a key word.
+ * a compound's second half after a listed first half (DUMBBELL: BELL).
  * Not any prefix: FIND, FIGHT, HATES, KITCHEN, BATTLES, CAPTAIN stay clear.
  */
 export function withStems(said: Iterable<string>): string[] {

@@ -8,13 +8,12 @@ is a ruling too.
 
 ## Words
 
-- **Phonics first.** Word choices serve her phonics, erring toward phonetic diversity; a
-  word may use sounds the game does not teach yet (`UNTAUGHT_SOUNDS`, `content/phonics/letters.ts`).
+- **Phonics first**, erring toward phonetic variety; a word may use sounds not taught yet (`UNTAUGHT_SOUNDS`).
 - **The bank has enough variety.** No new words unless Matt asks; a rare or ambiguous word
   is stored (`STORED_WHY`), not deleted. XRAY stays X's first word, live (item 182). MAT stays a
   bridge word, though it sounds like "Matt". Plural key words may come later.
 - **Words are used broadly** (Matt, item 205). A word heard in any line, shown anywhere on screen
-  (a toy, a sign, a prop, a decal, a banner, another room's picture) or belonging to a character is no
+  (a toy, a sign, another room's picture) or belonging to a character is no
   reason to keep it out of a draw, weigh it down or reword a line: Evil Kronos may be scared of the
   CLOCK. What stays, and nothing more: the exact word she is being asked to read at that moment is
   neither said nor printed (`tests/unit/rules.test.ts`, `leakIssues`); an episode asks for each word
@@ -22,6 +21,8 @@ is a ruling too.
   picks; two pictures that could both be right never stand together; frames that read wrong as
   English; and by name BED (the bed she wakes in and presses green on: never a key word or the
   counter, `notKeys`), a counter room's painted things (M85), a door sign's glyph (M84) and Charge's gestures (below).
+- **Wrong answers go by sound** (Matt, item 211; `firstSound`): a new word's all start with another
+  sound, whatever the letter (SUN by SHIP, never JET by GIANT). The rhyme room and Shape-Shifter have their own.
 - **Little words** (Matt, 2026-12-23, item 206; `content/phonics/little.ts`): THE, WAS, THEY and 13 more
   are heard, then found written: one of the six move choices ("Quick, find THEY!") and about one
   side-room sentence in three (`LITTLE.sentence`), whose last word is then said and shown.
@@ -36,7 +37,7 @@ is a ruling too.
 - **A word waits for its picture by itself** (item 191): a word whose `pic_<word>` is still
   the painted placeholder, missing, or a stand-in shared with another word is stored
   (`content/art/waiting.ts`, derived from `public/art/`) until `art:pick` promotes its own
-  picture; `STORED_WHY` holds only real reasons (BUSH's vowel).
+  picture.
 - **An action word is never a picture she picks** (`role: 'action'`: DRIP, BLAST, the move
   and spell words). Every picture pool draws from `THINGS`; `?sentence=` takes only a
   pictured key. Its picture stays where nothing is picked: the cook-off's dish, the
@@ -94,7 +95,7 @@ is a ruling too.
   sounds once, alone; each rune lights and its sound is said once more, with her ("Say it with me!"
   on the first); her one green, or a short beat, casts it, and at once the word is said and its
   picture goes to her bag. Each sound twice, never a third time; no press per rune.
-- **Charge's words in battle** (Matt, same day): each word after its own sounds, "F-L-A-G, FLAG!
+- **Charge's words in battle**: each word after its own sounds, "F-L-A-G, FLAG!
   V-E-T, VET!": all its runes in spelling order, then the word as its own beat. 250 ms between
   sounds (`RUNE_SOUND_BEAT_MS`, M83).
 - **Stretchy Bridge:** a miss makes the stones sound on the retry, as her yellow does (level 2);
@@ -104,7 +105,7 @@ is a ruling too.
   the little word; the smudge clears and she reads the last word and picks its thing, with no second listen.
 - **Rhyme room keeps three rounds** (M64), dead time cut; long instructions on round 1 only.
 - **Shape-Shifter** (M26, M30, M42, M46): the full instruction the first time each beat
-  comes, then "Read it!" / "Fix it!". Fix-it praise "You made it match!" / "You got the
+  comes, then "Read it!" / "Make it match!". Fix-it praise "You made it match!" / "You got the
   right letter!", never "by yourself" after help. A stone sounding itself lifts its letter.
   The read praise before a fix-it link stays.
 - **Battle opening** (M28, M63): a room's words, the hall's too, are one volley; part 1's villain
@@ -208,4 +209,4 @@ is a ruling too.
 ## Code
 
 - **The battle hosts' scene stays `stage`** (`BattleWorld.stage`): `scene` would clash
-  with Phaser.Scene's own; a host adapter is not worth the risk for a name.
+  with Phaser.Scene's own.

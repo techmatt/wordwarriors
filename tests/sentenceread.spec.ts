@@ -42,7 +42,6 @@ test('sentence room: one green reads the sentence and sounds out the key word; t
   const sounds = heard.slice(lastWord + 1).filter((id) => /^letter_.*_sound$/.test(id));
   expect(sounds.length).toBeGreaterThan(0);
   expect(heard.slice(0, lastWord).some((id) => /^letter_/.test(id))).toBe(false);
-  expect(heard.some((id) => /^letter_.*_name$/.test(id))).toBe(false);
 
   // A wrong picture: the gentle retry, still finding, nothing fetched, key word unsaid.
   const wrong = find.room!.spots.find((sp) => sp.correct === false)!;

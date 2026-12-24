@@ -142,11 +142,9 @@ export function letterNameIssues(voice: Since['voice']): Issue[] {
  * Pacing (item 059: Charge the Spell frustrated her): a side room or the
  * warm-up that runs past its budget, in game time (the checker's real time
  * times its speed-up). The budgets are what an impatient four-year-old sits
- * through: Charge the Spell's two words a visit (item 140), each cast by her green or by itself, 36 s since
- * item 207 took Dad's part out (`tests/charge.spec.ts`, LIMIT_VISIT); item 144 (hunt 11, M61) had trimmed
- * the visit to 33-39 s in an episode before it. The rhyme room's three rounds trimmed in item 144 (hunt 11, M64) to about 40 s from its open to the
- * hub with real voice, right first time and no walking (66 s before): 50 s with her walk to each picture,
- * 60 s before.
+ * through: Charge's two words (`tests/charge.spec.ts`, LIMIT_VISIT), the rhyme
+ * room's three rounds with her walk to each picture. SentenceRoom's predates
+ * item 207's second sentence.
  */
 const ROOM_BUDGET_MS: Record<string, number> = { ChargeRoom: 36_000, Entry: 45_000, SentenceRoom: 60_000, BridgeRoom: 75_000, ShifterRoom: 90_000, WordMachine: 75_000, RhymeRoom: 50_000 };
 

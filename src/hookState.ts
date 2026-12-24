@@ -63,9 +63,8 @@ export interface RoomInfo {
     sound: string;
     phase: 'sounds' | 'prompt' | 'sayback' | 'charging' | 'cast' | 'casting' | 'done';
     charged: string[];
-    /** Game time (scene clock) since the visit began, and since this round began when its word was ready to cast (0 before): the round's length (items 059, 140). */
+    /** Game time (scene clock) since the visit began (item 059). */
     elapsedMs: number;
-    castAtMs: number;
     /** Each slot's scale at the top and its letter's (item 200: 1 and 1 whenever nothing pulses). */
     sizes: { slot: number; letter: number }[];
   };
@@ -193,7 +192,7 @@ export interface BattleInfo {
     villain: number[] | null;
   } | null;
   /** A word up for her to read before her green uses it (item 207): a charged one, or the counter's. */
-  throw: string[] | null;
+  herWord: string | null;
   /** Her hero's position on the arena floor. */
   me: { x: number; y: number } | null;
   /** Fetched items used this part. */

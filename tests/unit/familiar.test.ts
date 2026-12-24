@@ -18,6 +18,7 @@ import { WAKERS, reformedLine, wakeLine } from '../../content/voice/ids';
 import { GRAB_WORDS } from '../../src/rules/grab';
 import { BAG_WORDS } from '../../src/rules/bank';
 import { BEDROOM_TAUNTS, DEFAULT_LINES, drawLines } from '../../src/rules/story';
+import { seeded } from './seeds';
 
 const odd = (w: string) => Boolean(BANK_BY_WORD[w]?.odd);
 
@@ -55,8 +56,7 @@ test('the ready pool (item 178, Matt): every bank word is live but those stored 
 
 test('line variants: the default cast says variant 1 of each; a drawn episode any of three', () => {
   assert.deepEqual(drawLines('tiamat', Math.random, true), DEFAULT_LINES);
-  let seed = 7;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const rand = seeded(7);
   const seen: Record<string, Set<number>> = {};
   for (let i = 0; i < 300; i++) {
     for (const [k, n] of Object.entries(drawLines('tiamat', rand, false))) (seen[k] ??= new Set()).add(n);

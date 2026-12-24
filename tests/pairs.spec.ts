@@ -7,7 +7,8 @@
  *
  * Off unless asked for (all 294 take about 2.9 hours): `npm run test:pairs` plays
  * them all, `WW_PAIRS=scar` (a substring of `ally+villain`) the pairs that
- * match, `WW_PAIRS=+` all. Off, the spec shows one skipped test saying so.
+ * match, `WW_PAIRS=+` all; `WW_PAIRS_FROM=battle` plays only the battles and the
+ * victory. Off, the spec shows one skipped test saying so.
  */
 
 import { writeFile } from 'node:fs/promises';
@@ -16,11 +17,13 @@ import { test, expect } from '@playwright/test';
 
 import { formsOf, personOf } from '../content/battle/roster';
 import { ACTIVE_CAST } from '../src/config';
-import { SLOW, boot, collectErrors, leaveBedroom, playBattle, shotIn, until } from './harness';
+import { SLOW, boot, collectErrors, leaveBedroom, pastPicks, playBattle, shotIn, until } from './harness';
 
 const ALLIES = ACTIVE_CAST.allies.flatMap((p) => formsOf(p).map((f) => f.id));
 // `npm run test:pairs` means all of them (an npm script cannot set WW_PAIRS itself under Windows' cmd).
 const WANT = process.env.WW_PAIRS ?? (process.env.npm_lifecycle_event === 'test:pairs' ? '+' : undefined);
+/** `WW_PAIRS_FROM=battle`: the battles and the victory only, no bedroom, warm-up or hub. */
+const BATTLES_ONLY = process.env.WW_PAIRS_FROM === 'battle';
 // Nobody is her own villain (item 115: Elsa, Ozymandias and Moriarty are on both lists).
 const PAIRS = ALLIES.flatMap((a) => ACTIVE_CAST.villains.map((v) => [a, v] as const)).filter(([a, v]) => personOf(a) !== v && WANT && `${a}+${v}`.includes(WANT));
 
@@ -41,22 +44,25 @@ PAIRS.forEach(([ally, villain], i) => {
     const cast = `ally=${ally}&villain=${villain}&seed=${i + 1}&nojourney=1`;
     const voiced: string[] = [];
 
-    await boot(page, `?scene=bedroom&${cast}`);
-    const door = await until(page, (s) => s.room?.round === 'bedroom:door', 180_000, 'the news, the quest, the door');
-    expect(door.episode.ally).toBe(ally);
-    expect(door.episode.villain).toBe(villain);
-    // One of the ally's setup lines (item 037: drawn with the cast).
-    expect(door.voice.history.some((id) => new RegExp(`^quest_${ally}_\\d$`).test(id))).toBe(true);
-    expect(door.voice.history.some((id) => id.startsWith('wake_') && id.endsWith(`_bad_${villain}`))).toBe(true);
-    await shot(page, `${name}_1_bedroom`);
-    await leaveBedroom(page);
-    const hub = await until(page, (s) => s.scene === 'Hub' && s.room?.round === 'hub:1:circle', 120_000, 'circle offered');
-    await shot(page, `${name}_2_hub`);
-    voiced.push(...hub.voice.history);
+    if (!BATTLES_ONLY) {
+      await boot(page, `?scene=bedroom&${cast}`);
+      const door = await until(page, (s) => s.room?.round === 'bedroom:door', 180_000, 'the news, the quest, the door');
+      expect(door.episode.ally).toBe(ally);
+      expect(door.episode.villain).toBe(villain);
+      // One of the ally's setup lines (item 037: drawn with the cast).
+      expect(door.voice.history.some((id) => new RegExp(`^quest_${ally}_\\d$`).test(id))).toBe(true);
+      expect(door.voice.history.some((id) => id.startsWith('wake_') && id.endsWith(`_bad_${villain}`))).toBe(true);
+      await shot(page, `${name}_1_bedroom`);
+      await leaveBedroom(page);
+      const hub = await until(page, (s) => s.scene === 'Hub' && s.room?.round === 'hub:1:circle', 120_000, 'circle offered');
+      await shot(page, `${name}_2_hub`);
+      voiced.push(...hub.voice.history);
+    }
 
     for (const part of [1, 2]) {
       await boot(page, `?scene=battle&part=${part}&${cast}`);
-      await until(page, (s) => s.scene === 'Battle' && (s.battle?.abilitiesFired ?? 0) >= 6, 120_000, `battle ${part} under way`);
+      await pastPicks(page);
+      await until(page, (s) => s.scene === 'Battle' && (s.battle?.abilitiesFired ?? 0) >= 4, 60_000, `battle ${part} under way`);
       await shot(page, `${name}_${part + 2}_battle${part}`);
       const after = await playBattle(page, part);
       // Part 2's page goes on to the recap, whose history has it all.

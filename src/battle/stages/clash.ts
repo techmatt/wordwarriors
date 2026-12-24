@@ -175,7 +175,6 @@ export class ClashStage extends BaseStage {
     if (this.host.choosing && f === this.host.heroes[0]) return false;
     const spot = this.spot(f);
     if (!spot) return false;
-    if (f.floored) return true;
     const k = ease(3.5, dt);
     // The losing side gives ground a little; knockback from hits eases back.
     const give = f.team === 'hero' ? Math.min(0, this.lead) * 45 : Math.max(0, this.lead) * 45;
@@ -452,7 +451,7 @@ export class ClashStage extends BaseStage {
   override superMove(f: Fighter, ab: AbilitySpec, _word: string): void {
     this.surge = { f, colors: [bright(ab.color), bright(ab.color2 ?? 0xffffff), 0xffffff], until: this.t + 1.8 };
     if (this.mode === 'clash') this.kick += 0.45;
-    // The surge reaches the clash point, which jumps the villain's way. Never the move word.
+    // The surge reaches the clash point, which jumps the villain's way.
     this.later(250, () => {
       const { x, y } = this.clash;
       sfxZap();

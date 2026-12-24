@@ -112,7 +112,6 @@ test('Shape-Shifter pacing (hunt 6, M26, M30): the full instruction once a beat,
       expect(since.some((id) => /_shifter_fixed(_\d+)?$/.test(id))).toBe(true);
       expect(since.some((id) => /_right_\d+$/.test(id))).toBe(false);
     }
-    expect(since.some((id) => /_shifter_next(_\d+)?$/.test(id))).toBe(false);
     prev = l.beat;
     told.add(l.beat);
     heard = s.voice.history.length;

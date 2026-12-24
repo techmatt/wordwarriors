@@ -6,19 +6,15 @@
 import { test, expect } from '@playwright/test';
 
 import { STORE_KEY } from '../src/state/ProgressStore';
-import { boot, collectErrors, expectNoErrors, press, state, texts, until } from './harness';
+import { boot, collectErrors, expectNoErrors, otherTab, press, state, texts, until } from './harness';
 import { layoutIssues } from './qa/checks';
 import { qaLayout } from './qa/probe';
 
-test('a store written in another tab is re-read in this one', async ({ page, context }) => {
+test('a store written in another tab is re-read in this one', async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=parent&qa=1');
   await until(page, (s) => s.scene === 'Parent', 30_000, 'the grown-ups page');
-  const other = await context.newPage();
-  // Same origin as the game's tab, without booting a second game: a stub page served by the route.
-  const blank = new URL('/__other_tab__', page.url()).href;
-  await other.route(blank, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>other tab</title>' }));
-  await other.goto(blank);
+  const other = await otherTab(page);
   await other.evaluate(([key]) => {
     const blob = JSON.parse(localStorage.getItem(key!) ?? '{"version":1}') as { episodes?: number };
     localStorage.setItem(key!, JSON.stringify({ ...blob, version: 1, episodes: 7 }));

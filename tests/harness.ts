@@ -13,12 +13,12 @@
  * displacement.
  */
 
-import { CHOICES_PER_PART } from '../src/rules/moves';
 import { expect, type Page } from '@playwright/test';
 
 import { FRAMES, NO_BAG_COPY } from '../content/phonics/sentences';
 
 import type { Button } from '../src/input/Controls';
+import { CHOICES_PER_PART } from '../src/rules/moves';
 import { STORE_KEY, STORE_VERSION, type ProgressData } from '../src/state/ProgressStore';
 // Type-only (item 122): the scenes' own shapes, without loading Phaser in node. `WWState` is
 // `snapshot()`'s declared return type (src/testHooks.ts), so the specs' shape cannot drift from it.
@@ -45,17 +45,16 @@ export const SMOKE = { tag: '@smoke' };
 export const shotIn = (prefix: string) => (page: Page, name: string) => page.screenshot({ path: `tests/screenshots/${prefix}_${name}.png` });
 
 /**
- * Page errors, and the console warnings that count as errors: `art` (on by default) art drawn
- * before it loaded; `voice` (off by default; the fight and pairs sweeps) a voice line asked
+ * Page errors, and the console warnings that count as errors: art drawn
+ * before it loaded; with `voice` (the fight and pairs sweeps) a voice line asked
  * for that is not there or does not decode.
  */
-export function collectErrors(page: Page, opts: { voice?: boolean; art?: boolean } = {}): string[] {
-  const { voice = false, art = true } = opts;
+export function collectErrors(page: Page, { voice = false }: { voice?: boolean } = {}): string[] {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
     // Art drawn before it loaded (item 065, src/art/ArtBank.ts): a gap on screen, so an error.
-    if (art && m.type() === 'warning' && m.text().startsWith('art: not ready')) errors.push(m.text());
+    if (m.type() === 'warning' && m.text().startsWith('art: not ready')) errors.push(m.text());
     if (voice && /^voice: (no line|could not decode)/.test(m.text())) errors.push(m.text());
   });
   return errors;
@@ -66,8 +65,7 @@ export function collectErrors(page: Page, opts: { voice?: boolean; art?: boolean
  * reads is scaled together: `performance.now`, `Date.now`, timers, the
  * animation-frame timestamp (so Phaser's loop, timers and tweens), and voice
  * clips play `speed` times faster, so they end in step with the timers that
- * wait for them. The slow lane's full episode boots at 1, real time, for one scene of each
- * kind (`playEpisode`'s `speeds`, item 081).
+ * wait for them. tests/episode.spec.ts boots one scene of each kind at 1, real time.
  */
 export const SPEED = Number(process.env.WW_SPEED ?? 5);
 
@@ -158,6 +156,15 @@ export function state(page: Page): Promise<WWState> {
   return page.evaluate(() => (window as unknown as WW).__ww.state());
 }
 
+/** A second tab on the game's origin, without a second game: a stub page served by the route (it shares localStorage). */
+export async function otherTab(page: Page): Promise<Page> {
+  const other = await page.context().newPage();
+  const blank = new URL('/__other_tab__', page.url()).href;
+  await other.route(blank, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>other tab</title>' }));
+  await other.goto(blank);
+  return other;
+}
+
 /** Every visible Text in the running scenes. */
 export function texts(page: Page): Promise<TextInfo[]> {
   return page.evaluate(() => (window as unknown as WW).__ww.texts());
@@ -195,8 +202,20 @@ export async function setHidden(page: Page, hide: boolean): Promise<void> {
   }, hide);
 }
 
-export async function stick(page: Page, x: number, y: number): Promise<void> {
-  await page.evaluate(([sx, sy]) => (window as unknown as WW).__ww.input.stick(sx!, sy!), [x, y]);
+/**
+ * The virtual stick, held until the next call; with `forMs` let go after that long (wall clock) when none comes: a
+ * driver that steers by looks lost her across the arena when a busy machine held up the next look (item 211).
+ */
+export async function stick(page: Page, x: number, y: number, forMs = 0): Promise<void> {
+  await page.evaluate(
+    ([sx, sy, ms]) => {
+      const w = window as unknown as WW & { __stickHold?: number; __wwRealSetTimeout?: typeof setTimeout };
+      const hold = (w.__stickHold = (w.__stickHold ?? 0) + 1);
+      w.__ww.input.stick(sx!, sy!);
+      if (ms) (w.__wwRealSetTimeout ?? setTimeout)(() => w.__stickHold === hold && w.__ww.input.stick(0, 0), ms);
+    },
+    [x, y, forMs],
+  );
 }
 
 export async function typeLetter(page: Page, letter: string): Promise<void> {
@@ -262,7 +281,7 @@ async function steer(page: Page, x: number, y: number, close: number, at: (s: WW
     // Slow down when close so a low frame rate does not overshoot.
     const k = Math.max(0.1, Math.min(d < 80 ? 0.35 : 1, stride ? (0.8 * d) / stride : 1));
     was = { x: p.x, y: p.y, k };
-    await stick(page, (dx / d) * k, (dy / d) * k);
+    await stick(page, (dx / d) * k, (dy / d) * k, 120);
     await page.waitForTimeout(40);
   }
   await stick(page, 0, 0);
@@ -341,7 +360,7 @@ export async function playBattle(page: Page, part: number, wrongFirst = false, a
     first = false;
     await pickPad(page, c.right);
     if (c.kind !== 'throw') answered.picks++;
-    await until(page, (st) => !st.battle?.choice, 30_000, 'choice closed');
+    await until(page, (st) => st.battle?.choice?.right !== c.right, 30_000, 'choice closed');
   }
 }
 
@@ -366,7 +385,7 @@ export async function throwAtOnce(page: Page): Promise<void> {
         const there = b!.me && Math.hypot(b!.me.x - pad.x, b!.me.y - pad.y) < 10;
         if (there) w.__ww.input.press('green');
         else w.__ww.place(pad.x, pad.y);
-      } else if (b?.throw) w.__ww.input.press('green');
+      } else if (b?.herWord) w.__ww.input.press('green');
     }, 50);
   });
 }
@@ -385,16 +404,67 @@ export async function pastPicks(page: Page, n = 1): Promise<WWState> {
   return until(page, (st) => st.battle?.phase === 'fight', 30_000, 'the fight');
 }
 
+/**
+ * `run` in every stretch of fight with the villain on stage and no status on it, the choices between answered right,
+ * until it returns true. False: the battle ended first. Since item 207 a choice can open at any moment, so what it
+ * cuts into has to be tried again.
+ */
+export async function inTheFight(page: Page, run: () => Promise<boolean>): Promise<boolean> {
+  await throwAtOnce(page);
+  for (;;) {
+    const s = await until(
+      page,
+      (x) => x.scene !== 'Battle' || x.battle?.phase === 'end' || moveOpen(x) || (x.battle?.phase === 'fight' && Boolean(x.battle.villains[0]?.onStage) && !x.battle.villains[0]!.status),
+      60_000,
+      'the fight, or a choice',
+    );
+    if (s.scene !== 'Battle' || s.battle?.phase === 'end') return false;
+    if (moveOpen(s)) {
+      await pickPad(page, s.battle!.choice!.right);
+      await until(page, (x) => !x.battle?.choice, 30_000, 'the choice closed');
+    } else if (await run()) return true;
+  }
+}
+
+/**
+ * A word's effect cast from her hero at `mult` times its power (`__ww.cast`), in `inTheFight`: `landed` once `status`
+ * is on the villain, `cut` when the fight stopped first (a choice), `missed` after 240 frames of neither. Watched every
+ * frame in the page: at a sweep's speed a pig lasts half a second, and a stalled machine's poll misses it.
+ */
+export function castLands(page: Page, word: string, mult: number, status: string): Promise<'landed' | 'cut' | 'missed'> {
+  return page.evaluate(
+    ([id, power, kind]) =>
+      new Promise<'landed' | 'cut' | 'missed'>((done) => {
+        const ww = (window as unknown as WW).__ww;
+        ww.cast(id, power);
+        let frames = 0;
+        const look = (): void => {
+          const b = ww.state().battle;
+          // Its own status: the choice's super and the thrown things leave theirs too.
+          if (b?.villains[0]?.status === kind) done('landed');
+          else if (b?.phase !== 'fight') done('cut');
+          else if (++frames > 240) done('missed');
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+    [word, mult, status] as const,
+  );
+}
+
 /** In a move choice: onto a word's pad (teleported, or walked when `driver.walk`) and press green until the pick is taken. */
 export async function pickPad(page: Page, word: string): Promise<void> {
-  const pad = (await state(page)).battle!.choice!.spots.find((sp) => sp.word === word)!;
+  const asked = (await state(page)).battle!.choice!;
+  const pad = asked.spots.find((sp) => sp.word === word)!;
+  /** This choice is over: none is up, or the next one already is (two volleys on end, and a slow poll between them saw neither). */
+  const over = (st: WWState) => st.battle?.choice?.right !== asked.right;
   if (driver.walk) await walkHeroTo(page, pad.x, pad.y);
   else await place(page, pad.x, pad.y);
   // Green is ignored while a line plays (the choice closes for it): wait for
   // it to open again, then press.
   for (let tries = 0; ; tries++) {
     const now = await until(page, (st) => !st.battle?.choice || st.battle.choice.open, 30_000, 'choice open again');
-    if (!now.battle?.choice) return;
+    if (!now.battle?.choice || over(now)) return;
     const misses = now.battle.choice.misses;
     // Back onto the pad first if anything moved her while the choice was closed for a line
     // (item 092, M20: twice she was found off the pad, once 118 px away, and every green missed).
@@ -406,7 +476,7 @@ export async function pickPad(page: Page, word: string): Promise<void> {
     await press(page, 'green');
     // Taken: the choice closed (right) or counted a miss (wrong). Anything
     // else was the idle re-prompt closing it first: press again.
-    const taken = await until(page, (st) => !st.battle?.choice || st.battle.choice.misses !== misses, 2_000, 'green taken').catch(() => null);
+    const taken = await until(page, (st) => over(st) || st.battle!.choice!.misses !== misses, 2_000, 'green taken').catch(() => null);
     // The right word meant, and a miss counted: walking, she had strayed onto another pad (hunt 14: a screenshot held
     // up the stick's release, and the driver took SWIM's miss for SWISH and waited for ever). Back, and again.
     const strayed = driver.walk && taken?.battle?.choice?.right === word;
@@ -550,14 +620,9 @@ export async function toParentAndBack(page: Page): Promise<void> {
   await press(page, 'red');
 }
 
-/**
- * From the victory recap to THE END (item 085): wait for the recap to be said
- * (`hush` speeds it, line by line), then green, and through the victory scene (F2 with `hush`).
- * Returns THE END's state once Dad's 2 is waiting there.
- */
-export async function toTheEnd(page: Page, { hush = false } = {}): Promise<WWState> {
-  const at = await until(page, (s) => ['Victory', 'Ending', 'TheEnd'].includes(s.scene), 60_000, 'the recap');
-  if (at.scene === 'Victory') await expect
+/** From the recap towards the victory scene (item 207): its cards turned as they wait, the rest said (`hush` speeds it, line by line), then green. */
+export async function pastRecap(page: Page, hush = false): Promise<void> {
+  await expect
     .poll(() => page.evaluate((h) => {
       const ww = (window as unknown as WW).__ww;
       if (h) ww.hush();
@@ -566,7 +631,17 @@ export async function toTheEnd(page: Page, { hush = false } = {}): Promise<WWSta
       return ww.state().recapDone;
     }, hush), { timeout: 120_000 })
     .toBe(true);
-  if (at.scene === 'Victory') await press(page, 'green');
+  await press(page, 'green');
+}
+
+/**
+ * From the victory recap (or the victory scene already) to THE END (item 085): past the recap
+ * (`pastRecap`), and through the victory scene (F2 with `hush`).
+ * Returns THE END's state once Dad's 2 is waiting there.
+ */
+export async function toTheEnd(page: Page, { hush = false } = {}): Promise<WWState> {
+  const at = await until(page, (s) => ['Victory', 'Ending', 'TheEnd'].includes(s.scene), 60_000, 'the recap');
+  if (at.scene === 'Victory') await pastRecap(page, hush);
   await until(page, (s) => s.scene === 'Ending' || s.scene === 'TheEnd', 30_000, 'the victory scene');
   if (hush) await page.keyboard.press('F2');
   return until(page, (s) => s.scene === 'TheEnd' && Boolean(s.theEnd?.dad), 60_000, 'THE END');
@@ -807,8 +882,8 @@ export async function seedSolidFrames(page: Page, extra: Record<string, unknown>
   await seedProgress(page, { sounds: {}, words: {}, spelling: {}, frames: Object.fromEntries(FETCH_FRAMES.map((f) => [f, stat])), episodes: 0, ...extra });
 }
 
-/** The parts of an episode `playEpisode` can run at a clock speed of their own (item 081). */
-type EpisodePart ='bedroom' | 'entry' | 'hub1' | 'door_a' | 'door_b' | 'battle1' | 'hub2' | 'battle2' | 'victory';
+/** The parts of an episode `playEpisode` times. */
+type EpisodePart = 'bedroom' | 'entry' | 'hub1' | 'door_a' | 'door_b' | 'battle1' | 'hub2' | 'battle2' | 'victory';
 
 /**
  * The clock speed whole episodes play their battles at (item 081): a fight's checks
@@ -819,16 +894,12 @@ export const BATTLE_SPEED = Number(process.env.WW_BATTLE_SPEED ?? (process.env.W
 
 /**
  * From the bedroom to the victory screen. Returns the victory state, the keys read and fetched,
- * the warm-up's two words (fetched, not read), and the real seconds each part took. `speeds` sets
- * the clock as each part starts (`setSpeed`); unset, the battles run at `BATTLE_SPEED` and the
- * rest at the speed the page booted with.
+ * the warm-up's two words (fetched, not read), and the real seconds each part took. The battles
+ * run at `BATTLE_SPEED`, the rest at the speed the page booted with (`setSpeed` as each part starts).
  */
-export async function playEpisode(
-  page: Page,
-  speeds: Partial<Record<EpisodePart, number>> = {},
-): Promise<{ end: WWState; keys: string[]; grab: string[]; times: Partial<Record<EpisodePart, number>> }> {
+export async function playEpisode(page: Page): Promise<{ end: WWState; keys: string[]; grab: string[]; times: Partial<Record<EpisodePart, number>> }> {
   const booted = await page.evaluate(() => (window as unknown as { __wwSpeed: number }).__wwSpeed);
-  const plan: Partial<Record<EpisodePart, number>> = { battle1: BATTLE_SPEED, hub2: booted, battle2: BATTLE_SPEED, victory: booted, ...speeds };
+  const plan: Partial<Record<EpisodePart, number>> = { battle1: BATTLE_SPEED, hub2: booted, battle2: BATTLE_SPEED, victory: booted };
   const times: Partial<Record<EpisodePart, number>> = {};
   let current: { part: EpisodePart; at: number } | null = null;
   let speed = booted;
@@ -903,8 +974,8 @@ export async function playEpisode(
 }
 
 /**
- * A battle part takes about as long as the brawl's (~70-80 s of simulation
- * time), whatever the fight style (item 031). Read from the state after the
+ * A battle part takes about as long as the brawl's (34 to 38 s of simulation
+ * time since item 207), whatever the fight style (item 031). Read from the state after the
  * part, where the battle's last numbers stay. Not a story fight: its length is
  * its script's (part 1 ran about 215 s at item 132; tests/storyFight.spec.ts
  * plays it), so there is no bound to hold it to (Matt's default, item 132).

@@ -65,7 +65,7 @@ async function expectTrueSizes(page: Page): Promise<void> {
 
 const casting = (round: number) => (st: WWState) => st.room?.charge?.round === round && st.room.charge.phase === 'cast';
 
-test('Charge the Spell: each sound twice, then her one green casts the word; no Dad anywhere, and it is modelled, not read', SLOW, async ({ page }) => {
+test('Charge the Spell: each sound twice, then her one green casts the word; it is modelled, not read', SLOW, async ({ page }) => {
   test.setTimeout(150_000);
   const errors = collectErrors(page);
   await boot(page, `?scene=room&slot=a&room=charge&qa=1&words=${FOUR}`);
@@ -112,7 +112,6 @@ test('Charge the Spell: each sound twice, then her one green casts the word; no 
   const cast = await until(page, casting(0), 60_000, 'the first word ready to cast');
   expect(cast.room!.charge!.charged).toEqual(runes);
   expect(cast.voice.history).not.toContain(wordLine(words[0]!));
-  await expect(page.locator('#dad-buttons')).toHaveCount(0);
   await shot(page, 'cast');
   await press(page, 'green');
   await until(page, (st) => st.voice.history.includes(wordLine(words[0]!)), 5_000, 'cast, and the word said');

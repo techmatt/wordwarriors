@@ -29,7 +29,7 @@ import { heardAs } from '../../content/phonics/letters';
 import { NO_BAG_COPY, lookalikesOf } from '../../content/phonics/sentences';
 import { GRAB, RECENT_GRABS } from '../config';
 import type { ProgressStore } from '../state/ProgressStore';
-import { coverage, distractorsFor, isFirm, met, need } from './bank';
+import { coverage, distractorsFor, firstSound, isFirm, met, need } from './bank';
 import { pickWeighted, shuffle, type Rand } from './random';
 import { clampLevel, helpLevel, type HelpLevel } from './difficulty';
 import { soundOut } from './soundOut';
@@ -104,9 +104,9 @@ export function pickGrab(store: ProgressStore, avoid: Iterable<string> = [], ran
   return pickWeighted(from, weight, 1, rand)[0]!;
 }
 
-/** Can both be asked for in one hall? Another first letter, no look-alikes, and neither the other plus a sound (`grabSays`). */
+/** Can both be asked for in one hall? Another first sound, no look-alikes, and neither the other plus a sound (`grabSays`). */
 export function grabsApart(a: string, b: string): boolean {
-  return a[0] !== b[0] && !lookalikesOf(a).includes(b) && !grabSays(a).includes(b) && !grabSays(b).includes(a);
+  return firstSound(a) !== firstSound(b) && !lookalikesOf(a).includes(b) && !grabSays(a).includes(b) && !grabSays(b).includes(a);
 }
 
 /**
@@ -123,15 +123,15 @@ export function pickGrabs(store: ProgressStore, avoid: Iterable<string> = [], ra
  * The hall's pictures, left to right and back to front: the grab `words` and others up to `n`, no
  * look-alike of either (no MOP beside the MAP she is asked for). Chosen for
  * reading (`distractorsFor`): while a grab word is new no other starts with its
- * first letter; once her grabs of the first are firm, one shares its first sound or
- * rime (HAT among CAT's neighbours), so she reads past the first letter.
+ * first sound; once her grabs of the first are firm, one shares its first sound or
+ * rime (HAT among CAT's neighbours), so she reads past the start.
  */
 export function hallObjects(store: ProgressStore, words: readonly string[], rand: Rand = Math.random, n = GRAB.objects): string[] {
   const [word, ...more] = words as [string, ...string[]];
   // Never a grab word plus a sound (hunt 11: TENT by TEN, CLOCK by LOCK: a miss there says the word she is
   // finding, and the clue's sounds fit both).
   const plus = HALL_WORDS.filter((w) => words.some((g) => w !== g && grabSays(w).includes(g)));
-  const alike = more.flatMap((g) => (isFirm(store, g, 'grabs') ? [] : HALL_WORDS.filter((w) => w[0] === g[0])));
+  const alike = more.flatMap((g) => (isFirm(store, g, 'grabs') ? [] : HALL_WORDS.filter((w) => firstSound(w) === firstSound(g))));
   const avoid = [...plus, ...words.flatMap(lookalikesOf), ...more, ...alike];
   return shuffle([...words, ...distractorsFor(store, word, HALL_WORDS, n - words.length, rand, avoid, isFirm(store, word, 'grabs'))], rand);
 }

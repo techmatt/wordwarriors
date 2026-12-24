@@ -202,7 +202,7 @@ test('the victory recap: nothing covers the word cards', SLOW, async ({ page }) 
 test('the rhyme room: the caption keeps off the printed word, and the cards never hide her', SLOW, async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=room&slot=a&room=rhyme&qa=1');
-  await until(page, (st) => st.scene === 'RhymeRoom' && Boolean(st.room?.rhyme?.word) && /_rhyme_(more|which|read)$/.test(st.voice.speaking ?? ''), 60_000, 'the first instruction');
+  await until(page, (st) => st.scene === 'RhymeRoom' && Boolean(st.room?.rhyme?.word) && /_rhyme_(which|read)$/.test(st.voice.speaking ?? ''), 60_000, 'the first instruction');
   const { issues, targets } = await sample(page, 2500, 'RhymeRoom');
   expect(targets, 'the plate and the three pictures').toBe(4);
   expect(issues).toEqual([]);

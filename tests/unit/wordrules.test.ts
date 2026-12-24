@@ -18,10 +18,13 @@ import { LITTLE_WORDS } from '../../content/phonics/little';
 import { episodePlans, sentenceRounds, type EpisodeInput } from '../../src/rules/rooms';
 import { distractors } from '../../src/rules/sentences';
 import { ProgressStore } from '../../src/state/ProgressStore';
+import { houseInput } from './plans';
 import { memory, seededLcg as seeded, spread } from './seeds';
 import { withStems } from './stems';
 
 const level = (w: string) => BANK_BY_WORD[w]?.level ?? 1;
+/** The sentence game on one frame. */
+const g = (id: string) => MINIGAME_BY_ID[`sentence:${id}`]!;
 
 test('every level is in play (item 067): a fresh store\'s bag of only digraph words draws them, the gift, the moves and the keys alike', () => {
   const store = new ProgressStore(memory());
@@ -49,15 +52,8 @@ test('no "A" frame takes a word starting with a vowel (WE NEED A ANT)', () => {
   for (const w of BANK) for (let i = 0; i < 6; i++) store.record('words', w.word, true, 0);
   const vowelThings = BAG_WORDS.filter((w) => /^[aeiou]/.test(w));
   assert.ok(vowelThings.length, 'the bank has a thing starting with a vowel');
-  const g = (id: string) => MINIGAME_BY_ID[`sentence:${id}`]!;
   for (let seed = 1; seed <= 300; seed++) {
-    const input: EpisodeInput = {
-      fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' },
-      gift: 'zap',
-      rooms: ['kitchen', 'garage'],
-      counterRoom: 'attic',
-      games: [g('we_need_a'), g('helper_needs_a'), g('runs_from_the')],
-    };
+    const input = houseInput({ games: [g('we_need_a'), g('helper_needs_a'), g('runs_from_the')] });
     for (const p of episodePlans(store, input, seeded(spread(seed)))) {
       if (p.kind !== 'sentence') continue;
       const t = p.sentence.tokens;
@@ -73,7 +69,6 @@ test('no number word in an "A" frame (WE NEED A THREE) nor in a frame where it r
   const names = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'zero'];
   for (const w of BANK) if (names.includes(w.word)) assert.ok(NUMBER_WORDS.has(w.word), w.word);
   assert.ok([...NUMBER_WORDS].every((w) => BAG_WORDS.includes(w)), 'every number word is a key word somewhere');
-  const g = (id: string) => MINIGAME_BY_ID[`sentence:${id}`]!;
   const aFrames = FRAMES.filter((f) => / A \{x\}$/.test(f.text));
   assert.ok(aFrames.length >= 2 && aFrames.every((f) => !f.numbers), 'an "A" frame never takes numbers');
   const fetch = FRAMES.filter((f) => f.use === 'fetch');
@@ -86,7 +81,7 @@ test('no number word in an "A" frame (WE NEED A THREE) nor in a frame where it r
     const a = fetch[seed % fetch.length]!;
     const b = fetch[(seed + 1 + Math.floor(seed / fetch.length)) % fetch.length]!;
     const games = [g(a.id), g(b === a ? fetch[(seed + 2) % fetch.length]!.id : b.id), g(counter[seed % counter.length]!.id)] as EpisodeInput['games'];
-    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games };
+    const input = houseInput({ games });
     for (const p of episodePlans(store, input, seeded(spread(seed)))) {
       if (p.kind !== 'sentence') continue;
       for (const { sentence } of sentenceRounds(p)) {
@@ -104,7 +99,6 @@ test('no number word in an "A" frame (WE NEED A THREE) nor in a frame where it r
 });
 
 test("a frame's own ruled-out key words (hunt 10, M49): never SMAUG RAN AWAY FROM THE ZOO, while another counter frame still draws ZOO", () => {
-  const g = (id: string) => MINIGAME_BY_ID[`sentence:${id}`]!;
   const drawn = { ran: 0, other: 0 };
   for (let seed = 1; seed <= 60; seed++) {
     for (const counter of ['ran_away_from_the', 'hides_from_the']) {
@@ -113,7 +107,7 @@ test("a frame's own ruled-out key words (hunt 10, M49): never SMAUG RAN AWAY FRO
       for (const w of LITTLE_WORDS) if (w !== 'the') for (let i = 0; i < 6; i++) store.record('little', w, true, 0);
       store.refillBag(['zoo', 'cat', 'pig', 'hen', 'cup', 'map']);
       const games = [g('we_can_use_the'), g('go_get_the'), g(counter)] as EpisodeInput['games'];
-      const input: EpisodeInput = { fill: { villain: 'smaug', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games };
+      const input = houseInput({ fill: { villain: 'smaug', helper: 'ellie', hero: 'julia' }, games });
       const p = episodePlans(store, input, seeded(spread(seed)))[2];
       // The little word drawn for the gap may swap the frame for one that prints it (item 207).
       if (p.key !== 'zoo' || p.kind !== 'sentence') continue;
@@ -129,14 +123,13 @@ test('NOT_FETCHED (hunt 10, M53; hunt 13, M86): ZOO, HAND and the places and stu
   assert.deepEqual([...NOT_FETCHED].sort(), ['boy', 'castle', 'cave', 'dad', 'frost', 'girl', 'hand', 'house', 'hut', 'igloo', 'mom', 'moon', 'night', 'planet', 'pond', 'rain', 'sand', 'shed', 'smoke', 'snow', 'tent', 'tornado', 'volcano', 'zoo']);
   assert.deepEqual([...NO_BAG_COPY].sort(), ['dad', 'mom']);
   for (const w of NO_BAG_COPY) assert.ok(NOT_FETCHED.has(w), w);
-  const g = (id: string) => MINIGAME_BY_ID[`sentence:${id}`]!;
   const counter = new Set<string>();
   for (let seed = 1; seed <= 200; seed++) {
     const store = new ProgressStore(memory());
     const bag = ['zoo', 'hand', 'cup', 'map', 'sun', 'bus', 'log', 'pot'];
     store.refillBag(bag);
     const games = [g('we_can_use_the'), g('helper_needs_a'), g('scared_of_the')] as EpisodeInput['games'];
-    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'seraphina', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games };
+    const input = houseInput({ fill: { villain: 'tiamat', helper: 'seraphina', hero: 'julia' }, games });
     const plans = episodePlans(store, input, seeded(spread(seed)));
     // The test bites: the fetch keys come out of this bag, so ZOO and HAND were in reach.
     for (const p of plans.slice(0, 2)) assert.ok(bag.slice(2).includes(p.key), `seed ${seed}: ${p.slot} ${p.key}`);
@@ -145,9 +138,16 @@ test('NOT_FETCHED (hunt 10, M53; hunt 13, M86): ZOO, HAND and the places and stu
   assert.ok(counter.has('zoo') || counter.has('hand'), `the counter still draws them (${[...counter].join(' ')})`);
 });
 
-test('a new word\'s other pictures start with another sound: no KIT beside CAT, no CAT beside KIT', () => {
+test('a new word\'s other pictures start with another sound, whatever the letter: no KIT beside CAT, no JET beside GIANT; SUN may stand beside SHIP, TOP beside THUMB (Matt, item 211)', () => {
   const store = new ProgressStore(memory());
   const pool = BAG_WORDS;
+  const beside = (word: string) => new Set(Array.from({ length: 400 }, (_, seed) => distractorsFor(store, word, pool, 2, seeded(spread(seed + 1)))).flat());
+  assert.ok(![...beside('giant')].some((d) => d.startsWith('j')));
+  for (const [word, letter] of [['ship', 's'], ['thumb', 't']] as const) {
+    const ds = [...beside(word)];
+    assert.ok(ds.some((d) => d.startsWith(letter)), `${word}: ${ds.join(' ')}`);
+    assert.ok(!ds.some((d) => d.startsWith(`${letter}h`)), `${word}: ${ds.join(' ')}`);
+  }
   for (let seed = 1; seed <= 400; seed++) {
     for (const d of distractorsFor(store, 'cat', pool, 2, seeded(spread(seed)))) assert.ok(!d.startsWith('k'), `cat beside ${d}`);
     for (const d of distractorsFor(store, 'kit', pool, 2, seeded(spread(seed)))) assert.ok(!(d.startsWith('c') && !d.startsWith('ch')), `kit beside ${d}`);
@@ -205,12 +205,11 @@ test("the runes' picture letters (item 097): every rune Charge teaches has one, 
 
 test('the runes\' gestures (item 074): what they show is a word like any other, but no key drawn after a Charge word whose gestures show it is one', () => {
   const store = new ProgressStore(memory());
-  const input = (games: EpisodeInput['games']): EpisodeInput => ({ fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games });
   const sentence = SENTENCE_GAMES.find((g) => g.slots.includes('fetch'))!;
   const counter = SENTENCE_GAMES.find((g) => g.slots.includes('counter'))!;
   let showing = 0;
   for (let seed = 1; seed <= 150; seed++) {
-    const plans = episodePlans(store, input([MINIGAME_BY_ID.charge!, sentence, counter]), seeded(spread(seed)));
+    const plans = episodePlans(store, houseInput({ games: [MINIGAME_BY_ID.charge!, sentence, counter] }), seeded(spread(seed)));
     const charge = plans[0];
     if (charge.kind !== 'charge') throw new Error('door a is Charge');
     const said = gestureWords(chargeRunes(charge.charge));
@@ -229,12 +228,11 @@ test('LEG and SOCK are never beside each other (item 092: LEG\'s picture is a le
 });
 
 test("the villain's named counter word is left for the attic: no side room reads it (item 092: Evil Tiamat's word machine built HAT)", () => {
-  const input = (games: EpisodeInput['games']): EpisodeInput => ({ fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games });
   const sentence = SENTENCE_GAMES.find((g) => g.slots.includes('fetch'))!;
   const counter = SENTENCE_GAMES.find((g) => g.slots.includes('counter'))!;
   for (const a of [MINIGAME_BY_ID.word_machine!, sentence]) {
     for (let seed = 1; seed <= 80; seed++) {
-      const plans = episodePlans(new ProgressStore(memory()), input([a, sentence, counter]), seeded(spread(seed)));
+      const plans = episodePlans(new ProgressStore(memory()), houseInput({ games: [a, sentence, counter] }), seeded(spread(seed)));
       for (const p of plans.slice(0, 2)) assert.ok(!p.fetches.includes('hat'), `seed ${seed}: ${p.kind} reads HAT`);
     }
   }

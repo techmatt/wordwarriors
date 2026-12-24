@@ -132,7 +132,7 @@ export class ParentScene extends Phaser.Scene {
       const bridged = (id: string) => (snap.bridgeLevels?.[id] !== undefined ? String(recordedBridgeLevel(progress, id)) : null);
       // Item 121: the newest words are marked (`?words=new` puts them in play), in blue since item 198: ' NEW' took a long word's room.
       this.grid('Words', 'words', words, 30, 90, perCol, (GAME_WIDTH - 60) / Math.max(5, Math.ceil(words.length / perCol)), 22, bridged, (id) => NEW_WORDS.includes(id));
-      fitText(this.add.text(200, 94, `Blue: just added (?words=new shows them in play). Number in the dot: Stretchy Bridge level reached (1 stones sound + pictures shown, 2 silent stones, 3 says it to Dad first)${difficulty() === 1 ? '; at difficulty 1 every word gets 1' : `; the room gives up to ${difficulty()}`}`, { fontFamily: 'Segoe UI, sans-serif', fontSize: '14px', color: '#555' }), GAME_WIDTH - 200 - 30, 22);
+      fitText(this.add.text(200, 94, `Blue: just added (?words=new shows them in play). Number in the dot: Stretchy Bridge level reached (1 stones sound, 2 silent stones, yellow sounds them, 3 silent until a miss)${difficulty() === 1 ? '; at difficulty 1 every word gets 1' : `; the room gives up to ${difficulty()}`}`, { fontFamily: 'Segoe UI, sans-serif', fontSize: '14px', color: '#555' }), GAME_WIDTH - 200 - 30, 22);
       return;
     }
 

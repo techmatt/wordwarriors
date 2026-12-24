@@ -14,7 +14,7 @@ import { test, type Page } from '@playwright/test';
 
 import { ENDINGS } from '../../content/house/endings';
 import { scratchPath } from '../../tools/scratch';
-import { boot, choose, hubGo, press, readToKeyWord, state, until, VOICE } from '../harness';
+import { boot, hubGo, playSentenceRoom, press, readToKeyWord, state, until, VOICE } from '../harness';
 import { SHOT_QUALITY } from '../sheets';
 
 // Item 083: real voice, so a shot catches the line and its caption.
@@ -92,8 +92,8 @@ for (const cast of CASTS) {
     await readToKeyWord(page);
     await page.waitForTimeout(600);
     await shot(page, `${cast.name}_room_find`);
-    await choose(page);
-    await until(page, (s) => s.scene !== 'SentenceRoom', 60_000, 'out');
+    // Both sentences (item 207), from the key word she stands at, and out.
+    await playSentenceRoom(page);
     await room.stop();
   });
 

@@ -2,9 +2,10 @@
  * A fight style's staging (item 031): what makes a sky race look like a race
  * and a cook-off like a cook-off, on top of the one battle director.
  *
- * BattleScene runs the same beats for every style (intro, the fetched things,
- * move choice, combo, move choice, the villain's ultimate; then the retreat,
- * or the counter and the finish), so nothing about reading changes; only a
+ * BattleScene runs the same beats for every style (intro, move choices with the
+ * fetched things and the runes or the combo between them, the villain's
+ * ultimate; then the retreat, or the counter and the finish, whose last hit is
+ * her third choice), so nothing about reading changes; only a
  * story fight runs its script instead (story/StoryDirector.ts, in place of
  * part1 / part2). At each beat it calls the stage, which adds its own
  * background dressing, camera,

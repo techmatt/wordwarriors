@@ -13,8 +13,9 @@
  * `giftWord` in src/episode/plans.ts) and can be any action word, so no line names it or hints at which: the last
  * line trails off ("...and it goes...") into the narrator's `gift_word_<word>`
  * line ("Zap!"). The gift word is a move pad, deliberately said, like "Use
- * zap!". Then `circle` sends her to the scene's spot, and `done` follows
- * once the word has flown into her.
+ * zap!". Then `circle` sends her to the scene's spot (two stand there, the
+ * word written over one: item 207), and `done` follows once the word has flown
+ * into her.
  *
  * `spot` is what she stands at to take it (item 138): the magic circle for a
  * spell, else a pickup that fits the story, the scene's prop standing on it (a

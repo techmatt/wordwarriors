@@ -5,13 +5,16 @@
  * order, so a seed replays.
  */
 
+import { VARIETY } from '../../src/config';
 import { recordRead } from '../../src/rules/bank';
+import { chargeRunes } from '../../src/rules/charge';
 import { bagBeats, fightStyle, housePlan, throwPlan } from '../../src/episode/plans';
 import { episode } from '../../src/episode/state';
 import { STORY_BY_ID } from '../../content/battle/stories/index';
 import type { MoveChoicePlan } from '../../src/rules/moves';
 import { NO_BAG_COPY } from '../../content/phonics/sentences';
-import { saidOnly, sentenceRounds, type SentencePlan } from '../../src/rules/rooms';
+import { saidOnly, sentenceRounds, type RoomPlan, type SentencePlan } from '../../src/rules/rooms';
+import type { ShifterLink } from '../../src/rules/shifter';
 import { progress } from '../../src/state/progress';
 
 type Right = (word: string) => boolean;
@@ -41,6 +44,22 @@ export function answerSentences(p: SentencePlan, right: Right, frame: () => bool
   }
   answerReads(reads, right);
   return reads;
+}
+
+/** Charge the Spell's sounds and words: modelled, never judged (item 207). */
+export function modelCharge(p: Extract<RoomPlan, { kind: 'charge' }>): void {
+  for (const r of chargeRunes(p.charge)) progress.model('sounds', r);
+  for (const w of p.fetches) progress.model('words', w);
+}
+
+/** A Shape-Shifter's fix beats, as ShifterRoom's recordFixed: a fixed word is spelling, no read, but leans back like one. */
+export function answerFixed(links: readonly ShifterLink[], right: Right): void {
+  for (const l of links) {
+    if (l.beat !== 'fix') continue;
+    const ok = right(l.to);
+    progress.record('spelling', l.to, ok, ok ? 0 : 1);
+    if (ok) progress.remember('words', l.to, VARIETY.words);
+  }
 }
 
 /** The battle's pads, as BattleScene records them. */

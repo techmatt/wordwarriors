@@ -15,8 +15,6 @@
  * dizzy and soaked, then run off to get ready); part 2's counter digs them in
  * and the finish hauls the villain over the line into a giant splash.
  *
- * The word for this contest's own move is never shown: it is the ROPE PULL.
- *
  * The dragon tug (item 199, flock.ts) is the same contest with a flock of little
  * dragons for the rope: it takes the lead, the rhythm and the bar from here
  * and replaces what is drawn (the `protected` hooks) and the beats.
@@ -175,8 +173,8 @@ export class TugStage extends BaseStage {
     if (i === null) return false;
     // Her hero is hers to walk during a move choice; she eases back on afterwards.
     if (this.host.choosing && f === this.host.heroes[0]) return false;
-    // The intro's run-in tweens them there; the floored lie where they fell.
-    if (f.floored || this.host.phase === 'intro') return true;
+    // The intro's run-in tweens them there.
+    if (this.host.phase === 'intro') return true;
     // The rest hold where the choice found them: the pads were placed off them there, and on the slowed clock an
     // end still easing to its place slid on under a sign (hunt 11: the serpent's coils under PIG).
     if (this.host.choosing) {

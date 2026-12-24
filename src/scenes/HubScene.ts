@@ -71,7 +71,7 @@ const CARD_H = 96;
  * (item 153): the medal's ribbon is above its disc, and CLAP sat about 10 px high on it (the
  * pale face's middle is 30 of the art's 440 px below its centre, drawn 150 high).
  */
-const PROP_WORD_DY: Record<string, number> = { prop_medal: 10 };
+const PROP_MARK_DY: Record<string, number> = { prop_medal: 10 };
 /** A gift spot's word: its board's middle above her feet there (over her head), and its size. */
 const BOARD = { up: 190, w: 200, h: 72 };
 
@@ -411,13 +411,13 @@ export class HubScene extends RoomScene {
   /**
    * What the gift comes on: a prop's art (the scroll, the sword),
    * or a white card with the scene's emoji standing on top of it. The "?"
-   * moves down by its prop's `PROP_WORD_DY`, where the prop's face is not
+   * moves down by its prop's `PROP_MARK_DY`, where the prop's face is not
    * at its middle.
    */
-  private propBehind(prop: string, word: Phaser.GameObjects.Text): Phaser.GameObjects.GameObject[] {
+  private propBehind(prop: string, mark: Phaser.GameObjects.Text): Phaser.GameObjects.GameObject[] {
     if (prop.startsWith('prop_') && this.textures.exists(prop)) {
-      word.y = PROP_WORD_DY[prop] ?? 0;
-      // The scroll is wide and flat; anything else gets the same box, the word across its middle.
+      mark.y = PROP_MARK_DY[prop] ?? 0;
+      // The scroll is wide and flat; anything else gets the same box, the "?" across its middle.
       // A round prop (Ellie's bubble, M55) would shrink to the box's 120 px height: it gets a
       // 150 px square instead, inside the 240×150 the house mood keeps clear (`build`).
       if (this.roundProp(prop)) return [this.art(prop, 150, 150, 0, 75)];
@@ -432,7 +432,7 @@ export class HubScene extends RoomScene {
     return [card, glyph];
   }
 
-  /** A drawn prop about as tall as it is wide (Ellie's bubble): drawn in a square, the word fitted inside it. */
+  /** A drawn prop about as tall as it is wide (Ellie's bubble): drawn in a square, the "?" inside it. */
   private roundProp(prop: string): boolean {
     if (!prop.startsWith('prop_') || !this.textures.exists(prop)) return false;
     const src = this.textures.get(prop).getSourceImage();

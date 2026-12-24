@@ -43,7 +43,7 @@ function upcoming(key: SceneKey): string[] {
       out.push(...ROSTER.flatMap((c) => [cardArt(c.id), charArt(c.id, false), charArt(c.id, true)]));
       break;
     case 'Bedroom':
-      // The warm-up's word and pictures are drawn here, early: the bedroom has no
+      // The warm-up's words and pictures are drawn here, early: the bedroom has no
       // reading, so her progress is what the hall would have drawn from.
       add(sceneOf(next), next?.kind === 'grab');
       break;
