@@ -8,13 +8,14 @@
  */
 
 import { FIGHT_BY_ID } from '../../content/battle/fights';
-import { personOf } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, personOf } from '../../content/battle/roster';
 import { BEDROOM_BY_ID } from '../../content/house/bedrooms';
 import { HOME, PLACE_BY_ID } from '../../content/house/house';
 import { questFor } from '../../content/house/quests';
 import { EPISODE_DEFAULTS } from '../config';
 import { BEDROOMS_KEPT, BEDROOM_ROTATION, OWN_ROOM, drawBedroom } from '../rules/bedrooms';
 import { DADS, drawCast, type CastOverrides } from '../rules/cast';
+import { LOOKS_KEPT, LOOK_ROTATION, DEFAULT_LOOK, drawLook, isLook } from '../rules/looks';
 import { seededRand, type Rand } from '../rules/random';
 import { drawLines, drawStory, variantKeys, type LineVariants } from '../rules/story';
 import { progress } from '../state/progress';
@@ -34,35 +35,41 @@ export let castRand: Rand = Math.random;
 export let planRand: Rand = () => Math.random();
 /** The bedroom's draw (`?seed=`, a third stream: a room added later shifts nothing else a seed gives). */
 let bedroomRand: Rand = () => Math.random();
+/** The villain's costume's draw (`?seed=`, a fourth stream, item 219). */
+let lookRand: Rand = () => Math.random();
 let castDefault = !EPISODE_DEFAULTS.randomCast;
 let placeOverride: string | null = null;
 /** `?bedroom=<id>`: any room, one still waiting for its promoted set included. */
 let bedroomOverride: string | null = null;
+/** `?look=<id>`: Evil Julia's costume. */
+let lookOverride: string | null = null;
 /** `?fight=<id>`, read by the fight style's draw (`./plans.ts`). */
 export let fightOverride: string | null = null;
 
 /**
  * Fix parts of every episode's cast this session (`?ally=`, `?villain=`,
  * `?form=`, `?primary=`, `?secondary=`, `?seed=`, `?cast=default`,
- * `?place=`, `?bedroom=`: BootScene), then recast the current episode. `?seed=` sets
+ * `?place=`, `?bedroom=`, `?look=`: BootScene), then recast the current episode. `?seed=` sets
  * both `rand` (the cast's) and `planRand` (the house's: `seedRands`).
  * Neither is ever put back to unseeded: a seed lasts the session.
  */
-export function setCastOptions(o: { overrides?: CastOverrides; rand?: Rand; planRand?: Rand; bedroomRand?: Rand; fixed?: boolean; place?: string | null; fight?: string | null; bedroom?: string | null }): void {
+export function setCastOptions(o: { overrides?: CastOverrides; rand?: Rand; planRand?: Rand; bedroomRand?: Rand; lookRand?: Rand; fixed?: boolean; place?: string | null; fight?: string | null; bedroom?: string | null; look?: string | null }): void {
   if (o.overrides) castOverrides = o.overrides;
   if (o.fight !== undefined) fightOverride = o.fight;
   if (o.rand) castRand = o.rand;
   if (o.planRand) planRand = o.planRand;
   if (o.bedroomRand) bedroomRand = o.bedroomRand;
+  if (o.lookRand) lookRand = o.lookRand;
   if (o.fixed !== undefined) castDefault = o.fixed;
   if (o.place !== undefined) placeOverride = o.place;
   if (o.bedroom !== undefined) bedroomOverride = o.bedroom;
+  if (o.look !== undefined) lookOverride = o.look;
   castEpisode();
 }
 
-/** `?seed=N`'s streams: the cast's (seededRand(seed)), the house's and the bedroom's from seeds of their own, so neither draw ever shifts another's. */
-export function seedRands(seed: number): { rand: Rand; planRand: Rand; bedroomRand: Rand } {
-  return { rand: seededRand(seed), planRand: seededRand((seed ^ 0x5eed5eed) >>> 0), bedroomRand: seededRand((seed ^ 0xbed5bed5) >>> 0) };
+/** `?seed=N`'s streams: the cast's (seededRand(seed)), the house's, the bedroom's and the costume's from seeds of their own, so no draw ever shifts another's. */
+export function seedRands(seed: number): { rand: Rand; planRand: Rand; bedroomRand: Rand; lookRand: Rand } {
+  return { rand: seededRand(seed), planRand: seededRand((seed ^ 0x5eed5eed) >>> 0), bedroomRand: seededRand((seed ^ 0xbed5bed5) >>> 0), lookRand: seededRand((seed ^ 0x100c100c) >>> 0) };
 }
 
 /**
@@ -92,7 +99,7 @@ export function castEpisode(picked: CastOverrides = {}): void {
   const recentForms = Object.fromEntries(DADS.map((d) => [d, progress.recentOf(`form_${d}`)]));
   const c = drawCast({ hero: EPISODE_DEFAULTS.hero, recent: progress.recentOf('villain'), recentAllies: progress.recentOf('ally'), recentForms, overrides }, castRand);
   const byRole = (d: string) => [overrides.ally, overrides.villain, overrides.hero].some((id) => id && personOf(id) === d);
-  drawnFreely = { ally: overrides.ally === undefined && !overrides.chosen?.ally, forms: DADS.filter((d) => !overrides.forms?.[d] && !byRole(d)), variants: !castDefault, bedroom: true };
+  drawnFreely = { ally: overrides.ally === undefined && !overrides.chosen?.ally, forms: DADS.filter((d) => !overrides.forms?.[d] && !byRole(d)), variants: !castDefault, bedroom: true, look: true };
   episode.hero = c.hero;
   episode.ally = c.ally;
   episode.villain = c.villain;
@@ -107,6 +114,11 @@ export function castEpisode(picked: CastOverrides = {}): void {
   drawnFreely.bedroom = !forcedRoom;
   if (forcedRoom) episode.bedroom = forcedRoom;
   else if (!episode.choice) episode.bedroom = drawBedroom(progress.recentOf(BEDROOM_ROTATION), bedroomRand);
+  // The costume a villain with several wears (item 219), drawn whoever the villain is: choice mode's card shows it, so its recasts keep it.
+  const forcedLook = isLook(lookOverride) ? lookOverride : castDefault ? DEFAULT_LOOK : null;
+  drawnFreely.look = !forcedLook;
+  if (forcedLook) episode.look = forcedLook;
+  else if (!episode.choice && picked.villain === undefined) episode.look = drawLook(progress.recentOf(LOOK_ROTATION), lookRand);
   episode.fight = null;
   // The helper's quest line and hub scene (item 037): after the cast, so the
   // story draws never change which cast a seed gives; the default cast always plays the first.
@@ -141,7 +153,7 @@ function recastChoice(chosen: NonNullable<CastOverrides['chosen']>): void {
 }
 
 /** What the last cast draw chose freely (item 067), so only that is remembered: an override or the default cast is not her rotation. */
-let drawnFreely: { ally: boolean; forms: string[]; variants: boolean; bedroom: boolean } = { ally: false, forms: [], variants: false, bedroom: false };
+let drawnFreely: { ally: boolean; forms: string[]; variants: boolean; bedroom: boolean; look: boolean } = { ally: false, forms: [], variants: false, bedroom: false, look: false };
 
 /** Whether this episode's cast and its house plan have been remembered (item 067): once each per episode (the plan's in `./plans.ts`). */
 export const remembered = { cast: false, plan: false };
@@ -149,7 +161,7 @@ export const remembered = { cast: false, plan: false };
 /**
  * Remember this episode's cast and story picks across episodes (item 067),
  * as she walks into the bedroom: the cast is drawn more often than episodes
- * are played (at boot, at the title, after the parked pick screens). The bedroom, the villain, the ally, each dad's form she meets, the quest line, hub scene and
+ * are played (at boot, at the title, after the parked pick screens). The bedroom, the villain and her costume, the ally, each dad's form she meets, the quest line, hub scene and
  * line variants.
  */
 export function rememberCast(): void {
@@ -158,6 +170,8 @@ export function rememberCast(): void {
   beforeCast = progress.recentCopy();
   if (episode.villainWasRandom) progress.villainMet(personOf(episode.villain));
   if (drawnFreely.bedroom) progress.remember(BEDROOM_ROTATION, episode.bedroom, BEDROOMS_KEPT);
+  // Met only when the villain is one who changes.
+  if (drawnFreely.look && CHARACTER_BY_ID[episode.villain]?.looks) progress.remember(LOOK_ROTATION, episode.look, LOOKS_KEPT);
   if (drawnFreely.ally && episode.ally) progress.remember('ally', personOf(episode.ally));
   const roles = [episode.primary, episode.secondary, episode.ally, episode.villain];
   for (const dad of drawnFreely.forms) {

@@ -14,7 +14,9 @@
  * light greens of the screen showing through (between whisk wires, a lime glow),
  * by how bright they are, and leaves dark greens alone.
  * `magenta` (a subject with greens of its own) is drawn on a #FF00FF screen instead:
- * inverted, that is the green screen, so it is cut as `keep` and inverted back.
+ * inverted, that is the green screen, so it is cut as `keep` and inverted back. Within
+ * `reach` px of the background (between wisps of hair) every lean to the screen's color
+ * is un-mixed too; further in, a pink of the subject's own (her glasses) stays.
  *
  * Returns `fringe`: visible pixels touching transparency that are still
  * clearly green, plus visible near-key pixels. 0 is clean.
@@ -22,14 +24,14 @@
 
 import type { KeyMode } from '../../content/art/prompts.js';
 
-export function keyGreen(px: Uint8ClampedArray, w: number, h: number, mode: KeyMode = 'keep'): { fringe: number; cleared: number } {
+export function keyGreen(px: Uint8ClampedArray, w: number, h: number, mode: KeyMode = 'keep', reach = 0): { fringe: number; cleared: number } {
   const n = w * h;
   if (mode === 'magenta') {
     const invert = () => {
       for (let i = 0; i < n * 4; i++) if (i % 4 !== 3) px[i] = 255 - px[i]!;
     };
     invert();
-    const cut = keyGreen(px, w, h, 'keep');
+    const cut = keyGreen(px, w, h, 'keep', 10);
     invert();
     return cut;
   }
@@ -135,14 +137,37 @@ export function keyGreen(px: Uint8ClampedArray, w: number, h: number, mode: KeyM
   // through (a cage's faint back bars), so un-mix it by how much it leans.
   // A subject in dark green: only a light green is screen, weighted from none
   // at green LIGHT_LO to full at LIGHT_HI, so his forest green stays solid.
-  if (mode !== 'keep') {
+  if (mode !== 'keep' || reach) {
+    // Steps from the background, up to `reach`.
+    let close: Uint8Array | null = null;
+    if (reach) {
+      close = new Uint8Array(n);
+      let front: number[] = [];
+      for (let i = 0; i < n; i++) if (bg[i]) front.push(i);
+      for (let k = 0; k < reach; k++) {
+        const next: number[] = [];
+        const step = (j: number) => {
+          if (bg[j] || close![j]) return;
+          close![j] = 1;
+          next.push(j);
+        };
+        for (const i of front) {
+          const x = i % w;
+          if (x > 0) step(i - 1);
+          if (x < w - 1) step(i + 1);
+          if (i >= w) step(i - w);
+          if (i < n - w) step(i + w);
+        }
+        front = next;
+      }
+    }
     const keyLean = kg - Math.max(kr, kb);
     // Measured on Jason's six images: his greens are under 120, screen leaks 160 up.
     const LIGHT_LO = 120;
     const LIGHT_HI = 170;
     for (let i = 0; i < n; i++) {
       const o = i * 4;
-      if (!px[o + 3]) continue;
+      if (!px[o + 3] || (close && !close[i])) continue;
       const lean = px[o + 1]! - Math.max(px[o]!, px[o + 2]!);
       if (lean <= 0) continue;
       const light = mode === 'lightGreen' ? Math.max(0, Math.min(1, (px[o + 1]! - LIGHT_LO) / (LIGHT_HI - LIGHT_LO))) : 1;

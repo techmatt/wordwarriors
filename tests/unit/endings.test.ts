@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { ART_BY_ID } from '../../content/art/assets';
-import { CHARACTER_BY_ID, personOf } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, personOf, reformedId } from '../../content/battle/roster';
 import { ENDINGS, ENDING_BY_ID, endingArt, endingPropArt } from '../../content/house/endings';
 import { ENDING_PAUSE, FIT_WEIGHT } from '../../src/config';
 import { drawCast, type Cast } from '../../src/rules/cast';
@@ -52,7 +52,8 @@ test('endings: every scene works for every cast: four lines, all voiced, by peop
   let shortest = Infinity;
   for (const c of casts()) {
     const people = endingPeople(c);
-    assert.equal(people.at(-1), c.villain, 'the villain stands last');
+    assert.equal(people.at(-1), reformedId(c.villain), 'the villain stands last');
+    assert.ok(people.includes(c.hero), 'she is there, beside her mirror twin too (item 219)');
     assert.equal(people[0], c.hero, 'the hero stands first');
     assert.equal(new Set(people.map(personOf)).size, people.length, 'one each');
     for (const id of [c.ally, c.primary, c.secondary]) if (id) assert.ok(people.includes(id), `${id} is there`);
@@ -66,7 +67,7 @@ test('endings: every scene works for every cast: four lines, all voiced, by peop
         assert.equal(l.speaker, personOf(b.who), `${b.line} in ${b.who}'s own voice`);
         if (built) assert.ok(built.has(b.line), `${b.line} built (npm run voice:build)`);
       }
-      assert.equal(beats[1]!.who, c.villain, 'the villain says the second line');
+      assert.equal(beats[1]!.who, reformedId(c.villain), 'the villain says the second line');
       assert.match(beats[1]!.line, new RegExp(`^reformed_${c.villain}_`));
       assert.equal(beats[2]!.who, c.hero, 'the hero cheers');
       if (built) {

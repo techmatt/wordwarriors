@@ -109,9 +109,10 @@ backgrounded; runs on disjoint ids can run side by side.
     `NO_GREEN`; open green shapes key badly either way, so draw them solid.
   - **A green subject goes on a magenta screen:** `#FF00FF` with `keyMode` `keep` kept emerald
     solid where green robes on #00FF00 got see-through patches. Ask for "nothing in the subject
-    is pink or magenta"; give a glow a solid outlined shape. `art:alts` and `art:gen` draw on
-    green, so promote such a candidate by copying its original to `art-originals/<id>.png` and
-    `art:gen -- <id> --reprocess`.
+    is pink or magenta"; give a glow a solid outlined shape. An id in `MAGENTA_SCREEN`
+    (`content/art/prompts.ts`) is asked for on magenta by `art:gen` and `art:alts` and cut from it
+    (`keyMode` `'magenta'`: pink spill at the edges comes out, the design's own purples stay). A
+    picture already drawn: copy its original to `art-originals/<id>.png`, `art:gen -- <id> --reprocess`.
   - The tool draws its own copies of things the game draws on top; room prompts say what to
     leave out. An action word's picture rarely names itself, so it is only shown after she
     has read the word.

@@ -18,14 +18,14 @@
 
 import Phaser from 'phaser';
 
-import { cardArt, charArt } from '../../content/art/assets';
+import { cardArt } from '../../content/art/assets';
 import { PERSONS } from '../../content/battle/roster';
 import { coreLine, fighterId, nameLine } from '../../content/voice/ids';
 import { choiceAllies, choiceVillains, mayBeVillain } from '../rules/cast';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxSelect, sfxSummon } from '../audio/sfx';
 import { FONT_HEAVY, GAME_WIDTH } from '../config';
-import { castEpisode, chooseAlly, chooseVillain, episode, pickBack, randomVillain, type Step } from '../episode/Episode';
+import { castArt, castEpisode, chooseAlly, chooseVillain, episode, pickBack, pickCard, randomVillain, type Step } from '../episode/Episode';
 import { bob, burst, flash, shockwave } from '../fx/juice';
 import { isLeaving } from '../sceneGen';
 import type { KeepOut } from '../ui/Caption';
@@ -112,7 +112,7 @@ export class PickScene extends RoomScene {
       const n = row === 0 ? perRow : ids.length - perRow;
       const x = GAME_WIDTH / 2 + ((row === 0 ? i : i - perRow) - (n - 1) / 2) * gap;
       const card = this.add.rectangle(0, -h / 2, w + frame * 2, h + frame * 2, evil ? 0x3a0a1a : 0x1a2a5a, 0.92).setStrokeStyle(FRAME_LINE, this.frameColor(false));
-      const picture = this.art(cardArt(id, evil), w, h);
+      const picture = this.art(pickCard(id, evil), w, h);
       // Under her wherever she stands: she is the cursor, and the rows are close.
       this.addSpot(id, x, rows[row]!, [card, picture]).obj.setDepth(0);
       this.frames.set(id, card);
@@ -166,7 +166,7 @@ export class PickScene extends RoomScene {
         const glyph = this.add.text(0, -CARD_H / 2, id === 'nobody' ? '🚫' : '❓', { fontSize: '56px' }).setOrigin(0.5);
         children.push(box, glyph);
       } else {
-        children.push(this.art(cardArt(id, evil), CARD_W, CARD_H));
+        children.push(this.art(pickCard(id, evil), CARD_W, CARD_H));
       }
       const spot = this.addSpot(id, x, y, children, null, () => {
         if (id === 'nobody' || id === 'surprise') return;
@@ -259,7 +259,7 @@ export class PickScene extends RoomScene {
           await this.speak(coreLine('surprise'));
           flash(this, 0x5a1a7a, 300);
           sfxSummon();
-          const v = this.art(charArt(episode.villain, true), CARD_W * 2, CARD_H * 2, spot.x, spot.y);
+          const v = this.art(castArt(episode.villain, true), CARD_W * 2, CARD_H * 2, spot.x, spot.y);
           v.setDepth(9999);
           burst(this, spot.x, spot.y - CARD_H, { count: 80, colors: [0xff2244, 0x5a1a7a, 0xffffff] });
         }

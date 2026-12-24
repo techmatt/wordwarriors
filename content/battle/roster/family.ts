@@ -1,11 +1,49 @@
 /** Roster characters, in ROSTER order (./index.ts): Julia, her sister Ellie, her friend Seraphina, and the dads as themselves (builder Dada Matt, chef Dada Jason). */
 
-import type { CharacterSpec } from '../types.js';
+import type { CharacterSpec, VillainLook } from '../types.js';
 import { ab, ult } from './abilities.js';
 import { MATT, MATT_FACE, JASON } from './dads.js';
 
 /** Who she plays (`EPISODE_DEFAULTS.hero`): the hero whose supers' names are voiced. */
 export const EPISODE_HERO = 'julia';
+
+/** What every one of Evil Julia's costumes is worn by. */
+const TWIN = "Julia's mischievous mirror twin: the same four-year-old girl with a round face, rosy cheeks, big blue eyes, round pink glasses and long straight pale-blonde hair with a straight fringe";
+const SLY = 'a sly cheeky grin with one eyebrow up, funny and proud, never scary';
+const SWEET = 'Just turned good: a warm open friendly smile, and rainbow color pouring into the black';
+
+/** Evil Julia's costumes (item 219), Matt's and Julia's picks from item 216's round. The signature moves are staged in stages/mirror.ts. */
+const SHADOW: VillainLook = {
+  id: 'shadow', name: 'Shadow Queen', art: 'char_julia_evil', goodArt: 'char_julia_reformed', fill: 0.916, goodFill: 0.916,
+  palette: [0x3a1a5a, 0xb04aff], trail: { tint: [0xb04aff, 0x3a1a5a], shape: 'smoke' },
+  move: ab('royal_shadows', 'Royal Shadows', 'bolt', 6, 0xb04aff, 2, { count: 3, art: 'prop_fight_shadow_up', upright: true }),
+  look: `${TWIN}, as the Shadow Queen: a grand floor-length black ball gown with a huge layered bell skirt lined in bright purple, puffed sleeves, a tall stand-up lace collar and a tall spiky black crown with purple jewels, holding up a round purple gem orb, ${SLY}`,
+  goodLook: `${TWIN}, in the same tall spiky crown and grand layered ball gown. ${SWEET}: the gown still black, each ruffle edged in one bright rainbow color, rainbow jewels, a shining rainbow orb`,
+};
+const JULIA_LOOKS: VillainLook[] = [
+  SHADOW,
+  {
+    id: 'robot', name: 'Robot Commander', art: 'char_julia_evil_robot', goodArt: 'char_julia_reformed_robot', fill: 0.947, goodFill: 0.947,
+    palette: [0x3a3a42, 0xff3a3a], trail: { tint: [0xff3a3a, 0x9aa0b0], shape: 'square' },
+    move: ab('robot_parade', 'Robot Parade', 'bolt', 6, 0xff3a3a, 2, { count: 3, art: 'prop_fight_toy_robot', upright: true }),
+    look: `${TWIN}, as the Robot Commander: black and dark-grey toy armour with bright red trim, a skirt of metal plates, chunky boots and a headset helmet with an antenna, one finger on the big red button of a giant remote control, ${SLY}`,
+    goodLook: `${TWIN}, in the same armour dress, headset helmet and boots, holding the same giant remote control. ${SWEET}: the armour still black, each skirt plate edged in one rainbow color, rainbow lights and shoulder stripes, a big yellow heart-shaped button`,
+  },
+  {
+    id: 'raven', name: 'Raven Girl', art: 'char_julia_evil_raven', goodArt: 'char_julia_reformed_raven', fill: 0.922, goodFill: 0.922,
+    palette: [0x1a2a34, 0x2ad8c8], trail: { tint: [0x2ad8c8, 0x2a3a48], shape: 'smoke' },
+    move: ab('feather_storm', 'Feather Storm', 'rain', 6, 0x2ad8c8, 2, { count: 14, art: 'prop_fight_raven_feather' }),
+    look: `${TWIN}, as Raven Girl: a dress and folded wings of glossy black feathers with turquoise tips, a feather crest headband with a little golden beak, claw boots, a small friendly raven perched on her hand, ${SLY}`,
+    goodLook: `${TWIN}, in the same feather dress, wings and crest with the same friendly raven on her hand. ${SWEET}: the feathers still black, each row of them tipped in a new bright color`,
+  },
+  {
+    id: 'midnight', name: 'Midnight Princess', art: 'char_julia_evil_midnight', goodArt: 'char_julia_reformed_midnight', fill: 0.955, goodFill: 0.955,
+    palette: [0x141a4a, 0xc8d8ff], trail: { tint: [0xc8d8ff, 0x3a5ae0], shape: 'star' },
+    move: ab('falling_stars', 'Falling Stars', 'rain', 6, 0xc8d8ff, 2, { count: 12, art: 'prop_fight_night_star', upright: true, color2: 0x3a5ae0 }),
+    look: `${TWIN}, as the Midnight Princess: a long black gown and cape fading to midnight blue, covered in silver stars, a little silver moon tiara, holding a crescent-moon wand, ${SLY}`,
+    goodLook: `${TWIN}, in the same moon tiara, long starry gown and cape, holding the same moon wand. ${SWEET}: the gown still black as night, one bold rainbow arching across the skirt, golden stars, a golden moon`,
+  },
+];
 
 export const FAMILY: CharacterSpec[] = [
   {
@@ -32,46 +70,51 @@ export const FAMILY: CharacterSpec[] = [
         { key: 'team', text: 'We are a super team!' },
       ],
     },
+    // Item 219 (Matt): her mischievous mirror twin, a quick-change villain. The four costumes are Julia's own picks.
     evil: {
-      displayName: 'Evil Julia', trail: { tint: [0xff3355, 0x3a1a5a], shape: 'square' }, look: "Julia's mischievous dark mirror: the same slim four-year-old girl with long straight pale-blonde hair and a straight fringe, round glasses with dark magenta frames, a sly cheeky smirk, in a black-and-dark-purple version of her twirl dress with a little black cape, holding a cracked dark star wand",
-      palette: [0x3a1a5a, 0xff3355], glyph: '💢', style: 'dodge', speed: 210, size: 1, hp: 140,
+      displayName: 'Evil Julia', bareName: 'Evil Julia', trail: SHADOW.trail, look: SHADOW.look,
+      palette: SHADOW.palette, glyph: '🪞', style: 'dodge', speed: 210, size: 1, hp: 140,
       abilities: [
         ab('grump_zap', 'Grump Zap', 'bolt', 2.5, 0xff3355, 1, { count: 3, glyph: '💢' }),
-        ab('stomp_stomp', 'Stompy Feet', 'slam', 5, 0x5a2a7a, 2),
+        ab('stomp_stomp', 'Stompy Feet', 'slam', 5, 0x8a4ad0, 2),
         ab('no_nap', 'No Naps Ever', 'lightning', 7, 0xb04aff, 2, { count: 3 }),
       ],
-      ultimate: ult('tantrum_quake', 'Mega Tantrum', 'wave',0xff3355, 3, { color2: 0x3a1a5a }),
+      ultimate: ult('tantrum_quake', 'Mega Tantrum', 'wave', 0xff3355, 3, { color2: 0x3a1a5a }),
       taunts: [
-        { key: 'no', text: 'No, no, no!' },
         { key: 'mine', text: 'All the toys are mine!' },
-        { key: 'bedtime', text: 'I never go to sleep!' },
-        { key: 'grr', text: "It's grumpy time!" },
+        { key: 'mirror', text: "Mirror, mirror, who's the best? Me!" },
+        { key: 'copy', text: 'Anything you can do, I can do too!' },
+        { key: 'costume', text: 'Wait till you see my next costume!' },
         { key: 'nap', text: 'Naps are for babies!' },
-        { key: 'cookies', text: 'I ate all the cookies!' },
+        { key: 'copycat', text: "I'm the best copycat in the world!" },
       ],
     },
+    looks: JULIA_LOOKS,
+    fight: 'mirror_match',
     reformed: {
+      twin: { displayName: 'Mirror Julia' },
       sorry: [
-        { key: 'share', text: 'Sorry, I will share all my toys now.' },
-        { key: 'grumpy', text: 'Sorry, I was a grumpy girl.' },
-        { key: 'play', text: "Sorry, let's all play together." },
+        { key: 'share', text: 'Sorry, everybody can have their toys back.' },
+        { key: 'teddy', text: 'Sorry, I only wanted a teddy of my very own.' },
+        { key: 'copied', text: 'Sorry I copied you, you are the best you!' },
       ],
       ending: [
         { key: 'next', text: 'Can I come on the next adventure?' },
-        { key: 'best', text: 'This is the best day ever!' },
-        { key: 'sit', text: 'Can I sit next to you?' },
+        { key: 'dressup', text: "Let's play dress-up, I have lots of costumes to share!" },
+        { key: 'friends', text: 'I want to meet all your toys!' },
       ],
     },
+    // She grabbed everybody's toys because she never had a teddy. BED (her Cozy Bed till item 219) can never be the counter word.
     counter: {
-      id: 'cozy_bed', name: 'Cozy Bed', glyph: '🛏️', look: 'a child\'s bed with a puffy blue duvet and a white pillow, glowing softly, a sleepy moon and stars above it',
-      how: 'calm', word: 'bed',
+      id: 'new_teddy', name: 'Brand-New Teddy', glyph: '🧸', look: 'one big soft honey-brown teddy bear sitting with both arms held wide open for a hug, a kind sleepy smile, a cream tummy and muzzle, a big shiny violet ribbon bow round its neck and a small red heart sewn on its chest, brand new and huggable',
+      how: 'calm', word: 'teddy',
     },
     house: {
-      threat: 'she wants to keep every toy for herself',
+      threat: 'she popped out of a magic mirror to take every toy for herself',
       tint: 0x5a2a7a,
       decals: [
         { id: 'julia_toys', shows: ['toy', 'teddy', 'ball', 'car', 'block'], glyph: '🧸', look: 'toys tossed all over the floor', count: 3 },
-        { id: 'julia_crumbs', glyph: '🍪', look: 'half-eaten cookies', count: 2 },
+        { id: 'julia_mirror', glyph: '🪞', look: 'one small round golden hand mirror with a curly handle, a violet star jewel at the top, a cheeky smirking smile and two sly eyes drawn on its pale lilac-blue glass', count: 2 },
       ],
       fx: 'sparkle',
     },

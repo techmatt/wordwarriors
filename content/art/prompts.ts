@@ -28,8 +28,20 @@ export const SPRITE_STYLE = `${STYLE} Single subject centered, full body, on a f
 /** Charge's picture letters (item 097, `rune_<sound>`): the one letter the brief names is the picture, so STYLE's no-letters rule gives way for it alone. */
 const LETTER_STYLE = `${STYLE.replace('No text, letters or numbers anywhere in the image.', 'The capital letter the description names is the only letter in the image: no other text, letters or numbers.')} Single subject centered, on a flat pure #00FF00 green background (sprites only).`;
 
+/**
+ * Drawn on a magenta screen (item 219): a costume with greens and turquoises of its own, which the
+ * green screen's cut would wash out. Their originals in `art-originals/` are magenta-screened too.
+ */
+const MAGENTA_SCREEN = new Set(['char_julia_evil_raven', 'char_julia_reformed_raven', 'prop_fight_raven_feather']);
+
 /** The style block an id's prompt starts with (not a background's). */
-export const spriteStyle = (id: string) => (id.startsWith('rune_') ? LETTER_STYLE : SPRITE_STYLE);
+export const spriteStyle = (id: string) => {
+  const style = id.startsWith('rune_') ? LETTER_STYLE : SPRITE_STYLE;
+  return MAGENTA_SCREEN.has(id) ? onMagenta(style) : style;
+};
+
+/** A sprite's style on the magenta screen: `art:freeform`'s `magenta` rows ask for it too. */
+export const onMagenta = (style: string) => style.replaceAll('#00FF00 green', '#FF00FF magenta');
 
 export const BACKGROUND_STYLE =`${STYLE} A full-bleed background painting filling the whole frame edge to edge, no border, no characters.`;
 
@@ -38,10 +50,12 @@ export const BACKGROUND_STYLE =`${STYLE} A full-bleed background painting fillin
 const FAMILY = ROSTER.filter((c) => ['julia', 'ellie', 'dada_matt', 'dada_jason'].includes(personOf(c.id))).map((c) => c.id);
 const GREEN_JASON = FAMILY.filter((c) => personOf(c) === 'dada_jason').flatMap((c) => [`char_${c}_good`, `face_${c}`]);
 const FAMILY_ART = FAMILY.flatMap((c) => [`char_${c}_good`, `char_${c}_evil`, `face_${c}`]).filter((id) => !GREEN_JASON.includes(id));
+// Evil Julia's costumes, evil and good again, and her counter and decal (item 219); Raven Girl's own are on magenta.
+const TWIN_ART = ROSTER.flatMap((c) => (c.looks ?? []).flatMap((l) => [l.art, l.goodArt])).concat('item_new_teddy', 'decal_julia_mirror');
 // Item 025's counters and decals: glows and metal, no green of their own.
 const COUNTER_ITEMS_AND_DECALS = ['item_juice_box', 'item_magic_pen', 'item_shiny_pot', 'item_slippy_mop', 'item_sunshine_bus', 'decal_dada_matt_lifter_dumbbell', 'decal_dada_matt_cyber_cable', 'decal_dada_matt_blade_rune', 'decal_dada_jason_warrior_shield', 'decal_dada_jason_warlock_flame', 'minion_imp', 'prop_portal'];
 // The counter items of item 009 came back with a green-tinted glow round them.
-const GLOWING_ITEMS = ['cozy_bed', 'golden_nut', 'giant_log', 'cocoa_cup', 'cuddly_cat', 'flappy_bat', 'tickle_fox', 'gold_bag', 'glitch_bug', 'bounce_cap'].map((i) => `item_${i}`);
+const GLOWING_ITEMS = ['golden_nut', 'giant_log', 'cocoa_cup', 'cuddly_cat', 'flappy_bat', 'tickle_fox', 'gold_bag', 'glitch_bug', 'bounce_cap'].map((i) => `item_${i}`);
 // Tiamat (item 013) is purple and silver with a glow: no green of her own.
 const TIAMAT_ART = ['char_tiamat_good', 'char_tiamat_evil', 'face_tiamat', 'item_magic_hat', 'decal_tiamat_scale', 'decal_tiamat_banner'];
 // Scar (item 028): gold, black, cyan and orange; red and black when evil.
@@ -83,7 +97,7 @@ const NO_GREEN_OUTFITS_AND_MINIONS = OUTFITS.julia!
  * the screen showing through (a cage's faint back bars), not just the edges.
  * Leave out anything meant to have green in it (a leaf, a dragon).
  */
-const NO_GREEN = new Set(['item_calm_bell', ...NO_GREEN_OUTFITS_AND_MINIONS, ...NO_GREEN_PICTURES, ...FAMILY_ART, ...TIAMAT_ART, ...COUNTER_ITEMS_AND_DECALS, 'prop_silver_sword', ...GLOWING_ITEMS, 'item_bubble_bath', 'item_cleanup_van', 'item_windup_rat', 'char_rilla_evil', 'char_rilla_good', 'face_rilla', 'char_elsa_good', 'pic_net', 'prop_magic_circle', 'prop_ice_block', 'prop_bubble', 'prop_medal', 'prop_dragon_scale', 'prop_word_machine', 'prop_machine_tile', 'prop_rune_altar', 'prop_rune_stone', ...ENDING_PROPS, ...SCAR_ART, ...FIGHT_PROPS]);
+const NO_GREEN = new Set(['item_calm_bell', ...NO_GREEN_OUTFITS_AND_MINIONS, ...NO_GREEN_PICTURES, ...FAMILY_ART, ...TWIN_ART, ...TIAMAT_ART, ...COUNTER_ITEMS_AND_DECALS, 'prop_silver_sword', ...GLOWING_ITEMS, 'item_bubble_bath', 'item_cleanup_van', 'item_windup_rat', 'char_rilla_evil', 'char_rilla_good', 'face_rilla', 'char_elsa_good', 'pic_net', 'prop_magic_circle', 'prop_ice_block', 'prop_bubble', 'prop_medal', 'prop_dragon_scale', 'prop_word_machine', 'prop_machine_tile', 'prop_rune_altar', 'prop_rune_stone', ...ENDING_PROPS, ...SCAR_ART, ...FIGHT_PROPS]);
 
 /**
  * Sprites in dark green of their own (item 049): keying takes out only the
@@ -92,11 +106,12 @@ const NO_GREEN = new Set(['item_calm_bell', ...NO_GREEN_OUTFITS_AND_MINIONS, ...
  */
 const LIGHT_GREEN = new Set(GREEN_JASON);
 
-/** How `keyGreen` (tools/art/chroma.ts) cuts an image: not at all, every green tint, only light green, or off a magenta screen (`art:freeform` rows only). */
+/** How `keyGreen` (tools/art/chroma.ts) cuts an image: not at all, every green tint, only light green, or off a magenta screen (`MAGENTA_SCREEN`, and `art:freeform` rows). */
 export type KeyMode = 'keep' | 'noGreen' | 'lightGreen' | 'magenta';
 
 /** How `keyGreen` cuts an id, for `art:gen`, `art:alts` and `art:pick` alike. */
 export function keyMode(id: string): KeyMode {
+  if (MAGENTA_SCREEN.has(id)) return 'magenta';
   return NO_GREEN.has(id) ? 'noGreen' : LIGHT_GREEN.has(id) ? 'lightGreen' : 'keep';
 }
 

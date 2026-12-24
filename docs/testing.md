@@ -62,7 +62,7 @@ Drawn casts: `tests/entry.spec.ts` (two seeds, bedroom to hub; also the warm-up'
 levels, misses and F9), `tests/soak.spec.ts` (two whole episodes, seed 1 and the next draw,
 Charge behind door a), `tests/drawn.spec.ts` (seed 19, the word machine behind door a and
 the bridge behind door b, in a shared `beforeAll`), `tests/villains.spec.ts` (`EPISODE_VILLAINS`,
-`tests/episodeVillains.ts`: ten villains, about 29 s each, five with a good-side ally).
+`tests/episodeVillains.ts`: eleven villains, about 29 s each, six with a fixed ally).
 
 `bedrooms.spec` plays every magic bedroom (`?bedroom=<id>`).
 
@@ -88,7 +88,7 @@ red back), `dadLock(page, on?)`, `seedSolidFrames(page, extra)` (before `boot`),
 
 `playEpisode` checks each battle part's length (25-120 s of simulation time) for whatever
 fight style the cast drew, and its one ultimate and three move choices. The brawl is the default
-episode's own; the fight of every villain in `EPISODE_VILLAINS` (eight contests, `magic_show`,
+episode's own; the fight of every villain in `EPISODE_VILLAINS` (nine contests, `magic_show`,
 `titan_showdown`) is left to `villains.spec`, both parts. `tests/fights.spec.ts` (slow lane, about
 9 s a style at speed 10, `-g cook_off` for one) plays the other contests, one part each. `tests/storyFight.spec.ts` plays the story fight against Evil
 Smaug (about 10 s a part, plus no ally and a dad ally); its walks are answered with

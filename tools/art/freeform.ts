@@ -26,7 +26,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 import { candidateNumbers, exists, runMain } from '../shared.js';
-import type { KeyMode } from '../../content/art/prompts.js';
+import { onMagenta, type KeyMode } from '../../content/art/prompts.js';
 import { askOnce, describeUsage, openPage, runCodex, spriteCut } from './generate.js';
 import { cutPieces } from './pieces.js';
 
@@ -90,7 +90,7 @@ const lookOf = (row: FreeformRow, k: number): FreeformLook | undefined => (row.l
 function rowPrompt(spec: FreeformSpec, row: FreeformRow, k: number): string {
   if (row.mode === 'room' && !row.style) throw new Error(`${row.id}: a room in a keyed spec needs a \`style\` of its own`);
   const style = row.style ?? spec.style;
-  const screen = row.mode === 'magenta' ? style.replaceAll('#00FF00 green', '#FF00FF magenta') : style;
+  const screen = row.mode === 'magenta' ? onMagenta(style) : style;
   return [...askOnce(row.shape), '', [screen, row.prompt, lookOf(row, k)?.prompt].filter(Boolean).join(' ')].join('\n');
 }
 

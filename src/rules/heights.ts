@@ -6,11 +6,12 @@
  *     (`adultHeight`: `ADULT_HEIGHTS`, `ADULT_FILL` in src/config.ts, item 093).
  *   - Her outfit pictures are drawn so she, head to soles, is as tall as in her
  *     dress (`outfitTall`: each outfit's `fill` and `DRESS_FILL` in
- *     content/battle/outfits.ts, hunt 6, M32).
+ *     content/battle/outfits.ts, hunt 6, M32). Her mirror twin's costumes the
+ *     same (`looks`, item 219): crowns and plumes are not her height.
  */
 
 import { DRESS_FILL, OUTFITS } from '../../content/battle/outfits';
-import { personOf } from '../../content/battle/roster';
+import { ROSTER, personOf } from '../../content/battle/roster';
 import { ADULT_FILL, ADULT_HEIGHT, ADULT_HEIGHTS } from '../config';
 import { isDad } from './cast';
 
@@ -33,6 +34,7 @@ export function adultHeight(id: string, art: string): number {
 const FILLS = new Map<string, { owner: string; fill: number }>([
   ...Object.entries(DRESS_FILL).map(([owner, fill]) => [`char_${owner}_good`, { owner, fill }] as const),
   ...Object.entries(OUTFITS).flatMap(([owner, list]) => list.map((o) => [o.art, { owner, fill: o.fill }] as const)),
+  ...ROSTER.flatMap((c) => (c.looks ?? []).flatMap((l) => [[l.art, { owner: c.id, fill: l.fill }] as const, [l.goodArt, { owner: c.id, fill: l.goodFill }] as const])),
 ]);
 
 /** How much of dress or outfit picture `art` is her, head to soles; undefined for any other picture. */

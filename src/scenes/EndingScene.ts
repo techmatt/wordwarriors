@@ -11,6 +11,7 @@
 
 import Phaser from 'phaser';
 
+import { reformedId } from '../../content/battle/roster';
 import { ENDING_BY_ID, endingArt, endingPropArt } from '../../content/house/endings';
 import { voiceBus } from '../voice/VoiceBus';
 import { startMusic } from '../audio/music';
@@ -83,7 +84,7 @@ export class EndingScene extends Phaser.Scene {
     this.cameras.main.fadeIn(500, 255, 255, 255);
     startMusic('title');
     // The villain, good again, sparkles once.
-    const v = sprites.get(episode.villain);
+    const v = sprites.get(reformedId(episode.villain));
     if (v) burst(this, v.x, v.y - v.displayHeight / 2, { count: 40, speed: 260, colors: [0xffd23f, 0xff5ab4, 0xffffff] });
 
     void (async () => {

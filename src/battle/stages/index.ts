@@ -7,6 +7,7 @@ import { CookoffStage } from './cookoff';
 import { FlipStage } from './flip';
 import { FlockStage } from './flock';
 import { FortStage } from './forts';
+import { MirrorStage } from './mirror';
 import { RaceStage } from './race';
 import { BaseStage, type FightStage, type StageHost } from './stage';
 import { StoryStage } from './story';
@@ -26,6 +27,8 @@ export function makeStage(kind: FightKind, host: StageHost): FightStage {
       return new FortStage(host);
     case 'flip':
       return new FlipStage(host);
+    case 'mirror':
+      return new MirrorStage(host);
     case 'story':
       return new StoryStage(host);
     default:

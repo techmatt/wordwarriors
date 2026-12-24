@@ -21,7 +21,7 @@
 import { fightKey, type SpokenLine } from '../voice/ids.js';
 
 /** `story` (item 107): a turn-based story fight, its beats a script in content/battle/stories/. */
-export type FightKind = 'brawl' | 'race' | 'tug' | 'clash' | 'cookoff' | 'story' | 'forts' | 'flip';
+export type FightKind = 'brawl' | 'race' | 'tug' | 'clash' | 'cookoff' | 'story' | 'forts' | 'flip' | 'mirror';
 
 /** A prop a style draws (art `prop_fight_<id>`). */
 export interface FightProp {
@@ -345,6 +345,32 @@ export const FIGHTS: FightSpec[] = [
       { id: 'city_toyshop', look: 'one cheerful cartoon toy shop seen exactly from the front, flat on, bright yellow walls, two shop windows with a teddy and a ball in them, a blue-and-white striped awning, a big red toy balloon on the roof, a flat bottom edge, no letters', glyph: '🏬', w: 300, h: 280 },
       { id: 'street_lamp', look: 'one old-fashioned curly black street lamp post with a round warm yellow glass lantern on top and a hanging basket of pink flowers, seen from the front', glyph: '💡', w: 90, h: 280 },
       { id: 'city_tree', look: 'one round fluffy cherry tree in full pink blossom on a short brown trunk in a square wooden planter box, no green leaves', glyph: '🌸', w: 200, h: 250 },
+    ],
+  },
+  {
+    // Item 219: Evil Julia's. Julia against her own reflection (stages/mirror.ts): she copies every move, and
+    // at each volley twirls through a magic mirror and comes out in her next costume, with its own move.
+    id: 'mirror_match',
+    kind: 'mirror',
+    villain: 'julia',
+    name: 'Mirror match: Julia against her own reflection',
+    arena: 'mirror_hall',
+    banner: ['MIRROR, MIRROR!', 'MIRROR TWO!'],
+    tooStrong: 'WHOA! TOO MANY COPYCATS!',
+    win: 'MIRROR FRIENDS!',
+    lines: {
+      start: { text: "She came out of the mirror, and she copies everything! Let's show her our best moves!", say: "She came out of the mirror, and she copies everything, let's show her our best moves!" },
+      start2: { text: "The copycat is back! Let's do something she can't copy!", say: "The copycat is back, let's do something she can't copy!" },
+      retreat: { text: "That's too many copycats for us! Let's go home and get ready!", say: "That's too many copycats for us, let's go home and get ready!" },
+      finish: { text: "She can't copy all of us! Let's shine together!", say: "She can't copy all of us, let's shine together!" },
+    },
+    props: [
+      { id: 'magic_mirror', look: 'one very tall magic standing mirror seen exactly from the front: a tall arched frame of ornate shiny gold with curly swirls and a big violet star jewel at the very top, on two short curly golden feet, the glass one large plain flat arch of smooth pale lilac-blue with two simple white diagonal shine stripes, completely empty, no reflection', glyph: '🪞', w: 180, h: 340 },
+      { id: 'shadow_up', look: 'one small silly living shadow creature standing up straight at attention: a soft rounded gumdrop blob with two stubby arms, solid very dark violet with a lighter violet rim, two big round shiny white eyes, a goofy eager little smile and a tiny pointed shadow crown, cute and funny', glyph: '👤', w: 110, h: 130 },
+      { id: 'shadow_bow', look: 'one small silly living shadow creature seen from the side, facing right and taking a very deep polite bow: a soft rounded gumdrop blob bent far forward, one stubby arm across its tummy, solid very dark violet with a lighter violet rim, two big round shiny white eyes, a goofy eager little smile and a tiny pointed shadow crown, cute and funny', glyph: '👤', w: 130, h: 110 },
+      { id: 'toy_robot', look: 'one little tin wind-up toy robot marching to the left, seen from the side, one square foot lifted: a boxy black and dark-grey body with bright red trim, a square head with two round red light-bulb eyes, a grumpy-silly face, a red bobble antenna and a big golden wind-up key in its back', glyph: '🤖', w: 120, h: 130 },
+      { id: 'raven_feather', look: 'one single big raven feather lying diagonally from the bottom left to the top right: glossy black with a bright turquoise tip and a pale quill', glyph: '🪶', w: 90, h: 90 },
+      { id: 'night_star', look: 'one fat five-pointed star with rounded points, shiny silver-white with a midnight-blue border and a tiny sleepy cheeky smiling face, alone, no trail', glyph: '⭐', w: 90, h: 90 },
     ],
   },
   {

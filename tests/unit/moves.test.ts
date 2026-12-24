@@ -250,8 +250,8 @@ test('reformed: every character has two or more short lines, each voiced in its 
       const id = reformedLine(c.id, r.key);
       const l = LINES.get(id);
       assert.ok(l, id);
-      // A dad's form speaks in the dad's own voice.
-      assert.equal(l.speaker, personOf(c.id));
+      // A dad's form speaks in the dad's own voice, and Evil Julia's good self never in Julia's (item 219).
+      assert.equal(l.speaker, c.id === 'julia' ? 'julia_reformed' : personOf(c.id));
       assert.equal(l.group, `fighter_${c.id}_evil`, 'in the villain group, which the episode loads');
       assert.ok(built.has(id), `${id} is built`);
       assert.ok(r.text.split(/\s+/).length <= 10, `${id} is short`);

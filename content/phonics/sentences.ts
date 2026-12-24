@@ -345,7 +345,8 @@ function frameName(frame: Frame, fill: Fill): { slot: NameSlot; id: string } | n
  * A name as shown in a sentence: the bare character name in every slot (item
  * 038). The villain is still drawn evil; EVIL only made a long sentence longer
  * (JORMUNGANDR RUNS FROM THE FAN, not EVIL JORMUNGANDR ...). The villain slot
- * reads `villainName` (RILLA, whose good side is BLUERILLA: item 113).
+ * reads `villainName` (RILLA, whose good side is BLUERILLA: item 113; EVIL JULIA,
+ * for plain JULIA is the hero: item 219).
  */
 function nameFor(id: string, slot: NameSlot): { show: string; say: string } {
   const c = CHARACTER_BY_ID[id]!;

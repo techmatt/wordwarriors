@@ -8,7 +8,7 @@
 
 import { cardArt, charArt } from '../../content/art/assets';
 import { outfitFor } from '../../content/battle/outfits';
-import { CHARACTER_BY_ID, ROSTER, personOf } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, ROSTER, canFace, personOf, twinOf } from '../../content/battle/roster';
 import type { CharacterSpec, Taunt } from '../../content/battle/types';
 import { HOME, PLACE_BY_ID } from '../../content/house/house';
 import { questSetup } from '../../content/house/quests';
@@ -18,6 +18,7 @@ import { wakeVariant } from '../../content/voice/script';
 import { CAST_SCALE_MAX } from '../config';
 import { helperOf, mayBeVillain, wakerOf } from '../rules/cast';
 import { adultHeight, isGrownUp, outfitTall } from '../rules/heights';
+import { wornLook } from '../rules/looks';
 import { pick } from '../rules/random';
 import { BEDROOM_TAUNTS } from '../rules/story';
 import { currentStep, episode, type EpisodeState } from './state';
@@ -99,11 +100,20 @@ export function castId(id: string, state: EpisodeState = episode): string {
  * (content/battle/outfits.ts: Julia the chef when Dada Jason is the ally), else
  * the roster image of the form it plays (`castId`). The title, the pick
  * screens and Julia asleep in bed use `charArt` directly: the default images.
+ * A villain with costumes (item 219) is in this episode's, and her twin good
+ * again (`julia_reformed`) in the same one with its colors.
  */
 export function castArt(id: string, evil = false, state: EpisodeState = episode): string {
+  const twin = twinOf(id);
+  if (twin) return wornLook(twin.id, state.look)?.goodArt ?? charArt(twin.id, false);
   const c = castId(id, state);
-  if (evil) return charArt(c, true);
+  if (evil) return wornLook(c, state.look)?.art ?? charArt(c, true);
   return outfitFor(c, state)?.art ?? charArt(c, false);
+}
+
+/** A pick screen's card for `id`: the villain's in the costume she wears this episode, else `cardArt`. */
+export function pickCard(id: string, evil: boolean, state: EpisodeState = episode): string {
+  return (evil ? wornLook(id, state.look)?.art : undefined) ?? cardArt(id, evil);
 }
 
 /** The image `id` walks a room as: a rider's on-foot art (item 172: the fox does not fit her walking height), else `castArt`. */
@@ -122,7 +132,7 @@ export function walkArt(id: string, state: EpisodeState = episode): string {
  * picture as much taller as its hat or sword is (`outfitTall`, hunt 6, M32).
  */
 export function castScale(id: string, state: EpisodeState = episode): number {
-  const c = CHARACTER_BY_ID[castId(id, state)];
+  const c = twinOf(id) ?? CHARACTER_BY_ID[castId(id, state)];
   const hero = CHARACTER_BY_ID[castId(state.hero, state)];
   if (!c || !hero) return 1;
   // His own height, head to soles (item 093: Dada Matt a little shorter than Dada Jason), beside her or beside the other dad.
@@ -176,8 +186,8 @@ export function villainSpec(): CharacterSpec {
   return CHARACTER_BY_ID[episode.villain]!;
 }
 
-/** Pick a random villain (any form) that is not the hero's or ally's own person, nor her family (item 199): the pick screen's surprise. */
+/** Pick a random villain (any form) that is not the hero's (but her mirror twin, item 219) or ally's own person, nor her family (item 199): the pick screen's surprise. */
 export function randomVillain(rand = Math.random): string {
-  const pool = ROSTER.filter((c) => mayBeVillain(c.id) && personOf(c.id) !== personOf(episode.hero) && (!episode.ally || personOf(c.id) !== personOf(episode.ally)));
+  const pool = ROSTER.filter((c) => mayBeVillain(c.id) && canFace(episode.hero, c.id) && (!episode.ally || personOf(c.id) !== personOf(episode.ally)));
   return pick(pool, rand).id;
 }

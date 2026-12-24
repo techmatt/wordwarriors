@@ -30,7 +30,7 @@ import { uncaptioned } from '../../content/voice/ids';
 import { DEPTH, FONT_ROUNDED, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { voiceBus, type Utterance } from '../voice/VoiceBus';
 import { TEX } from '../fx/textures';
-import { makePortrait, sameSpeaker, speakerOf, type Portrait, type Speaker } from './Portrait';
+import { dressed, makePortrait, sameSpeaker, speakerOf, type Portrait, type Speaker } from './Portrait';
 
 const INK = '#24163a';
 const BOX_FILL = 0xfffaf0;
@@ -255,7 +255,8 @@ export class Caption {
   }
 
   /** The face card: kept (no pop) while the same speaker goes on, else a new one pops in. */
-  private setPortrait(s: Speaker | null): void {
+  private setPortrait(who: Speaker | null): void {
+    const s = who && dressed(this.scene, who);
     const name = s ? (this.opts.showName?.(s) ?? true) : false;
     if (this.portrait && sameSpeaker(this.portrait.speaker, s) && this.portrait.name === name && this.root.visible) return;
     if (this.portrait) this.tweens().killTweensOf(this.portrait.root);

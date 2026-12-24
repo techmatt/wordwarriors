@@ -15,7 +15,7 @@
 
 import { writeFile } from 'node:fs/promises';
 
-import { CHARACTER_BY_ID, PERSONS, ROSTER, abilityCallout, personOf, villainName } from '../../content/battle/roster.js';
+import { CHARACTER_BY_ID, PERSONS, ROSTER, abilityCallout, personOf, reformedId, villainName } from '../../content/battle/roster.js';
 import { STORIES, storyLines } from '../../content/battle/stories/index.js';
 import { ENDINGS } from '../../content/house/endings.js';
 import { HOME_QUEST, QUESTS } from '../../content/house/quests.js';
@@ -175,14 +175,17 @@ export function composeLines(): LineSpec[] {
       }
       lines.push({ id: ultimateLine(fid), speaker, group: group.fighter(fid), text: `${spec.ultimate.name}!` });
       // Big moves (power 2+) are called out as they fire; a hero's small one too when her word can fire it as a super (item 206).
-      for (const ab of spec.abilities.filter((a) => a.power >= 2 || (spec === c.good && abilityWords(a).length))) {
+      // Her costumes' signature moves too (item 219).
+      const moves = [...spec.abilities, ...(evil ? (c.looks ?? []).map((l) => l.move) : [])];
+      for (const ab of moves.filter((a) => a.power >= 2 || (spec === c.good && abilityWords(a).length))) {
         lines.push({ id: moveLine(fid, ab.id), speaker, group: group.fighter(fid), text: abilityCallout(ab) });
       }
     }
     // The villain good again, in the good voice, but in the villain's group:
     // only an episode with this villain says them, and it has that group loaded.
+    // Evil Julia's good self has a voice of her own (`reformedId`): Julia stands beside her.
     for (const r of [...c.reformed.sorry, ...c.reformed.ending]) {
-      lines.push({ id: reformedLine(c.id, r.key), speaker: personOf(c.id), group: group.fighter(fighterId(c.id, true)), ...spoken(r) });
+      lines.push({ id: reformedLine(c.id, r.key), speaker: personOf(reformedId(c.id)), group: group.fighter(fighterId(c.id, true)), ...spoken(r) });
     }
   }
 

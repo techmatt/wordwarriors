@@ -64,6 +64,7 @@ import { arrowLetters, superArrowLetters } from '../rules/arrowLetters';
 import { recordRead } from '../rules/bank';
 import { isDad } from '../rules/cast';
 import { outfitTall } from '../rules/heights';
+import { wornLook } from '../rules/looks';
 import type { MoveOwner } from '../rules/moves';
 import type { ThrowAsk } from '../rules/volleys';
 import { progress } from '../state/progress';
@@ -244,6 +245,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     if (this.fight.kind === 'story') this.dad = this.storyDad();
     const vid = fighterId(episode.villain, true);
     this.villain = this.spawn(initFromSpec(v.evil, vid, castArt(episode.villain, true), 'villain'), GAME_WIDTH + 160, 540);
+    this.dressVillain();
     if (this.part === 2) for (const h of this.heroes) h.power = 1.25;
     this.show = makeStage(this.fight.kind, this);
     this.show.setup();
@@ -258,6 +260,18 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     startMusic('battle');
     if (this.story) void this.story.run();
     else void (this.part === 1 ? this.part1() : this.part2());
+  }
+
+  /**
+   * A villain with costumes (item 219, Evil Julia) in this episode's: its colors and trail, and its own move
+   * among hers, but in her mirror match, which stages the moves itself.
+   */
+  private dressVillain(): void {
+    const look = wornLook(episode.villain, episode.look);
+    if (!look) return;
+    const v = this.villain;
+    v.wear(look);
+    if (this.fight.kind !== 'mirror') v.init.abilities = [...v.init.abilities, look.move];
   }
 
   /**
@@ -322,6 +336,10 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   /** The part's first choice is the one opening (counted as it opens). */
   get firstChoice(): boolean {
     return this.choicesOpened === 1;
+  }
+
+  callMove(f: Fighter, ab: AbilitySpec): void {
+    this.calls.soon(moveLine(f.init.id, ab.id), f);
   }
 
   /** A story fight's props as floor boxes (hunt 10, M54); null outside a story fight. */
@@ -592,9 +610,10 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   }
 
   private async runesOrCombo(): Promise<void> {
+    this.show.volley();
     if (episode.charged?.part === this.part) await this.useCharged(this.beat(RUNE_GAP));
     else await this.beats.combo();
-    await this.wait(this.beat(0.8));
+    await this.wait(Math.max(this.show.answer(), this.beat(0.8)));
   }
 
   /**

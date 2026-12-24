@@ -9,6 +9,7 @@
 
 import { test, expect } from '@playwright/test';
 
+import { CHARACTER_BY_ID } from '../content/battle/roster';
 import { ownFight } from '../src/rules/fights';
 import { EPISODE_VILLAINS } from './episodeVillains';
 import { SLOW, boot, collectErrors, expectNoErrors, playEpisode, press, shotIn, until } from './harness';
@@ -35,6 +36,14 @@ EPISODE_VILLAINS.forEach(([villain, ally], i) => {
     }
     for (const k of keys) expect(end.episode.read).toContain(k);
     expect(end.battle?.villains[0]?.hp).toBe(0);
+    if (villain === 'julia') {
+      // Every costume she has, each with its own move, and back in the one she came in.
+      const { worn, moves } = end.battle!.stage as { worn: string[]; moves: string[] };
+      const { looks } = CHARACTER_BY_ID.julia!;
+      expect([...new Set(worn)].sort()).toEqual(looks!.map((l) => l.id).sort());
+      expect([...new Set(moves)].sort()).toEqual(looks!.map((l) => l.move.id).sort());
+      expect(worn.at(-1)).toBe(end.episode.look);
+    }
     // Reformed: his sorry ends the battle, his ending plays in the victory scene, after the recap.
     await page.keyboard.press('F2');
     const last = await until(page, (s) => s.scene === 'Ending' && (s.ending?.said.length ?? 0) >= 2, 60_000, 'the victory scene, his line said');

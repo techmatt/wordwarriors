@@ -135,7 +135,8 @@ cite (an id in neither file was superseded); the open hunt's table is in `docs/q
 - **Fight style is the villain's own** (`fight` on his roster entry, `brawl` with none),
   with two exceptions, in order: Evil Smaug drawn freely plays his story fight about half
   his episodes (`STORY_FIGHT`); otherwise chef Dada Jason as ally brings a cook-off 70% of
-  the time (`fightNudge`). `?fight=<id>` fixes it.
+  the time (`fightNudge`), but never against Evil Julia, whose costumes live in her mirror match.
+  `?fight=<id>` fixes it.
 - **The word machine:** blend and digraph families wait until she reads blends. Later
   modes Matt wants: flip it, and real or silly.
 - **Story-fight staging** is generalised only when a second story fight is written.
@@ -163,15 +164,22 @@ cite (an id in neither file was superseded); the open hunt's table is in `docs/q
   Elsa's snowmen are `minion_snow_grump`; MAT, PAN and ROCK (M9), the story props (M33),
   COT and DOT (M79) are Matt's picks. Ellie's sword word stays ZIP; Seraphina's pink
   dragon stays a Dragon Call summon. "Bough to your queen!" stays (M87: captioned BOW).
-- **Everyone but the family plays both sides** (`ACTIVE_CAST`), never both in one episode:
+- **Everyone but the family plays both sides** (`ACTIVE_CAST`), never both in one episode, but for
+  Julia and Evil Julia, who always are:
   villains turned ally are drawn as their reformed selves (`char_<id>_good`, `face_<id>`);
   allies turned villain each have a fight of their own. EvilRilla's is the car chase, in a black sedan;
   he eats Dada Jason's bumper, never anybody.
 - **Meryl** (M91, M92): a rider off her spot (`riderOver`), and an archer's letter row always,
   draw above a contest's props and banners; her captions read KNIGHTS' CAMP.
-- **No evil family members:** Julia, Ellie and the dads in every form are never villains, drawn
-  or on choice mode's cards (`NEVER_VILLAINS`). Their evil data and art stay for `?villain=`
+- **No evil family members but Evil Julia:** Ellie and the dads in every form are never villains,
+  drawn or on choice mode's cards (`NEVER_VILLAINS`). Their evil data and art stay for `?villain=`
   and the title's parade.
+- **Evil Julia** (item 219; she asked for her) is Julia's mirror twin, not Julia turned bad, at any
+  villain's odds and against any ally. The four costumes are her own picks, all four in every
+  episode, each with its own move (`looks`); one, drawn with a rotation, is worn around the house, on
+  her cards, as the battle opens and once she is good again. Good again she is **MIRROR JULIA**, in
+  the same costume with rainbow in its black, beside Julia in the victory scene and never mistaken
+  for her. Sentences print EVIL JULIA, the one villain not named bare.
 
 ## Grown-ups and dev
 

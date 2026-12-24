@@ -30,7 +30,7 @@ no file named is in `src/config.ts`.
 | "add a side room / villain mood" | `content/house/house.ts` or the villain's `house` in the roster, the three commands |
 | "turn the pick screens back on" / "always the same cast" | `EPISODE_DEFAULTS` (`pickScreens`, `randomCast: false`) |
 | "Matt should wake her more / less often" | `CAST_ODDS` |
-| "switch X on / off" (in the random cast) | `ACTIVE_CAST` (allies, villains; persons, a dad in all his forms); her family (`NEVER_VILLAINS`) is never a villain (Matt) |
+| "switch X on / off" (in the random cast) | `ACTIVE_CAST` (allies, villains; persons, a dad in all his forms); her family (`NEVER_VILLAINS`) is never a villain but for Evil Julia (Matt) |
 | "add a dad form" / "add a quest" / "add a minigame" | "A dad's form" below / `QUESTS` + `PLACES` / `MINIGAMES` (reference) |
 | "give her an outfit for X" / "she should wear X with Y" | "An outfit" below |
 | "add a word family / silly word" / "more or fewer machine words" | `RIMES` in `content/phonics/families.ts` (then `voice:lines`, `voice:build`); `WORD_MACHINE` |
@@ -95,9 +95,12 @@ A `CharacterSpec`:
   - `taunts`: three or more `{ key, text }`, short, no interjections ("Ha!" is an SFX). A
     homograph edge-tts misreads gets a `say` respelling ("Bow" said "Bough"); watch bow,
     wind, tear, read (past tense: `say: '... red ...'`), live, lead.
+- `looks`, beside `evil`: costumes a villain changes between in the battle (Evil Julia; reference,
+  "The mirror match").
 - `reformed`: `{ sorry, ending }`, three of each, ten words at most, kid-funny, in its good
   voice once beaten; one of each per episode: a `sorry` ends the battle, an `ending` (said
-  to friends at a party) plays in the victory scene. Voiced `reformed_<id>_<key>`.
+  to friends at a party) plays in the victory scene. Voiced `reformed_<id>_<key>`. `twin`
+  (`{ displayName }`) makes the good-again villain somebody of her own, not the good side (`reformedId`).
 - `counter`: its named counter item (`name`, `glyph`, `look`, `how`, `word`, optional
   `sayName`): reference, "The counter sentence".
 - `arena`: a key of `ARENAS`; a new arena names its `ambience` there (a tinted particle

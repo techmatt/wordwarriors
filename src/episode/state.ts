@@ -7,6 +7,7 @@
 import { HOME } from '../../content/house/house';
 import { EPISODE_DEFAULTS } from '../config';
 import type { ChargedSpell } from '../rules/charge';
+import { DEFAULT_LOOK } from '../rules/looks';
 import type { RoomPlan } from '../rules/rooms';
 import type { MovePlan } from '../rules/moves';
 import type { ThrowAsk } from '../rules/volleys';
@@ -37,6 +38,8 @@ export interface EpisodeState {
   ally: string | null;
   villain: string;
   villainWasRandom: boolean;
+  /** The costume a villain with several wears this episode (`CharacterSpec.looks` id, item 219): round the house, on her cards and as the battle starts. */
+  look: string;
   /** The dad who wakes her (narrates with no ally), in his form; null when both dads are busy. */
   primary: string | null;
   /** The other dad, there in the bedroom too, or null. */
@@ -117,7 +120,7 @@ function choosePrep(): PrepGame[] {
 }
 
 /** Everything an episode starts afresh, the cast (`castEpisode` draws that) aside: the start state and `resetEpisode`'s. */
-export function freshProgress(): Omit<EpisodeState, 'hero' | 'ally' | 'villain' | 'villainWasRandom' | 'primary' | 'secondary' | 'place' | 'bedroom' | 'story' | 'lines'> {
+export function freshProgress(): Omit<EpisodeState, 'hero' | 'ally' | 'villain' | 'villainWasRandom' | 'look' | 'primary' | 'secondary' | 'place' | 'bedroom' | 'story' | 'lines'> {
   return {
     prep: choosePrep(),
     made: { item: false },
@@ -141,6 +144,7 @@ export const episode: EpisodeState = {
   ally: EPISODE_DEFAULTS.ally,
   villain: EPISODE_DEFAULTS.villain,
   villainWasRandom: false,
+  look: DEFAULT_LOOK,
   primary: EPISODE_DEFAULTS.primary,
   secondary: null,
   place: HOME,

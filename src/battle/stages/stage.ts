@@ -52,6 +52,8 @@ export interface StageHost extends BattleWorld {
   villainFrac(): number;
   /** Ease the camera onto (x, y) at `zoom`, hold `holdMs`, then ease back. Short: the HUD sits at the edges. */
   focus(x: number, y: number, zoom: number, holdMs: number): void;
+  /** `ab`, a move the style staged itself, has its name said by `f` when there is a gap (calls.ts). */
+  callMove(f: Fighter, ab: AbilitySpec): void;
 }
 
 export interface FightStage {
@@ -78,6 +80,12 @@ export interface FightStage {
   drawHud(g: Phaser.GameObjects.Graphics): boolean;
   /** A hit has landed (after damage). */
   onHit(target: Fighter, power: number): void;
+  /** `f` has cast `ab` by itself in the fight (item 219: Evil Julia copies Julia's). */
+  onCast(f: Fighter, ab: AbilitySpec): void;
+  /** A volley of the bag, the runes or the combo is on its way (item 219: Evil Julia changes her costume). */
+  volley(): void;
+  /** That has landed: the style's reply, and the least time it needs before the next beat, s (0: none). */
+  answer(): number;
   /** Her right pick fired `ab` from `f`: the style's own flourish on the super. */
   superMove(f: Fighter, ab: AbilitySpec, word: string): void;
   /** Where the combo's partner `b` goes to fire with `a`: side by side, unless the style keeps its own. */
@@ -205,6 +213,11 @@ export class BaseStage implements FightStage {
     return false;
   }
   onHit(_target: Fighter, _power: number): void {}
+  onCast(_f: Fighter, _ab: AbilitySpec): void {}
+  volley(): void {}
+  answer(): number {
+    return 0;
+  }
   superMove(_f: Fighter, _ab: AbilitySpec, _word: string): void {}
   pairSpot(a: Fighter, b: Fighter): { x: number; y: number } {
     // Side by side, not one inside the other (item 034).

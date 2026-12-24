@@ -11,15 +11,27 @@
 
 import Phaser from 'phaser';
 
-import { CHARACTER_BY_ID } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, twinOf } from '../../content/battle/roster';
 import type { Utterance } from '../voice/VoiceBus';
 import { FONT_ROUNDED as NAME_FONT } from '../config';
 import { castArt, castFace, castId, episode } from '../episode/Episode';
 import { phonicsFace } from '../rules/cast';
+import { wornLook } from '../rules/looks';
 
 export interface Speaker {
   id: string;
   evil: boolean;
+  /** The costume she has on now, for a villain who changes hers in the battle (item 219). */
+  look?: string;
+}
+
+/** A scene's data key: the costume the villain has on now (`Fighter.wear`). */
+export const WORN_NOW = 'wornNow';
+
+/** The speaker as dressed in `scene` now. */
+export function dressed(scene: Phaser.Scene, s: Speaker): Speaker {
+  const look = s.evil && s.id === episode.villain ? (scene.data.get(WORN_NOW) as string | undefined) : undefined;
+  return look ? { ...s, look } : s;
 }
 
 /**
@@ -34,25 +46,32 @@ export function speakerOf(u: Pick<Utterance, 'speaker'>): Speaker | null {
   if (!raw) return null;
   const evil = raw.endsWith('_evil');
   const id = raw.replace(/_evil$/, '');
-  return CHARACTER_BY_ID[id] ? { id, evil } : null;
+  return CHARACTER_BY_ID[id] || twinOf(id) ? { id, evil } : null;
 }
 
 /** The speaker's name as printed under the portrait, upper case like every text. */
 function speakerName(s: Speaker): string {
+  // Evil Julia good again is not plain JULIA, who stands beside her (item 219).
+  const twin = twinOf(s.id)?.reformed.twin;
+  if (twin) return twin.displayName.toUpperCase();
   const c = CHARACTER_BY_ID[s.id]!;
   return (s.evil ? c.evil : c.good).displayName.toUpperCase();
 }
 
 /** The speaker's frame colour: their own palette, so each character's card looks like theirs. */
 function speakerColour(s: Speaker): number {
+  // A villain in one of her costumes is framed in its color, and in it good again too (item 219).
+  const twin = twinOf(s.id);
+  const look = s.evil || twin ? wornLook(twin?.id ?? s.id, s.look ?? episode.look) : undefined;
+  if (look) return look.palette[1];
   // The form they play today: lifter Dada Matt's red, not the builder's orange.
   const c = CHARACTER_BY_ID[castId(s.id)] ?? CHARACTER_BY_ID[s.id]!;
   return (s.evil ? c.evil : c.good).palette[0];
 }
 
-/** Same speaker? */
+/** Same speaker, in the same clothes? */
 export function sameSpeaker(a: Speaker | null, b: Speaker | null): boolean {
-  return Boolean(a && b && a.id === b.id && a.evil === b.evil);
+  return Boolean(a && b && a.id === b.id && a.evil === b.evil && a.look === b.look);
 }
 
 /**
@@ -66,7 +85,7 @@ function faceImage(scene: Phaser.Scene, s: Speaker, size: number): Phaser.GameOb
     const img = scene.add.image(0, 0, card);
     return img.setScale(Math.min(size / img.width, size / img.height));
   }
-  const body = castArt(s.id, s.evil);
+  const body = (s.look && wornLook(s.id, s.look)?.art) || castArt(s.id, s.evil);
   if (!scene.textures.exists(body)) return null;
   const img = scene.add.image(0, 0, body).setOrigin(0, 0);
   const w = img.width;
@@ -94,7 +113,8 @@ export interface Portrait {
  * A framed face card with the speaker's name on a plate under it. The root's
  * origin is the middle of the whole thing (card and plate); `size` is the face.
  */
-export function makePortrait(scene: Phaser.Scene, s: Speaker, size: number, opts: { name?: boolean } = {}): Portrait {
+export function makePortrait(scene: Phaser.Scene, who: Speaker, size: number, opts: { name?: boolean } = {}): Portrait {
+  const s = dressed(scene, who);
   const showName = opts.name ?? true;
   const pad = Math.round(size * 0.06);
   const card = size + pad * 2;

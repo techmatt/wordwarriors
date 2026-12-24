@@ -9,7 +9,7 @@
 
 import Phaser from 'phaser';
 
-import { CHARACTER_BY_ID, abilityCallout, comboFor, comboPart, personOf } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, abilityCallout, comboFor, comboPart, personOf, reformedId } from '../../content/battle/roster';
 import type { AbilitySpec, CounterItem } from '../../content/battle/types';
 import { fightLineKey, type FightSpec } from '../../content/battle/fights';
 import { comboLine, nameLine, reformedLine, ultimateLine, wordLine } from '../../content/voice/ids';
@@ -581,15 +581,15 @@ export class BattleBeats {
     // As tall beside her hero as the villain's good size says (Scar just under her).
     // A rider hero (`?hero=meryl`) fights at her mount's size but counts as a person's (`castScale`, hunt 13).
     const hs = CHARACTER_BY_ID[episode.hero];
-    const gh = (b.heroHeight() / (hs?.onFoot ? hs.good.size : 1)) * castScale(episode.villain);
-    const good = fitImage(scene.add.image(v.x, v.y, castArt(episode.villain)).setOrigin(0.5, 1), gh * 0.95, gh).setDepth(v.y + 1);
+    const gh = (b.heroHeight() / (hs?.onFoot ? hs.good.size : 1)) * castScale(reformedId(episode.villain));
+    const good = fitImage(scene.add.image(v.x, v.y, castArt(reformedId(episode.villain))).setOrigin(0.5, 1), gh * 0.95, gh).setDepth(v.y + 1);
     b.show.reformed(good);
     popIn(scene, good, good.scale, 0, 500);
     burst(scene, v.x, v.y - 90, { count: 60, speed: 400, colors: [0xff9ad5, 0xffffff] });
     v.root.setVisible(false);
     // Good again: the corner label drops its EVIL too (item 039).
-    const goodName = CHARACTER_BY_ID[episode.villain]?.good.displayName;
-    if (goodName) b.hud.renameVillain(goodName.toUpperCase());
+    const goodName = villainSpec().reformed.twin?.displayName ?? villainSpec().good.displayName;
+    b.hud.renameVillain(goodName.toUpperCase());
     for (const h of b.heroes) h.invulnerable = false;
     // Good again, the villain says sorry (or asks to come next time) in its own
     // voice, in a bubble over its good self. The victory says another.

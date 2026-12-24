@@ -4,7 +4,8 @@
  *
  *   - Everyone who took part is there: the hero, the ally, the dads (the
  *     waking dad, the other dad when he came, each in today's form) and the
- *     villain, good again, last.
+ *     villain, good again, last (`reformedId`: Evil Julia is somebody of her
+ *     own there, so the hero stands beside her).
  *   - A scene is drawn at random, never last episode's, and one that fits the
  *     cast (chef Dada Jason and the dessert table, Smaug and the campfire) is
  *     `FIT_WEIGHT` times likelier.
@@ -13,7 +14,7 @@
  *     there closes (the fitting dad, with his own line, when he is there).
  */
 
-import { CHARACTER_BY_ID, personOf } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, personOf, reformedId } from '../../content/battle/roster';
 import { ENDINGS, ENDING_BY_ID, type EndingSpec } from '../../content/house/endings';
 import { endingLine, reformedLine } from '../../content/voice/ids';
 import { helperOf, type Cast } from './cast';
@@ -37,7 +38,7 @@ export interface EndingBeat {
  */
 function host(cast: EndingCast): string {
   const h = helperOf(cast);
-  return personOf(h) === personOf(cast.villain) ? cast.hero : h;
+  return personOf(h) === personOf(reformedId(cast.villain)) ? cast.hero : h;
 }
 
 /**
@@ -47,17 +48,18 @@ function host(cast: EndingCast): string {
 export function endingPeople(cast: EndingCast): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
+  const villain = reformedId(cast.villain);
   for (const id of [cast.hero, cast.ally, host(cast), cast.primary, cast.secondary]) {
-    if (!id || id === cast.villain || seen.has(personOf(id)) || personOf(id) === personOf(cast.villain)) continue;
+    if (!id || seen.has(personOf(id)) || personOf(id) === personOf(villain)) continue;
     seen.add(personOf(id));
     out.push(id);
   }
-  return [...out, cast.villain];
+  return [...out, villain];
 }
 
 /** True when the scene suits this cast: its fitting dad form is there (not as the villain), or its villain is. */
 export function endingFits(e: EndingSpec, cast: EndingCast): boolean {
-  const friends = endingPeople(cast).filter((id) => id !== cast.villain);
+  const friends = endingPeople(cast).slice(0, -1);
   return Boolean(e.fit && friends.includes(e.fit.form)) || e.villains.includes(cast.villain);
 }
 
@@ -91,6 +93,7 @@ export function endingScript(cast: EndingCast, sceneId: string, ending = 1): End
   const e = ENDING_BY_ID[sceneId];
   if (!e) throw new Error(`no victory scene ${sceneId}`);
   const people = endingPeople(cast);
+  const villain = reformedId(cast.villain);
   const h = host(cast);
   const say = (who: string, key: string): EndingBeat => ({ who, line: endingLine(personOf(who), e.id, key) });
   const beats: EndingBeat[] = [say(h, 'open')];
@@ -98,14 +101,14 @@ export function endingScript(cast: EndingCast, sceneId: string, ending = 1): End
   // The villain's own line: its `ending` line, variant `ending` (item 040; battle 2 ends on its sorry).
   const lines = CHARACTER_BY_ID[cast.villain]?.reformed.ending ?? [];
   const own = lines[Math.min(ending, lines.length) - 1];
-  if (own) beats.push({ who: cast.villain, line: reformedLine(cast.villain, own.key) });
+  if (own) beats.push({ who: villain, line: reformedLine(cast.villain, own.key) });
 
   beats.push(say(cast.hero, 'cheer'));
 
-  const fitter = e.fit && people.find((id) => id !== cast.villain && id === e.fit!.form);
+  const fitter = e.fit && people.find((id) => id !== villain && id === e.fit!.form);
   if (fitter) beats.push(say(fitter, 'fit'));
   else {
-    const taken = new Set([personOf(h), personOf(cast.hero), personOf(cast.villain)]);
+    const taken = new Set([personOf(h), personOf(cast.hero), personOf(villain)]);
     const other = people.find((id) => !taken.has(personOf(id)));
     beats.push(say(other ?? h, 'close'));
   }

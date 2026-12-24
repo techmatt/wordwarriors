@@ -16,12 +16,13 @@
 import Phaser from 'phaser';
 
 import { cardArt, charArt } from '../../content/art/assets';
-import type { AbilitySpec, FighterSpec, MinionSpec, MoveStyle, Status } from '../../content/battle/types';
+import type { AbilitySpec, FighterSpec, MinionSpec, MoveStyle, Status, VillainLook } from '../../content/battle/types';
 import { sfxPoof } from '../audio/sfx';
 import { TEX } from '../fx/textures';
 import { GAME_WIDTH } from '../config';
 import { adultHeight, isGrownUp, outfitTall } from '../rules/heights';
 import { burst, fitImage } from '../fx/juice';
+import { WORN_NOW } from '../ui/Portrait';
 
 export type Team = 'hero' | 'villain';
 
@@ -155,8 +156,9 @@ export class Fighter {
   baseTint: number | null = null;
   /** The signature trail, following the fighter's middle. */
   private trailFx: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
-  readonly baseScale: number;
-  readonly height: number;
+  /** Fixed but for a change of costume (`wear`). */
+  baseScale: number;
+  height: number;
   spin = 0;
   lean = 0;
   /** Where its bolts leave from, when not its middle: a fetched thing's picture over her head (item 034). */
@@ -192,6 +194,7 @@ export class Fighter {
     if (init.mount) this.addMount(init.mount);
     this.root = scene.add.container(x, y, [this.shadow, this.body]);
     if (init.kind === 'main') this.addTrail();
+    this.root.once(Phaser.GameObjects.Events.DESTROY, () => this.trailFx?.destroy());
     // Stagger cooldowns so a whole team does not fire on the first frame.
     for (const a of init.abilities) this.cooldowns.set(a.id, 0.8 + Math.random() * a.cooldown);
   }
@@ -434,7 +437,26 @@ export class Fighter {
       blendMode: t.shape === 'smoke' ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.ADD,
       emitZone: { type: 'random', source: new Phaser.Geom.Rectangle(-this.height * 0.5, -this.height * 0.55, this.height, this.height * 1.1) } as never,
     });
-    this.root.once(Phaser.GameObjects.Events.DESTROY, () => this.trailFx?.destroy());
+  }
+
+  /**
+   * Another costume (item 219, Evil Julia's mirror match): its picture, sized so she herself is as tall as
+   * before (`outfitTall`), and its trail. The moves are the caller's.
+   */
+  wear(look: Pick<VillainLook, 'id' | 'art' | 'palette' | 'trail'>): void {
+    const { init } = this;
+    this.scene.data.set(WORN_NOW, look.id);
+    init.art = look.art;
+    init.palette = look.palette;
+    init.trail = look.trail;
+    init.tall = init.size * outfitTall(look.art);
+    this.height = BASE_HEIGHT * init.tall;
+    this.scene.tweens.killTweensOf(this.sprite);
+    this.sprite.setTexture(look.art);
+    fitImage(this.sprite, this.height, this.height);
+    this.baseScale = this.sprite.scale;
+    this.trailFx?.destroy();
+    this.addTrail();
   }
 
   /** Squash on landing or being hit. */
@@ -446,7 +468,7 @@ export class Fighter {
       scaleY: sx * (1 - amount),
       duration: 90,
       yoyo: true,
-      onComplete: () => this.sprite.setScale(sx),
+      onComplete: () => this.sprite.setScale(this.baseScale),
     });
   }
 

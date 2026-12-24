@@ -200,6 +200,30 @@ export interface CounterItem {
   word: string;
 }
 
+/**
+ * One of a villain's costumes (item 219: Evil Julia's four). Each has its picture, evil and good again, and a
+ * signature move on top of `evil.abilities`. The episode draws the one she wears (`episode.look`); her own
+ * fight changes her through them all.
+ */
+export interface VillainLook {
+  id: string;
+  /** For the docs and the grown-ups. */
+  name: string;
+  /** Her picture in it, and good again. */
+  art: string;
+  goodArt: string;
+  /** How much of each picture's height is her, head to soles (`Outfit.fill`): a tall crown is not her height. */
+  fill: number;
+  goodFill: number;
+  palette: [number, number];
+  trail: NonNullable<FighterSpec['trail']>;
+  /** Only this costume's. */
+  move: AbilitySpec;
+  /** The art briefs. */
+  look: string;
+  goodLook: string;
+}
+
 export interface CharacterSpec {
   id: string;
   /**
@@ -227,7 +251,18 @@ export interface CharacterSpec {
    * next adventure. `sorry` at the battle's end, `ending` in the victory scene,
    * three of each, one drawn per episode (item 040; the first with `?cast=default`).
    */
-  reformed: { sorry: Taunt[]; ending: Taunt[] };
+  reformed: {
+    sorry: Taunt[];
+    ending: Taunt[];
+    /**
+     * A villain who is not her good side once good again, but somebody of her own (item 219: Evil Julia, whose
+     * good side is the hero beside her): the name on her plate. She is then `reformedId` in the cast, with her
+     * own voice and pictures (`looks`).
+     */
+    twin?: { displayName: string };
+  };
+  /** The villain's costumes, the first the default (`char_<id>_evil`). */
+  looks?: VillainLook[];
   /** What beats the evil version's ultimate. */
   counter: CounterItem;
   /** The arena the evil version fights in. ARENAS key. */

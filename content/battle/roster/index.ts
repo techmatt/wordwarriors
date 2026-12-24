@@ -21,6 +21,22 @@ export function villainName(c: CharacterSpec): { displayName: string; sayName?: 
   return c.evil.bareName ? { displayName: c.evil.bareName } : c.good;
 }
 
+/** The cast id a beaten villain has once good again: its own, or `<id>_reformed` for a mirror twin (`reformed.twin`, item 219). */
+export function reformedId(villain: string): string {
+  return CHARACTER_BY_ID[villain]?.reformed.twin ? `${villain}_reformed` : villain;
+}
+
+/** The villain `id` is the good-again twin of (`julia_reformed` → `julia`), or undefined for everybody else. */
+export function twinOf(id: string): CharacterSpec | undefined {
+  const c = id.endsWith('_reformed') ? CHARACTER_BY_ID[id.slice(0, -'_reformed'.length)] : undefined;
+  return c?.reformed.twin ? c : undefined;
+}
+
+/** Whether `villain` can stand against `hero`: nobody is her own villain, but for a mirror twin. */
+export function canFace(hero: string, villain: string): boolean {
+  return personOf(hero) !== personOf(villain) || reformedId(villain) !== villain;
+}
+
 /** Whose form `id` is: the person for a form (`dada_matt_lifter` → `dada_matt`), else `id` itself. */
 export function personOf(id: string): string {
   return CHARACTER_BY_ID[id]?.person ?? id;

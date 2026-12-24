@@ -325,6 +325,7 @@ export class BattleSim {
       cast(b, f, ab, target, 1, f.isMain && ab.power >= 2);
       // Its name said aloud, a cry or a grunt, if nobody else is talking (calls.ts).
       b.calls.move(f, ab);
+      b.show.onCast(f, ab);
       b.stats.abilitiesFired++;
       if (f.isMain) this.teamNextCast[teamKey] = b.now + (teamKey === 'villain' ? 700 : 500);
       break;

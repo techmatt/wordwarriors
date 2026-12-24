@@ -178,7 +178,7 @@ never one the episode asks for elsewhere.
 
 Each villain has a `fight` style (`content/battle/fights.ts`; staging in
 `src/battle/stages/`; whose is whose: the table in `docs/systems.md`), `brawl` without one;
-with chef Dada Jason as ally a cook-off is 70% likely (`fightNudge`).
+with chef Dada Jason as ally a cook-off is 70% likely (`fightNudge`), but never against Evil Julia.
 Drawn once per episode (`episode.fight`, `src/rules/fights.ts`), so both battles match.
 Every style keeps the shape, beats, timing and move choices; the bars are the steered
 health shown as a race lead, a rope's knot, a flock of dragons, a clash point, judges' scores,

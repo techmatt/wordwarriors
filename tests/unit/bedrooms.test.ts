@@ -74,7 +74,7 @@ test('drawn episodes: all nine rooms in turn with every ally, each magic one in 
     setCastOptions({ fixed: false, rand: seededRand(7), planRand: seededRand(8), bedroomRand: seededRand(9), overrides: {} });
     const had: string[] = [];
     const allies = new Map<string, Set<string>>();
-    for (let e = 0; e < live.length * 10; e++) {
+    for (let e = 0; e < live.length * 14; e++) {
       resetEpisode();
       rememberCast();
       had.push(episode.bedroom);

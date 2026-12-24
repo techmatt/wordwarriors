@@ -9,7 +9,8 @@
  *   - The villain: a person from the active cast's villains (`ACTIVE_CAST`
  *     in src/config.ts, item 028; each equally likely). Never
  *     one of her last few villains while another is left, and never one of
- *     her family (`NEVER_VILLAINS`, item 199).
+ *     her family (`NEVER_VILLAINS`, item 199). Evil Julia, her own mirror
+ *     twin, is one like any other (item 219, `canFace`).
  *   - The ally: a person from the active cast's allies who is neither the
  *     hero nor the villain; a dad sometimes, in his episode form. Her last
  *     allies sit out while two are left to choose from, and each dad's last
@@ -24,7 +25,7 @@
  * `?primary=`, `?secondary=`, src/scenes/BootScene.ts); what is left is drawn.
  */
 
-import { DADS, PERSONS, formId, formsOf, personOf } from '../../content/battle/roster';
+import { DADS, PERSONS, canFace, formId, formsOf, personOf } from '../../content/battle/roster';
 import { ACTIVE_CAST, CAST_ODDS, NEVER_VILLAINS } from '../config';
 import { pick, type Rand } from './random';
 import { fresh } from './recent';
@@ -81,7 +82,7 @@ function activePersons(active: readonly string[]): string[] {
   return on.length ? on : all;
 }
 
-/** Whether a character (or a form of one) may be drawn or offered as the villain: never her family (Matt, item 199). */
+/** Whether a character (or a form of one) may be drawn or offered as the villain: never her family (Matt, item 199), but for Evil Julia (item 219). */
 export const mayBeVillain = (id: string): boolean => !NEVER_VILLAINS.includes(personOf(id));
 
 /** The active villains, as persons, less her family; when that leaves nobody, everybody else in the roster. */
@@ -95,9 +96,9 @@ export function choiceAllies(hero: string, active: { allies: readonly string[] }
   return activePersons(active.allies).filter((p) => p !== personOf(hero));
 }
 
-/** Choice mode's villain cards (item 174): the active villains, as persons; nobody is ever her own villain, so never the ally she just chose. */
+/** Choice mode's villain cards (item 174): the active villains, as persons; never the ally she just chose, nor the hero but as her mirror twin (`canFace`). */
 export function choiceVillains(hero: string, ally: string | null, active: { villains: readonly string[] } = ACTIVE_CAST): string[] {
-  return villainPersons(active.villains).filter((p) => p !== personOf(hero) && (!ally || p !== personOf(ally)));
+  return villainPersons(active.villains).filter((p) => canFace(hero, p) && (!ally || p !== personOf(ally)));
 }
 
 /** Draw an episode's cast. */
@@ -127,7 +128,7 @@ export function drawCast(input: CastInput, rand: Rand = Math.random, active: { a
     const allyPerson = fixedAlly ? personOf(fixedAlly) : null;
     // When no active villain can play (a fixed ally or hero who is the only
     // one), the whole roster less her family is drawn from instead.
-    const can = (p: string) => p !== heroPerson && p !== allyPerson;
+    const can = (p: string) => canFace(hero, p) && p !== allyPerson;
     const actives = villainPersons(active.villains).filter(can);
     const ok = actives.length ? actives : PERSONS.map((c) => c.id).filter((p) => mayBeVillain(p) && can(p));
     // Her last few villains sit out, but always leaving two to choose from, and

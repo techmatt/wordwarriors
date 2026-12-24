@@ -10,6 +10,7 @@
 
 import Phaser from 'phaser';
 
+import { reformedId } from '../../content/battle/roster';
 import { WORD_BY_ID, pictureFor } from '../../content/phonics/words';
 import { narratorLine, wordLine } from '../../content/voice/ids';
 import { startMusic } from '../audio/music';
@@ -126,7 +127,7 @@ export class VictoryScene extends Phaser.Scene {
     const places = [
       { id: episode.hero, at: blocks.top },
       ...(second ? [{ id: second, at: blocks.left }] : []),
-      { id: episode.villain, at: blocks.right },
+      { id: reformedId(episode.villain), at: blocks.right },
     ];
     places.forEach(({ id, at }, i) => {
       // Depth by feet, as in the rooms, so the speaker's glow sits under them.

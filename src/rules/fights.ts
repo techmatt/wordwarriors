@@ -21,7 +21,8 @@ export function ownFight(villain: string): string {
 /** Draw the showdown's style for a cast. */
 export function pickFight(cast: { villain: string; ally: string | null }, rand: Rand = Math.random): string {
   const own = ownFight(cast.villain);
-  const nudge = cast.ally ? CHARACTER_BY_ID[cast.ally]?.fightNudge : undefined;
+  // Her mirror twin's costumes are her own fight's (item 219): nobody nudges her out of it.
+  const nudge = cast.ally && !CHARACTER_BY_ID[cast.villain]?.looks ? CHARACTER_BY_ID[cast.ally]?.fightNudge : undefined;
   if (nudge && FIGHT_BY_ID[nudge.fight] && nudge.fight !== own && rand() < nudge.chance) return nudge.fight;
   return own;
 }

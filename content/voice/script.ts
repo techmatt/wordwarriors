@@ -268,7 +268,8 @@ export const HERO_LINES: (Template & { key: HeroKind })[] = [{ key: 'alarm_hero'
 /**
  * Composed per narrator × villain. {item} is the counter item's name. {villain}
  * is the bare name ("Only the Magic Hat can stop Tiamat!", item 038), except in
- * `alarm_villain`, which announces the villain, as the bedroom's `bad` does.
+ * `alarm_villain`, which announces the villain, as the bedroom's `bad` does, and
+ * for Evil Julia, never named as the hero is.
  */
 export const VILLAIN_LINES: (Template & { key: VillainKind })[] = [
   { key: 'alarm_villain', text: '{villain} is coming!' },

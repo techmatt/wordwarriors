@@ -80,16 +80,17 @@ export const EPISODE_DEFAULTS = {
  */
 export const ACTIVE_CAST = {
   allies: ['dada_matt', 'dada_jason', 'scar', 'ellie', 'seraphina', 'elsa', 'anna', 'jasmine', 'ozymandias', 'moriarty', 'rilla', 'meryl', 'smaug', 'jormungandr', 'kronos', 'bavmorda', 'tiamat'],
-  villains: ['jormungandr', 'smaug', 'bavmorda', 'tiamat', 'elsa', 'ozymandias', 'moriarty', 'kronos', 'seraphina', 'scar', 'meryl', 'jasmine', 'anna', 'rilla'],
+  villains: ['julia', 'jormungandr', 'smaug', 'bavmorda', 'tiamat', 'elsa', 'ozymandias', 'moriarty', 'kronos', 'seraphina', 'scar', 'meryl', 'jasmine', 'anna', 'rilla'],
 };
 
 /**
  * Her family are never the villain (Matt, 2026-12-22, item 199): no draw, no
  * fallback and no choice card makes one, whatever `ACTIVE_CAST` says. As
  * persons, so a dad in every form. Their evil sides stay in the roster,
- * reached only by `?villain=`.
+ * reached only by `?villain=`. Evil Julia is the exception (Matt, item 219):
+ * Julia's mirror twin, not Julia turned bad.
  */
-export const NEVER_VILLAINS: readonly string[] = ['julia', 'ellie', 'dada_matt', 'dada_jason'];
+export const NEVER_VILLAINS: readonly string[] = ['ellie', 'dada_matt', 'dada_jason'];
 
 /**
  * A grown-up (a dad, in any form) stands this tall beside her, everywhere:

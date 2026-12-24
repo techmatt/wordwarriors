@@ -86,6 +86,12 @@ const CASTS: { name: string; query: string }[] = [
   { name: 'big_lights', query: 'villain=scar&ally=tiamat' },
   { name: 'big_titan', query: 'villain=kronos&ally=tiamat' },
   { name: 'big_story', query: 'ally=tiamat&fight=smaug_story' },
+  // Item 219: Evil Julia's mirror match, with a small ally, a big one, one who flies and none, from each costume.
+  { name: 'mirror_ellie', query: 'villain=julia&ally=ellie&look=shadow&warmup=1' },
+  { name: 'mirror_tiamat', query: 'villain=julia&ally=tiamat&look=raven&warmup=1' },
+  { name: 'mirror_jasmine', query: 'villain=julia&ally=jasmine&look=midnight&warmup=1' },
+  { name: 'mirror_chef', query: 'villain=julia&ally=dada_jason&look=robot&warmup=1' },
+  { name: 'mirror_alone', query: 'villain=julia&ally=none&look=robot&warmup=1' },
 ];
 
 /** Shoot every `every` ms and at each new phase until stopped. */

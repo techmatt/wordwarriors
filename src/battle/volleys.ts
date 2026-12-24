@@ -24,6 +24,7 @@ import { cast, type BattleWorld } from './abilities';
 import type { BattleCalls } from './calls';
 import { FLOOR_TOP, type Fighter } from './Fighter';
 import type { BattleSim, BattleStats } from './sim';
+import type { FightStage } from './stages/stage';
 
 /** A volley of fetched things (hunt 6, M28): its pictures this far apart over the bag, px. */
 const VOLLEY_SPREAD = 136;
@@ -39,6 +40,7 @@ export interface VolleyHost extends BattleWorld {
   readonly fighters: readonly Fighter[];
   readonly sim: BattleSim;
   readonly stats: BattleStats;
+  readonly show: FightStage;
   /** The names said aloud (item 206). */
   readonly calls: BattleCalls;
   wait(s: number): Promise<void>;
@@ -102,9 +104,10 @@ export class BattleVolleys {
       if (!h?.active || h.floored) return;
       const ask = asks[i];
       if (ask) await this.b.throwChoice(ask, i + 1);
+      this.b.show.volley();
       await this.useFetched(ask ? [ask.right, ...words.filter((w) => w !== ask.right)] : words);
       // The last beat's gap is short: the runes (or the move choice's own pause) come next (hunt 11, M62).
-      await this.b.wait(i === beats.length - 1 ? gap * LAST_VOLLEY_SHARE : gap);
+      await this.b.wait(Math.max(this.b.show.answer(), i === beats.length - 1 ? gap * LAST_VOLLEY_SHARE : gap));
     }
   }
 

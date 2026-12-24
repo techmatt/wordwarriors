@@ -66,6 +66,7 @@ import { openParent } from './ParentScene';
  *   ?place=forest_gym|home       the quest place, whoever the helper is (to look at a place)
  *   ?fight=sky_race              the showdown's fight style, whoever the villain is
  *   ?bedroom=ice_palace          the bedroom she wakes up in, one not in the episodes yet too
+ *   ?look=robot                  Evil Julia's costume (shadow robot raven midnight)
  */
 function castOptions(q: URLSearchParams): Parameters<typeof setCastOptions>[0] {
   const overrides: CastOverrides = {};
@@ -100,6 +101,7 @@ function castOptions(q: URLSearchParams): Parameters<typeof setCastOptions>[0] {
     ...(q.get('place') ? { place: q.get('place') } : {}),
     ...(q.get('fight') ? { fight: q.get('fight') } : {}),
     ...(q.get('bedroom') ? { bedroom: q.get('bedroom') } : {}),
+    ...(q.get('look') ? { look: q.get('look') } : {}),
   };
 }
 

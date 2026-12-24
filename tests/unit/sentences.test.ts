@@ -51,16 +51,17 @@ test('sentence() is upper case, key word last, with the right prefix line', () =
   assert.deepEqual(sentence('runs_from_the', FILL, 'bus').tokens.slice(-4), ['RUNS', 'FROM', 'THE', 'BUS']);
 });
 
-test('a villain is named bare in sentences, never EVIL (item 038)', () => {
+test('a villain is named bare in sentences, never EVIL (item 038), but for EVIL JULIA, who is not the hero (item 219)', () => {
   for (const frame of FRAMES.filter((f) => slotOf(f) === 'villain')) {
     for (const c of ROSTER) {
       const s = sentence(frame.id, { ...FILL, villain: c.id }, 'fan');
-      assert.ok(!s.tokens.some((t) => t.startsWith('EVIL')), `${frame.id} × ${c.id}: ${s.tokens.join(' ')}`);
+      assert.equal(s.tokens.join(' ').includes('EVIL JULIA'), c.id === 'julia', `${frame.id} × ${c.id}: ${s.tokens.join(' ')}`);
+      assert.equal(s.tokens.some((t) => t.startsWith('EVIL')), c.id === 'julia', `${frame.id} × ${c.id}: ${s.tokens.join(' ')}`);
     }
   }
   assert.deepEqual(sentence('runs_from_the', { ...FILL, villain: 'jormungandr' }, 'fan').tokens, ['JORMUNGANDR', 'RUNS', 'FROM', 'THE', 'FAN']);
-  for (const p of allPrefixes()) assert.ok(!/\bevil/i.test(`${p.text} ${p.say ?? ''}`), `${p.id}: ${p.text}`);
-  assert.ok(!allFrameTokens().some((t) => t.startsWith('evil')), 'no EVIL token');
+  for (const p of allPrefixes()) assert.ok(!/\bevil(?! julia)/i.test(`${p.text} ${p.say ?? ''}`), `${p.id}: ${p.text}`);
+  assert.deepEqual(allFrameTokens().filter((t) => t.startsWith('evil')), ['evil']);
 });
 
 test('frames: a few of each, and every fetch and counter frame ends in the key word', () => {

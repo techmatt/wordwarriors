@@ -60,6 +60,7 @@ export {
   helper,
   hubScene,
   narrator,
+  pickCard,
   podiumCheer,
   walkArt,
   podiumCheerRight,

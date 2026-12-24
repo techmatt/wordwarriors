@@ -17,7 +17,7 @@
  */
 
 import { ART_ASSETS, ART_BY_ID, cardArt, charArt } from '../../content/art/assets';
-import { CHARACTER_BY_ID, ROSTER, personOf } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, ROSTER, personOf, reformedId } from '../../content/battle/roster';
 import { ACTIVE_CAST } from '../config';
 import { fightPropArt } from '../../content/battle/fights';
 import { STORY_BY_ID } from '../../content/battle/stories/index';
@@ -45,6 +45,7 @@ import {
   housePlan,
   hubScene,
   movePlan,
+  pickCard,
   villainSpec,
   waker,
 } from '../episode/Episode';
@@ -59,7 +60,7 @@ export function castSet(): string[] {
   const out: string[] = [];
   for (const id of ids) {
     if (!id) continue;
-    out.push(castArt(id), castArt(id, true), castFace(id), charArt(id, false), charArt(id, true), cardArt(id), `face_${id}`, `face_${personOf(id)}`);
+    out.push(castArt(id), castArt(id, true), castArt(reformedId(id)), castFace(id), charArt(id, false), charArt(id, true), cardArt(id), `face_${id}`, `face_${personOf(id)}`);
   }
   return out;
 }
@@ -138,6 +139,8 @@ function battleSet(draw: boolean): string[] {
     if (story) out.push(...story.splashes.map((sp) => storySplashArt(sp.id)), ...fighterArt(episode.primary));
   } else out.push(`arena_${villainSpec().arena}`);
   out.push(...family('minion_'));
+  // All of her costumes (item 219): her fight goes through them.
+  out.push(...(villainSpec().looks ?? []).flatMap((l) => [l.art, l.goodArt]));
   for (const id of [episode.hero, episode.ally, episode.villain, helper()]) out.push(...fighterArt(id));
   const moves = draw ? movePlan() : episode.moves;
   const moveArt = moves ? artIn(moves) : [];
@@ -189,7 +192,7 @@ export function artFor(key: SceneKey, draw: boolean): string[] {
     case 'Pick':
       // Choice mode (item 174): the active cast's cards (the title has loaded them), the faces its caption shows as her
       // pick is said back, and Dada Matt's for the instruction; no surprise villain.
-      if (episode.choice) out.push('room_pick', 'face_dada_matt', ...ACTIVE_CAST.allies.flatMap((p) => [cardArt(p), `face_${p}`]), ...ACTIVE_CAST.villains.flatMap((p) => [cardArt(p, true), `face_${p}`]));
+      if (episode.choice) out.push('room_pick', 'face_dada_matt', ...ACTIVE_CAST.allies.flatMap((p) => [cardArt(p), `face_${p}`]), ...ACTIVE_CAST.villains.flatMap((p) => [pickCard(p, true), `face_${p}`]));
       // Every person's card, good or evil, and the surprise villain (any form).
       else out.push('room_pick', ...ROSTER.flatMap((c) => [cardArt(c.id), charArt(c.id, false), charArt(c.id, true)]));
       break;

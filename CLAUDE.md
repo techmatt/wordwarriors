@@ -149,7 +149,7 @@ one): `docs/voice-art-pipeline.md`.
     sentence is read with the key word.
   - Voice is a prefix line ("Rilla is scared of...") plus the key word's own `word_<x>`
     line, so no line can leak the key word. A name in a sentence is the bare character
-    name, the villain's too.
+    name, the villain's too (but EVIL JULIA's).
   - Key words, the attic's counter word included, come from her word bag: without
     replacement across episodes, leaning to new and shaky words, never one the episode
     asks for elsewhere; heard or shown elsewhere is no matter (`docs/rulings.md`).
@@ -177,7 +177,7 @@ one): `docs/voice-art-pipeline.md`.
   house (tint, decals, ambient fx, the wake-up threat) is `house` on the villain in the
   roster.
 - **A door she cannot use yet is not there at all.**
-- **No family member is ever drawn as a villain** (`NEVER_VILLAINS`).
+- **No family member is ever drawn as a villain** (`NEVER_VILLAINS`) but Evil Julia, Julia's mirror twin.
 - **Sprites move only by bob and squash/scale**; in the bedrooms things (not people) may also turn.
 - **Keyboard:** A–Z belongs to spelling. Arrows move, Space/Enter green, Esc red, Tab
   yellow, 3 blue (never Shift: five presses open Sticky Keys). **1 / 2 are Dad's no / yes**,

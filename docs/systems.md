@@ -127,7 +127,8 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 ## Fight styles: each villain's
 
 The villain's `fight` (roster; `brawl` without one) is the episode's style, drawn once an episode
-(`pickFight`), but for an ally's `fightNudge` (chef Dada Jason: a cook-off 70% of the time) and,
+(`pickFight`), but for an ally's `fightNudge` (chef Dada Jason: a cook-off 70% of the time; never
+against Evil Julia) and,
 ahead of any nudge, a villain's story fight (`STORY_FIGHT`), whether he is drawn freely or chosen in
 choice mode. `?fight=` forces one.
 
@@ -140,6 +141,7 @@ choice mode. `?fight=` forces one.
 | Moriarty | `magic_show` at the foggy fairground (the brawl's staging) |
 | Bavmorda; warlock Dada Jason | `spell_clash`: spell beams |
 | Kronos | `titan_showdown` in his clock tower (the brawl's staging) |
+| Julia | `mirror_match` (`mirror`): her reflection, in four costumes |
 | Jasmine | `carpet_race`: a race with `scenery: 'desert'` |
 | Seraphina | `dragon_tug`: a tug with `pull: 'dragons'` |
 | Anna | `snowball_fight` (`forts`), till one falls down |

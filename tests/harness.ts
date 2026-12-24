@@ -605,6 +605,8 @@ export async function toParentAndBack(page: Page): Promise<void> {
   await page.keyboard.press('F9');
   await until(page, (s) => s.scene === 'Parent', 10_000, 'parent');
   await press(page, 'red');
+  // The room's own state is still the one she left till the page has gone: a wait on it alone was met too soon.
+  await until(page, (s) => s.scene !== 'Parent', 10_000, 'back from the grown-ups page');
 }
 
 /** From the recap to the victory scene, which it goes on to by itself (item 214); `hush` speeds it, line by line. */

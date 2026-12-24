@@ -2,6 +2,7 @@
  * One ally in every place outside the fights (item 208: good Tiamat, the biggest), to judge by eye whether
  * they fit and hide neither her nor the words. Not a test: run it with its own config,
  *   SHOTS_TAG=<tag> SHOTS_ALLY=tiamat npm run shots -- ally.pw
+ * (`SHOTS_VILLAIN='julia&look=raven'` for another villain's house, `rilla` unless set)
  * and it writes `ally_shots/<SHOTS_TAG>/<ally>_<place>_<n>.jpg` in the scratch home (`tools/scratch.ts`).
  * The fights are `polish.pw.ts`'s casts.
  */
@@ -31,7 +32,7 @@ async function run(page: Page, name: string, n: number, every: number): Promise<
   }
 }
 
-const q = `ally=${ALLY}&villain=rilla&nojourney=1`;
+const q = `ally=${ALLY}&villain=${process.env.SHOTS_VILLAIN ?? 'rilla'}&nojourney=1`;
 
 test('ally: the bedroom and the hub', async ({ page }) => {
   await boot(page, `?scene=bedroom&${q}`, 2);

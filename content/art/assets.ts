@@ -70,6 +70,12 @@ for (const c of ROSTER) {
       evil,
     });
   }
+  // A villain's costumes (item 219): the first evil one is `char_<id>_evil`, above.
+  for (const [i, l] of (c.looks ?? []).entries()) {
+    const base = { kind: 'character' as const, w: 200, h: 250, glyph: c.evil.glyph, palette: l.palette };
+    if (i > 0) assets.push({ ...base, id: l.art, content: `${c.evil.displayName}: ${l.look}. Full body, facing the viewer, cheerful cartoon style for a 4-year-old, villain version: darker palette, mischievous rather than frightening. Transparent background.`, label: l.name.toUpperCase(), evil: true });
+    assets.push({ ...base, id: l.goodArt, content: `${c.evil.displayName}, good again: ${l.goodLook}. Full body, facing the viewer, cheerful cartoon style for a 4-year-old. Transparent background.`, label: `${l.name.toUpperCase()}, GOOD` });
+  }
   if (c.onFoot) {
     assets.push({
       id: cardArt(c.id),

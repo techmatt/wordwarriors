@@ -55,7 +55,7 @@ export const isBackground = (id: string) => isBackgroundKind(ART_BY_ID[id]!.kind
  * What the attached image is under `art:alts --ref` (item 112): the same
  * character's other version, so a redraw keeps her face, hair and build.
  */
-export const DESIGN_REF = "The attached picture is a design reference: this same character's other version, from this game. Draw the same person: keep the face shape, eyes, hair (colour, cut and style), any freckles and the build exactly as in the picture, in the same art style, so the two read as one character. Change only what the description below gives differently (skin tone, clothes, colours, props, expression); do not copy the picture's pose. Draw it on the flat pure #00FF00 green background the style below asks for, like the picture's.";
+export const DESIGN_REF = "The attached picture is a design reference: this same character's other version, from this game. Draw the same person: keep the face shape, eyes, hair (colour, cut and style), any freckles and the build exactly as in the picture, in the same art style, so the two read as one character. Change only what the description below gives differently (skin tone, clothes, colours, props, expression); do not copy the picture's pose. Draw it on the flat background color the style below asks for, whatever the picture's.";
 
 /** The lines that open every prompt: the image tool picks its shape from these words, not from pixel sizes. */
 export const askOnce = (shape: string): string[] => [

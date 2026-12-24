@@ -49,7 +49,11 @@ healthy server shows none (about a minute an episode). `__ww.state()` carries th
   (`polish.pw`): a worktree path ending `_polish` matches the bare word.
 - `SHOTS_TAG=<tag> SHOTS_ALLY=<ally> npm run shots -- ally.pw`: one ally in every place outside
   the fights (the house, the side rooms, choice mode, the endings), into `ally_shots/<tag>/`;
-  for a new ally, a big one above all.
+  for a new ally, a big one above all. `SHOTS_VILLAIN='julia&look=raven'` for another villain's house.
+- `SHOTS_TAG=<tag> SHOTS_QUERY='villain=julia&ally=ellie' npm run shots -- whole.pw`: one whole episode as
+  it is played, title to THE END with the journey maps, a shot at each new step and every `SHOTS_EVERY` ms,
+  into `whole_shots/<tag>/` with a `summary.json` (what the fights' stages report, the errors); about 3
+  minutes at `WW_SPEED=2`. Two at once need two `SHOTS_PORT`s and an `--output` folder each.
 - `npm run art:bedroom -- --cards [<room>…]`: the magic bedrooms' picker cards (`bedrooms.pw.ts`;
   `docs/bedrooms.md`).
 - `npx tsx tests/shots/contact.ts <tag>` makes a contact sheet per battle

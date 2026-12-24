@@ -127,7 +127,7 @@ The scene comes to 11–25 s for every cast shape (`tests/unit/endings.test.ts`,
 ## A fight style (`FIGHTS`, `content/battle/fights.ts`)
 
 - **Data** (`FightSpec`): `{ id, kind, name, arena?, banner, tooStrong, win, lines,
-  props? }`. `kind` picks the staging (`brawl race tug clash cookoff forts flip story`,
+  props? }`. `kind` picks the staging (`brawl race tug clash cookoff forts flip mirror story`,
   `src/battle/stages/`), so another race or clash is data only (a race's `scenery`:
   absent the treasure cave, `space` or `desert`; `city` is the car chase, a stage of its own,
   `chase.ts`; a tug's `pull`: `rope` or `dragons`; a flip's
@@ -145,6 +145,14 @@ The scene comes to 11–25 s for every cast shape (`tests/unit/endings.test.ts`,
   pops back in good (Bluerilla's armour falls off). It never changes the beats,
   their timing or the move choice; its meter is the steered health
   (`host.heroFrac()`, `host.villainFrac()`) plus its swings, so the outcome stays fixed.
+
+**The mirror match** (`MirrorStage`, Evil Julia's alone): the right half of the arena is the left's
+reflection, tinted, from a gold edge that is the lead. She copies Julia's place, hop, twirl and casts. Her
+costumes are data, `looks` beside her `evil` side (`VillainLook`): `art` and `goodArt`, with `fill` and
+`goodFill`, the share of the picture's height that is the girl without her crown or plume (measured by eye: it makes her
+face Julia's size), `palette`, `trail`, and `move`, her signature, staged by look id in `mirror.ts`. The
+stage changes her at `volley()` and plays the move at `answer()`, which holds the next beat for as long as
+it returns. A fifth costume is an entry in `looks`, its two pictures, and a staging of its move.
 
 **The car chase** (`ChaseStage`): the car drives left, the villain runs on the right. Allies up to
 size 1.35 on their own feet sit in it (`rides`); flyers, riders on mounts and the big ones go
@@ -191,7 +199,7 @@ drawn per episode for doors a and b (`HUB.doors`).
 
 Templates composed per narrator (`{hero}`, `{villain}`, `{item}`, `{word}`); no reading
 word (unit tests). `{villain}` is the bare name; "Evil" only where the villain is
-announced. A template keyed per hero, villain or move word (`HERO_LINES`,
+announced, and for Evil Julia. A template keyed per hero, villain or move word (`HERO_LINES`,
 `VILLAIN_LINES`, `MOVE_LINES`) needs its key in `content/voice/ids.ts`, built with
 `heroKey` / `villainKey` / `moveKey`, never by hand.
 

@@ -16,7 +16,7 @@ import { seededRand } from '../../src/rules/random';
 import { fightSpec, ownFight, pickFight } from '../../src/rules/fights';
 import { composeLines } from '../../tools/voice/compose';
 
-const KINDS = ['brawl', 'race', 'tug', 'clash', 'cookoff', 'forts', 'flip', 'story'];
+const KINDS = ['brawl', 'race', 'tug', 'clash', 'cookoff', 'forts', 'flip', 'mirror', 'story'];
 
 test('fights: every style is well formed, with its arena and props drawn', () => {
   assert.ok(FIGHT_BY_ID.brawl, 'the brawl is the default style');
@@ -69,17 +69,20 @@ test('fights: the active villains each have their own style, and the styles diff
   // Item 208: EvilRilla's car chase, a race through the city with a stage of its own.
   assert.equal(ownFight('rilla'), 'car_chase');
   assert.deepEqual([FIGHT_BY_ID.car_chase!.kind, FIGHT_BY_ID.car_chase!.scenery], ['race', 'city']);
+  // Item 219: Evil Julia's mirror match, written for her alone.
+  assert.equal(ownFight('julia'), 'mirror_match');
+  assert.deepEqual([FIGHT_BY_ID.mirror_match!.kind, FIGHT_BY_ID.mirror_match!.villain], ['mirror', 'julia']);
   assert.equal(ownFight('nobody'), 'brawl');
   assert.equal(fightSpec('nonsense').id, 'brawl');
 });
 
-test('fights: chef Dada Jason as the ally makes a cook-off likely, against anyone', () => {
+test('fights: chef Dada Jason as the ally makes a cook-off likely, against anyone but Evil Julia, whose costumes are her own fight\'s', () => {
   const rand = seededRand(31);
   for (const villain of ACTIVE_CAST.villains) {
     const n = 2000;
     let cook = 0;
     for (let i = 0; i < n; i++) if (pickFight({ villain, ally: 'dada_jason' }, rand) === 'cook_off') cook++;
-    const chance = CHARACTER_BY_ID.dada_jason!.fightNudge!.chance;
+    const chance = villain === 'julia' ? 0 : CHARACTER_BY_ID.dada_jason!.fightNudge!.chance;
     assert.ok(Math.abs(cook / n - chance) < 0.05, `${villain}: cook-off ${cook / n} ≈ ${chance}`);
     // Every other ally leaves the villain's own style alone.
     for (const ally of ['ellie', 'scar', 'dada_matt', 'dada_jason_warrior']) assert.equal(pickFight({ villain, ally }, rand), ownFight(villain), `${ally} vs ${villain}`);
@@ -88,7 +91,7 @@ test('fights: chef Dada Jason as the ally makes a cook-off likely, against anyon
 });
 
 test('fights: a style\'s lines fit any villain it may be drawn against: no he or she', () => {
-  for (const f of FIGHTS) {
+  for (const f of FIGHTS.filter((x) => x.kind === 'story' || !x.villain)) {
     for (const l of Object.values(f.lines)) {
       for (const w of `${l.text} ${l.say ?? ''}`.toLowerCase().split(/[^a-z]+/)) assert.ok(!['he', 'she', 'her', 'his', 'him'].includes(w), `${f.id}: "${l.text}"`);
     }

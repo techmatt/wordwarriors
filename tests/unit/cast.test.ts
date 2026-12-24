@@ -30,7 +30,8 @@ test('cast: every role is filled with roster ids, and nobody plays two roles', (
     const c = drawCast({ hero: 'julia' }, rand);
     for (const id of [c.ally, c.villain, c.primary, c.secondary]) if (id) assert.ok(CHARACTER_BY_ID[id], id);
     const persons = [c.hero, c.ally, c.villain, c.primary, c.secondary].filter((x): x is string => Boolean(x)).map(personOf);
-    assert.equal(new Set(persons).size, persons.length, `one role each: ${JSON.stringify(c)}`);
+    // But for Evil Julia, the hero's own mirror twin (item 219).
+    assert.equal(new Set(persons).size, persons.length - (c.villain === 'julia' ? 1 : 0), `one role each: ${JSON.stringify(c)}`);
     // Somebody wakes her, and it is a dad.
     assert.ok((DADS as readonly string[]).includes(personOf(wakerOf(c))), JSON.stringify(c));
     if (c.secondary) assert.ok(c.primary, 'a secondary dad only beside a primary one');
@@ -66,24 +67,24 @@ test('cast: with the whole roster switched on, villains and allies come from all
     if (c.ally) allies.add(c.ally);
     if (c.primary) primaries.add(c.primary);
   }
-  // Every roster character but the family (item 199) can be the villain; every one but the hero can be the ally.
+  // Every roster character but Ellie and the dads (items 199 and 219) can be the villain; every one but the hero can be the ally.
   for (const c of ROSTER) {
-    if (c.id === 'julia') continue;
     assert.equal(villains.has(c.id), mayBeVillain(c.id), `villain ${c.id}`);
-    assert.ok(allies.has(c.id), `ally ${c.id}`);
+    assert.equal(allies.has(c.id), c.id !== 'julia', `ally ${c.id}`);
   }
   for (const d of DADS) for (const f of formsOf(d)) assert.ok(primaries.has(f.id), `primary ${f.id}`);
 });
 
-test('cast (item 199, Matt): no family member is ever a villain, in any form, in the draw or on the cards', () => {
+test('cast (items 199 and 219, Matt): Evil Julia is a villain, and no other family member ever is, in any form, in the draw or on the cards', () => {
   const family = ROSTER.filter((c) => NEVER_VILLAINS.includes(personOf(c.id))).map((c) => c.id);
-  assert.equal(family.length, 9, 'Julia, Ellie, four Dada Matts and three Dada Jasons');
+  assert.equal(family.length, 8, 'Ellie, four Dada Matts and three Dada Jasons');
+  assert.ok(mayBeVillain('julia') && ACTIVE_CAST.villains.includes('julia'));
   for (const id of family) assert.ok(!mayBeVillain(id), id);
   for (const p of NEVER_VILLAINS) assert.ok(!ACTIVE_CAST.villains.includes(p), p);
   for (const v of ['seraphina', 'scar', 'meryl', 'jasmine', 'anna', 'rilla']) assert.ok(ACTIVE_CAST.villains.includes(v) && mayBeVillain(v), v);
-  // Item 208: everybody but the family is on both lists.
-  assert.deepEqual(ACTIVE_CAST.allies.filter((p) => !NEVER_VILLAINS.includes(p)).sort(), [...ACTIVE_CAST.villains].sort());
-  // Choice mode's cards: all of the active villains but the ally, and no family.
+  // Item 208: everybody but the family is on both lists; she is always the hero, never an ally.
+  assert.deepEqual([...ACTIVE_CAST.allies.filter((p) => !NEVER_VILLAINS.includes(p)), 'julia'].sort(), [...ACTIVE_CAST.villains].sort());
+  // Choice mode's cards: all of the active villains but the ally, Evil Julia against every one.
   for (const ally of ACTIVE_CAST.allies.flatMap((p) => formsOf(p).map((f) => f.id))) {
     const cards = choiceVillains('julia', ally);
     assert.deepEqual([...cards].sort(), ACTIVE_CAST.villains.filter((v) => v !== personOf(ally)).sort(), `cards against ${ally}`);

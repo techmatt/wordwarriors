@@ -3,7 +3,8 @@
   "speakers": {
     "phonics": { "voice": "en-US-GuyNeural", "rate": "-20%" },
     "julia": { "voice": "en-US-AnaNeural", "rate": "-5%", "pitch": "+10Hz" },
-    "julia_evil": { "voice": "en-US-AnaNeural", "rate": "-10%", "pitch": "-25Hz" },
+    "julia_evil": { "voice": "en-IE-EmilyNeural", "rate": "-2%", "pitch": "+45Hz" },
+    "julia_reformed": { "voice": "en-IE-EmilyNeural", "rate": "+0%", "pitch": "+65Hz" },
     "ellie": { "voice": "en-US-AnaNeural", "rate": "-12%", "pitch": "+30Hz" },
     "ellie_evil": { "voice": "en-US-AnaNeural", "rate": "-5%", "pitch": "+15Hz" },
     "seraphina": { "voice": "en-GB-MaisieNeural", "rate": "-5%" },
