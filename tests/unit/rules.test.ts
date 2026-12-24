@@ -163,7 +163,7 @@ test('roster: named counter words are pictured, and neither a move word nor a se
 test('"read" is said as she means it: the past tense is spelled "red" for edge-tts', () => {
   // The lines where a spoken "read" is right as "reed". A new line with "read" goes here, or gets `say: ... red`.
   const REED = new Set([
-    'inst_picture', 'room_your_turn', 'room_your_turn_2', 'room_your_turn_3', 'room_your_turn_4', 'charge_read', 'charge_read_together',
+    'inst_picture', 'note_read', 'room_your_turn', 'room_your_turn_2', 'room_your_turn_3', 'room_your_turn_4',
     'bridge_quiet', 'bridge_find', 'shifter_read', 'shifter_again', 'shifter_cue_read', 'rhyme_read', 'rhyme_cue',
   ].flatMap((k) => PERSONS.map((p) => narratorLine(p.id, k))));
   for (const l of composeLines()) if (/\bread\b/i.test(l.say ?? l.text)) assert.ok(REED.has(l.id), `${l.id}: "${l.say ?? l.text}" says "read": reed or red?`);

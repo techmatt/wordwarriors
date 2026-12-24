@@ -28,7 +28,8 @@ import * as plans from '../../src/episode/plans';
 import { chargeRunes } from '../../src/rules/charge';
 import { progress } from '../../src/state/progress';
 import { seeded, spread } from '../unit/seeds';
-import { answerGap, answerPads, answerReads } from './answer';
+import { sentenceRounds } from '../../src/rules/rooms';
+import { answerSentences, answerPads, answerReads } from './answer';
 
 const arg = (name: string, fallback: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const SAVE = arg('save', '');
@@ -84,15 +85,19 @@ function play(): Record<string, string[]> {
     if (!ok) missedNow.add(w);
     return ok;
   };
-  const out: Record<string, string[]> = { 'key words': [], counter: [house[2]!.key], 'side games': [], 'little gaps': [], 'little pads': [], gift: [], pads: [], 'warm-up': [grab.word] };
+  const out: Record<string, string[]> = { 'key words': [], counter: [], 'side games': [], 'little gaps': [], 'little pads': [], gift: [], pads: [], 'warm-up': [...grab.words] };
   for (const p of house) {
-    if (answerGap(p, right)) {
-      out['little gaps']!.push(...(p.kind === 'sentence' ? [p.gap!.right] : []));
-      if (p.slot === 'counter') out.counter = [];
+    if (p.kind === 'sentence') {
+      out['little gaps']!.push(...sentenceRounds(p).flatMap((r) => (r.gap ? [r.gap.right] : [])));
+      out[p.slot === 'counter' ? 'counter' : 'key words']!.push(...answerSentences(p, right, () => Math.random() < 0.9));
       continue;
     }
-    if (p.kind === 'sentence') progress.record('frames', p.sentence.frame, Math.random() < 0.9, 0);
-    if (p.kind === 'charge') for (const r of chargeRunes(p.charge)) progress.record('sounds', r, true, 0);
+    // Charge's words and sounds are modelled, never judged (item 207).
+    if (p.kind === 'charge') {
+      for (const r of chargeRunes(p.charge)) progress.model('sounds', r);
+      for (const w of p.fetches) progress.model('words', w);
+      continue;
+    }
     if (p.kind === 'machine') for (const r of p.machine.rounds) progress.record('rimes', r.rime, true, 0);
     if (p.kind === 'machine') for (const r of p.machine.rounds) progress.record('onsets', r.onset, true, 0);
     if (p.kind === 'rhyme') for (const r of p.rhyme.rounds) progress.record('rimes', r.rime, true, 0);
@@ -104,14 +109,14 @@ function play(): Record<string, string[]> {
       if (ok) progress.remember('words', l.to, config.VARIETY.words);
     }
     const reads = p.kind === 'shifter' ? p.shifter.links.filter((l) => l.beat === 'read').map((l) => l.to) : p.fetches;
-    if (p.slot !== 'counter') out[p.kind === 'sentence' ? 'key words' : 'side games']!.push(...reads);
+    out['side games']!.push(...reads);
     answerReads(reads, right);
   }
   // The gift opens both parts.
   const choices = [...moves.part1, ...moves.part2];
   for (const c of choices) out[c.little ? 'little pads' : c.right === gift ? 'gift' : 'pads']!.push(c.right);
   answerPads(choices, right);
-  progress.record('grabs', grab.word, Math.random() < 0.7, 0);
+  for (const w of grab.words) progress.record('grabs', w, Math.random() < 0.7, 0);
   progress.remember('ending', plans.drawEnding());
   progress.episodeDone();
   return out;

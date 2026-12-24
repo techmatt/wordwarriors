@@ -40,8 +40,9 @@ CAPITALS with no file named is in `src/config.ts`.
 | "make it the chef episode" | `?ally=dada_jason` (Julia's chef outfit follows) |
 | "here is real art for X" | copy it to `public/art/<id>.png` (ids in `docs/art.md`) |
 | "here are my letter sound recordings" / "here is a recorder zip" | `npm run voice:import -- <zip>`, then `voice:build`; report each card installed or refused and why (`docs/recording.md`) |
-| "a longer / shorter beat to say each sound back" / "a longer / shorter beat when the helper says it with her" | `CHARGE` (`sayBackMs`, `soloBeatMs`) |
-| "Dad should wait longer" / "go solo sooner when Dad isn't there" (Charge's read, the bridge's level 3) | `DAD_AWAY_MS` |
+| "less / more waiting between a battle's beats" / "her words should wait longer" | `BATTLE_PACE` |
+| "a longer / shorter beat on each of Charge's sounds" / "the spell should wait longer for her" | `CHARGE` (`withMeMs`, `castMs`) |
+| "the recap's cards should wait longer" / "a longer look at the ending" | `RECAP_TURN_MS` / `ENDING_PAUSE` |
 | "a new gesture for X" / "X's rune should fire Y" | X's entry in `RUNES` (`content/phonics/runes.ts`: `gesture`, `move`); no voice commands (the gesture's `text` is not voiced) |
 | "higher / floatier jumps" / "more or fewer shots" / "charge sooner" | `FREE_PLAY` (`jump`, `maxShots`, `chargeMs`, `fullChargeMs`, `shotSpeed`, `shotLifeMs`) |
 | "stop forcing the phonics room" | `FORCE_PHONICS_ROOM` (`CHARGE.weight`, `BRIDGE.weight` then) |
@@ -49,7 +50,7 @@ CAPITALS with no file named is in `src/config.ts`.
 | "the Shape-Shifter more / less often" | `SHIFTER_ROOM` (the same two, for door b; 1 and 1 always) |
 | "the rhyme room more / less often" / "more / fewer rhymes" | `RHYME` (`weight` among door b's games; `rounds`, `minRounds`) |
 | "rhyme room: sound it out less" | `RHYME.startLevel` (2: only on yellow) |
-| "more / fewer bridge words" / "slower slide" | `BRIDGE` (`words`, `slide`, `maxUnits`, `replays`, `startLevel`) |
+| "more / fewer bridge words" / "slower slide" | `BRIDGE` (`words`, `slide`, `maxUnits`, `startLevel`) |
 | "the bridge needs pictures like X" | a familiar `BANK` thing starting like X (words, "The Stretchy Bridge's pictures"), the three commands, `art:gen` |
 | "the warm-up is too hard / too easy" / "start new words at level N" | `GRAB.startLevel` (and `helpAfter`) |
 | "for X I pick n" / "keep Y" (from an `art_alts_*` sheet) | `npm run art:pick -- X n Y keep` (every pair in one run), commit what it lists; only a character's or `HAND` brief it prints is written by hand (`docs/voice-art-pipeline.md`, *Candidates*) |

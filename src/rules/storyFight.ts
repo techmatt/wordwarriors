@@ -4,7 +4,7 @@
  * the attic's counter word, the art needs and the misses record work as they
  * always have. Pure: story data, the word bank and the progress store.
  *
- * Each pad beat (`padBeats`: a `pad` or `dodgePads` input) is one choice, in
+ * Each pad beat (`padBeats`: a `pad` or `dodgePads` input; the finale's is the finishing move) is one choice, in
  * story order. Its right word makes sense against what the villain just did:
  * drawn from the beat's `answers` out of her move bag by the bank's weighting
  * (`drawMove`: shaky and fresh words first; with none of them left in the

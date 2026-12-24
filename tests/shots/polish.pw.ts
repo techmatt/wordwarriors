@@ -95,7 +95,7 @@ function sampler(page: Page, prefix: string, every = 1500): { stop(): Promise<st
 for (const ally of ['dada_matt_lifter', 'dada_jason_warlock']) {
   test(`heights_${ally}`, async ({ page }) => {
     test.setTimeout(240_000);
-    await boot(page, `?scene=victory&ally=${ally}&villain=smaug&nojourney=1&read=bed`, SPEED);
+    await boot(page, `?scene=victory&ending=picnic&ally=${ally}&villain=smaug&nojourney=1&read=bed`, SPEED);
     await until(page, (s) => s.scene === 'Ending' && Boolean(s.ending), 60_000, 'the victory scene');
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${OUT}/heights_${ally}_ending.jpg`, quality: SHOT_QUALITY });

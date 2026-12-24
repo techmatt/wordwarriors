@@ -1,9 +1,8 @@
 /**
  * The battle's volleys: the things she fetched
  * in the house flying out of her bag (`useAllFetched`, in beats by
- * `fetchBeats`, src/rules/volleys.ts: a room's earlier words as one volley,
- * each room's last word its own beat), and Charge the Spell's runes
- * (`useCharged`). Both parts' directors and the story fight call them; the
+ * `fetchBeats`, src/rules/volleys.ts: a room's words are one volley), and Charge the Spell's words, each its
+ * runes and then the word itself (`useCharged`). Both parts' directors and the story fight call them; the
  * counter's reveal (beats.ts) finds its spot with `revealSpot` too.
  */
 
@@ -13,8 +12,8 @@ import { RUNE_BY_SOUND, runeArt } from '../../content/phonics/runes';
 import { FETCH_BY_WORD } from '../../content/phonics/sentences';
 import { letterSoundLine, wordLine } from '../../content/voice/ids';
 import { voiceBus } from '../voice/VoiceBus';
-import { sfxSummon, sfxWhoosh } from '../audio/sfx';
-import { DEPTH, GAME_WIDTH, RUNE_SOUND_BEAT_MS } from '../config';
+import { sfxBoom, sfxSummon, sfxWhoosh } from '../audio/sfx';
+import { DEPTH, FONT_COMIC, GAME_WIDTH, RUNE_SOUND_BEAT_MS } from '../config';
 import { episode, housePlan } from '../episode/Episode';
 import { burst, fitImage, fitPicture, popIn, slowmo, speedLines } from '../fx/juice';
 import { TEX } from '../fx/textures';
@@ -23,10 +22,14 @@ import { cast, type BattleWorld } from './abilities';
 import type { BattleCalls } from './calls';
 import { FLOOR_TOP, type Fighter } from './Fighter';
 import type { BattleSim, BattleStats } from './sim';
+import { INK } from '../ui/banner';
+import { makeButtonDot } from '../ui/ButtonDot';
+import { fitText } from '../ui/fitText';
 
-/** A volley of fetched things (hunt 6, M28): its pictures this far apart over the bag, px, and this far apart in time, s. */
-const VOLLEY_SPREAD = 130;
-const VOLLEY_GAP = 0.3;
+/** A volley of fetched things (hunt 6, M28): its words, then their pictures, this far apart over the bag, px. */
+const VOLLEY_SPREAD = 136;
+/** A word's plate: written big enough to read across the arena. */
+const PLATE = { w: 126, h: 72, font: 46 };
 
 /** What the volleys use from the battle (BattleScene). */
 export interface VolleyHost extends BattleWorld {
@@ -45,6 +48,24 @@ export interface VolleyHost extends BattleWorld {
   waitHeard(ms: number): Promise<void>;
   say(key: string): Promise<boolean>;
   guard<T>(p: Promise<T>): Promise<T>;
+  /** Her green, or a few seconds without it (BattleScene): `words` are up for her to read. */
+  herGreen(words: string[]): Promise<void>;
+}
+
+/**
+ * Words written on plates in a row about `x`, for her to read before her green throws them (item 207), with
+ * the green dot under them, shown by `ready` once a press counts. The caller takes the plates down.
+ */
+export function wordPlates(scene: Phaser.Scene, words: string[], x: number, y: number): { plates: Phaser.GameObjects.Container[]; ready(): void; pressed(): void } {
+  const plates = words.map((word, i) => {
+    const plate = scene.add.rectangle(0, 0, PLATE.w, PLATE.h, 0xfffaf0).setStrokeStyle(6, 0x5a4a8a);
+    const text = fitText(scene.add.text(0, 0, word.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: `${PLATE.font}px`, color: INK }).setOrigin(0.5), PLATE.w - 14, PLATE.h - 8);
+    const c = scene.add.container(x + (i - (words.length - 1) / 2) * VOLLEY_SPREAD, y, [plate, text]).setDepth(DEPTH.fx + 9);
+    popIn(scene, c, 1, i * 90, 240);
+    return c;
+  });
+  const dot = makeButtonDot(scene, x, y - PLATE.h / 2 - 34, 'green', 20).setDepth(DEPTH.fx + 9).setVisible(false);
+  return { plates, ready: () => void dot.setVisible(true), pressed: () => dot.destroy() };
 }
 
 /**
@@ -67,8 +88,8 @@ export function revealSpot(b: { readonly fighters: readonly Fighter[]; readonly 
   return { x: h.cx, y };
 }
 
-/** The last fetched beat's gap as a share of the others' (hunt 11, M62: 3.5 s to 1.4 s in battle 1). */
-const LAST_VOLLEY_SHARE = 0.4;
+/** The last fetched beat's gap as a share of the others' (hunt 11, M62). */
+const LAST_VOLLEY_SHARE = 0.6;
 
 export class BattleVolleys {
   /** "Look what we found!" is said once per part, at the first item out of the bag. */
@@ -77,14 +98,14 @@ export class BattleVolleys {
   constructor(private readonly b: VolleyHost) {}
 
   /**
-   * Every key word she fetched in the house, `gap` seconds apart: a room's earlier words fly out of the
-   * bag as one volley, each room's last word its own beat (hunt 6, M28: eight things took 34 s); Charge's
-   * words all one volley (hunt 11, M62).
+   * Every key word she fetched in the house, `gap` seconds apart: a room's words fly out of the
+   * bag as one volley, the entry hall's two as well (item 207; hunt 6, M28: eight things took 34 s). Charge's
+   * words not in the part its runes fire in: there each word lands after its own runes (`useCharged`).
    */
   async useAllFetched(gap: number): Promise<void> {
-    // Charge the Spell's words fly as one volley (hunt 11, M62).
-    const rooms = housePlan().map((p) => (p.kind === 'charge' ? { words: p.fetches, whole: true as const } : p.fetches));
-    const beats = fetchBeats(episode.fetched, rooms)
+    const rooms = [episode.grab?.words ?? [], ...housePlan().map((p) => p.fetches)];
+    const spelled = episode.charged?.part === this.b.part ? episode.charged.spells.map((s) => s.word) : [];
+    const beats = fetchBeats(episode.fetched.filter((w) => !spelled.includes(w)), rooms)
       .map((beat) => beat.filter((w) => FETCH_BY_WORD[w]))
       .filter((words) => words.length);
     for (const [i, words] of beats.entries()) {
@@ -95,74 +116,132 @@ export class BattleVolleys {
   }
 
   /**
-   * Charge the Spell's runes (item 053), if they were charged for this part:
-   * a quick volley, each rune stone popping up over her hero with its picture letter (`runeArt`),
-   * its sound said (never captioned), and her hero firing the rune's move
-   * (content/phonics/runes.ts) at a little over normal power, so eight of them (two
-   * words of up to four sounds) neither end the fight nor run it long (expectFightLength).
+   * Charge the Spell's words (item 053), if they were charged for this part, one after the other: the word's
+   * runes in spelling order, every one of them even if the other word shares it, and then the word itself as
+   * its own bigger hit (Matt, item 207: "F-L-A-G, FLAG! V-E-T, VET!"). Each is written up first, and goes on
+   * her green: she reads it before it is spelled, and the runes are not one long show.
    */
   async useCharged(gap: number): Promise<void> {
     const b = this.b;
-    const scene = b.stage;
     const c = episode.charged;
     if (!c || c.part !== b.part) return;
-    let said = false;
-    for (const sound of c.sounds) {
-      const rune = RUNE_BY_SOUND[sound];
-      const h = b.heroes[0];
-      if (!rune || !h?.active || h.floored) continue;
-      if (!said) {
-        said = true;
-        // Said first, so each rune's sound comes with its own stone, not under the next (item 069).
-        await b.say('use_runes');
-        if (!h.active || h.floored) return;
-      }
-      const color = rune.move.color;
-      const spot = revealSpot(b, h, 110, 110, 10);
-      const at = { x: spot.x, y: spot.y - 55 };
-      const stone = fitImage(scene.add.image(at.x, at.y, 'prop_rune_stone'), 100, 100).setDepth(DEPTH.fx + 6);
-      // Its picture letter (item 103), as on the Charge room's stone.
-      const letter = fitImage(scene.add.image(at.x, at.y, runeArt(sound)), 84, 84).setDepth(DEPTH.fx + 7);
-      popIn(scene, stone, stone.scale, 0, 220);
-      popIn(scene, letter, letter.scale, 60, 220);
-      sfxSummon();
-      burst(scene, at.x, at.y, { count: 40, speed: 340, texture: TEX.star, colors: [color, 0xffffff, 0xffd23f] });
-      const heard = b.guard(voiceBus.say(letterSoundLine(sound)));
-      // The gap runs from the stone's sound, so back to back is `gap` apart, not the 0.3 s below as well.
-      const gapDone = b.wait(gap);
-      await b.wait(0.3);
-      b.banner(`${sound.toUpperCase()}!`, color === 0xffffff ? 0x7ad9ff : color, true);
-      speedLines(scene, at.x, at.y, color, 400);
-      h.castFrom = at;
-      cast(b, h, rune.move, b.villain, 1.3);
-      // Back to back, the next rune may already cast from its own stone: clear only this one's (item 144).
-      b.after(700, () => h.castFrom === at && (h.castFrom = null));
-      b.stats.abilitiesFired++;
-      b.stats.runesFired++;
-      scene.tweens.add({
-        targets: [stone, letter],
-        scale: 0,
-        alpha: 0,
-        delay: 350,
-        duration: 260,
-        ease: 'Back.easeIn',
-        onComplete: () => {
-          stone.destroy();
-          letter.destroy();
-        },
-      });
-      // The next stone waits for this one's sound and a beat after it (hunt 12, M83: back to back the word's
-      // sounds ran together), as well as the gap (RUNE_GAP: hunt 11, M62). The beat on the page clock from the
-      // clip's end, not the battle's frame clock, which ran it 185 to 225 ms (item 197).
-      const beatDone = heard.then(() => b.waitHeard(RUNE_SOUND_BEAT_MS));
-      await Promise.all([beatDone, gapDone]);
+    const up = () => Boolean(b.heroes[0]?.active && !b.heroes[0].floored);
+    if (!c.spells.length || !up()) return;
+    // Said first, so each rune's sound comes with its own stone, not under the next (item 069).
+    await b.say('use_runes');
+    for (const { word, runes } of c.spells) {
+      if (up()) await this.readFirst(word);
+      for (const sound of runes) if (up()) await this.fireRune(sound, gap);
+      if (up()) await this.landWord(word);
     }
   }
 
+  /** A charged word, written over her hero's head till her green. */
+  private async readFirst(word: string): Promise<void> {
+    const b = this.b;
+    const spot = revealSpot(b, b.heroes[0]!, PLATE.w, PLATE.h + 60, 10);
+    const { plates, ready, pressed } = wordPlates(b.stage, [word], spot.x, spot.y - PLATE.h / 2);
+    ready();
+    await b.herGreen([word]);
+    pressed();
+    for (const p of plates) p.destroy();
+  }
+
   /**
-   * Fetched things, one beat: her bag pops up over her hero, each item's picture jumps out of it with a
-   * sparkle (a volley's fanned out, a moment apart), a big "THE NET!" banner each, and her hero fires each
-   * item's own ability. Summon items (hens, the dog) fight on her side.
+   * One rune: its stone pops up over her hero with its picture letter (`runeArt`), its sound is said (never
+   * captioned), and her hero fires the rune's move (content/phonics/runes.ts) at a little over normal power,
+   * so eight of them (two words of up to four sounds) neither end the fight nor run it long (expectFightLength).
+   */
+  private async fireRune(sound: string, gap: number): Promise<void> {
+    const b = this.b;
+    const scene = b.stage;
+    const rune = RUNE_BY_SOUND[sound];
+    const h = b.heroes[0]!;
+    if (!rune) return;
+    const color = rune.move.color;
+    const spot = revealSpot(b, h, 110, 110, 10);
+    const at = { x: spot.x, y: spot.y - 55 };
+    const stone = fitImage(scene.add.image(at.x, at.y, 'prop_rune_stone'), 100, 100).setDepth(DEPTH.fx + 6);
+    // Its picture letter (item 103), as on the Charge room's stone.
+    const letter = fitImage(scene.add.image(at.x, at.y, runeArt(sound)), 84, 84).setDepth(DEPTH.fx + 7);
+    popIn(scene, stone, stone.scale, 0, 220);
+    popIn(scene, letter, letter.scale, 60, 220);
+    sfxSummon();
+    burst(scene, at.x, at.y, { count: 40, speed: 340, texture: TEX.star, colors: [color, 0xffffff, 0xffd23f] });
+    const heard = b.guard(voiceBus.say(letterSoundLine(sound)));
+    // The gap runs from the stone's sound, so back to back is `gap` apart, not the 0.3 s below as well.
+    const gapDone = b.wait(gap);
+    await b.wait(0.3);
+    b.banner(`${sound.toUpperCase()}!`, color === 0xffffff ? 0x7ad9ff : color, true);
+    speedLines(scene, at.x, at.y, color, 400);
+    h.castFrom = at;
+    cast(b, h, rune.move, b.villain, 1.3);
+    // Back to back, the next rune may already cast from its own stone: clear only this one's (item 144).
+    b.after(700, () => h.castFrom === at && (h.castFrom = null));
+    b.stats.abilitiesFired++;
+    b.stats.runesFired++;
+    scene.tweens.add({
+      targets: [stone, letter],
+      scale: 0,
+      alpha: 0,
+      delay: 350,
+      duration: 260,
+      ease: 'Back.easeIn',
+      onComplete: () => {
+        stone.destroy();
+        letter.destroy();
+      },
+    });
+    // What comes next waits for this one's sound and a beat after it (hunt 12, M83: back to back the word's
+    // sounds ran together), as well as the gap (RUNE_GAP: hunt 11, M62). The beat on the page clock from the
+    // clip's end, not the battle's frame clock, which ran it 185 to 225 ms (item 197).
+    const beatDone = heard.then(() => b.waitHeard(RUNE_SOUND_BEAT_MS));
+    await Promise.all([beatDone, gapDone]);
+  }
+
+  /**
+   * The word its runes have just spelled lands (item 207): its picture pops up big where they were, its name
+   * is said and on the banner, and her hero fires the word's own ability harder than anything out of the bag.
+   */
+  private async landWord(word: string): Promise<void> {
+    const b = this.b;
+    const scene = b.stage;
+    const h = b.heroes[0]!;
+    const item = FETCH_BY_WORD[word];
+    if (!item) return;
+    const color = item.ability.color;
+    const spot = revealSpot(b, h, 170, 170, 10);
+    const at = { x: spot.x, y: spot.y - 85 };
+    const pic = fitPicture(scene.add.image(at.x, at.y, `pic_${word}`), 165, 165).setDepth(DEPTH.fx + 8);
+    const ps = pic.scale;
+    popIn(scene, pic, ps, 0, 240);
+    const halo = scene.add.image(at.x, at.y, TEX.glow).setTint(0xfff3a0).setScale(3.2).setBlendMode(Phaser.BlendModes.ADD).setDepth(FLOOR_TOP - 4);
+    scene.tweens.add({ targets: halo, scale: 4.4, alpha: 0.6, duration: 400, yoyo: true, repeat: 1, onComplete: () => halo.destroy() });
+    sfxBoom(2);
+    burst(scene, at.x, at.y, { count: 90, speed: 520, texture: TEX.star, colors: [0xfff3a0, color, 0xffffff] });
+    b.banner(`${word.toUpperCase()}!`, color === 0xffffff ? 0x7ad9ff : color, true);
+    const heard = b.guard(voiceBus.say(wordLine(word)));
+    await b.wait(0.4);
+    if (h.active && !h.floored) {
+      slowmo(scene, 0.4, 600);
+      speedLines(scene, at.x, at.y, color, 600);
+      h.castFrom = at;
+      b.sim.openVillain();
+      cast(b, h, { ...item.ability, sure: true }, b.villain, 2.2);
+      b.after(900, () => h.castFrom === at && (h.castFrom = null));
+      b.stats.abilitiesFired++;
+      b.stats.itemsUsed++;
+    }
+    scene.tweens.add({ targets: pic, x: b.villain.cx, y: b.villain.cy, scale: ps * 0.6, alpha: 0, delay: 350, duration: 450, ease: 'Quad.easeIn', onComplete: () => pic.destroy() });
+    // The next word's first rune keeps clear of this one's name.
+    await Promise.all([heard.then(() => b.waitHeard(RUNE_SOUND_BEAT_MS)), b.wait(0.9)]);
+  }
+
+  /**
+   * Fetched things, one beat: her bag pops up over her hero with each thing's word written over it. She reads
+   * them, and her green throws them (item 207: she watched them fly by themselves; without a press they go
+   * after a few seconds). Each word turns into its picture, a big "THE NET!" banner and its name said, and her
+   * hero fires the item's own ability. Summon items (hens, the dog) fight on her side.
    */
   private async useFetched(words: string[]): Promise<void> {
     const b = this.b;
@@ -170,7 +249,7 @@ export class BattleVolleys {
     const h = b.heroes[0];
     const items = words.filter((w) => FETCH_BY_WORD[w]);
     if (!items.length || !h?.active || h.floored) return;
-    // The bag: pops in over her head, or beside it, where it hides nobody; the pictures then rise 110 above
+    // The bag: pops in over her head, or beside it, where it hides nobody; the words then stand 110 above
     // it, a volley's spread across a fan as wide as theirs.
     const fan = VOLLEY_SPREAD * (items.length - 1);
     const spot = revealSpot(b, h, 150 + fan, 86 + 110 + 72, 7);
@@ -178,23 +257,27 @@ export class BattleVolleys {
     const bs = bag.scale;
     popIn(scene, bag, bs, 0, 260);
     sfxWhoosh();
-    // Not in the story fight (hunt 10): its own beat has just said it ("Julia, show him what we found in the house!").
-    if (!this.bagSaid && !b.inStory) {
+    const { plates, ready, pressed } = wordPlates(scene, items, bag.x, bag.y - 110);
+    // Part 1 says what to do; part 2 knows. Not `use_bag` in the story fight (hunt 10): its own beat has just
+    // said it ("Julia, show him what we found in the house!").
+    if (!this.bagSaid) {
       this.bagSaid = true;
-      void b.say('use_bag');
+      if (b.part === 1) await b.say('throw_bag');
+      else if (!b.inStory) await b.say('use_bag');
     }
-    await b.wait(0.35);
-    for (let i = 0; i < items.length; i++) {
-      if (i) await b.wait(VOLLEY_GAP);
-      if (!h.active || h.floored) break;
-      this.itemOut(items[i]!, h, bag, bag.x - fan / 2 + i * VOLLEY_SPREAD, i === items.length - 1);
+    ready();
+    await b.herGreen(items);
+    pressed();
+    for (const [i, word] of items.entries()) {
+      const plate = plates[i]!;
+      scene.tweens.add({ targets: plate, scale: 0, duration: 140, ease: 'Back.easeIn', onComplete: () => plate.destroy() });
+      if (h.active && !h.floored) await this.itemOut(word, h, bag, plate.x);
     }
-    await b.wait(0.45);
-    scene.tweens.add({ targets: bag, scale: 0, delay: 500, duration: 250, ease: 'Back.easeIn', onComplete: () => bag.destroy() });
+    scene.tweens.add({ targets: bag, scale: 0, delay: 200, duration: 250, ease: 'Back.easeIn', onComplete: () => bag.destroy() });
   }
 
-  /** One fetched thing out of the bag: its picture jumps out to `x`, and 0.45 s on, its name and its ability. */
-  private itemOut(word: string, h: Fighter, bag: Phaser.GameObjects.Image, x: number, last: boolean): void {
+  /** One fetched thing out of the bag: its picture jumps out to `x`, and 0.45 s on, its name, said too, and its ability. */
+  private async itemOut(word: string, h: Fighter, bag: Phaser.GameObjects.Image, x: number): Promise<void> {
     const b = this.b;
     const scene = b.stage;
     const item = FETCH_BY_WORD[word]!;
@@ -212,30 +295,30 @@ export class BattleVolleys {
     scene.tweens.add({ targets: halo, scale: 3.4, alpha: 0.6, duration: 400, yoyo: true, repeat: 1 });
     sfxSummon();
     burst(scene, x, y, { count: 50, speed: 380, colors: [0xfff3a0, color, 0xffffff] });
-    b.after(450, () => {
-      if (!h.active || h.floored) {
-        pic.destroy();
-        halo.destroy();
-        return;
-      }
-      // Its name, big, and then it is really used.
-      b.banner(`THE ${word.toUpperCase()}!`, color === 0xffffff ? 0x7ad9ff : color, true);
-      // Its name said too, where the volley leaves a gap (item 206): she has read it, or heard it in the hall.
-      if (last) b.calls.soon(wordLine(word), h);
-      slowmo(scene, 0.4, 700);
-      speedLines(scene, x, y, color, 600);
-      // Its bolts fly out of the picture, not out of her: a volley of big caps hid her (item 034).
-      // A volley's next picture takes over as the bolts' source; its own clears it.
-      const from = { x, y };
-      h.castFrom = from;
-      b.sim.openVillain();
-      cast(b, h, { ...item.ability, sure: true }, b.villain, 1.8);
-      b.after(900, () => h.castFrom === from && (h.castFrom = null));
-      b.stats.abilitiesFired++;
-      b.stats.itemsUsed++;
-      // The picture flies off towards the villain and fades.
-      scene.tweens.add({ targets: pic, x: b.villain.cx, y: b.villain.cy, scale: ps * 0.6, alpha: 0, delay: 300, duration: 500, ease: 'Quad.easeIn', onComplete: () => pic.destroy() });
-      scene.tweens.add({ targets: halo, alpha: 0, delay: 300, duration: 400, onComplete: () => halo.destroy() });
-    });
+    await b.wait(0.45);
+    if (!h.active || h.floored) {
+      pic.destroy();
+      halo.destroy();
+      return;
+    }
+    // Its name, big, and then it is really used.
+    b.banner(`THE ${word.toUpperCase()}!`, color === 0xffffff ? 0x7ad9ff : color, true);
+    // Its name said as it lands: she has read it, or heard it in the hall.
+    const heard = b.guard(voiceBus.sayNext(wordLine(word)));
+    slowmo(scene, 0.4, 700);
+    speedLines(scene, x, y, color, 600);
+    // Its bolts fly out of the picture, not out of her: a volley of big caps hid her (item 034).
+    // A volley's next picture takes over as the bolts' source; its own clears it.
+    const from = { x, y };
+    h.castFrom = from;
+    b.sim.openVillain();
+    cast(b, h, { ...item.ability, sure: true }, b.villain, 1.8);
+    b.after(900, () => h.castFrom === from && (h.castFrom = null));
+    b.stats.abilitiesFired++;
+    b.stats.itemsUsed++;
+    // The picture flies off towards the villain and fades.
+    scene.tweens.add({ targets: pic, x: b.villain.cx, y: b.villain.cy, scale: ps * 0.6, alpha: 0, delay: 300, duration: 500, ease: 'Quad.easeIn', onComplete: () => pic.destroy() });
+    scene.tweens.add({ targets: halo, alpha: 0, delay: 300, duration: 400, onComplete: () => halo.destroy() });
+    await Promise.all([heard, b.wait(0.35)]);
   }
 }

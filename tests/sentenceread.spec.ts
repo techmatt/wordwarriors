@@ -26,9 +26,9 @@ test('sentence room: one green reads the sentence and sounds out the key word; t
   expect(read.room!.spots.length).toBe(0);
   const h0 = read.voice.history.length;
 
-  // One green: the whole read, then the pedestals wake.
+  // One green: the whole read, then the pedestals wake as the sounds begin.
   await press(page, 'green');
-  const find = await until(page, (st) => st.room?.sentence?.pass === 'find' && (st.room.spots.length ?? 0) === 3 && !st.room.locked, 30_000, 'find pass');
+  const find = await until(page, (st) => st.room?.sentence?.pass === 'find' && (st.room.spots.length ?? 0) === 3 && !st.room.locked && st.voice.history.slice(h0).some((id) => /_room_find/.test(id)), 30_000, 'find pass, the sounds and the find line said');
   const heard = find.voice.history.slice(h0);
   // Every token lit in order, the key word last.
   expect(find.room!.sentence!.readLit).toEqual(sent.tokens.map((_, i) => i));

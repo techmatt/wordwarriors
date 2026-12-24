@@ -8,18 +8,18 @@
  *   ?scene=house&part=2                 (the hub; part 2 has the attic open)
  *   ?scene=room&slot=a|b|counter        (a side room; counter is the attic, part 2)
  *   ?scene=battle&part=2&hero=elsa&ally=anna&villain=smaug   (ally=none for no ally; the cast: castOptions)
- *   ?scene=victory&read=cat,sun,julia   (the words the recap shows)
+ *   ?scene=victory&read=cat,sun,julia   (the words the recap shows; `&ending=boat`: straight to that victory scene)
  *   ?scene=theend                       (THE END, the victory step's last screen: Dad's 2 starts a new episode)
  *   ?scene=pick | parent
  *   ?fetched=net,fan                    (the battle items fetched; default: the house plan's)
- *   ?warmup=1                           (the entry hall's warm-up word fetched first too, as in an episode)
- *   ?charged=m,s,a                      (Charge the Spell's runes, fired in this battle part; default: the plan's charge room's, in part 1)
+ *   ?warmup=1                           (the entry hall's warm-up words fetched first too, as in an episode)
+ *   ?charged=frog,ten                   (Charge the Spell's words, their runes and then each word fired in this battle part; default: the plan's charge room's, in part 1)
  *   ?room=charge                        (Charge the Spell behind door a: src/episode/plans.ts roomGames)
  *   parked v0.1 games: ?scene=sound | blend | picture | spell | alarm | retreat
  *
  * Not the whole list (?difficulty=, ?prep=, ?read= and more): docs/episode.md,
  * *Dev keys and URLs*, has every one. The episode's own (?room= ?game= ?games=
- * ?sentence= ?grab= ?ending= in src/episode/plans.ts, ?solo in state.ts,
+ * ?sentence= ?grab= ?ending= in src/episode/plans.ts,
  * ?nojourney in Episode.ts) are read there, not here.
  *
  * Later steps get the episode they would have had by then: the gift word
@@ -43,7 +43,7 @@ import { enterRoom, episode, episodeGroups, giftWord, grabPlan, isStepKind, jump
 import { DADS, isDad, type CastOverrides } from '../rules/cast';
 import { setDifficulty } from '../rules/difficulty';
 import { NEW_WORDS, favourWords } from '../rules/bank';
-import { chargeRunes } from '../rules/charge';
+import { chargeWord, chargedSpells } from '../rules/charge';
 import { artBank } from '../art/ArtBank';
 import { artFor } from '../art/needs';
 import { startScene } from '../art/gate';
@@ -155,13 +155,13 @@ export class BootScene extends Phaser.Scene {
     const fetchedAll = (): void => {
       // A plan's words, as fetched by playing it: MOM and DAD never (NO_BAG_COPY, hunt 10, M45).
       episode.fetched = fetched ? fetched.split(',') : (['a', 'b'] as Slot[]).flatMap((s) => planFor(s).fetches).filter((w) => !NO_BAG_COPY.has(w));
-      // The warm-up's word, first as in an episode (hunt 6, M28: the battle's opening with all eight things).
-      if (q.get('warmup') === '1' && !fetched) episode.fetched.unshift(grabPlan().word);
+      // The warm-up's words, first as in an episode (hunt 6, M28: the battle's opening with all its things).
+      if (q.get('warmup') === '1' && !fetched) episode.fetched.unshift(...grabPlan().words);
       episode.house.done = ['a', 'b'];
       // Charge the Spell's runes (item 053): the ones asked for, or all of the plan's charge room's.
       const room = (['a', 'b'] as Slot[]).map((s) => planFor(s)).find((p) => p.kind === 'charge');
-      if (charged) episode.charged = { sounds: charged.split(','), part };
-      else if (room?.kind === 'charge') episode.charged = { sounds: chargeRunes(room.charge), part: 1 };
+      if (charged) episode.charged = { spells: charged.split(',').flatMap((w) => chargeWord(w) ?? []), part };
+      else if (room?.kind === 'charge') episode.charged = { spells: chargedSpells(room.charge), part: 1 };
     };
 
     if (target === 'parent') {
@@ -182,7 +182,7 @@ export class BootScene extends Phaser.Scene {
         episode.house.done = ['a'];
         episode.fetched = fetched ? fetched.split(',') : planFor('a').fetches.filter((w) => !NO_BAG_COPY.has(w));
         const a = planFor('a');
-        if (a.kind === 'charge') episode.charged = { sounds: chargeRunes(a.charge), part: 1 };
+        if (a.kind === 'charge') episode.charged = { spells: chargedSpells(a.charge), part: 1 };
       }
       // The house step of the right part, then straight through its door.
       episode.stepIndex = steps().findIndex((s) => s.kind === 'house' && s.part === part);
@@ -206,6 +206,12 @@ export class BootScene extends Phaser.Scene {
       // The victory step, at its last screen (item 085).
       episode.stepIndex = steps().findIndex((s) => s.kind === 'victory');
       startScene(this, 'TheEnd');
+      return;
+    }
+    if (target === 'victory' && q.get('ending')) {
+      // A victory scene asked for by name: straight to it, past the recap.
+      episode.stepIndex = steps().findIndex((s) => s.kind === 'victory');
+      startScene(this, 'Ending');
       return;
     }
     if (!isStepKind(target)) {

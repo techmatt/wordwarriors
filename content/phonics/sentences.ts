@@ -66,6 +66,9 @@ export const NOT_FETCHED: ReadonlySet<string> = new Set(['mom', 'dad', 'zoo', 'h
  */
 export const NO_BAG_COPY: ReadonlySet<string> = new Set(['mom', 'dad']);
 
+/** Places, weather and the night: nobody plays with one or has one (the attic's frames of item 207). */
+const NOT_HAD = ['zoo', 'pond', 'cave', 'castle', 'shed', 'hut', 'tent', 'igloo', 'house', 'volcano', 'planet', 'tornado', 'rain', 'snow', 'night', 'moon'];
+
 /**
  * Few frames on purpose (item 015): the small words recur until they are
  * sight words while the key words keep changing. Only words a four-year-old
@@ -98,6 +101,11 @@ export const FRAMES: Frame[] = [
   // Item 121: two more, from Dad's bedtime chases.
   { id: 'ran_away_from_the', text: '{villain} RAN AWAY FROM THE {x}', use: 'counter', not: ['zoo'] },
   { id: 'cannot_get_past_the', text: '{villain} CAN NOT GET PAST THE {x}', use: 'counter' },
+  // Item 207: the attic's note always has a little word to find, so a few that hold others than THE, IS, OF and WAS.
+  { id: 'they_said_hates_the', text: 'THEY SAID {villain} HATES THE {x}', use: 'counter' },
+  { id: 'cannot_play_with_the', text: '{villain} CAN NOT PLAY WITH THE {x}', use: 'counter', not: NOT_HAD },
+  { id: 'runs_if_you_have_the', text: '{villain} RUNS IF YOU HAVE THE {x}', use: 'counter', not: [...NOT_HAD, 'mom', 'dad', 'boy', 'girl', 'hand'] },
+  { id: 'what_hates_is_the', text: 'WHAT {villain} HATES IS THE {x}', use: 'counter' },
 ];
 
 export const FRAME_BY_ID: Record<string, Frame> = Object.fromEntries(FRAMES.map((f) => [f.id, f]));

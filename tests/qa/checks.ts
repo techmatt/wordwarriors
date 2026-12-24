@@ -12,7 +12,6 @@ import type { VoiceManifest } from '../../src/voice/manifest';
 import type { WWState } from '../harness';
 import { wordLine } from '../../content/voice/ids';
 import { isPlaceholder } from '../../tools/shared';
-import { SOLO_CHARGE_BUDGET_MS } from './wording';
 
 export interface Issue {
   kind: string;
@@ -110,7 +109,7 @@ export function ruledCover(scene: string, target: string, cover: string, overlap
   if (scene === 'Pick' && cover === 'bubble') return true;
   if (cover !== 'dialogue') return false;
   if ((scene === 'Bedroom' || scene === 'Entry') && target === 'door') return true;
-  if (scene === 'Hub' && target === 'circle') return overlapH <= 30;
+  if (scene === 'Hub' && /^circle/.test(target)) return overlapH <= 30;
   // W44: under a two-row banner the find line's box can sit on a picture's foot (17 to 21 px), and goes as she walks.
   if (scene === 'SentenceRoom') return overlapH <= 22;
   // Hunt 13 (W65): choice mode's instruction box over the second row of cards' feet (49 px at most) while it
@@ -457,10 +456,10 @@ export function logIssues(q: Since, speed = 1): Issue[] {
   for (const a of q.missingArt) out.push({ kind: 'art-missing', severity: 'bug', scene: '', detail: a, key: `missing:${a}` });
   for (const a of q.lateArt ?? []) out.push({ kind: 'art-late', severity: 'bug', scene: a.scene, detail: `${a.id}: shown before it loaded`, key: `late:${a.scene}:${a.id}` });
   for (const k of q.locks) {
-    // Charge the Spell's quiet beats are hers: she says each rune's sound back, then reads (hunt 7).
+    // Charge the Spell's quiet beats are hers: she says each rune's sound with the helper (hunt 7).
     if (k.silentMs > 2500 && k.scene !== 'ChargeRoom') out.push({ kind: 'locked-silent', severity: 'look', scene: k.scene, detail: `${k.round}: input locked ${(k.ms / 1000).toFixed(1)} s, ${(k.silentMs / 1000).toFixed(1)} s of it silent`, key: `lsilent:${k.scene}:${k.round.replace(/:\w+$/, '')}` });
-    // Charge has nothing for her to press (Dad answers): its whole two-word visit can be one lock (item 140), solo the longest (item 144: its budget).
-    else if (k.ms > (k.scene === 'ChargeRoom' ? SOLO_CHARGE_BUDGET_MS : 20_000)) out.push({ kind: 'locked-long', severity: 'look', scene: k.scene, detail: `${k.round}: input locked ${(k.ms / 1000).toFixed(1)} s (talking)`, key: `llong:${k.scene}:${k.round.replace(/:\w+$/, '')}` });
+    // A Charge word's sounds, both times, are one lock up to her cast.
+    else if (k.ms > 20_000) out.push({ kind: 'locked-long', severity: 'look', scene: k.scene, detail: `${k.round}: input locked ${(k.ms / 1000).toFixed(1)} s (talking)`, key: `llong:${k.scene}:${k.round.replace(/:\w+$/, '')}` });
   }
   // Full-screen flashes: more than three in any second is the photosensitivity line (WCAG 2.3.1).
   const fl = q.flashes;

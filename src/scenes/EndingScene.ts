@@ -1,8 +1,8 @@
 /**
- * The victory scene (item 027): after battle 2, before the recap, the villain,
+ * The victory scene (item 027): after battle 2 and the recap, the villain,
  * good again, and everyone who took part do something nice together (dessert
  * round the table, a picnic, a boat ride…), in four short voiced lines in
- * bubbles. Then on to the fireworks and the recap (VictoryScene).
+ * bubbles. Then on to THE END (TheEndScene).
  *
  * Which scene and who says what is src/rules/endings.ts; the scenes are data
  * in content/house/endings.ts. `?ending=<id>` fixes the scene (tests, Matt).
@@ -16,12 +16,11 @@ import { voiceBus } from '../voice/VoiceBus';
 import { startMusic } from '../audio/music';
 import { ENDING_PAUSE, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { startScene } from '../art/gate';
-import { castArt, castScale, drawEnding, episode } from '../episode/Episode';
+import { castArt, castScale, countWin, drawEnding, episode } from '../episode/Episode';
 import { burst, fitImage } from '../fx/juice';
 import { SceneGen } from '../sceneGen';
 import { Controls } from '../input/Controls';
 import { endingPeople, endingScript, standXs } from '../rules/endings';
-import { progress } from '../state/progress';
 import { hookState } from '../hookState';
 import { Bubbles, type BubbleAnchor } from '../ui/Bubbles';
 import type { SceneKey } from './keys';
@@ -44,15 +43,9 @@ export class EndingScene extends Phaser.Scene {
     hookState.room = null;
     this.controls = new Controls(this);
 
-    // Drawn once per episode (a trip to the grown-ups page comes back to the same one).
-    // Drawn early (item 065: the second battle draws it so its art loads during the fight); counted here.
-    if (!episode.endingCounted) {
-      episode.endingCounted = true;
-      progress.remember('ending', drawEnding());
-      // The episode is won here: counted now, not when green leaves the
-      // victory screen (item 039: closing the tab there never counted it).
-      progress.episodeDone();
-    }
+    // Drawn once per episode (a trip to the grown-ups page comes back to the same one): early, by the second
+    // battle (item 065), so its art loads during the fight.
+    countWin();
     const e = ENDING_BY_ID[drawEnding()]!;
     const people = endingPeople(episode);
     const script = endingScript(episode, e.id, episode.lines.ending);
@@ -134,19 +127,19 @@ export class EndingScene extends Phaser.Scene {
     return new Promise((resolve) => this.time.delayedCall(ms, () => resolve()));
   }
 
-  /** On to the fireworks and the recap, still the victory step. */
+  /** On to THE END, still the victory step. */
   private onward(): void {
     if (this.leaving) return;
     this.leaving = true;
     voiceBus.hush();
     this.cameras.main.fadeOut(400, 255, 255, 255);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => startScene(this, 'Victory'));
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => startScene(this, 'TheEnd'));
   }
 
   override update(): void {
     this.controls.update();
     if (this.controls.dev('F2')) this.onward();
-    // Not while fading out to the recap: coming back would play the whole scene again.
+    // Not while fading out to THE END: coming back would play the whole scene again.
     if (this.controls.dev('F9') && !this.leaving) openParent(this, { back: 'Ending' });
     this.controls.endFrame();
   }

@@ -4,9 +4,8 @@
  *
  * A visit is CHARGE.words rounds, each one word of CHARGE.units sound units,
  * shown at the top; the helper says all its sounds first (item 140), then its
- * runes charge in order, the helper saying each letter sound and she saying
- * it back (no presses, item 059), then she reads the whole word aloud for
- * Dad. Each
+ * runes charge in order, each sound said once more with her (no presses, item
+ * 059), then her one green casts it (item 207). Each
  * word is drawn through the bank's path (`drawWords`: `wordWeight`,
  * new words first) from the familiar pictured words whose
  * every unit is a rune (`CHARGE_WORDS`: CHARGE.units long, no Q, X, CK, long
@@ -17,7 +16,7 @@
  * pool allows. Each word is
  * a battle item like any room's fetched word.
  *
- * The room says every sound for her and judges only the word (item 059), so
+ * The room says every sound for her and judges nothing (item 207), so
  * it has no help ramp.
  */
 
@@ -29,7 +28,7 @@ import { CHARGE } from '../config';
 import type { ProgressStore } from '../state/ProgressStore';
 import { drawWords } from './bank';
 import type { Rand } from './random';
-import { unreadFirst } from './recent';
+import { fresh, unreadFirst } from './recent';
 
 /** A round: the word it spells, its units (as shown), and their runes (sounds) in order. */
 export interface ChargeWord {
@@ -48,9 +47,19 @@ export function chargeWords(p: ChargePlan): string[] {
   return p.rounds.map((r) => r.word);
 }
 
-/** Every rune a visit charges, in order, each once (a sound two words share charges once: `episode.charged`). */
+/** Every rune a visit charges, in order, each once. */
 export function chargeRunes(p: ChargePlan): string[] {
   return [...new Set(p.rounds.flatMap((r) => r.runes))];
+}
+
+/** A visit's words as the battle fires them (`episode.charged`): each with its runes in spelling order. */
+export function chargedSpells(p: ChargePlan): { word: string; runes: string[] }[] {
+  return p.rounds.map(({ word, runes }) => ({ word, runes: [...runes] }));
+}
+
+/** A word she might charge, by name (`?charged=frog`); null for anything else. */
+export function chargeWord(word: string): { word: string; runes: string[] } | null {
+  return CHARGE_WORDS.includes(word) ? { word, runes: [...BANK_BY_WORD[word]!.sounds] } : null;
 }
 
 /** Every sound a rune can carry. */
@@ -120,6 +129,10 @@ export const CHARGE_WORDS: string[] = THINGS.filter(chargeable).map((w) => w.wor
 /** Every sound some charge word drills (hunt 12: no word has a Z or a Y, so the grown-ups page's cells for them sat grey for good). */
 export const CHARGE_SOUNDS: ReadonlySet<string> = new Set(CHARGE_WORDS.flatMap((w) => BANK_BY_WORD[w]!.sounds));
 
+/** The rotation of the words Charge has spelled lately (src/episode/plans.ts `rememberPlan`), and how many it keeps. */
+export const CHARGED = 'charged_words';
+export const CHARGED_KEPT = 16;
+
 export interface ChargeInput {
   /** Words she reads elsewhere this episode (the warm-up's, the gift, the right pads, other rooms' words): never the charge word. */
   avoid: string[];
@@ -150,6 +163,8 @@ export function drawChargeWord(store: ProgressStore, input: ChargeInput = { avoi
   }
   // Hunt 11, M77: not a word the episode before had her read, where the pool allows.
   pool = unreadFirst(store, pool);
+  // Its own rotation (item 207): a cast is modelled, never a read, so nothing else would remember the word was here.
+  pool = fresh(pool, store.recentOf(CHARGED), 3);
   const shaky = (w: string) => {
     const s = BANK_BY_WORD[w]!.sounds;
     return 0.5 + s.reduce((n, x) => n + store.shakiness('sounds', x), 0) / s.length;

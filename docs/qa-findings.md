@@ -94,7 +94,6 @@ Left as they are, each for its reason; a hunt does not re-report them.
 | W26 | Taunts | A taunt cut off counts as said (the cap is about what she hears begin). |
 | W27 | Shape-Shifter | `clipped-line` flags "A shape-shifting spell!": a known false alarm. |
 | W28, W41 | Shape-Shifter | The three-row fix-it instruction over the creature's top; the closing line's box over her. |
-| W29, W38 | Charge | Dad's press before the last rune is dropped; the first solo visit runs past budget on its 8 s wait. |
 | W32 | Story fight | The narrator (the ally, in the fight) praises each pick. |
 | W34 | Contests | A pad can open inside her reach in a rope pull: her side first outranks her reach. |
 | W37 | Sentence room | The bag's row sits on the banner's top trim: worth a look only past nine things. |

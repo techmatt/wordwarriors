@@ -76,11 +76,11 @@ test('endings: every scene works for every cast: four lines, all voiced, by peop
       }
     }
   }
-  // 15–30 s in all: the four lines, the pauses before, between (three) and after, and the fades (0.5 s in, 0.4 s out).
+  // 11–25 s in all: the four lines, the pauses before, between (three) and after, and the fades (0.5 s in, 0.4 s out).
   if (built) {
     const around = (ENDING_PAUSE.intro + 3 * ENDING_PAUSE.between + ENDING_PAUSE.outro) / 1000 + 0.9;
-    assert.ok(longest + around <= 30, `longest scene ${(longest + around).toFixed(1)} s`);
-    assert.ok(shortest + around >= 15, `shortest scene ${(shortest + around).toFixed(1)} s`);
+    assert.ok(longest + around <= 25, `longest scene ${(longest + around).toFixed(1)} s`);
+    assert.ok(shortest + around >= 11, `shortest scene ${(shortest + around).toFixed(1)} s`);
   }
 });
 

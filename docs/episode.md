@@ -1,7 +1,7 @@
 # Playing an episode
 
 One episode as she plays it, with the knobs and dev URLs for each step. The side rooms'
-games, solo mode and the fight styles: [`docs/episode-rooms.md`](episode-rooms.md).
+games and the fight styles: [`docs/episode-rooms.md`](episode-rooms.md).
 
 Selection is walking: her hero walks to a thing and green picks it. All on-screen text is
 upper case. Yellow (Tab) says the last instruction again, or hints.
@@ -13,48 +13,51 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
    `WAKE_WAIT_MS`, 6 s, she wakes anyway). Half the time the other dad comes too. The news:
    the ally is here, the villain is coming. The room darkens under the villain's mood
    (`house` on the villain); the villain is heard, not seen (one of its first three
-   `BEDROOM_TAUNTS`, `src/rules/story.ts`). The helper names the **quest**. No reading:
-   toys do silly things on green. The door shows for the waker's entrance and again once
-   the news is told ("Find the door!"); it sparkles after `DOOR_SPARKLE_MS` (12 s).
+   `BEDROOM_TAUNTS`, `src/rules/story.ts`). No reading: toys do
+   silly things on green. The door shows for the waker's entrance and again once the news is
+   told, hers at once as the helper names the **quest** ("Find the door!" only if she stands
+   still); it sparkles after `DOOR_SPARKLE_MS` (12 s).
 3. **Entry hall warm-up** (`src/scenes/EntryScene.ts`). `GRAB.objects` (9) pictures, no
-   words. The helper asks for one ("Before we head out, let's grab the...") with a clue by
+   words. The helper asks for two, one after the other ("let's grab the..."), with a clue by
    the word's level, never the word nor a letter's name: levels 1-2 the sounds by unit
    (a digraph one sound) as a board fills in each letter; level 3 the sounds over blank
-   boxes. Right: the word said, into her bag as her first battle item, the front door
-   appears. Wrong: "That's the... CAT! We need the..." and the clue again; from miss
+   boxes. Right: the word said, into her bag as a battle item; after the second the front
+   door appears. Wrong: "That's the... CAT! We need the..." and the clue again; from miss
    `GRAB.helpAfter` (3) a slow sound-out, letters shown, never blended. Levels start at
    `GRAB.startLevel` and step with first tries, capped by `DIFFICULTY`. Words up to
-   `GRAB.maxUnits` (4) units, never MOM or DAD. No room or pad asks for the word
+   `GRAB.maxUnits` (4) units, never MOM or DAD. No room or pad asks for either
    again that episode. A grab is exposure (store `grabs`).
 4. **The hub (quest place).** The helper's place (else the house), laid out like the
    house. The helper (ally, or the waking dad) plays a story scene
-   (`content/house/scenes.ts`) giving her a **gift word**: its prop pops up with the word,
-   she stands at the scene's spot (a magic circle for a spell, else a fitting pickup) and
-   presses green. It is her first battle move. Then the side doors pop out. **A door she
+   (`content/house/scenes.ts`) giving her a **gift word**: said, then found written over one
+   of two spots (`giftPads`; a magic circle for a spell, else a fitting pickup), a miss told as
+   at a move choice. It is her first battle move. Then the side doors pop out. **A door she
    cannot use yet is not there at all**: every door appears, with a reveal, as it opens.
 5. **Side rooms**, each a minigame from the pool: [`docs/episode-rooms.md`](episode-rooms.md).
    A finished room hangs its prize on its door; with both done the front door appears.
-6. **Battle part 1** runs itself (she can steer; green hops). Her bag's things fly out: a
-   room's earlier words as one volley, each room's last word (and the warm-up's) alone
-   (`src/rules/volleys.ts`). At a move choice the fight freezes, 2-3 word pads glow, the
-   partner says which word; she walks onto it and presses green. A wrong pad fires nothing
-   ("That wasn't ICE, that was HUG! Find ICE!") until she is right. The first choice is the
-   gift word. A pad casts a teammate's move that answers to the word, else the word's own
-   effect. One of the four choices, either part's second, asks for a little word ("Quick, find
-   THEY!"): her own super fires. The villain's ultimate ends it: "Too strong! Retreat!"
+6. **Battle part 1** runs itself (she can steer; green hops), three **move choices** a part
+   (`CHOICES_PER_PART`): the fight freezes, 2-3 word pads glow, the partner says which word;
+   she walks onto it and presses green. A wrong pad fires nothing ("That wasn't ICE, that was
+   HUG! Find ICE!") until she is right. The first, straight after the opening, is the gift
+   word. A pad casts a teammate's move that answers to the word, else the word's own effect.
+   One of the six, either part's last, asks for a little word ("Quick, find THEY!"): her own
+   super fires. Between them her bag, a volley a room (`src/rules/volleys.ts`): the words up to
+   read, thrown by her green (or after `BATTLE_PACE.herGreen`), each said as it lands; then
+   Charge's words, or the combo. The ultimate ends it: "Too strong! Retreat!"
 7. **Hub, part 2.** A secret door (the attic, or the place's secret room) holds the
-   villain's counter sentence (`TIAMAT RUNS FROM THE BUS`, drawn each episode).
-8. **Battle part 2:** the counter beats the ultimate (a swarm of its picture: "NOT THE
-   BUS!"), everyone finishes it, and the villain turns good.
-9. **Victory scene** (`content/house/endings.ts`; random, never last episode's): the
-   reformed villain and everyone who took part do something nice; four voiced lines, about
-   20 s. Then the recap on a podium: she on top, her ally (or the waking dad) left, the
+   villain's counter sentence (`TIAMAT RUNS FROM THE BUS`, drawn each episode), damaged: she
+   mends it, then reads it.
+8. **Battle part 2:** the counter, its word read and thrown by her green, beats the ultimate
+   (a swarm of its picture: "NOT THE BUS!"), her third word is the finishing move, and the villain turns good.
+9. **Victory**: the recap on a podium: she on top, her ally (or the waking dad) left, the
    villain right; with an ally the waking dad cheers on the grass left (`podiumCheer`), the
-   other dad, if he came, right (`podiumCheerRight`). At most nine cards (gift, move
-   words, counter and each room's last word always stay; `recapWords`). Then a green dot;
-   her green fades to **THE END** (`src/scenes/TheEndScene.ts`): the hub, her heroes
-   bouncing, a fanfare, no voice. Only **Dad's 2** plays again (cue `PRESS 2 TO PLAY
-   AGAIN`), so a new episode never starts without a grown-up.
+   other dad, if he came, right. At most nine cards (gift, move words, counter and each
+   room's last word always stay; `recapWords`), each the word alone until her green (or
+   `RECAP_TURN_MS`) turns it to its picture. Then a green dot; her green opens the
+   **victory scene** (`content/house/endings.ts`; random, never last episode's): the reformed
+   villain and everyone do something nice, four voiced lines, about 16 s. Then **THE END**
+   (`src/scenes/TheEndScene.ts`): the hub, her heroes bouncing, a fanfare, no voice. Only
+   **Dad's 2** plays again (cue `PRESS 2 TO PLAY AGAIN`).
 
 A journey map shows before each battle, the trip home and the victory.
 
@@ -95,8 +98,7 @@ pick screens.
 
 ### Choice mode
 
-A Julia-centred episode a grown-up turns on (also how Matt tries a character); the game
-never offers it and it is never a reward. **3 / blue on the title** (`3: CHOOSE!` top
+An episode a grown-up turns on (also how Matt tries a character), never offered nor a reward. **3 / blue on the title** (`3: CHOOSE!` top
 right), or in the bedroom, where blue is hers, **Dad's 2** until she leaves (`PRESS 2 TO
 CHOOSE`, live under dad lock): that episode is dropped and its draws leave her rotations
 (`forgetCast`, `src/episode/draws.ts`). Two pick steps (`episode.choice`,
@@ -135,8 +137,8 @@ timed re-prompts hold; off again, play carries on.
 ### Dad buttons
 
 Keyboard **1** = no, **2** = yes (`openDadButtons`, `src/input/dadButtons.ts`). Always
-live, dad lock included; nothing where no game asks. A game that asks shows `1 ✗ 2 ✓`
-bottom-right (no DAD on it: a bank word). At THE END 2 is the only way on; 1 does nothing.
+live, dad lock included. No game asks him (item 207); parked ones that do show `1 ✗ 2 ✓`
+bottom-right. At THE END 2 is the only way on; 1 does nothing.
 
 ### Minigame debug mode
 
@@ -151,7 +153,7 @@ memory restored. Leaving by the door is not sandboxed.
 ### Free play
 
 Wherever she can move and no answer is open, green jumps and blue (3), red (Esc) and
-yellow (Tab) cast; a button that means something there keeps its meaning. Pure play; dad
+yellow (Tab) cast; a button that means something there keeps its meaning. Dad
 lock silences it; knobs `FREE_PLAY` (`src/fx/freePlay.ts`).
 
 ## No letter names
@@ -164,8 +166,8 @@ name. X-RAY's `x_name` ("ecks") is the letter's name: the one exception
 
 ## Dev keys and URLs
 
-**F2** skips the step; **F4** answers right (Dad's yes where he is asked; the Bridge: across
-in one go, then his yes or the right picture). A `?scene=` step
+**F2** skips the step; **F4** answers right (Charge: casts; the Bridge: across in one go, then the
+right picture). A `?scene=` step
 gets the episode it would have had by then (gift given, rooms done, bag filled).
 
 | URL | Opens |
@@ -175,15 +177,14 @@ gets the episode it would have had by then (gift given, rooms done, bag filled).
 | `?scene=room&slot=a` (`b`, `counter`) | A side room; `counter` is the attic |
 | `...&game=word_machine` | `game=` puts that game behind door a, in any URL |
 | `...&room=charge` | `room=charge` / `bridge` / `shifter` / `rhyme` forces that room behind door a (b when `game=` holds a; `shifter` takes a and moves the game to b), in any URL |
-| `...&solo=1` | Solo mode for the session |
-| `?scene=battle&part=1` (or `2`) | A battle; `&charged=m,s,a` fires those runes (default: the plan's Charge room's) |
-| `?scene=victory&read=cat,sun,julia` | Victory scene, then the recap of those words |
-| `?scene=victory&ending=boat` | That victory scene; F2 skips to the recap |
+| `?scene=battle&part=1` (or `2`) | A battle; `&charged=flag,vet` fires those words (default: the plan's Charge room's) |
+| `?scene=victory&read=cat,sun,julia` | The recap of those words, then the victory scene |
+| `?scene=victory&ending=boat` | Straight to that victory scene |
 | `?scene=theend` | THE END |
 | `?scene=pick`, `?scene=parent` | The parked hero pick; the grown-ups page |
 | `?scene=sound` / `blend` / `picture` / `spell` / `alarm` / `retreat` | Parked steps |
 
-Extras: `little=they` (battle 1's little word), `blank=was` (a sentence's gap); `fetched=net,fan` (battle items); `warmup=1` (the warm-up's word
+Extras: `little=they` (battle 1's little word), `blank=was` (a gap); `fetched=net,fan` (battle items); `warmup=1` (the warm-up's word
 fetched too); `nojourney`; `difficulty=2`; `grab=king` (the warm-up's word);
 `sentence=no_match_for_the:octopus` (frame and key word: the attic's for a counter frame,
 door a's with `game=sentence:<frame>`); `bridge=mom,dad` (door a's bridge words, with
@@ -206,7 +207,7 @@ none) for the grown-ups page, but the game gives at most **`DIFFICULTY`** (`src/
 A miss (or a hint, where a room counts one) steps a word down from the level she was given,
 so the help is back the next time it comes up; the next try after a miss gets no sound-alike.
 
-Changing it changes nothing saved; `?difficulty=` sets it per session. A new ramp goes
+`?difficulty=` sets it per session. A new ramp goes
 through `helpLevel` or `rampsAdvance` (`src/rules/difficulty.ts`) and is listed here; its
 unit test uses `withDifficulty` (`tests/unit/difficulty.ts`); browser specs pass
 `?difficulty=` (`bridge`, `entry`, `sentenceread`, `soundout`, `smoke`).

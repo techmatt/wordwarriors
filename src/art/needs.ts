@@ -103,7 +103,7 @@ function planRunes(plan: readonly RoomPlan[]): string[] {
 
 /** The runes charged for the battle, which fire there. */
 function chargedRunes(): string[] {
-  return (episode.charged?.sounds ?? []).map(runeArt);
+  return [...new Set((episode.charged?.spells ?? []).flatMap((s) => s.runes))].map(runeArt);
 }
 
 /** The house steps' art: the hub, its place, every side room's plan, the gift word's move. */

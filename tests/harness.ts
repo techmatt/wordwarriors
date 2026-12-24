@@ -13,6 +13,7 @@
  * displacement.
  */
 
+import { CHOICES_PER_PART } from '../src/rules/moves';
 import { expect, type Page } from '@playwright/test';
 
 import { FRAMES, NO_BAG_COPY } from '../content/phonics/sentences';
@@ -342,6 +343,24 @@ export async function playBattle(page: Page, part: number, wrongFirst = false, a
   }
 }
 
+/** From now on her green throws the bag's words, and the counter's, as they come up (item 207), as a child who reads fast would. */
+export async function throwAtOnce(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const ww = (window as unknown as WW).__ww;
+    setInterval(() => ww.state().battle?.throw && ww.input.press('green'), 50);
+  });
+}
+
+/** A battle's next `n` move choices picked right as they open (item 207: the first comes straight after the intro), then the fight on again. */
+export async function pastPicks(page: Page, n = 1): Promise<WWState> {
+  for (let i = 0; i < n; i++) {
+    const s = await until(page, (st) => Boolean(st.battle?.choice?.open), 60_000, `move choice ${i + 1}`);
+    await pickPad(page, s.battle!.choice!.right);
+    await until(page, (st) => !st.battle?.choice, 30_000, 'the choice closed');
+  }
+  return until(page, (st) => st.battle?.phase === 'fight', 30_000, 'the fight');
+}
+
 /** In a move choice: onto a word's pad (teleported, or walked when `driver.walk`) and press green until the pick is taken. */
 export async function pickPad(page: Page, word: string): Promise<void> {
   const pad = (await state(page)).battle!.choice!.spots.find((sp) => sp.word === word)!;
@@ -410,6 +429,14 @@ export async function readToKeyWord(page: Page): Promise<WWState> {
   throw new Error('her read never reached the key word');
 }
 
+/** The attic's first task (item 207): the note's little word found, so its last word stands clear and its pictures are up. */
+export async function mendNote(page: Page): Promise<WWState> {
+  await readToKeyWord(page);
+  await choose(page);
+  await until(page, (st) => st.room?.sentence?.nth === 1, 60_000, 'the note mended');
+  return readToKeyWord(page);
+}
+
 /**
  * In a sentence room's find pass: wait for the objects, choose a wrong one, and
  * wait for the retry to open (`pauseMs` first, the bug-hunt checker's beat).
@@ -424,7 +451,7 @@ export async function chooseWrong(page: Page, pauseMs = 0): Promise<void> {
 
 /**
  * How `playRoom` and `playSentenceRoom` play a room: `wrongFirst` a wrong answer
- * first (a wrong object, a silly tile, a wrong picture, Dad's no); in a sentence
+ * first (a wrong object, a silly tile, a wrong picture); in a sentence
  * room `idleMs` standing still once the key word is reached, and `wrongPauseMs`
  * after the wrong object (`chooseWrong`).
  */
@@ -432,22 +459,28 @@ export interface RoomPlay {
   wrongFirst?: boolean;
   idleMs?: number;
   wrongPauseMs?: number;
-  /** Hunt 8: Dad is away, so Charge the Spell gets no press and goes solo. */
-  dadAway?: boolean;
 }
 
 /**
- * Play one sentence room: read along to the key word, go to the right object
- * (`choose`), green, and wait until she is out of the room. Returns the key word.
+ * Play one sentence room, both its tasks (item 207: a side room's two sentences, the attic's note mended
+ * and then read): each time read along to the key word, go to the right object (`choose`), green; then
+ * wait until she is out of the room. Returns the key words, each once.
  */
-export async function playSentenceRoom(page: Page, opts: RoomPlay = {}): Promise<string> {
-  const s = await readToKeyWord(page);
-  const key = s.room!.sentence!.key;
-  if (opts.idleMs) await page.waitForTimeout(opts.idleMs);
-  if (opts.wrongFirst) await chooseWrong(page, opts.wrongPauseMs);
-  await choose(page);
-  await until(page, (st) => st.scene !== 'SentenceRoom', 60_000, `out of the ${key} room`);
-  return key;
+export async function playSentenceRoom(page: Page, opts: RoomPlay = {}): Promise<string[]> {
+  const first = await until(page, (st) => st.scene === 'SentenceRoom' && Boolean(st.room?.sentence), 30_000, 'sentence room');
+  const { nth, of } = first.room!.sentence!;
+  const keys = new Set<string>();
+  for (let i = nth; i < of; i++) {
+    await until(page, (st) => st.room?.sentence?.nth === i, 60_000, `task ${i} of the sentence room`);
+    const s = await readToKeyWord(page);
+    keys.add(s.room!.sentence!.key);
+    if (opts.idleMs && i === nth) await page.waitForTimeout(opts.idleMs);
+    if (opts.wrongFirst) await chooseWrong(page, opts.wrongPauseMs);
+    await choose(page);
+    await until(page, (st) => st.scene !== 'SentenceRoom' || st.room?.sentence?.pass === 'done' || (st.room?.sentence?.nth ?? 0) > i, 30_000, `task ${i} answered`);
+  }
+  await until(page, (st) => st.scene !== 'SentenceRoom', 60_000, `out of the ${[...keys].join(' and ')} room`);
+  return [...keys];
 }
 
 /**
@@ -495,20 +528,24 @@ export async function toParentAndBack(page: Page): Promise<void> {
 
 /**
  * From the victory recap to THE END (item 085): wait for the recap to be said
- * (`hush` speeds it, line by line), then green. Returns THE END's state once
- * Dad's 2 is waiting there.
+ * (`hush` speeds it, line by line), then green, and through the victory scene (F2 with `hush`).
+ * Returns THE END's state once Dad's 2 is waiting there.
  */
 export async function toTheEnd(page: Page, { hush = false } = {}): Promise<WWState> {
-  await until(page, (s) => s.scene === 'Victory', 60_000, 'the recap');
-  await expect
+  const at = await until(page, (s) => ['Victory', 'Ending', 'TheEnd'].includes(s.scene), 60_000, 'the recap');
+  if (at.scene === 'Victory') await expect
     .poll(() => page.evaluate((h) => {
       const ww = (window as unknown as WW).__ww;
       if (h) ww.hush();
+      // Each card waits for her green a while (item 207).
+      if (ww.state().recapTurn) ww.input.press('green');
       return ww.state().recapDone;
     }, hush), { timeout: 120_000 })
     .toBe(true);
-  await press(page, 'green');
-  return until(page, (s) => s.scene === 'TheEnd' && Boolean(s.theEnd?.dad), 30_000, 'THE END');
+  if (at.scene === 'Victory') await press(page, 'green');
+  await until(page, (s) => s.scene === 'Ending' || s.scene === 'TheEnd', 30_000, 'the victory scene');
+  if (hush) await page.keyboard.press('F2');
+  return until(page, (s) => s.scene === 'TheEnd' && Boolean(s.theEnd?.dad), 60_000, 'THE END');
 }
 
 /** The recap, THE END, then Dad's 2 (item 085: the only way on): a fresh episode at the title. */
@@ -518,26 +555,18 @@ export async function playAgain(page: Page, opts: { hush?: boolean } = {}): Prom
   return until(page, (s) => s.scene === 'Title', 30_000, 'the title again');
 }
 
-/**
- * Play Charge the Spell: each round's runes charge by themselves; wait for its
- * read, then Dad's `read`.
- * Returns the sounds charged, every round's, each once.
- */
-async function playChargeRoom(page: Page, read: 'yes' | 'no' | 'away' = 'yes'): Promise<string[]> {
+/** Play Charge the Spell: each round's runes charge by themselves, then her green casts the word (it casts itself if the press comes late). */
+async function playChargeRoom(page: Page): Promise<string[]> {
   const first = await until(page, (s) => s.scene === 'ChargeRoom' && Boolean(s.room?.charge), 30_000, 'charge room');
   const { words } = first.room!.charge!;
-  const runes: string[] = [];
   for (let i = first.room!.charge!.round; i < words.length; i++) {
-    // Item 059: the runes charge by themselves (the helper says each, she says it back); the word they spell is read aloud and Dad says `read` (yes by default).
-    const at = await until(page, (st) => st.scene !== 'ChargeRoom' || (st.room?.charge?.round === i && (st.room.charge.phase === 'read' || st.room.charge.read !== null)) || st.room?.charge?.phase === 'done', 90_000, `word ${i} to read`);
-    if (at.scene !== 'ChargeRoom') break;
-    for (const r of at.room!.charge!.runes) if (!runes.includes(r)) runes.push(r);
-    // `away` (hunt 8): Dad never presses, so the room goes solo and reads with the helper.
-    if (at.room?.charge?.phase === 'read' && read !== 'away') await dad(page, read);
-    await until(page, (st) => st.scene !== 'ChargeRoom' || (st.room?.charge?.round ?? 0) > i || st.room?.charge?.phase === 'done', 60_000, `${words[i]} read`);
+    const past = (st: WWState) => st.scene !== 'ChargeRoom' || (st.room?.charge?.round ?? 0) > i || st.room?.charge?.phase === 'done';
+    const at = await until(page, (st) => past(st) || st.room?.charge?.phase === 'cast', 90_000, `${words[i]} ready to cast`);
+    if (at.room?.charge?.phase === 'cast') await press(page, 'green');
+    await until(page, past, 60_000, `${words[i]} cast`);
   }
   await until(page, (st) => st.scene !== 'ChargeRoom', 60_000, 'out of the charge room');
-  return runes;
+  return words;
 }
 
 /** Slide her across the Stretchy Bridge (item 054): the stick held right until she is on the far bank. */
@@ -557,8 +586,8 @@ export async function slideAcross(page: Page, speed = 1): Promise<void> {
 }
 
 /**
- * Play the Stretchy Bridge (item 054): for each word, slide across, Dad's yes
- * where he is asked (level 3), then the right picture; with `wrongFirst`, a
+ * Play the Stretchy Bridge (item 054): for each word, slide across, then
+ * the right picture; with `wrongFirst`, a
  * wrong picture first on the first word (it is sounded out, she slides
  * again). Returns the words read (each a battle item).
  */
@@ -571,11 +600,7 @@ export async function playBridgeRoom(page: Page, wrongFirst = false): Promise<st
       const s = await until(page, (st) => st.scene !== 'BridgeRoom' || (st.room?.bridge?.index === i && st.room.bridge.phase === 'slide' && !st.room.locked), 90_000, `bridge ${i} (${words[i]}) ready`);
       if (s.scene !== 'BridgeRoom') return words;
       await slideAcross(page);
-      const at = await until(page, (st) => (st.room?.bridge?.phase === 'say' || st.room?.bridge?.phase === 'pick') && !st.room.locked, 60_000, `far bank of ${words[i]}`);
-      if (at.room!.bridge!.phase === 'say') {
-        await dad(page, 'yes');
-        await until(page, (st) => st.room?.bridge?.phase === 'pick' && !st.room.locked, 60_000, 'pictures up');
-      }
+      const at = await until(page, (st) => st.room?.bridge?.phase === 'pick' && !st.room.locked, 60_000, `far bank of ${words[i]}`);
       if (wrong) {
         wrong = false;
         const other = at.room!.bridge!.pictures.find((w) => w !== words[i])!;
@@ -640,7 +665,7 @@ async function playRhymeRoom(page: Page, wrongFirst = false): Promise<string[]> 
 }
 
 /**
- * Play whichever game the room has: a sentence room (its key word), the word
+ * Play whichever game the room has: a sentence room (its key words), the word
  * machine (every word built), Charge the Spell (its two words), the Stretchy
  * Bridge, the Shape-Shifter or the rhyme room (every word read); `opts` as `RoomPlay` says.
  */
@@ -657,16 +682,11 @@ export async function playRoom(page: Page, opts: RoomPlay = {}): Promise<string[
     30_000,
     'a side room',
   );
-  if (s.scene === 'ChargeRoom') {
-    // Its words are battle items (items 058, 140), fetched like any room's.
-    const { words } = s.room!.charge!;
-    await playChargeRoom(page, opts.dadAway ? 'away' : opts.wrongFirst ? 'no' : 'yes');
-    return words;
-  }
+  if (s.scene === 'ChargeRoom') return playChargeRoom(page);
   if (s.scene === 'BridgeRoom') return playBridgeRoom(page, opts.wrongFirst);
   if (s.scene === 'ShifterRoom') return playShifterRoom(page, opts.wrongFirst);
   if (s.scene === 'RhymeRoom') return playRhymeRoom(page, opts.wrongFirst);
-  return s.scene === 'WordMachine' ? playWordMachine(page, opts.wrongFirst) : [await playSentenceRoom(page, opts)];
+  return s.scene === 'WordMachine' ? playWordMachine(page, opts.wrongFirst) : playSentenceRoom(page, opts);
 }
 
 /**
@@ -681,26 +701,38 @@ export async function leaveBedroom(page: Page, opts: { grab?: boolean } = {}): P
   if (s.scene === 'Entry' && opts.grab !== false) await playEntry(page);
 }
 
+/** The entry hall's clue given for `words[nth]`, and her turn. */
+export const entryClue = (page: Page, nth = 0): Promise<WWState> =>
+  until(page, (st) => st.scene === 'Entry' && st.room?.round === 'entry:find' && !st.room.locked && st.room.grab?.word === st.room.grab?.words[nth], 90_000, `warm-up clue ${nth + 1} given`);
+
+/** The warm-up's second thing (item 207), once the first is picked: its clue, then its picture. Returns its word. */
+export async function grabSecond(page: Page): Promise<string> {
+  const { word } = (await entryClue(page, 1)).room!.grab!;
+  await choose(page, `grab_${word}`);
+  return word;
+}
+
 /**
  * The entry hall's warm-up (item 033): wait for the clue, pick `wrong` wrong
- * pictures first (each waits for the clue again), then the right one, then
- * out of the front door. Returns the grabbed word.
+ * pictures first (each waits for the clue again), then the right one, then the second
+ * thing's, then out of the front door. Returns the two grabbed words.
  */
-export async function playEntry(page: Page, wrong = 0): Promise<string> {
-  const ask = await until(page, (st) => st.scene === 'Entry' && st.room?.round === 'entry:find' && !st.room.locked, 90_000, 'warm-up clue given');
+export async function playEntry(page: Page, wrong = 0): Promise<string[]> {
+  const ask = await entryClue(page);
   const g = ask.room!.grab!;
   for (let i = 0; i < wrong; i++) {
-    const others = g.objects.filter((w) => w !== g.word);
+    const others = g.objects.filter((w) => !g.words.includes(w));
     const other = others[i % others.length]!;
     await choose(page, `grab_${other}`);
     await until(page, (st) => (st.room?.grab?.misses ?? 0) === i + 1, 30_000, `miss ${i + 1}`);
     await until(page, (st) => st.room?.round === 'entry:find' && !st.room.locked, 90_000, `clue again after miss ${i + 1}`);
   }
   await choose(page, `grab_${g.word}`);
+  await grabSecond(page);
   await until(page, (st) => st.scene === 'Entry' && st.room?.round === 'entry:door' && !st.room.locked, 60_000, 'front door open');
   await choose(page, 'door');
   await until(page, (st) => st.scene !== 'Entry', 30_000, 'out of the entry hall');
-  return g.word;
+  return g.words;
 }
 
 /** In the hub: wait for a spot (a door, the circle) to be offered, then go to it (`choose`) and press green. */
@@ -763,14 +795,14 @@ export const BATTLE_SPEED = Number(process.env.WW_BATTLE_SPEED ?? (process.env.W
 
 /**
  * From the bedroom to the victory screen. Returns the victory state, the keys read and fetched,
- * the warm-up's word (fetched, not read), and the real seconds each part took. `speeds` sets
+ * the warm-up's two words (fetched, not read), and the real seconds each part took. `speeds` sets
  * the clock as each part starts (`setSpeed`); unset, the battles run at `BATTLE_SPEED` and the
  * rest at the speed the page booted with.
  */
 export async function playEpisode(
   page: Page,
   speeds: Partial<Record<EpisodePart, number>> = {},
-): Promise<{ end: WWState; keys: string[]; grab: string; times: Partial<Record<EpisodePart, number>> }> {
+): Promise<{ end: WWState; keys: string[]; grab: string[]; times: Partial<Record<EpisodePart, number>> }> {
   const booted = await page.evaluate(() => (window as unknown as { __wwSpeed: number }).__wwSpeed);
   const plan: Partial<Record<EpisodePart, number>> = { battle1: BATTLE_SPEED, hub2: booted, battle2: BATTLE_SPEED, victory: booted, ...speeds };
   const times: Partial<Record<EpisodePart, number>> = {};
@@ -788,7 +820,7 @@ export async function playEpisode(
   await part('bedroom');
   await until(page, (s) => s.scene === 'Bedroom', 30_000, 'bedroom');
   await leaveBedroom(page, { grab: false });
-  // The entry hall's warm-up: its word is her first battle item.
+  // The entry hall's warm-up: its words are her first battle items.
   await part('entry');
   const grab = await playEntry(page);
   const keys: string[] = [];
@@ -805,7 +837,7 @@ export async function playEpisode(
   }
   const front1 = await until(page, (s) => s.scene === 'Hub' && s.room?.round === 'hub:1:front', 90_000, 'front door open');
   // MOM and DAD are read but never bagged (hunt 10, M45): a drawn bridge can cross DAD (hunt 12, `drawn.spec`'s seed 19).
-  expect(front1.episode.fetched).toEqual(bagged([grab, ...keys]));
+  expect(front1.episode.fetched).toEqual(bagged([...grab, ...keys]));
   await hubGo(page, 'door_front');
 
   // Battle 1: the fetched things are used, the ultimate still wins.
@@ -815,9 +847,9 @@ export async function playEpisode(
   const answered = { picks: 0 };
   const afterB1 = await playBattle(page, 1, false, answered);
   expect(afterB1.battle?.ultimates).toBe(1);
-  // Two choices a part, except a story fight's: one per pad beat of its script
+  // Three choices a part, except a story fight's: one per pad beat of its script
   // (a drawn Evil Smaug plays his half the time since item 126; seed 1 does).
-  expect(afterB1.battle?.movePicks).toBe(afterB1.battle?.stage.story ? answered.picks : 2);
+  expect(afterB1.battle?.movePicks).toBe(afterB1.battle?.stage.story ? answered.picks : CHOICES_PER_PART);
   expect(afterB1.battle?.itemsUsed).toBeGreaterThan(0);
   // The ultimate floors them, then the retreat stands them back up to run off:
   // the part ends on a retreat, never on a floored team.
@@ -828,7 +860,7 @@ export async function playEpisode(
   await part('hub2');
   await until(page, (s) => s.scene === 'Hub' && s.room?.round === 'hub:2:secret', 90_000, 'secret door');
   await hubGo(page, 'door_counter');
-  const counterKey = await playSentenceRoom(page);
+  const counterKeys = await playSentenceRoom(page);
   const ready = await until(page, (s) => s.scene === 'Hub' && s.room?.round === 'hub:2:front', 90_000, 'front door again');
   expect(ready.episode.made.item).toBe(true);
   await hubGo(page, 'door_front');
@@ -839,11 +871,11 @@ export async function playEpisode(
   const end = await until(page, (s) => s.scene === 'Victory', 30_000, 'victory');
   // Part 2's shape, as part 1's above: the villain's ultimate countered, every choice answered.
   expect(end.battle?.ultimates).toBe(1);
-  if (!end.battle?.stage.story) expect(end.battle?.movePicks).toBe(2);
+  if (!end.battle?.stage.story) expect(end.battle?.movePicks).toBe(CHOICES_PER_PART);
   expectFightLength(end);
   // The victory's own pacing (its recap, its green) runs at the room speed, until the caller is done.
   await part('victory');
-  return { end, keys: [...keys, counterKey], grab, times };
+  return { end, keys: [...keys, ...counterKeys], grab, times };
 }
 
 /**
@@ -855,8 +887,8 @@ export async function playEpisode(
  */
 export function expectFightLength(after: WWState): void {
   if (after.battle?.stage.story) return;
-  // A battle part runs at least 40 s of simulation time; a broken fight ends far sooner.
-  expect(after.battle?.t ?? 0).toBeGreaterThan(40);
+  // A battle part runs at least 25 s of simulation time (34 to 38 measured, item 207); a broken fight ends far sooner.
+  expect(after.battle?.t ?? 0).toBeGreaterThan(25);
   expect(after.battle?.t ?? 0).toBeLessThan(120);
 }
 

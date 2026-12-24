@@ -69,6 +69,9 @@ const SOUND: Record<ReactionSound, () => void> = {
 /** Where the other dad stands: at the foot of her bed, clear of the toys and the door. */
 const SECOND_SPOT = { x: 140, y: 690 };
 
+/** She has set off for the door once she is this far, px, from where she stood as it opened. */
+const SET_OFF = 50;
+
 /** The corner cue for Dad's 2 (item 174), as THE END's. */
 const CHOOSE_CUE = 'PRESS <b>2</b> TO CHOOSE';
 
@@ -267,12 +270,9 @@ export class BedroomScene extends RoomScene {
       this.locked = false;
     }
 
-    // The quest (item 025): the helper says where they will train.
+    // The door pops out and is hers at once; the helper says where they will train as she goes
+    // (item 025's quest line; item 207: she waited out this line and "Find the door!" too).
     this.round = 'bedroom:quest';
-    await this.speak(questSetupLine());
-
-    // The door pops out as "Find the door!" starts, not after it (item 039:
-    // she was told to find a door that was not there yet).
     if (this.doorSpot) {
       this.showDoor();
       sfxSummon();
@@ -281,13 +281,17 @@ export class BedroomScene extends RoomScene {
       // A warm glow behind the door straight away (the hub's front door look).
       this.doorGlow(this.doorSpot, -100);
     }
-    await this.speak(wakeLine(w, wakeKey('door')));
     this.newsDone = true;
-    this.round = 'bedroom:door';
     // The grown-ups step over beside the door, off the toys: the way out.
     this.stepAside(waker, wakerAside);
     if (friend) this.stepAside(friend, helperAside);
     this.time.delayedCall(DOOR_SPARKLE_MS, () => this.sparkleDoor());
+    const from = { x: this.player.x, y: this.player.y };
+    const quest = this.tellLines(questSetupLine());
+    this.round = 'bedroom:door';
+    const heard = await quest;
+    // Not told to find a door she is already walking to, or has just asked about.
+    if (heard && !this.leaving && Phaser.Math.Distance.Between(from.x, from.y, this.player.x, this.player.y) < SET_OFF) await this.tellLines(wakeLine(w, wakeKey('door')));
   }
 
   /** Walk a grown-up to a new place (bob stopped for the walk, then again). */

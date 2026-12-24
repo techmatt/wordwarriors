@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test';
 import { collectErrors, boot, expectNoErrors, press, until, walkTo } from './harness';
 
 // Hunt 11: out of debug mode by the debug room's door from the attic, house part 2's whole arrival played again
-// ("That was close! We need a plan!", the secret door popping in) with her back at the front door.
+// (what they need, the secret door popping in) with her back at the front door.
 test("out of debug mode from the attic: back at the secret door, part 2's arrival not played again", async ({ page }) => {
   test.setTimeout(90_000);
   const errors = collectErrors(page);
@@ -24,7 +24,7 @@ test("out of debug mode from the attic: back at the secret door, part 2's arriva
   const said = hub.voice.history.length;
   await page.waitForTimeout(1500);
   const after = await until(page, () => true, 5_000, 'state');
-  expect(after.voice.history.slice(said).filter((id) => /_retreat_2$|_secret_door/.test(id)), 'no arrival lines').toEqual([]);
+  expect(after.voice.history.slice(said).filter((id) => /_need_counter_|_secret_door/.test(id)), 'no arrival lines').toEqual([]);
   const p = after.room!.player;
   const d = after.room!.spots.find((sp) => sp.id === 'door_counter')!;
   expect(Math.hypot(p.x - d.x, p.y - d.y), 'at the secret door').toBeLessThan(220);

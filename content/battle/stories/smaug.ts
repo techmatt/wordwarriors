@@ -1,11 +1,11 @@
 /**
  * Evil Smaug's story fight (item 107): all bluster about his gold. Part 1
- * (about 2.5 minutes): the boast, her fetched things, her gift move, his fire
+ * (about 2.5 minutes): the boast, her gift move, her fetched things, his fire
  * breath (she hides behind a stone) and her answer to it, his gold guards
  * (she hops over), Dad's spinning attack while she sneaks to the hoard, his
  * tail smash (up on the ledge) and her answer, then the dive from the sky
- * that sends them home. Part 2 (shorter): fire from the sky, her answer, and
- * the dive again, stopped by the episode's counter-item.
+ * that sends them home. Part 2 (shorter): her opening move, fire from the sky, her answer, and
+ * the dive again, stopped by the episode's counter-item and finished by her last word.
  */
 
 import type { StoryScript } from './types.js';
@@ -41,18 +41,18 @@ export const SMAUG_STORY: StoryScript = {
       ],
     },
     {
-      id: 'fetched',
-      kind: 'fetched',
-      all: true,
-      lines: [{ who: 'dad', key: 'fetched', text: 'Julia, show him what we found in the house!', say: 'Julia, show him what we found in the house!' }],
-      after: [{ who: 'villain', key: 'fetched_after', text: 'Where did you find all that?', say: 'Where did you find all that?' }],
-    },
-    {
       id: 'gift',
       kind: 'counter',
       input: { kind: 'pad', answers: 'gift' },
       lines: [{ who: 'ally', key: 'gift', text: 'Now the new move I gave you!', say: 'Now the new move I gave you!' }],
       after: [{ who: 'villain', key: 'gift_after', text: 'Not my shiny scales!', say: 'Not my shiny scales!' }],
+    },
+    {
+      id: 'fetched',
+      kind: 'fetched',
+      all: true,
+      lines: [{ who: 'dad', key: 'fetched', text: 'Julia, show him what we found in the house!', say: 'Julia, show him what we found in the house!' }],
+      after: [{ who: 'villain', key: 'fetched_after', text: 'Where did you find all that?', say: 'Where did you find all that?' }],
     },
     {
       id: 'fire',
@@ -135,6 +135,13 @@ export const SMAUG_STORY: StoryScript = {
         { who: 'dad', key: 'back_dad', text: "We're ready this time, Smaug!", say: "We're ready this time, Smaug!" },
       ],
     },
+    {
+      id: 'opener',
+      kind: 'counter',
+      input: { kind: 'pad', answers: [] },
+      lines: [{ who: 'ally', key: 'opener', text: 'You go first, Julia!', say: 'You go first, Julia!' }],
+      after: [{ who: 'villain', key: 'opener_after', text: 'Ow! That was my tummy!', say: 'Ow, that was my tummy!' }],
+    },
     { id: 'charged', kind: 'fetched' },
     {
       id: 'rain',
@@ -159,6 +166,7 @@ export const SMAUG_STORY: StoryScript = {
       id: 'finale',
       kind: 'finale',
       big: 'dive',
+      input: { kind: 'pad', answers: [] },
       lines: [
         { who: 'villain', key: 'finale', text: "Now I'll bury you all in gold!", say: "Now I'll bury you all in gold!" },
         { who: 'dad', key: 'finale_dad', text: "Julia! Now's the time for our secret thing!", say: "Julia, now's the time for our secret thing!" },

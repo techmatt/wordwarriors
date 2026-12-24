@@ -14,66 +14,83 @@
 import { test, expect } from '@playwright/test';
 
 import { PART1_VILLAIN_FLOOR } from '../src/config';
-import { SLOW, SPEED, boot, collectErrors, expectNoErrors, pickPad, until } from './harness';
+import { SLOW, SPEED, boot, collectErrors, expectNoErrors, pickPad, press, state, throwAtOnce, until } from './harness';
 
 for (const seed of [1, 2]) {
-  test(`battle 1 with Charge (seed ${seed}): PICK A MOVE! under 29 s, and her first super bites`, SLOW, async ({ page }) => {
+  test(`battle 1 with Charge (seed ${seed}): her gift opens the fight and bites; the bag, then PICK A MOVE! again within 25 s; the runes after it`, SLOW, async ({ page }) => {
     test.setTimeout(120_000);
     const errors = collectErrors(page);
-    await boot(page, `?scene=battle&part=1&room=charge&games=all&warmup=1&seed=${seed}&nojourney=1`, SPEED, { voice: 'real' });
+    await boot(page, `?scene=battle&part=1&room=charge&games=all&warmup=1&seed=${seed}&villain=tiamat&nojourney=1`, SPEED, { voice: 'real' });
     const s0 = await until(page, (st) => st.scene === 'Battle' && st.episode.fetched.length > 0, 60_000, 'the battle');
     expect(s0.episode.house.plan!.map((p) => p.kind)).toContain('charge');
-    const first = await until(page, (st) => (st.battle?.itemsUsed ?? 0) > 0, 90_000, 'the first thing out of the bag');
     const open = await until(page, (st) => Boolean(st.battle?.choice?.open), 90_000, 'the first move choice');
     const b = open.battle!;
-    const took = b.t - first.battle!.t;
-    console.log(`seed ${seed}: ${b.itemsUsed} things, ${b.runesFired} runes; PICK A MOVE! ${took.toFixed(1)} s after the first thing out of the bag; villain ${b.villains[0]!.hp}%`);
-    expect(b.itemsUsed).toBe(s0.episode.fetched.length);
-    // 29 s (Matt, 2026-12-22): the opening stays as it is.
-    expect(took).toBeLessThan(29);
+    expect(b.choice!.right).toBe(s0.episode.gift);
+    expect(b.itemsUsed + b.runesFired).toBe(0);
     // The opening rests on the start floor, never lower.
     expect(b.villains[0]!.hp).toBeGreaterThanOrEqual(Math.floor(PART1_VILLAIN_FLOOR.start * 100));
+    await throwAtOnce(page);
     await pickPad(page, b.choice!.right);
     const picked = await until(page, (st) => !st.battle?.choice, 30_000, 'choice closed');
     const after = await until(page, (st) => (st.battle?.t ?? 0) >= picked.battle!.t + 3, 30_000, 'three seconds on');
-    console.log(`seed ${seed}: villain ${after.battle!.villains[0]!.hp}% three seconds after her super`);
+    console.log(`seed ${seed}: villain ${b.villains[0]!.hp}%, then ${after.battle!.villains[0]!.hp}% three seconds after her super`);
     expect(after.battle!.villains[0]!.hp).toBeLessThan(b.villains[0]!.hp);
+    const next = await until(page, (st) => Boolean(st.battle?.choice?.open), 90_000, 'the second move choice');
+    const took = next.battle!.t - picked.battle!.t;
+    console.log(`seed ${seed}: ${next.battle!.itemsUsed} things; the second PICK A MOVE! ${took.toFixed(1)} s after the first`);
+    // The charged words wait for their runes, which come after this choice.
+    expect(next.battle!.itemsUsed).toBe(s0.episode.fetched.length - 2);
+    expect(next.battle!.runesFired).toBe(0);
+    // Her green throws each volley (item 207): 17 to 20 s measured.
+    expect(took).toBeLessThan(25);
+    await pickPad(page, next.battle!.choice!.right);
+    const last = await until(page, (st) => Boolean(st.battle?.choice?.open) && st.battle!.movePicks === 2, 90_000, 'the third move choice');
+    expect(last.battle!.runesFired).toBeGreaterThan(0);
     expectNoErrors(errors);
   });
 }
 
-test('battle 1 with eight fetched things: every one used, PICK A MOVE! well under 34 s', SLOW, async ({ page }) => {
+test('battle 1 with nine fetched things: every one used, the second PICK A MOVE! within 28 s of the first', SLOW, async ({ page }) => {
   test.setTimeout(120_000);
-  // A bridge and a Shape-Shifter, and the warm-up's word first (`warmup=1`): eight things. The warm-up
-  // word is KING: drawn, a fresh store's is MAN since MOM and DAD left the hall (hunt 10, M45), and the
+  // A bridge and a Shape-Shifter, and the warm-up's two words first (`warmup=1`): nine things. The first
+  // warm-up word is KING: drawn, a fresh store's is MAN since MOM and DAD left the hall (hunt 10, M45), and the
   // Shifter's chains, most through MAN, then fall short of four links; and seeded (`seed=1`), as about one
   // visit in seven draws a two- or three-link chain.
   const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=1&room=bridge&games=all&warmup=1&grab=king&seed=1&nojourney=1', SPEED, { voice: 'real' });
+  await boot(page, '?scene=battle&part=1&room=bridge&games=all&warmup=1&grab=king&seed=1&villain=tiamat&nojourney=1', SPEED, { voice: 'real' });
   const s0 = await until(page, (st) => st.scene === 'Battle' && st.episode.fetched.length > 0, 60_000, 'the battle');
   const plan = s0.episode.house.plan!;
   expect(plan.map((p) => p.kind).slice(0, 2).sort()).toEqual(['bridge', 'shifter']);
   const fetched = s0.episode.fetched;
-  expect(fetched).toEqual([s0.episode.grab!.word, ...plan.slice(0, 2).flatMap((p) => p.fetches)]);
-  expect(fetched).toHaveLength(8);
-  // Hunt 6's 34 s (13 s with three things) ran from the first thing out of the bag to PICK A MOVE!.
-  const first = await until(page, (st) => (st.battle?.itemsUsed ?? 0) > 0, 90_000, 'the first thing out of the bag');
-  const marks: string[] = [];
-  let used = 0;
-  const s = await until(
-    page,
-    (st) => {
-      if ((st.battle?.itemsUsed ?? 0) !== used) marks.push(`${(used = st.battle!.itemsUsed)}@${st.battle!.t.toFixed(1)}`);
-      return Boolean(st.battle?.choice?.open);
-    },
-    90_000,
-    'the first move choice',
-  );
-  console.log(`items used (count@s): ${marks.join(' ')}; choice open @${s.battle!.t.toFixed(1)}`);
-  expect(s.battle!.itemsUsed).toBe(8);
-  const took = s.battle!.t - first.battle!.t;
-  console.log(`battle 1: PICK A MOVE! ${took.toFixed(1)} s after the first thing out of the bag (game time), eight things`);
-  // Main before M28: 37.3 s on this measure (eight beats of about 4.4 s); now five beats.
-  expect(took).toBeLessThan(26);
+  expect(fetched).toEqual([...s0.episode.grab!.words, ...plan.slice(0, 2).flatMap((p) => p.fetches)]);
+  expect(fetched).toHaveLength(9);
+  const first = await until(page, (st) => Boolean(st.battle?.choice?.open), 90_000, 'the first move choice');
+  await throwAtOnce(page);
+  await pickPad(page, first.battle!.choice!.right);
+  const picked = await until(page, (st) => !st.battle?.choice, 30_000, 'choice closed');
+  const s = await until(page, (st) => Boolean(st.battle?.choice?.open), 90_000, 'the second move choice');
+  expect(s.battle!.itemsUsed).toBe(9);
+  const took = s.battle!.t - picked.battle!.t;
+  console.log(`battle 1: the second PICK A MOVE! ${took.toFixed(1)} s after the first (game time), nine things`);
+  // Three volleys, each waiting for her green (item 207): 23 s measured.
+  expect(took).toBeLessThan(28);
+  expectNoErrors(errors);
+});
+
+test("the bag's words are up to read, none said, till her green throws them (item 207)", async ({ page }) => {
+  const errors = collectErrors(page);
+  // Real length, no `battle=short`: its wait for her green would be cut to a second.
+  await boot(page, '?scene=battle&part=1&fetched=nest,rug&villain=tiamat&nojourney=1&warmup=1&seed=4', 1);
+  await until(page, (st) => Boolean(st.battle?.choice?.open), 60_000, 'the gift');
+  await pickPad(page, (await state(page)).battle!.choice!.right);
+  const up = await until(page, (st) => Boolean(st.battle?.throw), 60_000, 'the words up');
+  const words = up.battle!.throw!;
+  expect(up.battle!.itemsUsed).toBe(0);
+  const said = (s: typeof up) => words.filter((w) => s.voice.history.includes(`word_${w}`));
+  expect(said(up)).toEqual([]);
+  // Her green throws them, and is no jump: each is said as it lands.
+  await press(page, 'green');
+  const thrown = await until(page, (st) => (st.battle?.itemsUsed ?? 0) >= words.length, 20_000, 'thrown');
+  expect(said(thrown)).toEqual(words);
   expectNoErrors(errors);
 });

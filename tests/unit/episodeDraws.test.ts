@@ -195,15 +195,6 @@ test("Dad's 2 in the bedroom (item 174): the dropped episode's cast and plan go 
   assert.deepEqual(recent(), {});
 });
 
-test('solo lasts the session (hunt 7, M34): the next episode starts solo, until Dad presses', () => {
-  episode.solo = true;
-  resetEpisode();
-  assert.equal(episode.solo, true, 'the next episode starts solo');
-  episode.solo = false;
-  resetEpisode();
-  assert.equal(episode.solo, false);
-});
-
 test('door b (items 126, 137): the Shape-Shifter in about 3 drawn episodes of 7, never two running, else a sentence frame, the word machine or (item 139) the rhyme room', () => {
   const random = Math.random;
   // A seed's luck: 126 drew no word machine in 24 once MOM and DAD left the warm-up's words (hunt 10, M45);
@@ -301,9 +292,9 @@ test('an episode asks for each word once (item 205): the warm-up, the gift, the 
       assert.ok(rights.includes(giftWord()));
       for (const w of rights) pads.add(w);
       const hall = grabPlan();
-      const asked = [hall.word, ...rights, ...plan.flatMap((p) => p.fetches)];
+      const asked = [...hall.words, ...rights, ...plan.flatMap((p) => p.fetches)];
       assert.equal(new Set(asked).size, asked.length, `episode ${e + 1}: ${asked.join(' ')}`);
-      if (hall.objects.some((w) => w !== hall.word && asked.includes(w))) shown++;
+      if (hall.objects.some((w) => !hall.words.includes(w) && asked.includes(w))) shown++;
       for (const p of plan) if (p.kind === 'sentence' && p.slot !== 'counter') assert.ok(p.key !== 'mom' && p.key !== 'dad', `episode ${e + 1}: ${p.sentence.frame} ${p.key}`);
       progress.episodeDone();
     }

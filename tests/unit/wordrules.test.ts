@@ -14,7 +14,8 @@ import { RUNE_BY_SOUND } from '../../content/phonics/runes';
 import { CHARGE_WORDS, GESTURE_WORDS, chargeRunes, drawChargeWord, gestureWords } from '../../src/rules/charge';
 import { MINIGAME_BY_ID, SENTENCE_GAMES } from '../../src/rules/minigames';
 import { drawGift, drawMove } from '../../src/rules/moves';
-import { episodePlans, type EpisodeInput } from '../../src/rules/rooms';
+import { LITTLE_WORDS } from '../../content/phonics/little';
+import { episodePlans, sentenceRounds, type EpisodeInput } from '../../src/rules/rooms';
 import { distractors } from '../../src/rules/sentences';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { memory, seededLcg as seeded, spread } from './seeds';
@@ -88,12 +89,14 @@ test('no number word in an "A" frame (WE NEED A THREE) nor in a frame where it r
     const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games };
     for (const p of episodePlans(store, input, seeded(spread(seed)))) {
       if (p.kind !== 'sentence') continue;
-      const t = p.sentence.tokens;
-      const frame = FRAMES.find((f) => f.id === p.sentence.frame)!;
-      if (!NUMBER_WORDS.has(p.key)) continue;
-      assert.notEqual(t.at(-2), 'A', t.join(' '));
-      assert.ok(frame.numbers, `${t.join(' ')}: ${frame.id} does not take numbers`);
-      seen.numbersFrame++;
+      for (const { sentence } of sentenceRounds(p)) {
+        const t = sentence.tokens;
+        const frame = FRAMES.find((f) => f.id === sentence.frame)!;
+        if (!NUMBER_WORDS.has(sentence.key)) continue;
+        assert.notEqual(t.at(-2), 'A', t.join(' '));
+        assert.ok(frame.numbers, `${t.join(' ')}: ${frame.id} does not take numbers`);
+        seen.numbersFrame++;
+      }
     }
   }
   // The test bites: the frames that take numbers do draw them from this bag.
@@ -104,19 +107,22 @@ test("a frame's own ruled-out key words (hunt 10, M49): never SMAUG RAN AWAY FRO
   const g = (id: string) => MINIGAME_BY_ID[`sentence:${id}`]!;
   const drawn = { ran: 0, other: 0 };
   for (let seed = 1; seed <= 60; seed++) {
-    const store = new ProgressStore(memory());
-    store.refillBag(['zoo', 'cat', 'pig', 'hen', 'cup', 'map']);
     for (const counter of ['ran_away_from_the', 'hides_from_the']) {
+      const store = new ProgressStore(memory());
+      // THE the least known of its little words, so the gap falls on it and the frame stays.
+      for (const w of LITTLE_WORDS) if (w !== 'the') for (let i = 0; i < 6; i++) store.record('little', w, true, 0);
+      store.refillBag(['zoo', 'cat', 'pig', 'hen', 'cup', 'map']);
       const games = [g('we_can_use_the'), g('go_get_the'), g(counter)] as EpisodeInput['games'];
       const input: EpisodeInput = { fill: { villain: 'smaug', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games };
       const p = episodePlans(store, input, seeded(spread(seed)))[2];
-      if (p.key !== 'zoo') continue;
-      if (counter === 'ran_away_from_the') drawn.ran++;
+      // The little word drawn for the gap may swap the frame for one that prints it (item 207).
+      if (p.key !== 'zoo' || p.kind !== 'sentence') continue;
+      if (p.sentence.frame === 'ran_away_from_the') drawn.ran++;
       else drawn.other++;
     }
   }
   assert.equal(drawn.ran, 0, 'RAN AWAY FROM THE ZOO');
-  assert.ok(drawn.other > 0, 'the test bites: HIDES FROM THE draws ZOO from this bag');
+  assert.ok(drawn.other > 0, 'the test bites: the other frames draw ZOO from this bag');
 });
 
 test('NOT_FETCHED (hunt 10, M53; hunt 13, M86): ZOO, HAND and the places and stuff are never a fetch key word, but a counter frame still draws them; every NO_BAG_COPY word is in NOT_FETCHED (M45)', () => {

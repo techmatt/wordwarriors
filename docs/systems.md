@@ -16,7 +16,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Episode flow | `src/episode/Episode.ts` (+ `state.ts`, `draws.ts`, `cast.ts`, `plans.ts`) | `advance(scene)`, `enterRoom`, `backToHub`. Scenes import from `Episode.ts` alone. |
 | Journey map | `src/scenes/JourneyScene.ts` | Before battle and victory steps (`JOURNEY_BEFORE`) and house part 2; `?nojourney` skips it. |
 | Pick (choice mode) | `src/scenes/PickScene.ts` | The `pick` steps: her ally and villain cards (`startChoice`, `chooseAlly`, `chooseVillain`). `docs/episode.md`, *Choice mode*. |
-| Victory scene | `src/scenes/EndingScene.ts`, `src/rules/endings.ts`, `content/house/endings.ts` | The victory step's first scene, then `Victory`. |
+| Victory scene | `src/scenes/EndingScene.ts`, `src/rules/endings.ts`, `content/house/endings.ts` | After `Victory`; then `TheEnd`. |
 | Victory recap | `src/scenes/VictoryScene.ts`, `src/rules/recap.ts` | `recapWords(input, max = 9)`. Test `tests/unit/recap.test.ts`. |
 | THE END | `src/scenes/TheEndScene.ts` | Last screen; only Dad's 2 goes on: `advance()` ends the episode and opens the title. |
 
@@ -69,12 +69,12 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Player | `src/world/Player.ts` | Her character, the cursor; bob and squash only; `PLAYER_HEIGHT` (130) scales everyone in a room. |
 | House mood | `src/world/houseMood.ts` | `applyHouseMood(scene, villainId, opts)`: the villain's tint, decals, ambient fx. |
 | Bedroom | `src/scenes/BedroomScene.ts` | The wake-up, from `BEDROOMS[0]`. No text, no reading. |
-| Entry hall (warm-up) | `src/scenes/EntryScene.ts`, `src/rules/grab.ts` | Step `grab`: a spoken clue, she walks to the picture. Layout `ENTRY_HALL`. |
+| Entry hall (warm-up) | `src/scenes/EntryScene.ts`, `src/rules/grab.ts` | Step `grab`: a spoken clue, she walks to the picture; twice. Layout `ENTRY_HALL`. |
 | Hub | `src/scenes/HubScene.ts` | Story scene, gift word, doors; part 2's attic door. Restarted on each return; state read from `episode`. |
 | Side rooms | `src/world/SideRoom.ts` | `SideRoom` (every side room's base) and `HouseSideRoom` (the six live rooms' base). |
 | Sentence game | `src/scenes/SentenceRoom.ts` | Passes `listen` → `read` → `find` → `done`. |
 | Word machine | `src/scenes/WordMachine.ts`, `src/rules/wordMachine.ts`, `content/phonics/families.ts` | Build words from onset tiles and a rime. |
-| Charge the Spell | `src/scenes/ChargeRoom.ts`, `src/rules/charge.ts`, `content/phonics/runes.ts` | Runes per sound, then Dad's yes / no on her read; charged sounds fire in battle. |
+| Charge the Spell | `src/scenes/ChargeRoom.ts`, `src/rules/charge.ts`, `content/phonics/runes.ts` | Runes per sound, then her green casts the word; charged words fire in battle. |
 | Stretchy Bridge | `src/scenes/BridgeRoom.ts`, `src/rules/bridge.ts` | A stone per sound unit, its sound stretched once as she steps on. |
 | Shape-Shifter | `src/scenes/ShifterRoom.ts`, `src/rules/shifter.ts`, `src/world/optionRow.ts` | A word chain, one letter changed a link. |
 | Rhyme room | `src/scenes/RhymeRoom.ts`, `src/rules/rhyme.ts`, `src/world/optionRow.ts` | Find the picture that rhymes with the printed word. |
@@ -87,7 +87,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Minigame pool | `src/rules/minigames.ts` | `MINIGAMES`, `drawGames(store, rand)`: two fetch games and a counter game an episode. |
 | Rooms | `src/rules/rooms.ts` | `episodePlans`: the draw into `RoomPlan`s, key words included. |
 | Sentences | `src/rules/sentences.ts`, `content/phonics/sentences.ts` | Word rules (`distractors`, `frameIsSolid`); frames and prefixes. |
-| Moves | `src/rules/moves.ts` | `drawGift`, `planMoves`: the gift word and the four move choices. |
+| Moves | `src/rules/moves.ts` | `drawGift`, `planMoves`: the gift word and the six move choices. |
 | Little words | `src/rules/little.ts` | `drawLittle`, `littleAsk`: the word and its wrong answers, for one move choice and the sentence gaps. |
 | Word bank | `content/phonics/bank.ts`, `src/rules/bank.ts` | `BANK`, `THINGS`, `ACTIONS`; `wordWeight`, `drawWords`, `distractorsFor`. |
 | Sound-out | `src/rules/soundOut.ts` | `soundOut(word)` per sound unit; `soundLines(sound)`, never a letter's name. |

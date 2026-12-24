@@ -1,0 +1,403 @@
+{
+ "query": "?seed=11&room=charge&game=sentence",
+ "who": "julia+dada_jason_warrior v elsa, fight frost_clash",
+ "finished": true,
+ "total": 455.3,
+ "idle": 377.3,
+ "do": 3.9,
+ "say": 11.7,
+ "answering": 62.5,
+ "answers": 21,
+ "longest": 68.9,
+ "over15": 8,
+ "scenes": {
+  "Wait": {
+   "idle": 0.5
+  },
+  "Bedroom": {
+   "do": 2.2,
+   "idle": 21.2,
+   "answer": 10
+  },
+  "Entry": {
+   "answer": 7.3,
+   "idle": 11.6
+  },
+  "Hub": {
+   "idle": 43.2,
+   "answer": 16.9
+  },
+  "ChargeRoom": {
+   "idle": 19.7,
+   "say": 11.7,
+   "answer": 3.1
+  },
+  "ShifterRoom": {
+   "idle": 41.1,
+   "answer": 11
+  },
+  "Journey": {
+   "idle": 9.7
+  },
+  "Battle": {
+   "idle": 161.3,
+   "answer": 11.8
+  },
+  "SentenceRoom": {
+   "idle": 30.6,
+   "do": 0.8,
+   "answer": 2.3
+  },
+  "Ending": {
+   "idle": 22
+  },
+  "Victory": {
+   "idle": 16.5,
+   "do": 0.8
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Bedroom:bedroom:sleep:",
+  "Bedroom:bedroom:door:",
+  "Entry:entry:intro:shark",
+  "Entry:entry:find:shark",
+  "Entry:entry:door:shark",
+  "Hub:hub:1:circle:",
+  "Hub:hub:1:doors:",
+  "read:fin",
+  "read:ham",
+  "ShifterRoom:shifter:0:sub:0",
+  "ShifterRoom:shifter:1:sun:1",
+  "ShifterRoom:shifter:2:bun:2",
+  "ShifterRoom:shifter:3:bug:3",
+  "Hub:hub:1:front:",
+  "move:1:0:zigzag",
+  "move:1:1:she",
+  "Hub:hub:2:secret:",
+  "SentenceRoom:sentence:counter:bone:",
+  "Hub:hub:2:front:",
+  "move:2:0:zigzag",
+  "move:2:1:green"
+ ],
+ "stretches": [
+  {
+   "at": 11,
+   "s": 18.6,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_matt_helper_dada_jason",
+    "wake_dada_matt_bad_elsa",
+    "taunt_elsa_evil_cold",
+    "quest_dada_jason_warrior_3",
+    "wake_dada_matt_door_2"
+   ]
+  },
+  {
+   "at": 34,
+   "s": 6.3,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_sh_sound",
+    "letter_ar_sound",
+    "letter_k_sound"
+   ]
+  },
+  {
+   "at": 45,
+   "s": 5,
+   "from": "Entry entry:got",
+   "to": "Entry entry:door",
+   "lines": [
+    "nar_dada_jason_grab_door"
+   ]
+  },
+  {
+   "at": 52,
+   "s": 18.8,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_dada_jason_warrior_3_line1",
+    "hub_dada_jason_warrior_3_line2",
+    "hub_dada_jason_warrior_3_line3",
+    "nar_dada_jason_gift_word_zigzag",
+    "hub_dada_jason_warrior_3_circle"
+   ]
+  },
+  {
+   "at": 74,
+   "s": 6.2,
+   "from": "Hub hub:1:intro",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "hub_dada_jason_warrior_3_done",
+    "nar_dada_jason_house_doors_2"
+   ]
+  },
+  {
+   "at": 83,
+   "s": 6.2,
+   "from": "Hub hub:1:leaving",
+   "to": "ChargeRoom charge:0:f",
+   "lines": [
+    "letter_f_sound",
+    "letter_i_sound",
+    "letter_n_sound",
+    "nar_dada_jason_charge_explain"
+   ]
+  },
+  {
+   "at": 99,
+   "s": 6.2,
+   "from": "ChargeRoom charge:read:fin",
+   "to": "ChargeRoom charge:0:h",
+   "lines": [
+    "nar_dada_jason_right_3",
+    "letter_h_sound",
+    "letter_a_sound",
+    "letter_m_sound"
+   ]
+  },
+  {
+   "at": 114,
+   "s": 5.9,
+   "from": "ChargeRoom charge:read:ham",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "nar_dada_jason_charge_done",
+    "nar_dada_jason_house_more_3"
+   ]
+  },
+  {
+   "at": 123,
+   "s": 14,
+   "from": "Hub hub:1:leaving",
+   "to": "ShifterRoom shifter:0:sub",
+   "lines": [
+    "nar_dada_jason_shifter_intro",
+    "nar_dada_jason_shifter_starts",
+    "word_tub",
+    "nar_dada_jason_shifter_read"
+   ]
+  },
+  {
+   "at": 140,
+   "s": 8.9,
+   "from": "ShifterRoom shifter:0:sub",
+   "to": "ShifterRoom shifter:1:sun",
+   "lines": [
+    "word_sub",
+    "nar_dada_jason_right_4",
+    "nar_dada_jason_shifter_fix"
+   ]
+  },
+  {
+   "at": 151,
+   "s": 4.4,
+   "from": "ShifterRoom shifter:1:sun",
+   "to": "ShifterRoom shifter:2:bun",
+   "lines": [
+    "word_sun",
+    "nar_dada_jason_shifter_fixed_2",
+    "nar_dada_jason_shifter_cue_fix"
+   ]
+  },
+  {
+   "at": 159,
+   "s": 4.3,
+   "from": "ShifterRoom shifter:2:bun",
+   "to": "ShifterRoom shifter:3:bug",
+   "lines": [
+    "word_bun",
+    "nar_dada_jason_shifter_fixed_2",
+    "nar_dada_jason_shifter_cue_fix"
+   ]
+  },
+  {
+   "at": 166,
+   "s": 13,
+   "from": "ShifterRoom shifter:3:bug",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "word_bug",
+    "nar_dada_jason_shifter_fixed",
+    "nar_dada_jason_shifter_done",
+    "nar_dada_jason_away_front"
+   ]
+  },
+  {
+   "at": 182,
+   "s": 44.9,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_dada_jason_fight_frost_clash_start",
+    "move_elsa_evil_frost_beam",
+    "nar_dada_jason_use_bag_2",
+    "word_shark",
+    "move_dada_jason_warrior_sword_leap",
+    "word_ham",
+    "move_elsa_evil_flash_freeze",
+    "move_dada_jason_warrior_shield_bash",
+    "word_bun",
+    "move_elsa_evil_grumpy_snowmen",
+    "word_bug",
+    "nar_dada_jason_use_runes",
+    "letter_f_sound",
+    "letter_i_sound",
+    "letter_n_sound",
+    "letter_h_sound",
+    "letter_a_sound",
+    "letter_m_sound",
+    "move_elsa_evil_icicle_rain",
+    "nar_dada_jason_move_pick_3",
+    "nar_dada_jason_use_move_zigzag"
+   ]
+  },
+  {
+   "at": 230,
+   "s": 19.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_dada_jason_move_great_5",
+    "move_elsa_evil_frost_beam",
+    "move_dada_jason_warrior_shield_bash",
+    "combo_julia_piggyback_charge",
+    "move_elsa_evil_grumpy_snowmen",
+    "taunt_elsa_evil_ice",
+    "nar_dada_jason_find_quick_she"
+   ]
+  },
+  {
+   "at": 253,
+   "s": 32.5,
+   "from": "Battle 1 fight",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_dada_jason_move_great_6",
+    "move_elsa_evil_flash_freeze",
+    "ult_elsa_evil",
+    "taunt_elsa_evil_chill",
+    "nar_dada_jason_fight_frost_clash_retreat",
+    "nar_dada_jason_retreat_2",
+    "nar_dada_jason_need_counter_elsa",
+    "nar_dada_jason_away_secret"
+   ]
+  },
+  {
+   "at": 288,
+   "s": 9.1,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:bone",
+   "lines": [
+    "nar_dada_jason_room_listen_3",
+    "sent_no_match_for_the_elsa",
+    "nar_dada_jason_room_your_turn_4"
+   ]
+  },
+  {
+   "at": 298,
+   "s": 14.8,
+   "from": "SentenceRoom sentence:counter:bone",
+   "to": "SentenceRoom sentence:counter:bone",
+   "lines": [
+    "word_is",
+    "word_no",
+    "word_match",
+    "word_for",
+    "word_the",
+    "letter_b_sound",
+    "letter_long_o_sound",
+    "letter_n_sound",
+    "nar_dada_jason_room_find_4"
+   ]
+  },
+  {
+   "at": 315,
+   "s": 9.9,
+   "from": "SentenceRoom sentence:counter:bone",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_no_match_for_the_elsa",
+    "word_bone",
+    "nar_dada_jason_got_counter_any",
+    "nar_dada_jason_away_ready"
+   ]
+  },
+  {
+   "at": 327,
+   "s": 32.7,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_dada_jason_fight_frost_clash_start2",
+    "taunt_elsa_evil_winter",
+    "nar_dada_jason_use_bag_3",
+    "word_shark",
+    "move_elsa_evil_grumpy_snowmen",
+    "word_ham",
+    "move_elsa_evil_frost_beam",
+    "taunt_elsa_evil_frozen",
+    "word_bun",
+    "word_bug",
+    "move_elsa_evil_flash_freeze",
+    "nar_dada_jason_move_pick_4",
+    "nar_dada_jason_use_move_zigzag"
+   ]
+  },
+  {
+   "at": 363,
+   "s": 19.2,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_dada_jason_move_great",
+    "move_dada_jason_warrior_axe_spin",
+    "combo_julia_piggyback_charge",
+    "move_elsa_evil_grumpy_snowmen",
+    "move_julia_teddy_army",
+    "nar_dada_jason_move_pick",
+    "nar_dada_jason_use_move_green"
+   ]
+  },
+  {
+   "at": 385,
+   "s": 68.9,
+   "from": "Battle 2 fight",
+   "to": "Victory",
+   "lines": [
+    "nar_dada_jason_move_great_2",
+    "ult_elsa_evil",
+    "nar_dada_jason_use_item",
+    "word_bone",
+    "nar_dada_jason_fight_frost_clash_finish",
+    "ult_julia",
+    "ult_dada_jason_warrior",
+    "reformed_elsa_chilly",
+    "end_dada_jason_campfire_open",
+    "reformed_elsa_snowman",
+    "end_julia_campfire_cheer",
+    "end_dada_matt_campfire_fit",
+    "nar_dada_jason_victory_1_3",
+    "word_fin",
+    "word_ham",
+    "word_sub",
+    "word_sun",
+    "word_bun",
+    "word_bug",
+    "word_zigzag",
+    "word_bone",
+    "word_green",
+    "nar_dada_jason_victory_2_3"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

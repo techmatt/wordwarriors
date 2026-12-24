@@ -64,11 +64,13 @@ PAIRS.forEach(([ally, villain], i) => {
       expect(after.battle?.ultimates).toBe(1);
     }
 
+    await until(page, (s) => s.scene === 'Victory', 30_000, 'the recap');
+    await page.keyboard.press('F2');
     const ending = await until(page, (s) => s.scene === 'Ending' && (s.ending?.said.length ?? 0) >= 2, 60_000, 'the victory scene, two lines in');
     await shot(page, `${name}_5_ending_${ending.ending!.id}`);
     const done = await until(page, (s) => s.scene !== 'Ending' || Boolean(s.ending?.done), 60_000, 'the scene done');
     expect(done.ending?.said).toEqual(done.ending?.lines);
-    const victory = await until(page, (s) => s.scene === 'Victory', 30_000, 'on to the recap');
+    const victory = await until(page, (s) => s.scene === 'TheEnd', 30_000, 'on to THE END');
     voiced.push(...victory.voice.history);
 
     await writeFile(`tests/screenshots/pairs_${name}.json`, JSON.stringify({ ally, villain, ending: done.ending, voiced }, null, 1));

@@ -1,0 +1,412 @@
+{
+ "query": "?seed=16&room=charge&game=word_machine",
+ "who": "julia+ozymandias v jasmine, fight carpet_race",
+ "finished": true,
+ "total": 490.1,
+ "idle": 408.2,
+ "do": 5.6,
+ "say": 13.8,
+ "answering": 62.6,
+ "answers": 21,
+ "longest": 69.2,
+ "over15": 9,
+ "scenes": {
+  "Wait": {
+   "idle": 0.2
+  },
+  "Bedroom": {
+   "do": 3.9,
+   "idle": 24.1,
+   "answer": 10
+  },
+  "Entry": {
+   "answer": 7.4,
+   "idle": 11.8
+  },
+  "Hub": {
+   "idle": 49.3,
+   "answer": 17
+  },
+  "WordMachine": {
+   "idle": 45.7,
+   "answer": 12.3
+  },
+  "ChargeRoom": {
+   "idle": 20.3,
+   "say": 13.8,
+   "answer": 3.2
+  },
+  "Journey": {
+   "idle": 19.3
+  },
+  "Battle": {
+   "idle": 167.2,
+   "answer": 10.5
+  },
+  "SentenceRoom": {
+   "idle": 32.5,
+   "do": 0.8,
+   "answer": 2.2
+  },
+  "Ending": {
+   "idle": 20.5
+  },
+  "Victory": {
+   "idle": 17.3,
+   "do": 0.8
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Bedroom:bedroom:sleep:",
+  "Bedroom:bedroom:door:",
+  "Entry:entry:intro:three",
+  "Entry:entry:find:three",
+  "Entry:entry:door:three",
+  "Hub:hub:1:circle:",
+  "Hub:hub:1:doors:",
+  "WordMachine:machine:0:wig:0",
+  "WordMachine:machine:1:fig:1",
+  "WordMachine:machine:2:pig:2",
+  "WordMachine:machine:3:fox:3",
+  "read:chest",
+  "read:cap",
+  "Hub:hub:1:front:",
+  "move:1:0:shrink",
+  "move:1:1:eat",
+  "Hub:hub:2:secret:",
+  "SentenceRoom:sentence:counter:ghost:",
+  "Hub:hub:2:front:",
+  "move:2:0:shrink",
+  "move:2:1:you"
+ ],
+ "stretches": [
+  {
+   "at": 14,
+   "s": 19.6,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_jason_helper_ozymandias",
+    "wake_dada_jason_bad_jasmine",
+    "taunt_jasmine_evil_storm",
+    "quest_ozymandias_3",
+    "wake_dada_jason_door_2"
+   ]
+  },
+  {
+   "at": 39,
+   "s": 6.4,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_th_sound",
+    "letter_r_sound",
+    "letter_long_e_sound"
+   ]
+  },
+  {
+   "at": 48,
+   "s": 5.2,
+   "from": "Entry entry:got",
+   "to": "Entry entry:door",
+   "lines": [
+    "nar_ozymandias_grab_door"
+   ]
+  },
+  {
+   "at": 57,
+   "s": 17.5,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_ozymandias_3_line1",
+    "hub_ozymandias_3_line2",
+    "hub_ozymandias_3_line3",
+    "nar_ozymandias_gift_word_shrink",
+    "hub_ozymandias_3_circle"
+   ]
+  },
+  {
+   "at": 77,
+   "s": 6.6,
+   "from": "Hub hub:1:intro",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "hub_ozymandias_3_done",
+    "nar_ozymandias_house_doors_2"
+   ]
+  },
+  {
+   "at": 87,
+   "s": 8.8,
+   "from": "Hub hub:1:leaving",
+   "to": "WordMachine machine:0:wig",
+   "lines": [
+    "nar_ozymandias_machine_intro",
+    "nar_ozymandias_machine_go"
+   ]
+  },
+  {
+   "at": 100,
+   "s": 9.4,
+   "from": "WordMachine machine:0:wig",
+   "to": "WordMachine machine:1:fig",
+   "lines": [
+    "letter_w_sound",
+    "rime_ig",
+    "word_wig",
+    "nar_ozymandias_right_3",
+    "nar_ozymandias_machine_change_2"
+   ]
+  },
+  {
+   "at": 112,
+   "s": 8.4,
+   "from": "WordMachine machine:1:fig",
+   "to": "WordMachine machine:2:pig",
+   "lines": [
+    "letter_f_sound",
+    "rime_ig",
+    "word_fig",
+    "nar_ozymandias_right_4",
+    "nar_ozymandias_machine_change_3"
+   ]
+  },
+  {
+   "at": 123,
+   "s": 10.6,
+   "from": "WordMachine machine:2:pig",
+   "to": "WordMachine machine:3:fox",
+   "lines": [
+    "letter_p_sound",
+    "rime_ig",
+    "word_pig",
+    "nar_ozymandias_right_5",
+    "nar_ozymandias_machine_switch"
+   ]
+  },
+  {
+   "at": 136,
+   "s": 11.4,
+   "from": "WordMachine machine:3:fox",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "letter_f_sound",
+    "rime_ox",
+    "word_fox",
+    "nar_ozymandias_right_6",
+    "nar_ozymandias_machine_done",
+    "nar_ozymandias_house_more_3"
+   ]
+  },
+  {
+   "at": 150,
+   "s": 6.2,
+   "from": "Hub hub:1:leaving",
+   "to": "ChargeRoom charge:0:ch",
+   "lines": [
+    "letter_ch_sound",
+    "letter_e_sound",
+    "letter_s_sound",
+    "letter_t_sound",
+    "nar_ozymandias_charge_explain"
+   ]
+  },
+  {
+   "at": 168,
+   "s": 6.7,
+   "from": "ChargeRoom charge:read:chest",
+   "to": "ChargeRoom charge:0:c",
+   "lines": [
+    "nar_ozymandias_right_7",
+    "letter_c_sound",
+    "letter_a_sound",
+    "letter_p_sound"
+   ]
+  },
+  {
+   "at": 183,
+   "s": 7.9,
+   "from": "ChargeRoom charge:read:cap",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "nar_ozymandias_charge_done_2",
+    "nar_ozymandias_away_front"
+   ]
+  },
+  {
+   "at": 195,
+   "s": 50.7,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_ozymandias_fight_carpet_race_start",
+    "move_julia_teddy_army",
+    "nar_ozymandias_use_bag_2",
+    "taunt_ozymandias_penguins",
+    "move_jasmine_evil_sand_blast",
+    "word_pig",
+    "move_ozymandias_moon_boot_stomp",
+    "word_fox",
+    "move_jasmine_evil_whirlwinds",
+    "word_cap",
+    "nar_ozymandias_use_runes",
+    "letter_ch_sound",
+    "letter_e_sound",
+    "letter_s_sound",
+    "letter_t_sound",
+    "letter_c_sound",
+    "letter_a_sound",
+    "letter_p_sound",
+    "move_jasmine_evil_sand_blast",
+    "nar_ozymandias_move_pick_3",
+    "nar_ozymandias_use_move_shrink"
+   ]
+  },
+  {
+   "at": 248,
+   "s": 20.4,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_ozymandias_move_great_5",
+    "move_jasmine_evil_quicksand",
+    "combo_julia_rocket_launch",
+    "move_jasmine_evil_sand_blast",
+    "move_ozymandias_moon_boot_stomp",
+    "move_jasmine_evil_sand_hail",
+    "nar_ozymandias_move_pick_4",
+    "nar_ozymandias_use_move_eat"
+   ]
+  },
+  {
+   "at": 271,
+   "s": 49.1,
+   "from": "Battle 1 fight",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_ozymandias_move_great_6",
+    "move_ozymandias_starlight_beam",
+    "ult_jasmine_evil",
+    "taunt_jasmine_evil_swirl",
+    "nar_ozymandias_fight_carpet_race_retreat",
+    "nar_ozymandias_retreat_2",
+    "nar_ozymandias_need_counter_jasmine",
+    "nar_ozymandias_away_secret"
+   ]
+  },
+  {
+   "at": 323,
+   "s": 9.6,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:ghost",
+   "lines": [
+    "nar_ozymandias_room_listen_3",
+    "sent_no_match_for_the_jasmine",
+    "nar_ozymandias_room_your_turn_4"
+   ]
+  },
+  {
+   "at": 333,
+   "s": 15.8,
+   "from": "SentenceRoom sentence:counter:ghost",
+   "to": "SentenceRoom sentence:counter:ghost",
+   "lines": [
+    "word_is",
+    "word_no",
+    "word_match",
+    "word_for",
+    "word_the",
+    "letter_g_sound",
+    "letter_long_o_sound",
+    "letter_s_sound",
+    "letter_t_sound",
+    "nar_ozymandias_room_find_4"
+   ]
+  },
+  {
+   "at": 351,
+   "s": 10.7,
+   "from": "SentenceRoom sentence:counter:ghost",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_no_match_for_the_jasmine",
+    "word_ghost",
+    "nar_ozymandias_got_counter_any",
+    "nar_ozymandias_away_ready"
+   ]
+  },
+  {
+   "at": 365,
+   "s": 33.1,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_ozymandias_fight_carpet_race_start2",
+    "taunt_jasmine_evil_dust",
+    "move_jasmine_evil_quicksand",
+    "nar_ozymandias_use_bag_3",
+    "word_three",
+    "word_pig",
+    "taunt_julia_giggle",
+    "word_fox",
+    "move_jasmine_evil_sand_hail",
+    "word_cap",
+    "move_jasmine_evil_whirlwinds",
+    "nar_ozymandias_move_pick",
+    "nar_ozymandias_use_move_shrink"
+   ]
+  },
+  {
+   "at": 401,
+   "s": 16.4,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_ozymandias_move_great",
+    "move_jasmine_evil_quicksand",
+    "combo_julia_rocket_launch",
+    "move_jasmine_evil_sand_blast",
+    "move_ozymandias_moon_boot_stomp",
+    "nar_ozymandias_find_quick_you"
+   ]
+  },
+  {
+   "at": 420,
+   "s": 69.2,
+   "from": "Battle 2 fight",
+   "to": "Victory",
+   "lines": [
+    "nar_ozymandias_move_great_2",
+    "taunt_julia_team",
+    "ult_jasmine_evil",
+    "nar_ozymandias_use_item",
+    "word_ghost",
+    "nar_ozymandias_fight_carpet_race_finish",
+    "ult_julia",
+    "ult_ozymandias",
+    "reformed_jasmine_stormy",
+    "end_ozymandias_dessert_open",
+    "reformed_jasmine_dance",
+    "end_julia_dessert_cheer",
+    "end_dada_jason_dessert_close",
+    "nar_ozymandias_victory_1_3",
+    "word_wig",
+    "word_fig",
+    "word_pig",
+    "word_fox",
+    "word_chest",
+    "word_cap",
+    "word_shrink",
+    "word_eat",
+    "word_ghost",
+    "nar_ozymandias_victory_2_3"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

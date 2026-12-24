@@ -1,0 +1,441 @@
+{
+ "query": "?seed=13&villain=smaug&fight=smaug_story&room=charge&game=sentence",
+ "who": "julia+anna v smaug, fight smaug_story",
+ "finished": true,
+ "total": 502,
+ "idle": 408.4,
+ "do": 14.2,
+ "say": 13.6,
+ "answering": 65.9,
+ "answers": 22,
+ "longest": 77.5,
+ "over15": 5,
+ "scenes": {
+  "Wait": {
+   "idle": 0.5
+  },
+  "Bedroom": {
+   "do": 2.3,
+   "idle": 19.5,
+   "answer": 10
+  },
+  "Entry": {
+   "answer": 7.4,
+   "idle": 9.3
+  },
+  "Hub": {
+   "idle": 35.8,
+   "answer": 17.2
+  },
+  "ChargeRoom": {
+   "idle": 20.2,
+   "say": 13.6,
+   "answer": 3.2
+  },
+  "ShifterRoom": {
+   "idle": 39.5,
+   "answer": 11.7
+  },
+  "Journey": {
+   "idle": 9.8
+  },
+  "Battle": {
+   "idle": 207.9,
+   "answer": 13.1,
+   "do": 10.3
+  },
+  "SentenceRoom": {
+   "idle": 27.7,
+   "do": 0.8,
+   "answer": 3.3
+  },
+  "Ending": {
+   "idle": 22.4
+  },
+  "Victory": {
+   "idle": 15.8,
+   "do": 0.8
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Bedroom:bedroom:sleep:",
+  "Bedroom:bedroom:door:",
+  "Entry:entry:intro:ball",
+  "Entry:entry:find:ball",
+  "Entry:entry:door:ball",
+  "Hub:hub:1:circle:",
+  "Hub:hub:1:doors:",
+  "read:dot",
+  "read:flag",
+  "ShifterRoom:shifter:0:ram:0",
+  "ShifterRoom:shifter:1:rat:1",
+  "ShifterRoom:shifter:2:vat:2",
+  "ShifterRoom:shifter:3:van:3",
+  "Hub:hub:1:front:",
+  "move:1:0:sing",
+  "move:1:1:drip",
+  "move:1:2:jump",
+  "move:1:3:tug",
+  "Hub:hub:2:secret:",
+  "SentenceRoom:sentence:counter:boat:",
+  "Hub:hub:2:front:",
+  "move:2:0:what"
+ ],
+ "stretches": [
+  {
+   "at": 11,
+   "s": 16.8,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_matt_helper_anna",
+    "wake_dada_matt_bad_smaug",
+    "taunt_smaug_evil_mine",
+    "quest_anna_3",
+    "wake_dada_matt_door_2"
+   ]
+  },
+  {
+   "at": 33,
+   "s": 4.6,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_b_sound",
+    "letter_all_sound"
+   ]
+  },
+  {
+   "at": 40,
+   "s": 4.4,
+   "from": "Entry entry:got",
+   "to": "Entry entry:door",
+   "lines": [
+    "nar_anna_grab_door"
+   ]
+  },
+  {
+   "at": 49,
+   "s": 13.1,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_anna_2_line1",
+    "hub_anna_2_line2",
+    "hub_anna_2_line3",
+    "nar_anna_gift_word_sing",
+    "hub_anna_2_circle"
+   ]
+  },
+  {
+   "at": 64,
+   "s": 5.5,
+   "from": "Hub hub:1:intro",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "hub_anna_2_done",
+    "nar_anna_house_doors_2"
+   ]
+  },
+  {
+   "at": 73,
+   "s": 6.1,
+   "from": "Hub hub:1:leaving",
+   "to": "ChargeRoom charge:0:d",
+   "lines": [
+    "letter_d_sound",
+    "letter_o_sound",
+    "letter_t_sound",
+    "nar_anna_charge_explain"
+   ]
+  },
+  {
+   "at": 89,
+   "s": 6.8,
+   "from": "ChargeRoom charge:read:dot",
+   "to": "ChargeRoom charge:0:f",
+   "lines": [
+    "nar_anna_right_3",
+    "letter_f_sound",
+    "letter_l_sound",
+    "letter_a_sound",
+    "letter_g_sound"
+   ]
+  },
+  {
+   "at": 107,
+   "s": 5.7,
+   "from": "ChargeRoom charge:read:flag",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "nar_anna_charge_done",
+    "nar_anna_house_more_3"
+   ]
+  },
+  {
+   "at": 115,
+   "s": 12.6,
+   "from": "Hub hub:1:leaving",
+   "to": "ShifterRoom shifter:0:ram",
+   "lines": [
+    "nar_anna_shifter_intro",
+    "nar_anna_shifter_starts",
+    "word_ham",
+    "nar_anna_shifter_read"
+   ]
+  },
+  {
+   "at": 131,
+   "s": 8.4,
+   "from": "ShifterRoom shifter:0:ram",
+   "to": "ShifterRoom shifter:1:rat",
+   "lines": [
+    "word_ram",
+    "nar_anna_right_4",
+    "nar_anna_shifter_fix"
+   ]
+  },
+  {
+   "at": 148,
+   "s": 5.9,
+   "from": "ShifterRoom shifter:2:vat",
+   "to": "ShifterRoom shifter:3:van",
+   "lines": [
+    "word_vat",
+    "nar_anna_right_5",
+    "nar_anna_shifter_cue_fix"
+   ]
+  },
+  {
+   "at": 157,
+   "s": 12.1,
+   "from": "ShifterRoom shifter:3:van",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "word_van",
+    "nar_anna_shifter_fixed",
+    "nar_anna_shifter_done",
+    "nar_anna_away_front"
+   ]
+  },
+  {
+   "at": 173,
+   "s": 48.8,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "story_smaug_boast",
+    "story_smaug_boast_dad_dada_matt",
+    "story_smaug_boast_ally_anna",
+    "story_smaug_fetched_dada_matt",
+    "word_ball",
+    "word_flag",
+    "word_vat",
+    "word_van",
+    "nar_anna_use_runes",
+    "letter_d_sound",
+    "letter_o_sound",
+    "letter_t_sound",
+    "letter_f_sound",
+    "letter_l_sound",
+    "letter_a_sound",
+    "letter_g_sound",
+    "story_smaug_fetched_after",
+    "story_smaug_gift_anna",
+    "nar_anna_move_pick_3",
+    "nar_anna_use_move_sing"
+   ]
+  },
+  {
+   "at": 225,
+   "s": 12.2,
+   "from": "Battle 1 story",
+   "to": "Battle 1 story",
+   "lines": [
+    "nar_anna_move_great_5",
+    "story_smaug_gift_after",
+    "story_smaug_fire",
+    "story_smaug_fire_dad_dada_matt"
+   ]
+  },
+  {
+   "at": 239,
+   "s": 12.8,
+   "from": "Battle 1 story",
+   "to": "Battle 1 choice",
+   "lines": [
+    "story_smaug_fire_after_dada_matt",
+    "story_smaug_fire_answer_dada_matt",
+    "nar_anna_move_pick_4",
+    "nar_anna_use_move_drip"
+   ]
+  },
+  {
+   "at": 254,
+   "s": 16.6,
+   "from": "Battle 1 story",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_anna_move_great_6",
+    "story_smaug_fire_answer_after",
+    "story_smaug_guards",
+    "story_smaug_guards_ally_anna",
+    "nar_anna_move_pick",
+    "nar_anna_use_move_jump"
+   ]
+  },
+  {
+   "at": 273,
+   "s": 10.3,
+   "from": "Battle 1 story",
+   "to": "Battle 1 story",
+   "lines": [
+    "nar_anna_move_great",
+    "story_smaug_guards_after",
+    "story_smaug_sneak_dada_matt"
+   ]
+  },
+  {
+   "at": 287,
+   "s": 8.2,
+   "from": "Battle 1 story",
+   "to": "Battle 1 story",
+   "lines": [
+    "story_smaug_sneak_after",
+    "story_smaug_sneak_dad_dada_matt",
+    "story_smaug_tail",
+    "story_smaug_tail_ally_anna"
+   ]
+  },
+  {
+   "at": 298,
+   "s": 12.7,
+   "from": "Battle 1 story",
+   "to": "Battle 1 choice",
+   "lines": [
+    "story_smaug_tail_after",
+    "story_smaug_tail_answer_dada_matt",
+    "nar_anna_move_pick_2",
+    "nar_anna_use_move_tug"
+   ]
+  },
+  {
+   "at": 313,
+   "s": 40.2,
+   "from": "Battle 1 story",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_anna_move_great_2",
+    "story_smaug_tail_answer_after",
+    "story_smaug_dive",
+    "ult_smaug_evil",
+    "story_smaug_dive_after",
+    "story_smaug_dive_dad_dada_matt",
+    "nar_anna_to_be_continued",
+    "nar_anna_retreat_2",
+    "nar_anna_need_counter_smaug",
+    "nar_anna_away_secret"
+   ]
+  },
+  {
+   "at": 356,
+   "s": 8.4,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:boat",
+   "lines": [
+    "nar_anna_room_listen_3",
+    "sent_was_scared_of_the_smaug",
+    "nar_anna_room_your_turn_4"
+   ]
+  },
+  {
+   "at": 365,
+   "s": 13.1,
+   "from": "SentenceRoom sentence:counter:boat",
+   "to": "SentenceRoom sentence:counter:boat",
+   "lines": [
+    "word_was",
+    "word_scared",
+    "word_of",
+    "word_the",
+    "letter_b_sound",
+    "letter_long_o_sound",
+    "letter_t_sound",
+    "nar_anna_room_find_4"
+   ]
+  },
+  {
+   "at": 382,
+   "s": 9.5,
+   "from": "SentenceRoom sentence:counter:boat",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_was_scared_of_the_smaug",
+    "word_boat",
+    "nar_anna_got_counter_any",
+    "nar_anna_away_ready"
+   ]
+  },
+  {
+   "at": 394,
+   "s": 14.2,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 story",
+   "lines": [
+    "story_smaug_back",
+    "story_smaug_back_dad_dada_matt",
+    "story_smaug_rain",
+    "story_smaug_rain_ally_anna"
+   ]
+  },
+  {
+   "at": 410,
+   "s": 10.3,
+   "from": "Battle 2 story",
+   "to": "Battle 2 choice",
+   "lines": [
+    "story_smaug_rain_after_anna",
+    "story_smaug_rain_answer_dada_matt",
+    "nar_anna_find_quick_what"
+   ]
+  },
+  {
+   "at": 423,
+   "s": 77.5,
+   "from": "Battle 2 story",
+   "to": "Victory",
+   "lines": [
+    "nar_anna_move_great_3",
+    "story_smaug_rain_answer_after",
+    "story_smaug_finale",
+    "story_smaug_finale_dad_dada_matt",
+    "ult_smaug_evil",
+    "word_boat",
+    "nar_anna_finish",
+    "ult_julia",
+    "ult_anna",
+    "reformed_smaug_treasure",
+    "end_anna_campfire_open",
+    "reformed_smaug_marshmallows",
+    "end_julia_campfire_cheer",
+    "end_dada_matt_campfire_close",
+    "nar_anna_victory_1_3",
+    "word_dot",
+    "word_flag",
+    "word_ram",
+    "word_van",
+    "word_sing",
+    "word_drip",
+    "word_jump",
+    "word_tug",
+    "word_boat",
+    "nar_anna_victory_2_3"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

@@ -15,7 +15,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 import { REACH } from '../src/config';
-import { SLOW, boot, choose, collectErrors, expectNoErrors, hubGo, readToKeyWord, until, type WWState } from './harness';
+import { SLOW, boot, choose, collectErrors, expectNoErrors, hubGo, mendNote, readToKeyWord, until, type WWState } from './harness';
 import { area, coverIssues, inter, type Issue } from './qa/checks';
 import { qaLayout as layout } from './qa/probe';
 import type { Rect } from '../src/qa/probe';
@@ -51,9 +51,11 @@ for (const [name, query, fast] of [
     await until(page, inRoom, 90_000, 'sentence room');
     // Arriving and the listening pass (the banner pops in, "listen" is captioned).
     const first = await sample(page, 2500, 'SentenceRoom');
-    expect(first.targets, 'the three pictures are targets').toBe(3);
+    // The attic opens on its note's two or three little words (item 207).
+    const { gap } = (await until(page, inRoom, 5_000, 'the sentence')).room!.sentence!;
+    expect(first.targets, 'the things to choose are targets').toBe(gap?.words.length ?? 3);
     // Her turn to find it: "find the..." is captioned while the pictures wake.
-    const awake = await readToKeyWord(page);
+    const awake = await (query.includes('slot=counter') ? mendNote : readToKeyWord)(page);
     // She came in out of reach of every picture (item 069: under two rows, 70 px under the middle one, and green chose it).
     const p = awake.room!.player;
     for (const sp of awake.room!.spots) expect(Math.hypot(sp.x - p.x, sp.y - p.y), `out of reach of ${sp.id}`).toBeGreaterThan(REACH);
@@ -114,7 +116,7 @@ for (const [name, query, scene, line] of [
     if (scene === 'Hub') {
       await until(page, (st) => st.room?.round === 'hub:1:circle' && !st.room.locked, 90_000, 'circle offered');
       await hubGo(page, 'circle');
-    } else await readToKeyWord(page);
+    } else await (query.includes('slot=counter') ? mendNote : readToKeyWord)(page);
     const s = await until(page, (st) => st.scene === scene && line.test(st.voice.speaking ?? ''), 60_000, 'the line');
     await page.waitForTimeout(150);
     const l = await layout(page);
@@ -143,7 +145,7 @@ for (const word of ['vet', 'kid', 'man'] as const) {
   test(`M82: the attic's find line with ${word.toUpperCase()} under a two-row banner: the row stays up and the box keeps off the pictures, the pedestals and her`, SLOW, async ({ page }) => {
     const errors = collectErrors(page);
     await boot(page, `?scene=room&slot=counter&villain=jormungandr&sentence=cannot_beat_the:${word}&nojourney=1&qa=1`);
-    const awake = await readToKeyWord(page);
+    const awake = await mendNote(page);
     expect(awake.room!.sentence!.key).toBe(word);
     const s = await until(page, (st) => st.scene === 'SentenceRoom' && /_room_find$/.test(st.voice.speaking ?? ''), 60_000, 'the find line');
     // Not dropped: she came in above the floor's foot (the drop put her at y 650).

@@ -17,7 +17,7 @@ import { DEPTH } from '../src/config';
 import { inter } from './qa/checks';
 import { qaLayout } from './qa/probe';
 
-import { SLOW, boot, choose, collectErrors, expectNoErrors, leaveBedroom, playEntry, press, seedProgress, shotIn, state, texts, until, type WWState } from './harness';
+import { SLOW, boot, choose, collectErrors, entryClue, expectNoErrors, grabSecond, leaveBedroom, playEntry, press, seedProgress, shotIn, state, texts, until, type WWState } from './harness';
 import { letterSoundLine, wordLine } from '../content/voice/ids';
 
 const shot = shotIn('033');
@@ -34,7 +34,7 @@ const allAt = (level: number) => Object.fromEntries(THINGS.map((w) => [w.word, l
 
 /** Into the hall with the clue given and her free to walk. */
 async function clued(page: Page): Promise<WWState> {
-  return until(page, (st) => st.scene === 'Entry' && st.room?.round === 'entry:find' && !st.room.locked, 60_000, 'clue given');
+  return entryClue(page);
 }
 
 test('warm-up, a new player: the sounds, never a letter name (item 137) nor the word, nine pictures with no words; right first time moves the word up to 2; out to the hub', SLOW, async ({ page }) => {
@@ -58,10 +58,18 @@ test('warm-up, a new player: the sounds, never a letter name (item 137) nor the 
   await shot(page, 'clue');
 
   await choose(page, `grab_${g.word}`);
-  const out = await until(page, (st) => st.room?.round === 'entry:door' && !st.room.locked, 60_000, 'door open');
+  // The second thing (item 207): straight to its sounds, no line before them.
+  const next = await entryClue(page, 1);
+  const w2 = next.room!.grab!.word;
+  expect(clueLines(next).slice(-1 - sounds(w2).length)).toEqual([wordLine(g.word), ...sounds(w2)]);
+  expect(next.room!.shown).not.toContain('door');
+  expect(next.room!.spots.map((sp) => sp.id)).not.toContain(`grab_${g.word}`);
+  await grabSecond(page);
+  const out = await until(page, (st) => st.room?.round === 'entry:door' && st.voice.history.includes('nar_ellie_grab_door'), 60_000, 'door open');
+  expect(out.room!.locked, 'the way out is open while it is told').toBe(false);
   expect(out.room!.shown).toContain('door');
-  expect(out.episode.fetched).toEqual([g.word]);
-  expect(clueLines(out).slice(-2)).toEqual([wordLine(g.word), 'nar_ellie_grab_door']);
+  expect(out.episode.fetched).toEqual([g.word, w2]);
+  expect(clueLines(out).slice(-2)).toEqual([wordLine(w2), 'nar_ellie_grab_door']);
   const p = out.progress;
   expect(p.grabs[g.word]).toMatchObject({ seen: 1, recent: [true] });
   expect(p.grabLevels[g.word]).toBe(2);
@@ -88,7 +96,7 @@ test('warm-up levels (at ?difficulty=3): 2 gives the sounds with the letters sho
   for (const c of w2.toUpperCase()) expect(shown).toContain(c);
   await shot(page, 'level2');
   await choose(page, `grab_${w2}`);
-  const got = await until(page, (st) => st.room?.round === 'entry:door', 60_000, 'grabbed');
+  const got = await entryClue(page, 1);
   expect(got.progress.grabLevels[w2]).toBe(3);
 
   const page3 = await page.context().newPage();
@@ -112,7 +120,7 @@ test('warm-up levels (at ?difficulty=3): 2 gives the sounds with the letters sho
   expect(one.room!.grab!.level).toBe(1);
   expect(clueLines(one)).toEqual([`nar_ellie_grab_ask`, ...sounds(w1)]);
   await choose(base, `grab_${w1}`);
-  const held = await until(base, (st) => st.room?.round === 'entry:door', 60_000, 'grabbed at base');
+  const held = await entryClue(base, 1);
   // Right first time: her recorded level stays at the top (3), the hall gave 1.
   expect(held.progress.grabLevels[w1]).toBe(3);
   expectNoErrors(errors);
@@ -124,7 +132,7 @@ test('warm-up misses: "that\'s the CAT, we need the ...", the clue again at the 
   await boot(page, '?scene=grab&nojourney=1');
   const s = await clued(page);
   const g = s.room!.grab!;
-  const others = g.objects.filter((w) => w !== g.word);
+  const others = g.objects.filter((w) => !g.words.includes(w));
   const marks: number[] = [];
   for (let i = 0; i < 3; i++) {
     marks.push(clueLines(await state(page)).length);
@@ -146,7 +154,9 @@ test('warm-up misses: "that\'s the CAT, we need the ...", the clue again at the 
   await shot(page, 'missed');
 
   await choose(page, `grab_${g.word}`);
-  const got = await until(page, (st) => st.room?.round === 'entry:door', 60_000, 'grabbed');
+  const got = await entryClue(page, 1);
+  // The second word starts with no misses of its own.
+  expect(got.room!.grab!.misses).toBe(0);
   const p = got.progress;
   expect(p.grabs[g.word]).toMatchObject({ seen: 1, wrong: 3, recent: [false] });
   expect(p.grabLevels[g.word]).toBe(1);
@@ -154,7 +164,7 @@ test('warm-up misses: "that\'s the CAT, we need the ...", the clue again at the 
   expectNoErrors(errors);
 });
 
-test('F9 and back: a miss before it still counts; after the grab the hall comes back done, nothing recorded twice', SLOW, async ({ page }) => {
+test('F9 and back: a miss before it still counts; after the first grab it is on the second, after both the hall comes back done; nothing recorded twice', SLOW, async ({ page }) => {
   test.setTimeout(180_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=grab&nojourney=1');
@@ -170,6 +180,14 @@ test('F9 and back: a miss before it still counts; after the grab the hall comes 
   const back = await clued(page);
   expect(back.room!.grab).toMatchObject({ word: g.word, level: 1, misses: 1 });
   await choose(page, `grab_${g.word}`);
+  const w2 = (await entryClue(page, 1)).room!.grab!.word;
+  await page.keyboard.press('F9');
+  await until(page, (st) => st.scene === 'Parent', 10_000, 'parent between the two');
+  await press(page, 'red');
+  const between = await entryClue(page, 1);
+  expect(between.room!.grab).toMatchObject({ word: w2, misses: 0 });
+  expect(between.episode.fetched).toEqual([g.word]);
+  await grabSecond(page);
   const got = await until(page, (st) => st.room?.round === 'entry:door' && !st.room.locked, 60_000, 'door open');
   const rec = () => got.progress;
   expect(rec().grabs[g.word]).toMatchObject({ seen: 1, recent: [false] });
@@ -185,7 +203,8 @@ test('F9 and back: a miss before it still counts; after the grab the hall comes 
   const p = done.progress;
   expect(p.grabs[g.word]!.seen).toBe(1);
   expect(p.grabLevels[g.word]).toBe(1);
-  expect(done.episode.fetched).toEqual([g.word]);
+  expect(done.episode.fetched).toEqual([g.word, w2]);
+  expect(p.grabs[w2]!.seen).toBe(1);
   await choose(page, 'door');
   await until(page, (st) => st.scene === 'Hub', 30_000, 'hub');
   expectNoErrors(errors);
@@ -212,17 +231,16 @@ for (const seed of [3, 25]) {
     // The narrator is the helper: its person's grab lines.
     expect(clueLines(s)[0]).toMatch(/^nar_.+_grab_ask$/);
     const t0 = Date.now();
-    const word = await playEntry(page);
-    expect(word).toBe(g.word);
+    expect(await playEntry(page)).toEqual(g.words);
     const hub = await until(page, (st) => st.scene === 'Hub', 30_000, 'hub');
-    expect(hub.episode.fetched).toEqual([g.word]);
+    expect(hub.episode.fetched).toEqual(g.words);
     // ...and the front door led to the quest place.
     const circle = await until(page, (st) => st.scene === 'Hub' && st.room?.round === 'hub:1:circle', 90_000, 'circle offered');
-    // The warm-up's word is not asked for again.
+    // Neither of the warm-up's words is asked for again.
     const reading = [circle.episode.gift, ...circle.episode.house.plan!.flatMap((p) => p.fetches)];
-    expect(reading).not.toContain(g.word);
+    for (const w of g.words) expect(reading).not.toContain(w);
     await shotIn('025')(page, `seed${seed}_hub_${ep.place}`);
-    test.info().annotations.push({ type: 'warm-up', description: `seed ${seed}: ${g.word} at level ${g.level}, ${Math.round((Date.now() - t0) / 100) / 10}s scaled` });
+    test.info().annotations.push({ type: 'warm-up', description: `seed ${seed}: ${g.words.join(', ')} at level ${g.level}, ${Math.round((Date.now() - t0) / 100) / 10}s scaled` });
     expectNoErrors(errors);
   });
 }

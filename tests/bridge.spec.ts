@@ -1,9 +1,9 @@
 /**
  * Item 054: the Stretchy Bridge. Untagged (`npm run test:browser`): level 3 at ?difficulty=3 (silent stones, the
- * pictures only after Dad's yes, his no replays the stones). Slow lane
+ * pictures up from the start, her pick what counts: item 207). Slow lane
  * (item 061: 15-25 s each): a visit at level 1 (the stones sound as she
  * slides, a held sound while she stands still, a wrong picture sounded out,
- * then the right one; levels saved, the words fetched); level 2 (Dad's 2 is a
+ * then the right one; levels saved, the words fetched); level 2 (yellow is a
  * hint); the drawn episodes' door a. The bridge's whole drawn episode (behind door
  * b) is tests/drawn.spec.ts's, shared with the word machine (item 081). Untagged too: MOM and DAD read but never
  * fetched (`?bridge=mom,dad`, hunt 10's M45). Screenshots land in tests/screenshots/ (ignored).
@@ -15,7 +15,7 @@ import { BANK_BY_WORD } from '../content/phonics/bank';
 import { canHold } from '../content/phonics/letters';
 import { letterSoundLine, wordLine } from '../content/voice/ids';
 import { BRIDGE_PICTURES, CROSS_WORDS, bridgeEase } from '../src/rules/bridge';
-import { SLOW, bagged, boot, choose, collectErrors, dad, expectNoErrors, playBridgeRoom, press, seedProgress, shotIn, slideAcross, state, stick, texts, toParentAndBack, until, type WWState } from './harness';
+import { SLOW, bagged, boot, choose, collectErrors, expectNoErrors, playBridgeRoom, press, seedProgress, shotIn, slideAcross, state, stick, texts, toParentAndBack, until, type WWState } from './harness';
 
 const shot = shotIn('054');
 
@@ -54,7 +54,6 @@ test('Stretchy Bridge, level 1: the stones sound as she slides, held while she s
   expect(b0.words).toHaveLength(3);
   expect(b0.level).toBe(1);
   expect(b0.voiced).toBe(true);
-  expect(b0.picturesUp).toBe(true);
   expect(s0.episode.house.plan!.find((p) => p.slot === 'a')!.kind).toBe('bridge');
   // A fresh store (item 067): any short word, every tier, the easier tier first.
   for (const w of b0.words) expect(CROSS_WORDS).toContain(w);
@@ -63,7 +62,7 @@ test('Stretchy Bridge, level 1: the stones sound as she slides, held while she s
   const shown = (await texts(page)).map((t) => t.text);
   for (const u of b0.units) expect(shown).toContain(u.toUpperCase());
   expect(shown).not.toContain(b0.word.toUpperCase());
-  // Level 1 asks nothing of Dad: no cue.
+  // No room asks Dad anything: no cue.
   await expect(page.locator('#dad-buttons')).toHaveCount(0);
 
   // Onto the first held stone (a stop like BAG's B plays once: since item 067 the first word
@@ -128,84 +127,39 @@ test('Stretchy Bridge, level 1: the stones sound as she slides, held while she s
   expectNoErrors(errors);
 });
 
-test('Stretchy Bridge, level 3: silent stones; the pictures only after Dad says yes; his no replays the stones with sounds', async ({ page }) => {
+test('Stretchy Bridge, level 3: silent stones, the pictures there from the start, nobody asked; a miss sounds the stones on the retry', async ({ page }) => {
   test.setTimeout(150_000);
   const errors = collectErrors(page);
   await seedLevels(page, 3);
   await boot(page, '?scene=room&slot=a&room=bridge&difficulty=3');
   const s0 = await until(page, (st) => bridge(st)?.phase === 'slide' && !st.room!.locked, 60_000, 'first bridge');
   const b0 = bridge(s0)!;
-  expect(b0.level).toBe(3);
-  expect(b0.voiced).toBe(false);
-  expect(b0.picturesUp).toBe(false);
-  expect(s0.room!.spots).toHaveLength(0);
-  await expect(page.locator('#dad-buttons')).toBeVisible();
-  const before = s0.voice.history.length;
+  expect([b0.level, b0.voiced]).toEqual([3, false]);
+  const pictures = (s: WWState) => s.room!.spots.map((sp) => sp.id).sort();
+  expect(pictures(s0)).toEqual([...b0.pictures].sort());
+  await expect(page.locator('#dad-buttons')).toHaveCount(0);
   await slideAcross(page);
-  const say = await until(page, (st) => bridge(st)?.asking === true, 60_000, 'asks Dad');
-  // Silent stones: no letter sound on the way over.
-  expect(say.voice.history.slice(before).filter((id) => id.startsWith('letter_'))).toEqual([]);
-  expect(say.voice.history.at(-1)).toMatch(/_bridge_say$/);
-  await shot(page, 'say_it');
-  // Dad's no (key 1): the stones sound themselves in turn, then he is asked again.
-  await page.keyboard.press('Digit1');
-  const asked = await until(page, (st) => bridge(st)?.asking === true && bridge(st)!.replays === 1, 60_000, 'replayed, asks again');
-  const replay = asked.voice.history.slice(say.voice.history.length);
-  expect(replay.filter((id) => id.startsWith('letter_'))).toEqual(soundLines(b0));
-  expect(asked.room!.spots).toHaveLength(0);
-  // His yes (key 2): the pictures come.
-  await page.keyboard.press('Digit2');
-  const pick = await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'pictures up');
-  expect(pick.room!.spots.map((sp) => sp.id).sort()).toEqual([...b0.pictures].sort());
+  const pick = await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'far bank');
+  // Silent stones: no letter sound on the way over, and the word is not said.
+  expect(pick.voice.history.filter((id) => id.startsWith('letter_'))).toEqual([]);
   expect(pick.voice.history).not.toContain(wordLine(b0.word));
   await choose(page, b0.word);
-  const s1 = await until(page, (st) => bridge(st)?.index === 1, 60_000, 'second bridge');
-  // A replay is help: one level more help next time.
-  expect(levels(s1)[b0.word]).toBe(2);
-  expectNoErrors(errors);
-});
-
-test('Stretchy Bridge, level 3 (item 106): no Dad for 8 s goes solo, the pictures come with no help counted, and the next bridge skips the ask', SLOW, async ({ page }) => {
-  test.setTimeout(120_000);
-  const errors = collectErrors(page);
-  await seedLevels(page, 3);
-  await boot(page, '?scene=room&slot=a&room=bridge&difficulty=3');
-  const s0 = await until(page, (st) => bridge(st)?.phase === 'slide' && !st.room!.locked, 60_000, 'first bridge');
-  const b0 = bridge(s0)!;
-  expect(s0.episode.solo).toBe(false);
-  await slideAcross(page);
-  await until(page, (st) => bridge(st)?.asking === true, 60_000, 'asks Dad');
-  // Nobody presses: the pictures come, no replay, and the episode is solo.
-  const pick = await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'pictures up without Dad');
-  expect(bridge(pick)!.timeouts).toBe(1);
-  expect(bridge(pick)!.replays).toBe(0);
-  expect(pick.episode.solo).toBe(true);
-  await choose(page, b0.word);
   const s1 = await until(page, (st) => bridge(st)?.index === 1 && bridge(st)!.phase === 'slide' && !st.room!.locked, 60_000, 'second bridge');
-  // His absence was no help: the word keeps level 3.
+  // Read alone: it keeps level 3.
   expect(levels(s1)[b0.word]).toBe(3);
   expect(s1.progress.words[b0.word]!.recent).toEqual([true]);
-  // Solo, the next far bank brings the pictures at once, Dad not asked.
+  // A wrong picture: the stones sound on the retry, which is help.
+  const b1 = bridge(s1)!;
   await slideAcross(page);
-  const p1 = await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'pictures up at once');
-  expect(p1.voice.history.slice(s1.voice.history.length).some((id) => id.endsWith('_bridge_say'))).toBe(false);
-  expect(bridge(p1)!.timeouts).toBe(1);
-  expectNoErrors(errors);
-});
-
-test("Stretchy Bridge (item 069): Dad's 2 during a replay brings the pictures, not a dropped press and another replay", SLOW, async ({ page }) => {
-  test.setTimeout(120_000);
-  const errors = collectErrors(page);
-  await seedLevels(page, 3);
-  await boot(page, '?scene=room&slot=a&room=bridge&difficulty=3');
-  await until(page, (st) => bridge(st)?.phase === 'slide' && !st.room!.locked, 60_000, 'first bridge');
+  await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'far bank');
+  await choose(page, b1.pictures.find((w) => w !== b1.word)!);
+  const retry = await until(page, (st) => bridge(st)?.phase === 'slide' && !st.room!.locked && bridge(st)!.misses === 1, 60_000, 'the retry');
+  expect(bridge(retry)!.voiced).toBe(true);
   await slideAcross(page);
-  await until(page, (st) => bridge(st)?.asking === true, 60_000, 'asks Dad');
-  await page.keyboard.press('Digit1');
-  await until(page, (st) => bridge(st)?.phase === 'replay', 10_000, 'replaying');
-  await page.keyboard.press('Digit2');
-  const pick = await until(page, (st) => bridge(st)?.phase === 'pick', 10_000, 'pictures up from the yes');
-  expect(bridge(pick)!.replays).toBe(1);
+  await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'far bank again');
+  await choose(page, b1.word);
+  const s2 = await until(page, (st) => bridge(st)?.index === 2, 60_000, 'third bridge');
+  expect(levels(s2)[b1.word]).toBe(2);
   expectNoErrors(errors);
 });
 
@@ -229,14 +183,14 @@ test('Stretchy Bridge (item 069): after yellow on a held stone, the stone sounds
   expectNoErrors(errors);
 });
 
-test("Stretchy Bridge (item 069): Dad's hint survives F9 and back, so the helped word does not move up", SLOW, async ({ page }) => {
+test("Stretchy Bridge (item 069): a hint survives F9 and back, so the helped word does not move up", SLOW, async ({ page }) => {
   test.setTimeout(120_000);
   const errors = collectErrors(page);
   await seedLevels(page, 2);
   await boot(page, '?scene=room&slot=a&room=bridge&difficulty=3');
   const s0 = await until(page, (st) => bridge(st)?.phase === 'slide' && !st.room!.locked, 60_000, 'first bridge');
   const b0 = bridge(s0)!;
-  await dad(page, 'yes');
+  await press(page, 'yellow');
   await until(page, (st) => bridge(st)?.phase === 'slide' && !st.room!.locked && bridge(st)!.aided, 60_000, 'hint given');
   await toParentAndBack(page);
   const back = await until(page, (st) => st.scene === 'BridgeRoom' && bridge(st)?.phase === 'slide' && !st.room!.locked, 60_000, 'back on the bridge');
@@ -250,31 +204,7 @@ test("Stretchy Bridge (item 069): Dad's hint survives F9 and back, so the helped
   expectNoErrors(errors);
 });
 
-test("Stretchy Bridge, level 2: silent stones until Dad's 2, a hint that sounds them", SLOW, async ({ page }) => {
-  test.setTimeout(120_000);
-  const errors = collectErrors(page);
-  await seedLevels(page, 2);
-  await boot(page, '?scene=room&slot=a&room=bridge&difficulty=3');
-  const s0 = await until(page, (st) => bridge(st)?.phase === 'slide' && !st.room!.locked, 60_000, 'first bridge');
-  const b0 = bridge(s0)!;
-  expect(b0.level).toBe(2);
-  expect(b0.voiced).toBe(false);
-  expect(b0.picturesUp).toBe(true);
-  await dad(page, 'yes');
-  const hinted = await until(page, (st) => bridge(st)?.phase === 'slide' && !st.room!.locked && bridge(st)!.voiced, 60_000, 'hint given');
-  expect(bridge(hinted)!.aided).toBe(true);
-  expect(hinted.voice.history.filter((id) => id.startsWith('letter_'))).toEqual(soundLines(b0));
-  // Now the stones sound as she slides.
-  await slideAcross(page);
-  const far = await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'far bank');
-  expect(far.voice.history.filter((id) => id.startsWith('letter_')).length).toBeGreaterThanOrEqual(b0.units.length * 2);
-  await choose(page, b0.word);
-  const s1 = await until(page, (st) => bridge(st)?.index === 1, 60_000, 'second bridge');
-  expect(levels(s1)[b0.word]).toBe(1);
-  expectNoErrors(errors);
-});
-
-test('Stretchy Bridge, level 2 (hunt 14): help without Dad: after a miss the stones sound on the retry, and yellow is his hint; both count as help', SLOW, async ({ page }) => {
+test('Stretchy Bridge, level 2 (hunt 14): after a miss the stones sound on the retry, and yellow is a hint; both count as help', SLOW, async ({ page }) => {
   test.setTimeout(120_000);
   const errors = collectErrors(page);
   await seedLevels(page, 2);
@@ -320,32 +250,6 @@ test('the beta: every drawn episode has a phonics room behind door a, Charge the
     seen.add(a.kind);
   }
   expect(seen.size).toBeGreaterThanOrEqual(1);
-});
-
-test("Stretchy Bridge, level 2 (item 092): Dad's 2 during the intro is kept for her turn, and on the far bank the find line comes again after the hint", SLOW, async ({ page }) => {
-  test.setTimeout(150_000);
-  const errors = collectErrors(page);
-  await seedLevels(page, 2);
-  await boot(page, '?scene=room&slot=a&room=bridge&difficulty=3', undefined, { voice: 'real' });
-  // While the helper still talks: his 2 was dropped (his cue flashed green all the same).
-  await until(page, (st) => bridge(st)?.phase === 'intro' && /_bridge_(intro|quiet)$/.test(st.voice.speaking ?? ''), 60_000, 'the intro line');
-  await dad(page, 'yes');
-  const hinted = await until(page, (st) => bridge(st)?.phase === 'slide' && !st.room!.locked && bridge(st)!.voiced, 60_000, 'the hint, once she may slide');
-  expect(bridge(hinted)!.aided).toBe(true);
-  expect(hinted.voice.history.some((id) => id.endsWith('_bridge_hint'))).toBe(true);
-  // The next word, unhinted: across, and his 2 as "Which picture did you read?" plays.
-  await slideAcross(page);
-  await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'far bank');
-  await choose(page, bridge(hinted)!.word);
-  await until(page, (st) => bridge(st)?.index === 1 && bridge(st)?.phase === 'slide' && !st.room!.locked, 60_000, 'second bridge');
-  await slideAcross(page);
-  await until(page, (st) => bridge(st)?.phase === 'pick' && /_bridge_find(_\d+)?$/.test(st.voice.speaking ?? ''), 60_000, 'the find line');
-  await dad(page, 'yes');
-  const again = await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked && bridge(st)!.voiced, 60_000, 'the hint on the far bank');
-  const h = again.voice.history;
-  const hint = h.lastIndexOf(h.filter((id) => id.endsWith('_bridge_hint')).at(-1)!);
-  expect(h.slice(hint).some((id) => /_bridge_find(_\d+)?$/.test(id)), 'the find line after the hint').toBe(true);
-  expectNoErrors(errors);
 });
 
 // Hunt 10, M45 (moved from hunt10.spec, item 155): MOM and DAD are read on the bridge, never fetched.

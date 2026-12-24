@@ -14,7 +14,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 import { FREE_PLAY, REACH } from '../src/config';
 import type { Button } from '../src/input/Controls';
-import { SLOW, SMOKE, boot, collectErrors, dadLock, expectNoErrors, press, stick, until, walkTo, state, type WW, type WWState } from './harness';
+import { SLOW, SMOKE, boot, collectErrors, dadLock, expectNoErrors, pastPicks, press, stick, until, walkTo, state, type WW, type WWState } from './harness';
 
 type Play = WWState['play'];
 
@@ -199,7 +199,7 @@ test('an open answer closes play: blue fires nothing while the entry hall waits 
 test('battle: blue fires in the fight and the fight carries on; in a move choice blue fires nothing', SLOW, async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=battle&part=1&battle=short&nojourney=1');
-  await until(page, (st) => st.battle?.phase === 'fight' && !st.battle.choice, 90_000, 'fight phase');
+  await pastPicks(page);
 
   // Cast in the fight: retry while the phase holds (a combo or choice may cut in).
   let fired: WWState | null = null;

@@ -20,6 +20,12 @@ input free, nobody talking, still 0.6 s later), each from a fresh browser contex
 of `PERF_RUNS` (5), and the art each fetched. Port `PERF_PORT`, else 5196; `PERF_DIST=<dir>`
 builds into another folder. Baselines: `docs/engineering.md`.
 
+**How long she waits** (item 207): `npx playwright test -c tests/perf/idle.config.ts` plays whole
+episodes at real speed with a bot answering right (about 8 min each, three at a time) and prints the
+total, the idle time, every idle stretch with its lines, and the answers she gives.
+`PROBE_QUERIES='?seed=1 ?seed=2'`, `PROBE_SAVE=<a copy of progress.json>`, `PROBE_OUT=<file.json>`;
+`PERF_DIST=<dir> PERF_NOBUILD=1` plays an older build.
+
 ## A server's voice for a cast
 
 `PROBE_URL=http://localhost:5174 PROBE_CAST='?ally=jasmine ?villain=jasmine' npx playwright
@@ -176,7 +182,7 @@ episode in `qa/<tag>/<scenario>/`): words off screen, lower-case, tiny or overla
 target under the dialogue box, placeholder art; the key word or machine word said or shown
 early; `voice-no-line`, `voice-silent` (with why: `queued`, `decoding`, `failed`, `none`,
 `suspended`), `voice-unbuilt`, `voice-stale`, `voice-no-clip`; console warnings; input locked
-over 20 s (Charge 68 s) or silent over 2.5 s; frames over 250 ms; objects, tweens, timers and
+over 20 s (the rooms by `ROOM_BUDGET_MS`) or silent over 2.5 s; frames over 250 ms; objects, tweens, timers and
 listeners growing between episodes; stalls; `art-late` (art asked for before it loaded);
 Matt's categories where automated (`not-american`, `giveaway`, `clipped-line`, `slow-room`
 against `ROOM_BUDGET_MS`). Each `<scenario>.json` carries the transcript (`said`) and

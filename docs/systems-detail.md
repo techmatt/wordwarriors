@@ -28,8 +28,8 @@ import `Episode.ts` or Phaser, so draws run in node (`tests/unit/episodeDraws.te
 
 ## Grown-ups page
 
-Per sound, word and frame: tries, first-try-right rate, tries since opened, `+n` solo
-reads; colour is the draws' shakiness. Green / Space steps pages: 1 sounds (first sounds
+Per sound, word and frame: tries, first-try-right rate, tries since opened, `+n` said
+with the helper; colour is the draws' shakiness. Green / Space steps pages: 1 sounds (first sounds
 by `firstSoundTag`, one `vowel` row), warm-up, frames, bag, coverage; 2 every word in
 play, grey until met, bridge levels; 3 stored words with reasons, `odd` things. Red / Esc /
 F9 returns to the scene it came from with its data.
@@ -100,10 +100,11 @@ the warm-up's: `warmup`, another room's), nor one its own sentence prints.
 `SideRoom`: `wrongTries`, no-fail `wrong()`, `sparkleAnswer`, `ARRIVE_MS`, `INK` / `LIT`,
 `sidePlan(scene, slot, kind)`. `HouseSideRoom`: `enter`, `backToHubSoon` / `fadeToHub`,
 `recordRead` / `recordModelled`, `bagCopy`, `wordArt`, misses and help kept across F9
-(`keepMisses`, `keepAided`), `openDad` / `closeDad`, the wait for Dad (`askDad`,
-`dadAway`). Solo mode (`episode.solo`, `?solo`) when Dad does not press.
+(`keepMisses`, `keepAided`). `RoomScene.tell` says a line she may act over (`narrate` and
+`speak` lock her out).
 
-- **Sentence:** `listen` skipped when `skipsListening` (`frameIsSolid`, `DIFFICULTY` 2+).
+- **Sentence:** `tasks`: a side room's two sentences, or the attic's note mended (`blot`) then read
+  (`mendedFlow`); hook `nth`, `of`, `smudged`. `listen` skipped on the second and when `skipsListening` (`frameIsSolid`, `DIFFICULTY` 2+).
   Right: prefix line + `word_<key>`, picture into the Bag, record `words`, `frames`. A `gap`
   (`drawGaps`, `gapFlow`): `listen` → `find`, records `little`.
 - **Word machine:** `planMachine`: words from the bag, one family then another, leaning to
@@ -111,12 +112,12 @@ the warm-up's: `warmup`, another room's), nor one its own sentence prints.
   `letter_<x>_sound`, `rime_<r>`. Wrong: `machine_makes` + `silly_<w>`. Hook `room.machine`.
 - **Charge the Spell:** `planCharge`: `CHARGE.words` rounds from `CHARGE_WORDS`, runes the
   word's sounds, clear of what the gestures show (`gestureWords`). `sayAllSounds`, then per
-  rune the gesture and the sound (`RUNE_BEATS`), then Dad's yes / no on her read.
-  `episode.charged` keeps the sounds; `useCharged` fires them in battle. Hooks
+  rune the gesture and the sound (`RUNE_BEATS`), then her green (`cast`).
+  `episode.charged` keeps the words; `useCharged` fires them in battle. Hooks
   `room.charge`, `battle.runesFired`. No help ramp.
 - **Stretchy Bridge:** `planBridge`: `BRIDGE.words` from `CROSS_WORDS` by `bridgeEase`.
   `bridgeLevel`. Stones per sound unit (`gapFor`), each sound held by `voiceBus.hold` while
-  she stands on it; Dad's buttons at levels 2–3, solo after `DAD_AWAY_MS`; a wrong picture
+  she stands on it; a wrong picture
   explained by `whereDiffers`. Hook `room.bridge`.
 - **Shape-Shifter:** `SHIFTER_ROOM` puts it behind door b in 3 episodes in 7. Row,
   entry (`entryOf`) and `rowKeepClear` from `optionRow.ts`, shared with the rhyme room.
@@ -189,7 +190,7 @@ writing; under `hold` it replaces what `release` restores.
 and implements every host (`BattleWorld`, `StageHost`, `ChoiceHost`,
 `StoryHost`). `BattleSim`: `think()`, `hit()` the one damage path (`HEALTH_FLOORS`,
 `PART1_VILLAIN_FLOOR`), projectiles, taunts, `separate()`. `BattleVolleys`:
-`useAllFetched()`, `useCharged()`. `BattleBeats`: combo, `wordFx`, ultimate, `finish`.
+`useAllFetched()`, `useCharged()`; `herGreen(words)` holds `wordPlates` for her green. `BattleBeats`: combo, `wordFx`, ultimate, `finish`.
 `MoveChoice`: pads (`padPlace.ts`: `placeContestPads`, `choiceKeepOff`). `ownerOf(owner,
 word)`; `ambience()` (`ARENAS`).
 

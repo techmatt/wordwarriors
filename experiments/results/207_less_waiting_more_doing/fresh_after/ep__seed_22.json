@@ -1,0 +1,437 @@
+{
+ "query": "?seed=22",
+ "who": "julia+dada_matt_lifter v ozymandias, fight space_race",
+ "finished": true,
+ "total": 387.1,
+ "idle": 289.6,
+ "do": 48,
+ "say": 10.4,
+ "answering": 39.2,
+ "answers": 15,
+ "longest": 20.5,
+ "over15": 3,
+ "scenes": {
+  "Wait": {
+   "idle": 0.9
+  },
+  "Bedroom": {
+   "do": 5.7,
+   "idle": 15.5
+  },
+  "Entry": {
+   "answer": 6.7,
+   "idle": 12.2,
+   "do": 2
+  },
+  "Hub": {
+   "idle": 16.1,
+   "answer": 2.2,
+   "do": 10.7
+  },
+  "ChargeRoom": {
+   "idle": 15.4,
+   "say": 10.4,
+   "do": 1.7
+  },
+  "RhymeRoom": {
+   "idle": 31.6,
+   "answer": 7.2
+  },
+  "Journey": {
+   "idle": 9.8
+  },
+  "Battle": {
+   "idle": 132.5,
+   "answer": 17,
+   "do": 12.7
+  },
+  "SentenceRoom": {
+   "idle": 20.6,
+   "answer": 6.2
+  },
+  "Victory": {
+   "idle": 19.1,
+   "do": 15.2
+  },
+  "Ending": {
+   "idle": 16
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Entry:entry:intro:mouse",
+  "Entry:entry:find:mouse",
+  "Entry:entry:find:ball",
+  "Hub:hub:1:circle:",
+  "RhymeRoom:rhyme:0:hen:0",
+  "RhymeRoom:rhyme:1:wig:1",
+  "RhymeRoom:rhyme:2:cap:2",
+  "move:1:0:blue",
+  "move:1:1:zigzag",
+  "move:1:2:eat",
+  "SentenceRoom:sentence:counter:the:",
+  "SentenceRoom:sentence:counter:night:",
+  "move:2:0:blue",
+  "move:2:1:freeze",
+  "move:2:2:they"
+ ],
+ "stretches": [
+  {
+   "at": 6,
+   "s": 12.7,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_jason_helper_dada_matt",
+    "wake_dada_jason_bad_ozymandias",
+    "taunt_ozymandias_evil_tremble",
+    "quest_dada_matt_lifter_3"
+   ]
+  },
+  {
+   "at": 23,
+   "s": 6.4,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_m_sound",
+    "letter_ow_sound",
+    "letter_s_sound"
+   ]
+  },
+  {
+   "at": 31,
+   "s": 4.7,
+   "from": "Entry entry:got",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_b_sound",
+    "letter_all_sound"
+   ]
+  },
+  {
+   "at": 43,
+   "s": 12.4,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_dada_matt_lifter_1_line1",
+    "hub_dada_matt_lifter_1_line2",
+    "hub_dada_matt_lifter_1_line3",
+    "nar_dada_matt_gift_word_blue",
+    "nar_dada_matt_find_move_blue"
+   ]
+  },
+  {
+   "at": 61,
+   "s": 5.4,
+   "from": "Hub hub:1:leaving",
+   "to": "ChargeRoom charge:0:b",
+   "lines": [
+    "letter_b_sound",
+    "letter_e_sound",
+    "letter_l_sound",
+    "letter_t_sound"
+   ]
+  },
+  {
+   "at": 74,
+   "s": 5.7,
+   "from": "ChargeRoom charge:cast:belt",
+   "to": "ChargeRoom charge:0:m",
+   "lines": [
+    "letter_m_sound",
+    "letter_o_sound",
+    "letter_p_sound"
+   ]
+  },
+  {
+   "at": 90,
+   "s": 9.9,
+   "from": "Hub hub:1:leaving",
+   "to": "RhymeRoom rhyme:0:hen",
+   "lines": [
+    "word_ten",
+    "word_pen",
+    "letter_h_sound",
+    "letter_e_sound",
+    "letter_n_sound",
+    "nar_dada_matt_rhyme_which"
+   ]
+  },
+  {
+   "at": 103,
+   "s": 8,
+   "from": "RhymeRoom rhyme:0:hen",
+   "to": "RhymeRoom rhyme:1:wig",
+   "lines": [
+    "word_hen",
+    "nar_dada_matt_right_3",
+    "word_fig",
+    "word_pig",
+    "nar_dada_matt_rhyme_cue"
+   ]
+  },
+  {
+   "at": 113,
+   "s": 8.2,
+   "from": "RhymeRoom rhyme:1:wig",
+   "to": "RhymeRoom rhyme:2:cap",
+   "lines": [
+    "word_wig",
+    "nar_dada_matt_right_4",
+    "word_map",
+    "word_tap",
+    "letter_c_sound",
+    "letter_a_sound",
+    "letter_p_sound"
+   ]
+  },
+  {
+   "at": 124,
+   "s": 6.2,
+   "from": "RhymeRoom rhyme:2:cap",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "word_cap",
+    "nar_dada_matt_rhyme_done_2",
+    "nar_dada_matt_away_front"
+   ]
+  },
+  {
+   "at": 133,
+   "s": 11.3,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_dada_matt_fight_space_race_start",
+    "nar_dada_matt_move_pick_3",
+    "nar_dada_matt_use_move_blue"
+   ]
+  },
+  {
+   "at": 147,
+   "s": 7.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_dada_matt_move_great_5",
+    "nar_dada_matt_throw_bag"
+   ]
+  },
+  {
+   "at": 157,
+   "s": 4.3,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "word_mouse",
+    "word_ball",
+    "move_dada_matt_lifter_mega_squat"
+   ]
+  },
+  {
+   "at": 163,
+   "s": 6.2,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "word_hen",
+    "word_wig",
+    "word_cap",
+    "nar_dada_matt_use_move_zigzag"
+   ]
+  },
+  {
+   "at": 171,
+   "s": 6.2,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_dada_matt_move_great_6",
+    "nar_dada_matt_use_runes"
+   ]
+  },
+  {
+   "at": 179,
+   "s": 5.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "letter_e_sound",
+    "letter_l_sound",
+    "letter_t_sound",
+    "word_belt",
+    "move_julia_bounce_stomp"
+   ]
+  },
+  {
+   "at": 187,
+   "s": 7.7,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "letter_o_sound",
+    "letter_p_sound",
+    "word_mop",
+    "move_ozymandias_evil_meteor_hail",
+    "nar_dada_matt_use_move_eat"
+   ]
+  },
+  {
+   "at": 197,
+   "s": 20.5,
+   "from": "Battle 1 fight",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_dada_matt_move_great",
+    "ult_ozymandias_evil",
+    "taunt_ozymandias_evil_troopers",
+    "nar_dada_matt_fight_space_race_retreat",
+    "nar_dada_matt_need_counter_ozymandias"
+   ]
+  },
+  {
+   "at": 219,
+   "s": 9.3,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:the",
+   "lines": [
+    "nar_dada_matt_note_listen",
+    "sent_was_scared_of_the_ozymandias",
+    "nar_dada_matt_room_gap",
+    "nar_dada_matt_find_move_the"
+   ]
+  },
+  {
+   "at": 232,
+   "s": 4.3,
+   "from": "SentenceRoom sentence:counter:the",
+   "to": "SentenceRoom sentence:counter:night",
+   "lines": [
+    "word_the",
+    "nar_dada_matt_note_read",
+    "letter_n_sound"
+   ]
+  },
+  {
+   "at": 239,
+   "s": 7.6,
+   "from": "SentenceRoom sentence:counter:night",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_was_scared_of_the_ozymandias",
+    "word_night",
+    "nar_dada_matt_got_counter_any",
+    "nar_dada_matt_away_ready"
+   ]
+  },
+  {
+   "at": 249,
+   "s": 11.1,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_dada_matt_fight_space_race_start2",
+    "taunt_ozymandias_evil_kneel",
+    "nar_dada_matt_move_pick_4",
+    "nar_dada_matt_use_move_blue"
+   ]
+  },
+  {
+   "at": 263,
+   "s": 5.4,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "nar_dada_matt_move_great_2",
+    "nar_dada_matt_use_bag_2"
+   ]
+  },
+  {
+   "at": 270,
+   "s": 4.8,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "word_mouse",
+    "word_ball",
+    "move_julia_bounce_stomp"
+   ]
+  },
+  {
+   "at": 281,
+   "s": 11.2,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "word_hen",
+    "word_wig",
+    "word_cap",
+    "combo_julia_high_five",
+    "move_dada_matt_lifter_dumbbell_spin",
+    "nar_dada_matt_use_move_freeze"
+   ]
+  },
+  {
+   "at": 295,
+   "s": 8.2,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 counter",
+   "lines": [
+    "nar_dada_matt_move_great_3",
+    "ult_ozymandias_evil",
+    "nar_dada_matt_use_item"
+   ]
+  },
+  {
+   "at": 305,
+   "s": 14.8,
+   "from": "Battle 2 counter",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_dada_matt_fight_space_race_finish",
+    "ult_julia",
+    "ult_dada_matt_lifter",
+    "nar_dada_matt_find_quick_they"
+   ]
+  },
+  {
+   "at": 323,
+   "s": 19.7,
+   "from": "Battle 2 finish",
+   "to": "Victory",
+   "lines": [
+    "reformed_ozymandias_rocket",
+    "nar_dada_matt_victory_1_3",
+    "nar_dada_matt_recap_read"
+   ]
+  },
+  {
+   "at": 365,
+   "s": 4.8,
+   "from": "Victory",
+   "to": "Victory",
+   "lines": [
+    "word_freeze",
+    "nar_dada_matt_victory_2_3"
+   ]
+  },
+  {
+   "at": 371,
+   "s": 16.4,
+   "from": "Victory",
+   "to": "TheEnd",
+   "lines": [
+    "end_dada_matt_boat_open",
+    "reformed_ozymandias_mighty",
+    "end_julia_boat_cheer",
+    "end_dada_jason_boat_fit"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

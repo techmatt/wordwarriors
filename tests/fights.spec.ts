@@ -11,7 +11,7 @@ import { test, expect } from '@playwright/test';
 import { FIGHTS } from '../content/battle/fights';
 import { ROSTER } from '../content/battle/roster';
 import { ownFight } from '../src/rules/fights';
-import { BATTLE_SPEED, SLOW, boot, collectErrors, expectFightLength, expectNoErrors, playBattle, shotIn, state, until } from './harness';
+import { BATTLE_SPEED, SLOW, boot, collectErrors, expectFightLength, expectNoErrors, playBattle, shotIn, state, until, pastPicks } from './harness';
 import { EPISODE_VILLAINS } from './episodeVillains';
 import { qaLayout } from './qa/probe';
 
@@ -55,6 +55,7 @@ for (const f of FIGHTS.filter((x) => x.kind !== 'brawl' && x.kind !== 'story' &&
     const villain = AGAINST(f.id);
     const part: 1 | 2 = PART[f.id] ?? 1;
     await boot(page, `?scene=battle&part=${part}&villain=${villain}&fight=${f.id}&nojourney=1`, BATTLE_SPEED);
+    await pastPicks(page);
     const going = await until(page, (s) => s.scene === 'Battle' && (s.battle?.abilitiesFired ?? 0) >= 4, 60_000, `${f.id} part ${part} under way`);
     expect(going.battle?.fight).toBe(f.id);
     await shot(page, `${f.id}_${part}_a`);
@@ -85,7 +86,7 @@ for (const f of FIGHTS.filter((x) => x.kind !== 'brawl' && x.kind !== 'story' &&
     await Promise.all(shots);
     expect(await flagged, 'the finish flag is up as the line names it').toBe(true);
     expect(end.battle?.ultimates).toBe(1);
-    expect(end.battle?.movePicks).toBe(2);
+    expect(end.battle?.movePicks).toBe(3);
     if (part === 1) expect(end.battle?.heroes.every((h) => h.status !== 'floored')).toBe(true);
     // About as long as the brawl (each part is ~70-80 s of simulation time there).
     expectFightLength(end);

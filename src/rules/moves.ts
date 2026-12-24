@@ -2,7 +2,7 @@
  * The battle's move choices for an episode, planned once (items 018, 037).
  * Pure: the word bank, roster data and the progress store, unit-tested.
  *
- * Each battle part opens two move choices. The first of each part is the
+ * Each battle part opens three move choices (item 207, two before). The first of each part is the
  * gift word the helper gave her in the hub (`episode.gift`, `drawGift`). The
  * other right words come out of her move bag (ProgressStore `moveBag`, the 015
  * bag logic) by the bank's one weighting (src/rules/bank.ts: shakiness ×
@@ -20,7 +20,7 @@
  * her hero with the helper's move, if the helper has one; for any other word
  * her hero fires the word's own effect (content/phonics/effects.ts).
  *
- * One of the four asks for a little word instead (item 206, src/rules/little.ts): the second
+ * One of the six asks for a little word instead (item 206, src/rules/little.ts): the last
  * choice of one part or the other, `little` on its plan. The right read fires her hero's own
  * ultimate. It is no move word: neither bag nor `rightPads` knows it.
  *
@@ -60,13 +60,13 @@ export interface MoveChoicePlan {
   little?: true;
 }
 
-/** Two choices per battle part. */
+/** The choices of each battle part, in order (CHOICES_PER_PART; a story fight's, one per pad beat). */
 export interface MovePlan {
   part1: MoveChoicePlan[];
   part2: MoveChoicePlan[];
 }
 
-export const CHOICES_PER_PART = 2;
+export const CHOICES_PER_PART = 3;
 
 /** The id of a word's own effect: `word_<word>` for an action (effects.ts `wordEffect`). */
 export function effectId(word: string): string {
@@ -210,7 +210,7 @@ export function littleChoice(store: ProgressStore, input: Pick<MoveInput, 'hero'
 }
 
 /**
- * The episode's four move choices, three of moves and one of a little word. Each
+ * The episode's six move choices, five of moves and one of a little word. Each
  * offers 2 or 3 words (which, varies), never the same word twice; no right word
  * repeats in the episode except the gift word, which opens each part.
  */
@@ -232,7 +232,7 @@ export function planMoves(store: ProgressStore, input: MoveInput, rand: Rand = M
     // Wrong pads from every move word: a pad is a recognition role (item 067: no level gate).
     return padChoice(store, right, MOVE_WORDS, shown, padWeight, input, rand);
   };
-  // The little word's part: its second choice, so the gift still opens both.
+  // The little word's part: its last choice, so the gift still opens both.
   const littlePart = input.little || rand() < 0.5 ? 1 : 2;
   const part = (n: 1 | 2): MoveChoicePlan[] =>
     Array.from({ length: CHOICES_PER_PART }, (_, i) => (i === CHOICES_PER_PART - 1 && n === littlePart ? littleChoice(store, input, rand) : choice(i === 0))).filter(

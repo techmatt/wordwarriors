@@ -3,9 +3,9 @@
  *
  * Part 1 (before the first battle): the helper's story scene gives her the
  * gift word (item 037, content/house/scenes.ts: a spell, a dish, a gadget, a
- * toy; its prop pops up with the word written on it, the last line trails off
- * into the word itself, "stand by the plate and press green" (its spot fits the
- * story, item 138: src/world/giftSpot.ts), the word
+ * toy; its prop pops up, the last line trails off into the word itself, and she
+ * finds it written over one of two spots (item 207; each fits the story, item
+ * 138: src/world/giftSpot.ts), as at the battle's move choice; the word
  * flies into her), then two side-room doors pop out of the wall, each onto a
  * minigame from the pool (src/rules/minigames.ts). Each room she finishes
  * hangs its prize's picture on its door (Charge the Spell's, a rune stone);
@@ -33,22 +33,27 @@ import { HUB, PLACE_BY_ID, SIDE_ROOM_BY_ID, hubArt } from '../../content/house/h
 import { EFFECT_BY_WORD } from '../../content/phonics/effects';
 import { runeArt } from '../../content/phonics/runes';
 import type { AbilitySpec } from '../../content/battle/types';
-import { moveKey, narratorLine, villainKey } from '../../content/voice/ids';
-import { sfxFanfare, sfxSelect, sfxSummon, sfxWhoosh } from '../audio/sfx';
+import { moveKey, moveKeyWord, narratorLine, villainKey } from '../../content/voice/ids';
+import { sfxFanfare, sfxRight, sfxSelect, sfxSummon, sfxWhoosh } from '../audio/sfx';
 import { voiceBus, type Utterance } from '../voice/VoiceBus';
-import { DEPTH, FONT_ROUNDED, GAME_WIDTH } from '../config';
-import { away, enterRoom, episode, giftWord, helper, hubScene, narrator, planFor, type Slot, type Step } from '../episode/Episode';
+import { DEPTH, FONT_COMIC, FONT_ROUNDED, GAME_WIDTH } from '../config';
+import { away, enterRoom, episode, giftPads, giftWord, helper, hubScene, narrator, planFor, type Slot, type Step } from '../episode/Episode';
 import { isVariant, variant } from '../episode/lineVariants';
+import { progress } from '../state/progress';
 import { helperAbilityFor } from '../rules/moves';
 import { bob, burst, flash, popIn, shockwave, squash } from '../fx/juice';
+import { INK } from '../ui/banner';
 import { fitText } from '../ui/fitText';
 import { TEX } from '../fx/textures';
 import { Bag } from '../ui/Bag';
 import type { KeepOut } from '../ui/Caption';
 import { giftSpotLook, type GiftSpotLook } from '../world/giftSpot';
 import { applyHouseMood } from '../world/houseMood';
-import { RoomScene, type Spot } from '../world/RoomScene';
+import { GIGGLE_BEAT_MS, RoomScene, type Spot } from '../world/RoomScene';
 import type { SceneKey } from './keys';
+
+/** The lines that say the gift's word before she has found it. */
+const GIFT_LINES = ['gift_word', 'not_move', 'find_move'] as const;
 
 type Phase = 'intro' | 'circle' | 'doors' | 'secret' | 'front' | 'leaving';
 
@@ -62,26 +67,29 @@ const SCROLL_Y = 150;
 const CARD_W = 220;
 const CARD_H = 96;
 /**
- * How far down (px) the gift's word sits on a prop whose face is not at its picture's middle
+ * How far down (px) the "?" sits on a prop whose face is not at its picture's middle
  * (item 153): the medal's ribbon is above its disc, and CLAP sat about 10 px high on it (the
  * pale face's middle is 30 of the art's 440 px below its centre, drawn 150 high).
  */
 const PROP_WORD_DY: Record<string, number> = { prop_medal: 10 };
+/** A gift spot's word: its board's middle above her feet there (over her head), and its size. */
+const BOARD = { up: 190, w: 200, h: 72 };
 
 export class HubScene extends RoomScene {
   private part: 1 | 2 = 1;
   private from: Slot | null = null;
   private phase: Phase = 'intro';
-  /** What yellow says again: line ids (narrator lines, or the hub scene's circle line). */
+  /** What yellow says again: line ids (narrator lines; at the gift, the hub scene's circle line, how to take it, first). */
   private hintIds: string[] = [];
   private doors: Partial<Record<'door_a' | 'door_b' | 'door_counter' | 'door_front', Spot>> = {};
+  /** The spot with the gift's word over it, the other one, and each one's board (item 207). */
   private giftSpot: Spot | null = null;
+  private otherSpot: Spot | null = null;
+  private boards: Phaser.GameObjects.Container[] = [];
   /** How the gift's spot looks (item 138): its pickup and colours. */
   private look: GiftSpotLook | null = null;
-  /** The gift's prop with the word written on it (a scroll, a card). */
+  /** The gift's prop (a scroll, a card), a "?" on it: which word it is, she finds. */
   private scroll: Phaser.GameObjects.Container | null = null;
-  /** The hub scene's line that sends her to the circle (the box keeps off the circle for it). */
-  private circleLine: string | null = null;
   /** The gift's own things (Ellie's giant bubbles, a word's picture) circling the helper while she gives it. */
   private ring: Phaser.GameObjects.Image[] = [];
 
@@ -99,7 +107,8 @@ export class HubScene extends RoomScene {
     this.giftSpot = null;
     this.look = null;
     this.scroll = null;
-    this.circleLine = null;
+    this.otherSpot = null;
+    this.boards = [];
     this.ring = [];
     // The floor reaches up to the back-wall doors.
     this.floor = new Phaser.Geom.Rectangle(80, 420, GAME_WIDTH - 160, 250);
@@ -130,7 +139,12 @@ export class HubScene extends RoomScene {
    */
   protected override narrowLine(u: Utterance): boolean {
     const ids = hubScene().ids;
-    return isVariant(u.id, this.nar('house_doors')) || isVariant(u.id, this.nar('house_more')) || u.id === ids.done || u.id === ids.circle;
+    return moveKeyWord(u.id, GIFT_LINES) !== undefined || isVariant(u.id, this.nar('house_doors')) || isVariant(u.id, this.nar('house_more')) || u.id === ids.done || u.id === ids.circle;
+  }
+
+  /** The box never prints the gift's word ("FIND …!") until she has found it written, as at the move choice. */
+  protected override hideWord(u: Utterance): string | undefined {
+    return episode.house.taught ? undefined : moveKeyWord(u.id, GIFT_LINES);
   }
 
   /** `hint`: the line ids yellow says again in this phase. */
@@ -141,21 +155,19 @@ export class HubScene extends RoomScene {
   }
 
   /**
-   * The gift's prop carries a word she reads: the dialogue box keeps off it,
-   * at its full size (a line starting as it pops in measured it at a tenth of
-   * that and covered it, item 039). Except while the circle is the thing to
-   * find: the line that sends her to it, and after, the box keeps off the
-   * circle (it covered the circle it was telling her to stand in).
+   * The dialogue box keeps off the gift's prop, at its full size (a line
+   * starting as it pops in measured it at a tenth of that and covered it, item
+   * 039), and most of all off its two spots and the words over them.
    */
   protected override keepOut(): KeepOut[] {
     const out = super.keepOut();
     if (this.scroll?.active) {
       out.push({ x: this.scroll.x - CARD_W / 2 - 10, y: this.scroll.y - CARD_H / 2 - 60, w: CARD_W + 20, h: CARD_H + 70, weight: 5 });
     }
-    const c = this.giftSpot;
-    if (c?.obj.active && (this.phase === 'circle' || (this.circleLine && voiceBus.speaking?.id === this.circleLine))) {
-      const b = c.obj.getBounds();
-      out.push({ x: b.x, y: b.y, w: b.width, h: b.height, weight: 40 });
+    if (this.phase === 'circle' || this.boards.some((b) => b.visible)) {
+      for (const s of [this.giftSpot, this.otherSpot]) {
+        if (s?.obj.active) out.push({ x: s.x - BOARD.w / 2, y: s.y - BOARD.up - BOARD.h / 2, w: BOARD.w, h: BOARD.up + BOARD.h / 2 + 20, weight: 40 });
+      }
     }
     return out;
   }
@@ -175,7 +187,8 @@ export class HubScene extends RoomScene {
     bob(this, friend, 6, 750);
     this.caption.track(helper(), () => (friend.active ? { x: friend.x, y: friend.y } : null));
 
-    this.buildGiftSpot();
+    // Once its word is caught the spots are spent: not there to draw her away from the doors (item 039).
+    if (!episode.house.taught) this.buildGiftSpots();
     this.buildDoors();
 
     const done = episode.house.done;
@@ -208,21 +221,31 @@ export class HubScene extends RoomScene {
   // -- building ---------------------------------------------------------------
 
   /**
-   * The spot she stands at to take the gift: the magic circle for a spell,
-   * else the scene's own pickup (src/world/giftSpot.ts). Its spot id is
-   * `circle`, whatever it looks like.
+   * The two spots of the gift: the magic circle for a spell, else the scene's
+   * own pickup (src/world/giftSpot.ts), a board with a word over each. The one
+   * with the gift's word has the spot id `circle`, whatever it looks like.
    */
-  private buildGiftSpot(): void {
-    const { x, y } = HUB.circle;
+  private buildGiftSpots(): void {
     const { story } = hubScene();
-    this.look = giftSpotLook(this, story.spot, () => this.art('prop_magic_circle', 200, 90, 0, 20), () => this.pickup(story.prop), Boolean(story.hot));
-    this.giftSpot = this.addSpot('circle', x, y, this.look.children, null);
-    if (this.look.dotAbove !== null) this.giftSpot.dotAbove = this.look.dotAbove;
-    this.giftSpot.obj.setDepth(DEPTH.floor + 2);
-    this.giftSpot.enabled = false;
-    // Once its word is caught the spot is spent: it is not there to draw her
-    // away from the doors (item 039: it glowed on through part 2).
-    if (episode.house.taught) this.giftSpot.obj.setVisible(false);
+    const gift = giftWord();
+    giftPads().forEach((word, i) => {
+      const { x, y } = HUB.gifts[i]!;
+      const right = word === gift;
+      const look = giftSpotLook(this, story.spot, () => this.art('prop_magic_circle', 200, 90, 0, 20), () => this.pickup(story.prop), Boolean(story.hot));
+      const plate = this.add.rectangle(0, 0, BOARD.w, BOARD.h, 0xfffaf0).setStrokeStyle(6, 0x5a4a8a);
+      const text = fitText(this.add.text(0, 0, word.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: '52px', color: INK }).setOrigin(0.5), BOARD.w - 24, BOARD.h - 8);
+      // There as she is asked, not before (`teach`).
+      const board = this.add.container(0, -BOARD.up, [plate, text]).setVisible(false);
+      this.boards.push(board);
+      const spot = this.addSpot(right ? 'circle' : 'circle_wrong', x, y, [...look.children, board], right);
+      spot.dotAbove = BOARD.up + BOARD.h / 2;
+      spot.obj.setDepth(DEPTH.floor + 2);
+      spot.enabled = false;
+      if (right) {
+        this.giftSpot = spot;
+        this.look = look;
+      } else this.otherSpot = spot;
+    });
   }
 
   /** The scene's prop as a pickup on its spot: a prop's art, or its emoji standing on its own. */
@@ -326,50 +349,68 @@ export class HubScene extends RoomScene {
 
   /**
    * Part 1, first time in: the helper's scene (item 037). Its lines up to the
-   * reveal, then the prop pops up with the word on it, and the reveal line
-   * trails off into the word itself (the narrator's `gift_word_<word>`: a pad
-   * word, deliberately said), then the circle line.
+   * reveal, then the prop pops up, and the reveal line trails off into the word
+   * itself (the narrator's `gift_word_<word>`: said to be found, as a pad's word
+   * is). Then she finds it written, over one of the two spots (item 207: she
+   * only walked to the one there was, and waited to be told to).
    */
   private async teach(): Promise<void> {
     const gift = giftWord();
     const { story, ids } = hubScene();
     const reveal = ids.lines[ids.lines.length - 1]!;
-    this.circleLine = ids.circle;
-    await this.wait(500);
+    await this.wait(400);
     await this.speak(...ids.lines.slice(0, -1));
 
-    // The prop pops up over the helper, the word written on it: high on the
-    // wall between doors a and b, so it covers neither door nor its sign.
+    // The prop pops up over the helper: high on the wall between doors a and b,
+    // so it covers neither door nor its sign. A round prop (Ellie's bubble, M55) is drawn in a square.
     const sx = HUB.helper.x;
     const sy = SCROLL_Y;
-    // Fitted to the card with room for its 1.12 pulse (hunt 10: SPLASH, CHOMP, SMASH ran past its edge), as
-    // the move pads' words are (fix 43). A round prop (Ellie's bubble, M55) takes it narrower.
-    const round = this.roundProp(story.prop);
-    const word = fitText(
-      this.add.text(0, 0, gift.toUpperCase(), { fontFamily: FONT_ROUNDED, fontSize: '54px', color: '#3a1a5a', stroke: '#ffffff', strokeThickness: 6 }).setOrigin(0.5),
-      round ? 130 : 180,
-      round ? 64 : 80,
-    );
-    this.scroll = this.add.container(sx, sy, [...this.propBehind(story.prop, word), word]).setDepth(DEPTH.fx);
-    this.scroll.setData('word', word);
+    const mark = this.add.text(0, 0, '?', { fontFamily: FONT_ROUNDED, fontSize: '64px', color: '#3a1a5a', stroke: '#ffffff', strokeThickness: 6 }).setOrigin(0.5);
+    this.scroll = this.add.container(sx, sy, [...this.propBehind(story.prop, mark), mark]).setDepth(DEPTH.fx);
     popIn(this, this.scroll);
     sfxWhoosh();
     burst(this, sx, sy, { count: 30, colors: [0xffd23f, 0xffffff, 0x9a7aff] });
-    this.tweens.add({ targets: word, scale: 1.12, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: mark, scale: 1.12, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.summonRing(gift);
 
-    await this.speak(reveal, this.nar(moveKey('gift_word', gift)), ids.circle);
-    if (this.giftSpot) {
-      this.giftSpot.enabled = true;
-      this.giftSpot.correct = true;
-      burst(this, this.giftSpot.x, this.giftSpot.y - 20, { count: 30, colors: [this.look?.color ?? 0x9a7aff, 0xffffff] });
+    await this.speak(reveal, this.nar(moveKey('gift_word', gift)));
+    for (const s of [this.giftSpot, this.otherSpot]) {
+      if (!s) continue;
+      s.enabled = true;
+      burst(this, s.x, s.y - 20, { count: 30, colors: [this.look?.color ?? 0x9a7aff, 0xffffff] });
     }
-    this.setPhase('circle', ids.circle);
+    for (const b of this.boards) {
+      b.setVisible(true);
+      popIn(this, b);
+    }
+    const find = this.nar(moveKey('find_move', gift));
+    this.setPhase('circle', ids.circle, find);
+    // She has heard the word: she may go while she is told to.
+    await this.tellLines(find);
+  }
+
+  /** The other word: the fizzle and the giggle, what it said, what to find (as at the move choice); after two, the right one sparkles. */
+  private async giftMiss(spot: Spot): Promise<void> {
+    voiceBus.hush();
+    this.locked = true;
+    const gift = giftWord();
+    const other = giftPads().find((w) => w !== gift)!;
+    const kept = (episode.house.misses ??= {});
+    const n = (kept.gift ?? 0) + 1;
+    kept.gift = n;
+    this.giggle(spot.obj, spot.x, spot.y - BOARD.up - 60, n - 1);
+    await this.wait(GIGGLE_BEAT_MS);
+    await this.speak(this.nar(moveKey('not_move', gift)), this.nar(moveKey('was_move', other)), this.nar(moveKey('find_move', gift)));
+    const right = this.giftSpot;
+    if (n >= 2 && right && !right.obj.getData('sparkling')) {
+      right.obj.setData('sparkling', true);
+      this.sparkleSpot(right, right.y - BOARD.up, BOARD.w, BOARD.h, right.y + 1);
+    }
   }
 
   /**
-   * What the gift's word is written on: a prop's art (the scroll, the sword),
-   * or a white card with the scene's emoji standing on top of it. The word
+   * What the gift comes on: a prop's art (the scroll, the sword),
+   * or a white card with the scene's emoji standing on top of it. The "?"
    * moves down by its prop's `PROP_WORD_DY`, where the prop's face is not
    * at its middle.
    */
@@ -440,14 +481,26 @@ export class HubScene extends RoomScene {
     burst(this, cx, cy, { count: 24, colors: [ab.color, 0xffffff, ab.color2 ?? 0xcfd8e6] });
   }
 
-  /** Green on the gift's spot: the word flies into her, and the spot's pickup with it. */
+  /** Green on the gift's word: it flies into her, and the spot's pickup with it. */
   private async learn(): Promise<void> {
+    voiceBus.hush();
     this.setPhase('intro');
     this.locked = true;
+    const misses = episode.house.misses?.gift ?? 0;
+    // A word found by its sound and read, as a pad's is; her move bag spends it in the battle, which opens on it.
+    progress.record('words', giftWord(), misses === 0, misses);
+    // Hers from here: a trip to the grown-ups page as the word flies to her would ask, and record, it again.
+    episode.house.taught = true;
+    if (this.otherSpot) {
+      const other = this.otherSpot;
+      other.enabled = false;
+      this.tweens.add({ targets: other.obj, alpha: 0, duration: 300, onComplete: () => other.obj.setVisible(false) });
+    }
     const circle = this.giftSpot!;
     const look = this.look!;
     circle.enabled = false;
     circle.correct = null;
+    sfxRight();
     this.tweens.add({ targets: circle.obj, alpha: 0, duration: 900, delay: 700, onComplete: () => circle.obj.setVisible(false) });
     sfxSummon();
     flash(this, Phaser.Display.Color.ValueToColor(look.color).lighten(25).color, 250);
@@ -461,14 +514,14 @@ export class HubScene extends RoomScene {
     }
 
     const scroll = this.scroll;
-    const word = scroll?.getData('word') as Phaser.GameObjects.Text | undefined;
-    if (scroll && word) {
-      // The word leaves the scroll and flies into her.
+    const board = this.boards[giftPads().indexOf(giftWord())];
+    if (scroll && board) {
+      // The word leaves its board and flies into her.
       const flying = this.add
-        .text(scroll.x + word.x, scroll.y + word.y, word.text, { fontFamily: FONT_ROUNDED, fontSize: '54px', color: '#ffd23f', stroke: '#3a1a5a', strokeThickness: 8 })
+        .text(circle.x, circle.y - BOARD.up, giftWord().toUpperCase(), { fontFamily: FONT_ROUNDED, fontSize: '54px', color: '#ffd23f', stroke: '#3a1a5a', strokeThickness: 8 })
         .setOrigin(0.5)
         .setDepth(DEPTH.sparkles);
-      word.setVisible(false);
+      board.setVisible(false);
       // The gift's things fly in with the word (swords spinning) and vanish into her.
       for (const [i, sw] of this.ring.entries()) {
         sw.setData('free', true);
@@ -519,31 +572,28 @@ export class HubScene extends RoomScene {
     burst(this, this.player.x, this.player.y - 70, { count: 60, colors: [0xffd23f, 0xffffff, look.color], speed: 380 });
     this.player.hop();
     sfxFanfare();
-    episode.house.taught = true;
-    await this.wait(500);
-    // The doors light up while the helper speaks (still locked: nothing can
-    // be chosen early); offerDoors finds them already open.
-    this.openSideDoors();
-    await this.speak(hubScene().ids.done);
-    await this.offerDoors();
+    await this.wait(300);
+    // The doors are hers as the helper speaks (item 207).
+    await this.offerDoors(false, hubScene().ids.done);
   }
 
   /**
-   * The side doors open for the rooms not yet done. `more`: say "one more"
-   * whatever is left (back from a room, even both still open after a debug
-   * mode exit); else that only once one is done.
+   * The side doors open for the rooms not yet done, and she may go while she is told (item 207). `more`: say
+   * "one more" whatever is left (back from a room, even both still open after a debug mode exit); else that
+   * only once one is done. `before`: a line said first.
    */
-  private async offerDoors(more = false): Promise<void> {
+  private async offerDoors(more = false, before?: string): Promise<void> {
     const left = this.openSideDoors();
     if (left === 0) return this.openFront(this.line('house_front'));
     const line = this.nar(variant(more || left !== 2 ? 'house_more' : 'house_doors'));
-    await this.speak(line);
     this.setPhase('doors', line);
+    this.locked = false;
+    await this.tellLines(...(before ? [before] : []), line);
   }
 
   /** Back from a side room: one more, or out the front. */
   private async backFromRoom(): Promise<void> {
-    await this.wait(700);
+    await this.wait(300);
     await this.offerDoors(true);
   }
 
@@ -590,14 +640,14 @@ export class HubScene extends RoomScene {
     sfxSelect();
     front.enabled = true;
     front.correct = true;
-    await this.narrate(line);
     this.setPhase('front', this.nar(line));
+    this.locked = false;
+    await this.tell(line);
   }
 
-  /** Part 2: back from the retreat; a secret door appears. */
+  /** Part 2: back from the retreat; a secret door appears, hers at once, as she hears what they need (item 207). */
   private async secretDoor(): Promise<void> {
-    await this.wait(600);
-    await this.narrate('retreat_2', villainKey('need_counter', episode.villain));
+    await this.wait(400);
     const door = this.doors.door_counter!;
     door.obj.setVisible(true);
     popIn(this, door.obj);
@@ -606,10 +656,11 @@ export class HubScene extends RoomScene {
     burst(this, door.x, door.y - DOOR_H / 2, { count: 80, speed: 500 });
     sfxSummon();
     this.sparkle(door);
-    await this.narrate(this.line('secret_door'));
     door.enabled = true;
     door.correct = true;
     this.setPhase('secret', this.nar(this.line('secret_door')));
+    this.locked = false;
+    await this.tell(villainKey('need_counter', episode.villain), this.line('secret_door'));
   }
 
   /** The secret door already there, open to her, with nothing said (back at it without reading the attic). */
@@ -625,7 +676,7 @@ export class HubScene extends RoomScene {
 
   /** Part 2, back from the attic: out the front door. */
   private async ready(): Promise<void> {
-    await this.wait(700);
+    await this.wait(300);
     await this.openFront(this.line('house_ready'));
   }
 
@@ -647,7 +698,12 @@ export class HubScene extends RoomScene {
   }
 
   protected choose(spot: Spot): void {
-    if (this.locked || this.phase === 'leaving' || !spot.correct) return;
+    if (this.locked || this.phase === 'leaving') return;
+    if (spot === this.otherSpot && this.phase === 'circle') {
+      void this.giftMiss(spot);
+      return;
+    }
+    if (!spot.correct) return;
     if (spot.id === 'circle' && this.phase === 'circle') {
       void this.learn();
       return;

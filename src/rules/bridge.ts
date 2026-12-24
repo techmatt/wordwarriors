@@ -23,10 +23,10 @@
  *
  * Each word has a help level on a ramp, like the warm-up's:
  *   1. the stones sound themselves as she slides; the pictures show from the start;
- *   2. the stones are silent until a hint (Dad's 2, her yellow) or a wrong picture;
- *   3. she says the whole word aloud and Dad presses 2, and only then do the
- *      pictures show; his 1 replays the slide with sounds.
- * Right first time with no help moves it up a level; a hint, a replay or a
+ *   2. the stones are silent until a hint (her yellow) or a wrong picture;
+ *   3. the stones are silent, with no hint, until a wrong picture.
+ * The pictures show from the start at every level (item 207: nothing waits for Dad).
+ * Right first time with no help moves it up a level; a hint or a
  * wrong picture moves it down one. The level is recorded always; the room
  * gives `bridgeLevel`, level 1 at base (item 067, DIFFICULTY in src/config.ts).
  */

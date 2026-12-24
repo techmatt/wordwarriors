@@ -1,0 +1,470 @@
+{
+ "query": "?seed=12&room=bridge&game=word_machine",
+ "who": "julia+bavmorda v ozymandias, fight space_race",
+ "finished": true,
+ "total": 434.7,
+ "idle": 322.1,
+ "do": 62.5,
+ "say": 0,
+ "answering": 50.2,
+ "answers": 19,
+ "longest": 20.5,
+ "over15": 3,
+ "scenes": {
+  "Wait": {
+   "idle": 0.4
+  },
+  "Bedroom": {
+   "do": 7.2,
+   "idle": 15.4
+  },
+  "Entry": {
+   "answer": 5.5,
+   "idle": 12.8,
+   "do": 3
+  },
+  "Hub": {
+   "idle": 15.5,
+   "answer": 2.2,
+   "do": 11.3
+  },
+  "WordMachine": {
+   "idle": 44.3,
+   "answer": 11.6
+  },
+  "BridgeRoom": {
+   "idle": 38.8,
+   "do": 14.7,
+   "answer": 6.7
+  },
+  "Journey": {
+   "idle": 9.7
+  },
+  "Battle": {
+   "idle": 126.8,
+   "answer": 18.5,
+   "do": 11
+  },
+  "SentenceRoom": {
+   "idle": 21.7,
+   "answer": 5.6
+  },
+  "Victory": {
+   "idle": 20.6,
+   "do": 15.2
+  },
+  "Ending": {
+   "idle": 15.8
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Entry:entry:intro:witch",
+  "Entry:entry:find:witch",
+  "Entry:entry:find:leaf",
+  "Hub:hub:1:circle:",
+  "WordMachine:machine:0:box:0",
+  "WordMachine:machine:1:fox:1",
+  "WordMachine:machine:2:wig:2",
+  "WordMachine:machine:3:fig:3",
+  "BridgeRoom:bridge:0:dad:0",
+  "BridgeRoom:bridge:1:tent:1",
+  "BridgeRoom:bridge:2:chest:2",
+  "move:1:0:sleep",
+  "move:1:1:hide",
+  "move:1:2:have",
+  "SentenceRoom:sentence:counter:said:",
+  "SentenceRoom:sentence:counter:car:",
+  "move:2:0:sleep",
+  "move:2:1:look",
+  "move:2:2:play"
+ ],
+ "stretches": [
+  {
+   "at": 9,
+   "s": 10.8,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_jason_bad_ozymandias",
+    "taunt_ozymandias_evil_tremble",
+    "quest_bavmorda_1"
+   ]
+  },
+  {
+   "at": 24,
+   "s": 5.8,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_w_sound",
+    "letter_i_sound",
+    "letter_ch_sound"
+   ]
+  },
+  {
+   "at": 32,
+   "s": 5.7,
+   "from": "Entry entry:got",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_l_sound",
+    "letter_long_e_sound",
+    "letter_f_sound"
+   ]
+  },
+  {
+   "at": 44,
+   "s": 11.9,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_bavmorda_3_line1",
+    "hub_bavmorda_3_line2",
+    "hub_bavmorda_3_line3",
+    "nar_bavmorda_gift_word_sleep",
+    "nar_bavmorda_find_move_sleep"
+   ]
+  },
+  {
+   "at": 62,
+   "s": 8.3,
+   "from": "Hub hub:1:leaving",
+   "to": "WordMachine machine:0:box",
+   "lines": [
+    "nar_bavmorda_machine_intro",
+    "nar_bavmorda_machine_go"
+   ]
+  },
+  {
+   "at": 74,
+   "s": 9.5,
+   "from": "WordMachine machine:0:box",
+   "to": "WordMachine machine:1:fox",
+   "lines": [
+    "letter_b_sound",
+    "rime_ox",
+    "word_box",
+    "nar_bavmorda_right_3",
+    "nar_bavmorda_machine_change_2"
+   ]
+  },
+  {
+   "at": 86,
+   "s": 9.2,
+   "from": "WordMachine machine:1:fox",
+   "to": "WordMachine machine:2:wig",
+   "lines": [
+    "letter_f_sound",
+    "rime_ox",
+    "word_fox",
+    "nar_bavmorda_right_4",
+    "nar_bavmorda_machine_switch"
+   ]
+  },
+  {
+   "at": 99,
+   "s": 9.7,
+   "from": "WordMachine machine:2:wig",
+   "to": "WordMachine machine:3:fig",
+   "lines": [
+    "letter_w_sound",
+    "rime_ig",
+    "word_wig",
+    "nar_bavmorda_right_5",
+    "nar_bavmorda_machine_change_3"
+   ]
+  },
+  {
+   "at": 110,
+   "s": 8.3,
+   "from": "WordMachine machine:3:fig",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "letter_f_sound",
+    "rime_ig",
+    "word_fig",
+    "nar_bavmorda_right_6",
+    "nar_bavmorda_machine_done",
+    "nar_bavmorda_house_more_3"
+   ]
+  },
+  {
+   "at": 121,
+   "s": 8,
+   "from": "Hub hub:1:leaving",
+   "to": "BridgeRoom bridge:0:dad",
+   "lines": [
+    "nar_bavmorda_bridge_intro"
+   ]
+  },
+  {
+   "at": 138,
+   "s": 7.7,
+   "from": "BridgeRoom bridge:0:dad",
+   "to": "BridgeRoom bridge:1:tent",
+   "lines": [
+    "word_dad",
+    "nar_bavmorda_right_7",
+    "nar_bavmorda_bridge_next",
+    "nar_bavmorda_bridge_slide"
+   ]
+  },
+  {
+   "at": 156,
+   "s": 8.5,
+   "from": "BridgeRoom bridge:1:tent",
+   "to": "BridgeRoom bridge:2:chest",
+   "lines": [
+    "word_tent",
+    "nar_bavmorda_right_8",
+    "nar_bavmorda_bridge_next_2",
+    "nar_bavmorda_bridge_slide_2"
+   ]
+  },
+  {
+   "at": 175,
+   "s": 6.7,
+   "from": "BridgeRoom bridge:2:chest",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "word_chest",
+    "nar_bavmorda_right_1",
+    "nar_bavmorda_bridge_done_2",
+    "nar_bavmorda_away_front"
+   ]
+  },
+  {
+   "at": 184,
+   "s": 12,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_bavmorda_fight_space_race_start",
+    "nar_bavmorda_move_pick_3",
+    "nar_bavmorda_use_move_sleep"
+   ]
+  },
+  {
+   "at": 199,
+   "s": 7.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_bavmorda_move_great_5",
+    "nar_bavmorda_throw_bag"
+   ]
+  },
+  {
+   "at": 209,
+   "s": 4.3,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "word_witch",
+    "word_leaf",
+    "move_bavmorda_piggy_spell"
+   ]
+  },
+  {
+   "at": 215,
+   "s": 7.3,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "word_box",
+    "word_fox",
+    "word_wig",
+    "word_fig"
+   ]
+  },
+  {
+   "at": 224,
+   "s": 5,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "word_tent",
+    "word_chest",
+    "nar_bavmorda_use_move_hide"
+   ]
+  },
+  {
+   "at": 232,
+   "s": 8.2,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_bavmorda_move_great_6",
+    "combo_julia_broomstick_ride",
+    "nar_bavmorda_find_quick_have"
+   ]
+  },
+  {
+   "at": 243,
+   "s": 20.5,
+   "from": "Battle 1 fight",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_bavmorda_move_great",
+    "ult_ozymandias_evil",
+    "taunt_ozymandias_evil_launch",
+    "nar_bavmorda_fight_space_race_retreat",
+    "nar_bavmorda_need_counter_ozymandias"
+   ]
+  },
+  {
+   "at": 265,
+   "s": 10.3,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:said",
+   "lines": [
+    "nar_bavmorda_note_listen",
+    "sent_they_said_hates_the_ozymandias",
+    "nar_bavmorda_room_gap",
+    "nar_bavmorda_find_move_said"
+   ]
+  },
+  {
+   "at": 278,
+   "s": 4.4,
+   "from": "SentenceRoom sentence:counter:said",
+   "to": "SentenceRoom sentence:counter:car",
+   "lines": [
+    "word_said",
+    "nar_bavmorda_note_read",
+    "letter_c_sound"
+   ]
+  },
+  {
+   "at": 286,
+   "s": 7.7,
+   "from": "SentenceRoom sentence:counter:car",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_they_said_hates_the_ozymandias",
+    "word_car",
+    "nar_bavmorda_got_counter_any",
+    "nar_bavmorda_away_ready"
+   ]
+  },
+  {
+   "at": 295,
+   "s": 11.7,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_bavmorda_fight_space_race_start2",
+    "taunt_ozymandias_evil_freeze",
+    "nar_bavmorda_move_pick_4",
+    "nar_bavmorda_use_move_sleep"
+   ]
+  },
+  {
+   "at": 310,
+   "s": 5.4,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "nar_bavmorda_move_great_2",
+    "nar_bavmorda_use_bag_2"
+   ]
+  },
+  {
+   "at": 317,
+   "s": 4.5,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "word_witch",
+    "word_leaf",
+    "move_julia_teddy_army"
+   ]
+  },
+  {
+   "at": 323,
+   "s": 7.3,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "word_box",
+    "word_fox",
+    "word_wig",
+    "word_fig",
+    "taunt_bavmorda_brew"
+   ]
+  },
+  {
+   "at": 332,
+   "s": 8.4,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "word_tent",
+    "word_chest",
+    "combo_julia_broomstick_ride",
+    "nar_bavmorda_use_move_look"
+   ]
+  },
+  {
+   "at": 344,
+   "s": 8.3,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 counter",
+   "lines": [
+    "nar_bavmorda_move_great_3",
+    "ult_ozymandias_evil",
+    "nar_bavmorda_use_item"
+   ]
+  },
+  {
+   "at": 354,
+   "s": 14.2,
+   "from": "Battle 2 counter",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_bavmorda_fight_space_race_finish",
+    "ult_julia",
+    "ult_bavmorda",
+    "nar_bavmorda_use_move_play"
+   ]
+  },
+  {
+   "at": 371,
+   "s": 18.4,
+   "from": "Battle 2 finish",
+   "to": "Victory",
+   "lines": [
+    "reformed_ozymandias_rocket",
+    "nar_bavmorda_victory_1_3",
+    "nar_bavmorda_recap_read"
+   ]
+  },
+  {
+   "at": 413,
+   "s": 4.5,
+   "from": "Victory",
+   "to": "Victory",
+   "lines": [
+    "word_play",
+    "nar_bavmorda_victory_2_3"
+   ]
+  },
+  {
+   "at": 418,
+   "s": 16.3,
+   "from": "Victory",
+   "to": "TheEnd",
+   "lines": [
+    "end_bavmorda_boat_open",
+    "reformed_ozymandias_mighty",
+    "end_julia_boat_cheer",
+    "end_dada_jason_boat_fit"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

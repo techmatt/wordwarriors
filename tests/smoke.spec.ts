@@ -86,7 +86,7 @@ test('bedroom (item 069): yellow at the door says again the door line she heard,
   // Dada Jason's first line (item 081: four seeds until then; 5 and 8 drew a first line too).
   for (const seed of [3, 13]) {
     await boot(page, `?scene=bedroom&seed=${seed}&nojourney=1`);
-    const s = await until(page, (st) => st.scene === 'Bedroom' && st.room?.round === 'bedroom:door' && !st.room.locked, 90_000, 'door open');
+    const s = await until(page, (st) => st.scene === 'Bedroom' && st.room?.round === 'bedroom:door' && !st.room.locked && !st.voice.busy && st.voice.history.some((id) => /^wake_.*_door(_\d)?$/.test(id)), 90_000, 'told to find the door');
     const heard = [...s.voice.history].reverse().find((id) => /^wake_.*_door(_\d)?$/.test(id))!;
     expect(heard, 'the door line was said').toBeTruthy();
     await press(page, 'yellow');
@@ -99,23 +99,30 @@ test('bedroom (item 069): yellow at the door says again the door line she heard,
 test('hub part 1: the helper\'s scene gives the gift word in the circle, then door a opens a sentence room', SLOW, async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=house&nojourney=1');
-  const circle = await until(page, (s) => s.scene === 'Hub' && s.room?.round === 'hub:1:circle' && !s.room.locked, 90_000, 'circle offered');
+  const circle = await until(page, (s) => s.scene === 'Hub' && s.room?.round === 'hub:1:circle' && s.voice.history.some((id) => id.includes('_find_move_')), 90_000, 'the gift offered');
   expect(circle.episode.gift).toBeTruthy();
   expect(circle.episode.house.taught).toBe(false);
   // The default cast plays Ellie's first scene (item 037): its lines, the
-  // reveal trailing off into the gift word's own clip, then the circle line.
+  // reveal trailing off into the gift word's own clip, then what to find.
   const h = circle.voice.history;
   const gift = h.indexOf(`nar_ellie_gift_word_${circle.episode.gift}`);
   expect(gift).toBeGreaterThan(0);
   expect(h[gift - 1]).toBe('hub_ellie_1_line3');
-  expect(h[gift + 1]).toBe('hub_ellie_1_circle');
+  expect(h[gift + 1]).toBe(`nar_ellie_find_move_${circle.episode.gift}`);
   expect(h).toContain('hub_ellie_1_line1');
   // A door she cannot use yet is not there at all.
   for (const d of ['door_a', 'door_b', 'door_front', 'door_counter']) expect(circle.room!.shown).not.toContain(d);
 
+  // Two spots, a word over each (item 207): the other word is a gentle miss, told what it was and what to find.
+  const other = circle.episode.house.gifts!.find((w) => w !== circle.episode.gift)!;
+  await choose(page, 'circle_wrong');
+  const miss = await until(page, (s) => s.voice.history.some((id) => id.endsWith(`_was_move_${other}`)) && s.room?.locked === false, 30_000, 'the miss');
+  expect(miss.room!.round).toBe('hub:1:circle');
+  expect(miss.episode.house.taught).toBe(false);
   await hubGo(page, 'circle');
   const doors = await until(page, (s) => s.room?.round === 'hub:1:doors' && !s.room.locked, 60_000, 'doors offered');
   expect(doors.episode.house.taught).toBe(true);
+  expect(doors.progress.words[circle.episode.gift!]).toMatchObject({ seen: 1, wrong: 1, recent: [false] });
   const ids = doors.room!.spots.map((sp) => sp.id);
   expect(ids).toContain('door_a');
   expect(ids).toContain('door_b');
@@ -131,7 +138,7 @@ test('hub part 1: the helper\'s scene gives the gift word in the circle, then do
   expectNoErrors(errors);
 });
 
-test('sentence room: listen, read along, a wrong object costs nothing, the right one goes in the bag', SLOW, async ({ page }) => {
+test('sentence room: listen, read along, a wrong object costs nothing, the right one goes in the bag; the second sentence straight to her turn (item 207)', SLOW, async ({ page }) => {
   test.setTimeout(180_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=room&slot=a&nojourney=1');
@@ -170,10 +177,18 @@ test('sentence room: listen, read along, a wrong object costs nothing, the right
   // Right: the whole sentence back, the key word said, into the bag, back to the hub.
   await choose(page);
   await until(page, (s) => s.voice.history.includes(wordLine(key)), 30_000, 'key word confirmation');
+  const h2 = (await state(page)).voice.history.length;
+  const second = await until(page, (s) => s.room?.sentence?.nth === 1 && s.room.sentence.pass === 'read' && !s.room.locked, 30_000, 'her turn at the second sentence');
+  const next = second.room!.sentence!;
+  expect(next.key).not.toBe(key);
+  expect(next.frame).not.toBe(sent.frame);
+  expect(second.voice.history.slice(h2).some((id) => /_room_listen/.test(id))).toBe(false);
+  expect(second.episode.house.done).not.toContain('a');
+  expect(await playSentenceRoom(page)).toEqual([next.key]);
   const hub = await until(page, (s) => s.scene === 'Hub', 60_000, 'back in the hub');
-  expect(hub.episode.fetched).toContain(key);
+  expect(hub.episode.fetched).toEqual([key, next.key]);
   expect(hub.episode.house.done).toContain('a');
-  expect(hub.episode.read).toContain(key);
+  expect(hub.episode.read).toEqual([key, next.key]);
   expect(hub.progress.frames?.[sent.frame]?.recent.at(-1)).toBe(false);
   expectNoErrors(errors);
 });
@@ -288,14 +303,15 @@ test('F9 out of a sentence room and back: it restarts cleanly', SLOW, async ({ p
   }
   const fresh = await until(page, (s) => s.scene === 'SentenceRoom' && Boolean(s.room?.sentence), 30_000, 'sentence room again');
   expect(fresh.room!.round.startsWith('sentence:a:')).toBe(true);
-  const key = await playSentenceRoom(page);
+  const keys = await playSentenceRoom(page);
   const hub = await until(page, (s) => s.scene === 'Hub', 30_000, 'hub');
-  expect(hub.episode.fetched).toEqual([key]);
+  expect(keys).toHaveLength(2);
+  expect(hub.episode.fetched).toEqual(keys);
   expect(hub.episode.house.done).toContain('a');
   expectNoErrors(errors);
 });
 
-test('F9 in a sentence room keeps a miss, and back from it after the find goes on to the hub, fetched once (item 039)', SLOW, async ({ page }) => {
+test('F9 in a sentence room keeps a miss, and back from it after a find goes on to the second sentence, then the hub, each fetched once (items 039, 207)', SLOW, async ({ page }) => {
   test.setTimeout(240_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=room&slot=a&nojourney=1');
@@ -314,8 +330,11 @@ test('F9 in a sentence room keeps a miss, and back from it after the find goes o
   await choose(page);
   await until(page, (s) => s.room?.sentence?.pass === 'done', 10_000, 'found');
   await backToRoom();
+  const second = await until(page, (s) => Boolean(s.room?.sentence), 30_000, 'the room again');
+  expect(second.room!.sentence!.nth).toBe(1);
+  const [key2] = await playSentenceRoom(page);
   const hub = await until(page, (s) => s.scene === 'Hub', 30_000, 'hub');
-  expect(hub.episode.fetched).toEqual([key]);
+  expect(hub.episode.fetched).toEqual([key, key2]);
   const rec = hub.progress.words[key]!;
   expect(rec.seen).toBe(1);
   expect(rec.recent).toEqual([false]);
@@ -371,7 +390,7 @@ test('Battle part 2: a wrong and a right walking pick, counter-item, finish, vic
   expect(end.voice.history.some((id) => /_was_move_/.test(id))).toBe(true);
   expect(end.voice.history.some((id) => /_find_move_/.test(id))).toBe(true);
   expect(end.battle?.ultimates).toBe(1);
-  expect(end.battle?.movePicks).toBe(2);
+  expect(end.battle?.movePicks).toBe(3);
   expect(end.battle?.combos).toBe(1);
   expect(end.battle?.villains[0]?.hp).toBe(0);
   expect(end.battle?.itemsUsed).toBeGreaterThan(0);

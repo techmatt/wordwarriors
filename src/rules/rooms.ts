@@ -9,8 +9,13 @@
  * toward shaky frames), then draws three different key words from her word
  * bag (ProgressStore `bag`): without replacement across episodes, weighted
  * toward shaky words. The counter word is drawn like the others, so any
- * pictured word can beat any villain. Each room shows three objects: the
+ * pictured word can beat any villain. Each sentence shows three objects: the
  * key word's picture and two other picture words.
+ *
+ * Item 207: a side room's sentence game reads two sentences, different frames
+ * and words (`SentencePlan.more`). The attic reads one, twice over: its little
+ * word has fallen out (`gap`, always), and once that is back she reads its last
+ * word as ever.
  *
  * Item 037: the bag is every pictured word of the word bank
  * (content/phonics/bank.ts), and every draw weighs a word through
@@ -29,7 +34,7 @@ import { CHARACTER_BY_ID } from '../../content/battle/roster';
 import { FETCH_ITEMS, FRAME_BY_ID, NO_ARTICLE, NOT_FETCHED, NUMBER_WORDS, sentence, tokenWord, type Fill, type Sentence } from '../../content/phonics/sentences';
 import { ACTIONS } from '../../content/phonics/bank';
 import { NAMED_COUNTER_BOOST } from '../config';
-import { MINIGAMES, SENTENCE_GAMES, drawGames, lastGames, repeatsLast, type Minigame, type MinigameKind } from './minigames';
+import { MINIGAMES, SENTENCE_GAMES, drawGames, drawSecondFrame, lastGames, repeatsLast, type Minigame, type MinigameKind } from './minigames';
 import { machineWords, planMachine, type MachinePlan } from './wordMachine';
 import { chargeRunes, chargeWords, gestureWords, planCharge, type ChargePlan } from './charge';
 import { bridgeWords, planBridge, type BridgePlan } from './bridge';
@@ -58,15 +63,30 @@ interface PlanBase {
   fetches: string[];
 }
 
-/** The sentence game's room. */
-export interface SentencePlan extends PlanBase {
-  kind: 'sentence';
+/** One sentence of the sentence game. */
+export interface SentenceRound {
   sentence: Sentence;
   /** The three objects in the room (key word included), in left-to-right order. */
   objects: string[];
-  /** The gap (item 206): a little word of the sentence, at token `at`, is missing and she finds it among `words`; the last word is only said and shown. */
+  /**
+   * The gap (item 206): a little word of the sentence, at token `at`, is missing and she finds it among
+   * `words`. In a side room the last word is then only said and shown (`saidOnly`); in the attic it is
+   * smudged over until the little word is back, and is hers to read next (item 207).
+   */
   gap?: LittleAsk & { at: number };
 }
+
+/** The sentence game's room: its first sentence, and in a side room `more`, the second (item 207). */
+export interface SentencePlan extends PlanBase, SentenceRound {
+  kind: 'sentence';
+  more?: SentenceRound;
+}
+
+/** The sentences of a visit, in order. */
+export const sentenceRounds = (p: SentencePlan): SentenceRound[] => [{ sentence: p.sentence, objects: p.objects, ...(p.gap ? { gap: p.gap } : {}) }, ...(p.more ? [p.more] : [])];
+
+/** Is this sentence's last word only said to her, never read? A side room's with a gap. */
+export const saidOnly = (p: RoomPlan, r: SentenceRound): boolean => p.slot !== 'counter' && r.gap !== undefined;
 
 /** The word machine's room (item 026): the words it builds, `fetches`, in its plan's rounds. */
 export interface MachineRoomPlan extends PlanBase {
@@ -110,10 +130,10 @@ const ACTION_WORDS: string[] = ACTIONS.map((w) => w.word);
 /** Words a side room can fetch (each has a battle item). */
 const FETCHABLE = new Set(FETCH_ITEMS.map((i) => i.word));
 
-function objectsFor(store: ProgressStore, s: Sentence, rand: Rand): string[] {
+function objectsFor(store: ProgressStore, s: Sentence, rand: Rand, avoid: string[] = []): string[] {
   const key = s.key;
   // Shuffled so the answer is not always in the same place.
-  return shuffle([key, ...distractors(store, key, rand, 2, s.tokens.map(tokenWord))], rand);
+  return shuffle([key, ...distractors(store, key, rand, 2, [...s.tokens.map(tokenWord), ...avoid])], rand);
 }
 
 export interface EpisodeInput {
@@ -134,8 +154,8 @@ export interface EpisodeInput {
   games?: [Minigame, Minigame, Minigame];
   /** The pool `games` is drawn from when not given (default: every minigame). */
   pool?: Minigame[];
-  /** The warm-up's word, asked for and answered in the hall: no room asks for it again. */
-  warmup?: string;
+  /** The warm-up's words, asked for and answered in the hall: no room asks for one again. */
+  warmup?: string[];
   /**
    * Never a key word or the attic's counter, but read in the other games as any word: BED, the bed she wakes in
    * and presses green on (hunt 12; Matt's ruling by name, docs/rulings.md).
@@ -147,10 +167,11 @@ export interface EpisodeInput {
    */
   notCounter?: string[];
   /**
-   * Some sentences blank a little word instead (item 206; LITTLE.sentence of them): never one of
-   * `avoid` (the battles'). `only`: this one wherever a frame has it (`?blank=`). Without it, none does.
+   * The sentences' gaps (item 206): never one of `avoid` (the battles'). The attic always has one (item 207);
+   * with `sides`, LITTLE.sentence of the side rooms' sentence games have one, in one of their two sentences.
+   * `only`: this word wherever a frame has it, the side rooms' included (`?blank=`).
    */
-  little?: { avoid: string[]; only?: string };
+  little?: { avoid: string[]; sides?: boolean; only?: string };
 }
 
 /** What the planners share while an episode's rooms are planned (`episodePlans`). */
@@ -187,7 +208,8 @@ interface OwnWordsPlanner<P> {
 interface KeyPlanner {
   /** Words it prints beside its key word (a frame's own words): never its own key. */
   shows(g: Minigame, fill: Fill): string[];
-  room(base: RoomBase, ctx: PlanContext & { game: Minigame }): RoomPlan;
+  /** One of its sentences, on its frame `g` and its key word; `avoid`: no picture of these. */
+  round(g: Minigame, key: string, ctx: PlanContext, avoid?: string[]): SentenceRound;
 }
 
 type KindPlanner = OwnWordsPlanner<unknown> | KeyPlanner;
@@ -244,9 +266,9 @@ const CHARGE: OwnWordsPlanner<ChargePlan> = {
 // The sentence game prints its frame's words; its key word is drawn from the bag.
 const SENTENCE: KeyPlanner = {
   shows: (g, fill) => sentence(g.frame!, fill, 'x').tokens.slice(0, -1).map(tokenWord),
-  room: (base, { store, rand, fill, game }) => {
-    const s = sentence(game.frame!, fill, base.key);
-    return { ...base, kind: 'sentence', fetches: [base.key], sentence: s, objects: objectsFor(store, s, rand) };
+  round: (g, key, { store, rand, fill }, avoid) => {
+    const s = sentence(g.frame!, fill, key);
+    return { sentence: s, objects: objectsFor(store, s, rand, avoid) };
   },
 };
 
@@ -284,32 +306,49 @@ function planOwn<P>(planner: OwnWordsPlanner<P>, ctx: PlanContext, g: Minigame):
 /** The little words a frame prints. */
 const littleIn = (frame: string): string[] => FRAME_BY_ID[frame]!.text.split(' ').map(tokenWord).filter((t) => LITTLE_WORDS.includes(t));
 
+/** A sentence's gap on its little word `right` (one drawn from it when not given), with the words on show. */
+export function gapIn(store: ProgressStore, s: Sentence, rand: Rand, right = drawLittle(store, rand, [], littleIn(s.frame))): LittleAsk & { at: number } {
+  return { ...littleAsk(store, right, rand), at: s.tokens.findIndex((t) => tokenWord(t) === right) };
+}
+
+/** The word fallen out of each room's sentences, first and second, if any. */
+type Gaps = [first?: string, second?: string][];
+
 /**
- * Which sentence rooms have a gap (item 206), and its word, by room. The word is drawn first, of
- * those the room's kind of frame can hold, then a frame with it: the room's own when it has it,
- * else another in its place (`games` changes), so each word comes round whatever frame was drawn; in
- * the attic never last episode's (`repeatsLast`).
+ * Which sentences have a gap (item 206), and its word. The word is drawn first, of
+ * those the room's kind of frame can hold, then a frame with it: the sentence's own when it has it,
+ * else another in its place (`games` or `seconds` changes), so each word comes round whatever frame was
+ * drawn; in the attic never last episode's (`repeatsLast`). The attic always has one (item 207).
  */
-function drawGaps(store: ProgressStore, games: Minigame[], { avoid, only }: { avoid: string[]; only?: string }, rand: Rand): (string | undefined)[] {
+function drawGaps(store: ProgressStore, games: Minigame[], seconds: (Minigame | undefined)[], { avoid, sides, only }: NonNullable<EpisodeInput['little']>, rand: Rand): Gaps {
   const used = [...avoid];
   const last = only ? [] : lastGames(store);
-  return games.map((g, i) => {
-    if (g.kind !== 'sentence' || (!only && rand() >= LITTLE.sentence)) return undefined;
+  return games.map((g, i): Gaps[number] => {
     const slot = i === 2 ? 'counter' : 'fetch';
-    const pool = SENTENCE_GAMES.filter((s) => s.slots.includes(slot) && (s === g || (!games.includes(s) && (slot === 'fetch' || !repeatsLast(last, slot, s.id)))));
-    const words = [...new Set(pool.flatMap((s) => littleIn(s.frame!)))].filter((w) => !used.includes(w) && (!only || w === only));
-    if (!words.length) return undefined;
+    if (g.kind !== 'sentence' || (slot === 'fetch' && !only && (!sides || rand() >= LITTLE.sentence))) return [];
+    // A side room's gap is in one of its two sentences.
+    const nth = slot === 'fetch' && !only && rand() < 0.5 ? 1 : 0;
+    const list = nth ? seconds : games;
+    const own = list[i]!;
+    const pool = SENTENCE_GAMES.filter((s) => s.slots.includes(slot) && (s === own || only || (!games.includes(s) && !seconds.includes(s) && (slot === 'fetch' || !repeatsLast(last, slot, s.id)))));
+    const all = [...new Set(pool.flatMap((s) => littleIn(s.frame!)))].filter((w) => !used.includes(w));
+    const asked = all.filter((w) => w === only);
+    const words = only && (asked.length || slot === 'fetch') ? asked : all;
+    if (!words.length) return [];
     const word = drawLittle(store, rand, [], words);
     const has = pool.filter((s) => littleIn(s.frame!).includes(word));
-    games[i] = has.includes(g) ? g : pick(has, rand);
+    const to = has.includes(own) ? own : pick(has, rand);
+    // `?blank=`: the one frame with the word may be another sentence's already: they change places.
+    for (const l of [games, seconds]) if (l.includes(to)) l[l.indexOf(to)] = own;
+    list[i] = to;
     used.push(word);
-    return word;
+    return nth ? [undefined, word] : [word];
   });
 }
 
 /**
  * The episode's three room plans: fetch rooms a and b, then the attic's
- * counter sentence. Draws three words from the bag (spent as she reads them).
+ * counter sentence. Draws the sentences' key words from the bag (spent as she reads them).
  */
 export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Rand = Math.random): [RoomPlan, RoomPlan, RoomPlan] {
   const { fill, gift } = input;
@@ -318,7 +357,7 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
   if ('plan' in plannerOf(games[2])) throw new Error(`episodePlans: ${games[2].id} is a fetch room, not the counter`);
 
   // The words she reads outside the rooms: the gift, the right pads and the warm-up's.
-  const avoid = new Set([gift, ...(input.moveWords ?? ACTION_WORDS), ...(input.warmup ? [input.warmup] : [])]);
+  const avoid = new Set([gift, ...(input.moveWords ?? ACTION_WORDS), ...(input.warmup ?? [])]);
   const named = CHARACTER_BY_ID[fill.villain]?.counter.word;
   const ctx: PlanContext = { store, rand, fill, avoid, named: named ? [named] : [], taken: [] };
   const notKeys = new Set(input.notKeys ?? []);
@@ -341,11 +380,14 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
     for (const w of own[i]?.gestures ?? []) avoid.add(w);
   });
   const { taken } = ctx;
-  const gaps = input.little ? drawGaps(store, games, input.little, rand) : [];
+  // A side room's sentence game reads a second sentence, in a frame of its own (item 207).
+  const seconds: (Minigame | undefined)[] = [];
+  for (const i of [0, 1]) if (games[i]!.kind === 'sentence') seconds[i] = drawSecondFrame(store, [...games, ...seconds.filter((g) => g !== undefined)], rand);
+  const gaps = drawGaps(store, games, seconds, input.little ?? { avoid: [] }, rand);
 
   // A frame ending "...A {x}" takes no word starting with a vowel: no WE NEED A ANT (item 039).
-  const fits = (i: number) => {
-    const f = games[i]!.frame;
+  const fits = (g: Minigame) => {
+    const f = g.frame;
     const article = f ? tokenWord(sentence(f, fill, 'x').tokens.at(-2) ?? '') : '';
     // A number word only where it reads right (item 093, M23: no WE NEED A THREE, no TIAMAT HIDES FROM THE THREE).
     const numbers = !f || FRAME_BY_ID[f]?.numbers === true;
@@ -353,39 +395,56 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
     // no "A" (item 069: SCAR NEEDS A CHEESE); nor one the frame itself rules out (hunt 10, M49: RAN AWAY FROM THE ZOO).
     const not = (f && FRAME_BY_ID[f]?.not) || [];
     // Nor a word the sentence prints itself: WE CAN USE THE CAN shows its answer.
-    const prints = f ? SENTENCE.shows(games[i]!, fill) : [];
+    const prints = f ? SENTENCE.shows(g, fill) : [];
     const one = article === 'a' || Boolean(f && FRAME_BY_ID[f]?.one);
     return (w: string) => (numbers || !NUMBER_WORDS.has(w)) && !(one && NO_ARTICLE.has(w)) && !not.includes(w) && !prints.includes(w) && (article !== 'a' || !/^[aeiou]|^x/.test(w));
   };
+  /** Every key word drawn so far, a side room's second included. */
   const keys: string[] = [];
+  /** Each side room's second sentence's key word. */
+  const more: (string | undefined)[] = [];
+  const firsts: string[] = [];
+  const fetchKey = (g: Minigame): string => {
+    // Not the villain's named counter word either: the attic's to draw (item 092). Nor MOM or DAD (hunt 9, M41).
+    const eligible = BAG_WORDS.filter((w) => FETCHABLE.has(w) && !NOT_FETCHED.has(w) && !avoid.has(w) && !notKeys.has(w) && !keys.includes(w) && !taken.includes(w) && !ctx.named.includes(w)).filter(fits(g));
+    const key = drawKey(store, eligible, rand, [...keys, ...taken]);
+    keys.push(key);
+    return key;
+  };
   for (let i = 0; i < 2; i++) {
     // A game with its own words ends on the last of them.
     const o = own[i];
     if (o) {
-      keys.push(o.reads.at(-1) ?? '');
+      firsts.push(o.reads.at(-1) ?? '');
+      keys.push(firsts[i]!);
       continue;
     }
-    // Not the villain's named counter word either: the attic's to draw (item 092). Nor MOM or DAD (hunt 9, M41).
-    const eligible = BAG_WORDS.filter((w) => FETCHABLE.has(w) && !NOT_FETCHED.has(w) && !avoid.has(w) && !notKeys.has(w) && !keys.includes(w) && !taken.includes(w) && !ctx.named.includes(w)).filter(fits(i));
-    keys.push(drawKey(store, eligible, rand, [...keys, ...taken]));
+    firsts.push(fetchKey(games[i]!));
+    if (seconds[i]) more[i] = fetchKey(seconds[i]!);
   }
   // The counter: not a word fetched this episode. Every bag word is decodable (item 009;
   // the long-vowel KEY and YOYO too since item 048, and may be the counter: item 090).
   // Nor a thing its room's backdrop paints (hunt 12, M85).
   const backdrop = new Set(input.notCounter ?? []);
-  const eligible = BAG_WORDS.filter((w) => !avoid.has(w) && !notKeys.has(w) && !backdrop.has(w) && !keys.includes(w) && !taken.includes(w)).filter(fits(2));
-  keys.push(drawKey(store, eligible, rand, [...keys, ...taken], (w) => (w === named ? NAMED_COUNTER_BOOST : 1)));
+  const eligible = BAG_WORDS.filter((w) => !avoid.has(w) && !notKeys.has(w) && !backdrop.has(w) && !keys.includes(w) && !taken.includes(w)).filter(fits(games[2]));
+  firsts.push(drawKey(store, eligible, rand, [...keys, ...taken], (w) => (w === named ? NAMED_COUNTER_BOOST : 1)));
 
   const slots = ['a', 'b', 'counter'] as const;
   const roomIds = [input.rooms[0], input.rooms[1], input.counterRoom];
   return slots.map((slot, i): RoomPlan => {
     const game = games[i]!;
-    const base = { slot, room: roomIds[i]!, game: game.id, scene: game.scene, key: keys[i]! };
+    const base = { slot, room: roomIds[i]!, game: game.id, scene: game.scene, key: more[i] ?? firsts[i]! };
     const o = own[i];
     if (o) return o.room(base);
-    const room = (plannerOf(game) as KeyPlanner).room(base, { ...ctx, game });
-    const little = gaps[i];
-    if (!little || room.kind !== 'sentence') return room;
-    return { ...room, gap: { ...littleAsk(store, little, rand), at: room.sentence.tokens.findIndex((t) => tokenWord(t) === little) } };
+    const planner = plannerOf(game) as KeyPlanner;
+    const round = (g: Minigame, key: string, little: string | undefined, not?: string[]): SentenceRound => {
+      const r = planner.round(g, key, ctx, not);
+      return little ? { ...r, gap: gapIn(store, r.sentence, rand, little) } : r;
+    };
+    const [little, little2] = gaps[i] ?? [];
+    const first = round(game, firsts[i]!, little);
+    // The second's pictures are never of the thing just fetched.
+    const second = more[i] ? round(seconds[i]!, more[i]!, little2, [firsts[i]!]) : undefined;
+    return { ...base, kind: 'sentence', ...first, ...(second ? { more: second } : {}), fetches: [firsts[i]!, ...(second ? [more[i]!] : [])] };
   }) as [RoomPlan, RoomPlan, RoomPlan];
 }

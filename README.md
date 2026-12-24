@@ -63,7 +63,7 @@ Title → bedroom (a dad wakes her: the helper, the villain) → the entry hall'
 hub (the gift word and two side-room doors: door a Charge the Spell or the Stretchy Bridge;
 door b the Shape-Shifter in 3 episodes of 7, never twice running, else a sentence frame, the
 word machine or the rhyme room) → battle part 1 (too strong, retreat) → the hub again (the
-attic's counter word) → battle part 2 → the victory scene → the recap → THE END (Dad's 2
+attic's counter word) → battle part 2 → the recap → the victory scene → THE END (Dad's 2
 plays again). Selection is walking everywhere; yellow says it again or hints.
 
 **[`docs/episode.md`](docs/episode.md)** walks through every step, the cast draw

@@ -14,7 +14,7 @@ import { PICTURE_WORDS } from '../../content/phonics/words';
 import { letterSoundLine, narratorLine, wordLine } from '../../content/voice/ids';
 import { GRAB, RECENT_GRABS } from '../../src/config';
 import { stepLevel } from '../../src/rules/difficulty';
-import { GRAB_WORDS, clue, grabLevel, grabSays, hallObjects, pickGrab, recordedGrabLevel } from '../../src/rules/grab';
+import { GRAB_WORDS, clue, grabLevel, grabSays, hallObjects, grabsApart, pickGrab, pickGrabs, recordedGrabLevel } from '../../src/rules/grab';
 import { episodePlans, type EpisodeInput } from '../../src/rules/rooms';
 import { machineWords } from '../../src/rules/wordMachine';
 import { MINIGAME_BY_ID } from '../../src/rules/minigames';
@@ -135,7 +135,7 @@ test('the warm-up (item 205): CLOCK in the hall is not asked for again, but LOCK
     const store = new ProgressStore(memory());
     store.refillBag(['clock', 'lock', 'cat', 'pig', 'hen', 'cup', 'map', 'sun', 'bus']);
     const games = [bridge, MINIGAME_BY_ID['sentence:we_can_use_the']!, MINIGAME_BY_ID['sentence:scared_of_the']!] as EpisodeInput['games'];
-    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', warmup: 'clock', games };
+    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', warmup: ['clock'], games };
     const words = episodePlans(store, input, seeded(spread(seed))).flatMap((p) => p.fetches);
     assert.ok(!words.includes('clock'), `seed ${seed}: ${words.join(' ')}`);
     if (words.includes('lock')) lock++;
@@ -147,7 +147,7 @@ test('hallObjects: nine distinct pictures, the word among them, no look-alike of
   const store = new ProgressStore(memory());
   for (let seed = 1; seed <= 40; seed++) {
     const word = GRAB_WORDS[seed % GRAB_WORDS.length]!;
-    const objs = hallObjects(store, word, seeded(spread(seed)));
+    const objs = hallObjects(store, [word], seeded(spread(seed)));
     for (const w of objs) if (w !== word) assert.notEqual(w[0], word[0], `${w} starts like ${word}, a new grab`);
     assert.equal(objs.length, GRAB.objects);
     assert.equal(new Set(objs).size, objs.length);
@@ -164,7 +164,7 @@ test('hallObjects: once her grabs of the word are firm (from difficulty 2, item 
   for (let i = 0; i < 4; i++) store.record('grabs', 'cat', true, 0);
   withDifficulty(2, () => {
     for (let seed = 1; seed <= 30; seed++) {
-      const objs = hallObjects(store, 'cat', seeded(spread(seed))).filter((w) => w !== 'cat');
+      const objs = hallObjects(store, ['cat'], seeded(spread(seed))).filter((w) => w !== 'cat');
       const share = objs.filter((w) => w[0] === 'c' || w.endsWith('at'));
       assert.ok(share.length >= 1, `seed ${seed}: ${objs.join(' ')}`);
       assert.ok(!objs.includes('rat') && !objs.includes('bat'), 'never a look-alike');
@@ -192,13 +192,31 @@ test('pickGrab (item 067): every level from a fresh store, never a word over GRA
   }
 });
 
+test('pickGrabs and the hall (item 207): two words told apart by first sound and look, both among the nine, nothing like either', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const store = new ProgressStore(memory());
+    const rand = seeded(spread(seed));
+    const words = pickGrabs(store, ['zap'], rand);
+    assert.ok(grabsApart(...words) && !words.includes('zap'), words.join(' '));
+    const objs = hallObjects(store, words, rand);
+    assert.equal(objs.length, GRAB.objects);
+    assert.equal(new Set(objs).size, objs.length);
+    for (const w of words) {
+      assert.ok(objs.includes(w));
+      for (const o of objs) if (!words.includes(o)) assert.ok(grabsApart(w, o), `${o} beside ${w}`);
+    }
+  }
+  // `?grab=` picks the first.
+  assert.equal(pickGrabs(new ProgressStore(memory()), [], seeded(1), 'sheep')[0], 'sheep');
+});
+
 test('the warm-up\'s word is never a room key, the counter or a word machine word', () => {
   const machine = MINIGAME_BY_ID['word_machine'];
   for (let seed = 1; seed <= 60; seed++) {
     const store = new ProgressStore(memory());
     const word = pickGrab(store, ['zap'], seeded(spread(seed)));
     const games = machine && seed % 2 ? { games: [machine, MINIGAME_BY_ID['sentence:we_can_use_the']!, MINIGAME_BY_ID['sentence:scared_of_the']!] as EpisodeInput['games'] } : {};
-    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', warmup: word, ...games };
+    const input: EpisodeInput = { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', warmup: [word], ...games };
     const plans = episodePlans(store, input, seeded(spread(seed + 100)));
     for (const p of plans) {
       assert.notEqual(p.key, word, `seed ${seed}: ${p.slot} key`);
@@ -213,7 +231,7 @@ test("hallObjects (hunt 11): never the grab word plus a sound beside it (TENT by
   for (const word of GRAB_WORDS) {
     // Five seeds a word (15 until item 153: the unit lane's longest sweep, and no seed past 5 ever failed).
     for (let seed = 1; seed <= 5; seed++) {
-      const objs = hallObjects(store, word, seeded(spread(seed)));
+      const objs = hallObjects(store, [word], seeded(spread(seed)));
       for (const w of objs.filter((x) => x !== word)) assert.ok(!grabSays(w).includes(word), `${w} holds ${word}`);
     }
   }

@@ -1,7 +1,6 @@
 # The side rooms and the fights
 
-The games behind the hub's side doors and the attic, solo mode, and the battles' fight
-styles. The episode's steps, cast, dev keys and URLs: [`docs/episode.md`](episode.md).
+The games behind the hub's side doors and the attic, and the battles' fight styles. The episode's steps, cast, dev keys and URLs: [`docs/episode.md`](episode.md).
 
 ## The pool
 
@@ -14,20 +13,26 @@ rhyme room. Rotation and URLs: `docs/episode.md`.
 
 ## Sentence game
 
-One sentence on a banner, key word last (`WE CAN USE THE NET`). Pass 1 is read to her
-karaoke-style and stops at the key word, which pulses in silence (skipped once the frame
-is solid, from `DIFFICULTY` 2). Pass 2 is hers: her one green reads the sentence, each word
-lit as said, up to the key word, which lights in silence and is sounded out one sound at a
-time (SH one sound; never blended, never the word). Then three things wake on pedestals
-(yellow sounds the key word out again); she walks to the one it names and presses green.
-Right: the whole sentence is read back and the thing flies into her bag. Wrong: a funny
-retry. The attic plays a counter frame the same way.
+Two sentences a visit, different frames and words (item 207), each on a banner, key word last
+(`WE CAN USE THE NET`). Pass 1 is read to her karaoke-style and stops at the key word, which
+pulses in silence (skipped once the frame is solid, from `DIFFICULTY` 2, and always for the
+second sentence). Pass 2 is hers: her one green reads the sentence, each word lit as said, up
+to the key word, which lights in silence and is sounded out one sound at a time (SH one sound;
+never blended, never the word) as three things wake on pedestals (yellow sounds the word out
+again); she walks to the one it names and presses green, over the sounds if she likes. Right:
+the whole sentence is read back and the thing flies into her bag. Wrong: a funny retry.
 
-About one sentence in three (`LITTLE.sentence`, item 206) has a **gap** instead: a little word fell
-out (`WAS`), the last word stands with its picture. The whole sentence is read to her, then "One word
+About one in three (`LITTLE.sentence`, item 206) has a **gap** instead: a little word fell out
+(`WAS`), the last word stands with its picture. The whole sentence is read to her, then "One word
 is missing! Find WAS!"; two or three written words stand on the pedestals. Yellow or a miss says the
 word again and lights it. Right: it flies into its place, the sentence is read, the last word's
 thing goes into the bag. It records `little` only: she did not read the last word.
+
+**The attic** always plays both on one counter sentence, a damaged note: its little word fell out
+and its last word is smudged. The helper reads it, little word included, and stops before the
+smudge; she finds the little word (`little`). Then the smudge clears and it is her turn at once:
+she reads the last word and picks its thing (the counter). The little word is drawn first, leaning
+to those met least, then a frame that holds it.
 
 ## Word machine
 
@@ -38,52 +43,30 @@ one family, then another (`WORD_MACHINE`: `rounds`, `perFamily`, `tiles`).
 
 ## Charge the Spell
 
-`src/scenes/ChargeRoom.ts`, `src/rules/charge.ts`, `CHARGE` in `src/config.ts`. She says
-letter SOUNDS after the helper, then reads the word they spell. `CHARGE.words` (2) words a
-visit, each its own round, of `CHARGE.units` (3-4) sound units, every unit a rune (so no Q,
-X or CK). The word shows at the top from the start, a slot per unit.
+`src/scenes/ChargeRoom.ts`, `src/rules/charge.ts`, `CHARGE` in `src/config.ts`. She says letter
+SOUNDS with the helper and casts the word they spell; nobody else is needed (item 207).
+`CHARGE.words` (2) words a visit, each its own round, of `CHARGE.units` (3-4) sound units,
+every unit a rune (so no Q, X or CK). The word shows at the top from the start, a slot per unit.
 
-1. The helper says all the word's sounds in order, each slot lighting as it plays,
-   `SOUND_GAP_MS` (400 ms) apart, never blended, never the word. First word only: "Say each
-   sound after me!"
+1. The helper says all the word's sounds once, alone, each slot lighting as it plays,
+   `SOUND_GAP_MS` (400 ms) apart, never blended, never the word.
 2. Each rune lights on the altar in turn (`rune_<x>`: the letter drawn as a thing starting
-   with its sound); the helper shows the sound's gesture (Jolly Phonics style,
-   `content/phonics/runes.ts`), says it, then a quiet `CHARGE.sayBackMs` (1 s; dad lock
-   holds it) for her to say it back, and the rune fires into its slot. **Nothing is pressed
-   per rune** (Matt saw per-rune presses frustrate her).
-3. With every rune charged the word lights and she reads it aloud ("Now read the whole
-   spell!" on the first word only; yellow still says it). The round's one press is Dad's:
-   **2** = she said it; **1** = "Let's sound it out together!", sounded out once then said.
-   Either way its picture shows and goes to her bag. Dad may press as soon as the word
-   lights; his 2 records the word and its sounds right.
-4. The second word starts its sounds at once; the last word's picture flies to "Our spells
-   are all charged up!" and back to the hub.
+   with its sound) with its gesture (Jolly Phonics style, `content/phonics/runes.ts`), its sound
+   is said once more, with her ("Say it with me!" on the visit's first rune), and it fires into
+   its slot. **Nothing is pressed per rune** (Matt saw per-rune presses frustrate her).
+3. The word lights and waits for her one green, which casts it; after `CHARGE.castMs` (2.5 s) it
+   casts itself. At once the word is said and its picture goes to her bag.
 
-**Length (Matt's ruling: at most 40 s a visit with Dad answering at once;** measured 33-39
-s, solo 53-61 s). The quiet around each rune is `RUNE_BEATS` (in the scene); the letter
-sounds and say-back beat are not trimmed. Hooks: `room.charge.readAtMs`, `elapsedMs`;
-`tests/charge.spec.ts` and the checker's `ROOM_BUDGET_MS` (`tests/qa/wording.ts`) hold it.
+Each sound is heard twice, never a third time. Nobody judges the read, so runes and word are
+recorded as **modelled** (store `model`, `+n` on the grown-ups page): seen, recent, shakiness and
+the word bag do not move. About 30 s a visit; the checker's `ROOM_BUDGET_MS` holds it to 36.
 
 Words are drawn like any room's (`drawWords`, familiar pictured words), leaning to shaky
 sounds, every sound in play: the second word is never the first, nor a word the first's
-gestures show, and shares none of its sounds where the bank allows. Every charged rune,
-each sound once, is a move her hero fires in the next battle at 1.3× power
-(`episode.charged`, `useCharged` in `src/battle/volleys.ts`).
-
-## Solo mode: Dad isn't here
-
-If a game that asks Dad (Charge's read, the Bridge's level 3) gets no 1 / 2 for
-`DAD_AWAY_MS` (8 s from her turn; paused under dad lock and while a line plays), the
-session goes solo (`episode.solo`): every later episode too, but not kept in the store, so
-a reload asks him again. The helper simply joins in and no line mentions Dad. In Charge the
-read is done together ("Let's read the whole spell together!", sounded out, then said);
-later runes get "Say it with me!" (or "With me!", "Together!") and a shorter beat
-(`CHARGE.soloBeatMs`). Those runes and words are recorded as **modelled** (store `model`,
-`+n` on the grown-ups page), never as her reads: seen, recent, shakiness and the word bag do
-not move. On the Bridge the pictures come at once with no help counted, and level 3 skips
-its say-to-Dad step. Any Dad 1 / 2 in a room that has his buttons open ends solo (during a
-solo read before it is recorded, his yes records a **helped** read, right but not
-first-try; his no a miss). THE END's 2 does not end solo.
+gestures show, and shares none of its sounds where the bank allows. The last 16 it spelled stay
+out while others fit (`CHARGED`: a modelled word leaves no other trace). In the next battle her
+hero fires each word: written up first, till her green (`readFirst`), then its runes in spelling order, each with its sound (1.3× power), then the word
+itself, said as its picture lands (`episode.charged`, `useCharged` in `src/battle/volleys.ts`).
 
 ## The Stretchy Bridge
 
@@ -108,11 +91,10 @@ words, then the bank's blends and digraphs. `?bridge=mom,dad` names door a's wor
 
 Help per word (`bridgeLevels`; shown in the word's dot on page 2 of the grown-ups page;
 base difficulty: always 1): **1** stones sound and pictures show from the start; **2**
-silent stones; Dad's 2 or her yellow is a hint (the stones sound in turn, then as she slides),
-and after a wrong picture they sound on the retry, both counting as help; **3**
-silent stones, she says the word aloud, Dad's 2 shows the pictures, his 1 replays the slide
-with sounds (after `BRIDGE.replays` replays the pictures come anyway); 8 s without him goes
-solo. Right first time with no help is one level less help next time; a hint, replay or
+silent stones; her yellow is a hint (the stones sound in turn, then as she slides), and after a
+wrong picture they sound on the retry, both counting as help; **3** silent stones, no hint till a
+miss. The pictures are there from the start at every level. Right first time with no help is one
+level less help next time; a hint or
 wrong picture one more. A wrong picture costs time, never a penalty: "You picked... M, A,
 P" over its picture, then "But the bridge ends with... T" with that stone flashing, and she
 slides again.

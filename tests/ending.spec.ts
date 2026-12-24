@@ -1,7 +1,7 @@
 /**
  * Item 027: the victory scene. Several random endings played through from
  * the victory step (random casts by seed), each saying all its lines in
- * bubbles before the recap; a fitting dad's own line; never last episode's
+ * bubbles after the recap; a fitting dad's own line; never last episode's
  * scene. Screenshots land in tests/screenshots/ (ignored) for a look. THE END:
  * the recap's green on to it, only Dad's 2 leaving it, `?scene=theend`, and
  * resizes and a hidden tab (hunt 5, slow lane).
@@ -14,15 +14,22 @@ import { qaLayout } from './qa/probe';
 
 const shot = shotIn('027');
 
-/** Play the scene through to the recap; returns the scene's state at its end and the first Victory state. */
+/** From the recap (F2 past it, unless `?ending=` opened the scene itself) through the scene to THE END; returns the scene's state at its end and the first TheEnd state. */
 async function playEnding(page: Page, name: string): Promise<{ ending: NonNullable<WWState['ending']>; end: WWState }> {
-  const start = await until(page, (s) => s.scene === 'Ending' && Boolean(s.ending), 30_000, 'the victory scene');
+  const start = await toScene(page);
   // Mid-scene, once a line or two is out.
   await until(page, (s) => (s.ending?.said.length ?? 0) >= 2 || s.scene !== 'Ending', 30_000, 'two lines said');
   await shot(page, `${name}_${start.ending!.id}`);
   const done = await until(page, (s) => s.scene !== 'Ending' || Boolean(s.ending?.done), 60_000, 'the scene done');
-  const end = await until(page, (s) => s.scene === 'Victory', 30_000, 'on to the recap');
+  const end = await until(page, (s) => s.scene === 'TheEnd', 30_000, 'on to THE END');
   return { ending: done.ending!, end };
+}
+
+/** The victory scene, past the recap before it if that is up. */
+async function toScene(page: Page): Promise<WWState> {
+  const s = await until(page, (st) => st.scene === 'Victory' || st.scene === 'Ending', 30_000, 'the victory step');
+  if (s.scene === 'Victory') await page.keyboard.press('F2');
+  return until(page, (st) => st.scene === 'Ending' && Boolean(st.ending), 30_000, 'the victory scene');
 }
 
 // Each plays its four lines out (12-25 s), so all are slow lane; `npm run test:browser`
@@ -71,7 +78,7 @@ test('never last episode\'s scene', async ({ page }) => {
   // An old blob's `ending` (item 027) loads as `recent.ending` (items 067, 076).
   await seedProgress(page, { ending: 'picnic' });
   await boot(page, '?scene=victory&seed=2&nojourney=1&read=bed');
-  const s = await until(page, (st) => st.scene === 'Ending' && Boolean(st.ending), 30_000, 'the victory scene');
+  const s = await toScene(page);
   expect(s.ending!.id).not.toBe('picnic');
   // ...and this one is kept for the next episode.
   expect(s.progress.recent.ending?.at(-1)).toBe(s.ending!.id);
@@ -81,8 +88,6 @@ test('never last episode\'s scene', async ({ page }) => {
 test('the recap\'s green goes on to THE END, and only Dad\'s 2 leaves it', async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=victory&seed=2&nojourney=1&read=bed,hat');
-  await until(page, (s) => s.scene === 'Ending', 30_000, 'the victory scene');
-  await page.keyboard.press('F2');
   await until(page, (s) => s.scene === 'Victory', 30_000, 'the recap');
   // Green while the recap is still being said does nothing.
   await press(page, 'green');

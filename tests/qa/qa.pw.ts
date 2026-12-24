@@ -103,8 +103,6 @@ interface Scenario {
   voiceless?: boolean;
   /** Hunt 9: at each of these points, Dad erases all progress on the grown-ups page (F8 twice) and comes back. */
   eraseAt?: Point[];
-  /** Hunt 8: Dad never presses in Charge the Spell, so it goes solo and stays solo for the session (M34). */
-  dadAway?: boolean;
   /**
    * Hunt 13: choice mode (item 174), every episode: from the title's blue or Dad's 2 in the bedroom, she
    * picks `ally` (a person's id) and `villain`; yellow once on the ally cards, and with `back` red from the
@@ -152,7 +150,7 @@ const SCENARIOS: Scenario[] = [
   { name: 'seed207', query: 'seed=207&games=all', batch: 'more' },
   { name: 'seed208', query: 'seed=208&games=all', batch: 'more' },
   { name: 'seed209', query: 'seed=209&games=all', wrong: true, batch: 'more' },
-  // Charge the Spell (item 053): every `games=all` scenario meets it too (FORCE_PHONICS_ROOM); this one with Dad's no first.
+  // Charge the Spell (item 053): every `games=all` scenario meets it too (FORCE_PHONICS_ROOM); this one in a run answering wrong first.
   { name: 'charge_no_first', query: 'seed=115&room=charge', wrong: true, batch: 'more' },
   // The Stretchy Bridge (item 054): half the `games=all` scenarios meet it; this one with a wrong picture first.
   { name: 'bridge_wrong_first', query: 'seed=116&room=bridge', wrong: true, batch: 'more' },
@@ -196,10 +194,10 @@ const SCENARIOS: Scenario[] = [
   { name: 'moriarty_jorm', query: 'seed=606&ally=moriarty&villain=jormungandr&games=all', batch: 'cast' },
   { name: 'rilla_story_wrong', query: 'seed=607&ally=rilla&fight=smaug_story&games=all', wrong: true, mash: true, batch: 'cast' },
   { name: 'drawn_cast3', query: 'cast=random&games=all', episodes: 3, batch: 'cast' },
-  // Hunt 8 (item 125): item 121's new words leaned to, Charge solo across the session and the
+  // Hunt 8 (item 125): item 121's new words leaned to, Charge across the session and the
   // Shape-Shifter's chain rotation (item 119), the story fight with a dad's outfit and a tall ally.
   { name: 'newwords3', query: 'cast=random&games=all&words=new', episodes: 3, batch: 'hunt8' },
-  { name: 'charge_solo3', query: 'seed=701&room=charge', episodes: 3, dadAway: true, batch: 'hunt8' },
+  { name: 'charge3', query: 'seed=701&room=charge', episodes: 3, batch: 'hunt8' },
   { name: 'shifter5', query: 'cast=random&room=shifter', episodes: 5, batch: 'hunt8' },
   { name: 'warrior_story', query: 'seed=702&ally=dada_jason_warrior&fight=smaug_story&games=all', batch: 'hunt8' },
   { name: 'moriarty_story_wrong', query: 'seed=703&ally=moriarty&fight=smaug_story&games=all', wrong: true, batch: 'hunt8' },
@@ -237,7 +235,7 @@ const SCENARIOS: Scenario[] = [
   { name: 'story_mash_wrong', query: 'seed=1005&fight=smaug_story&games=all', wrong: true, mash: true, batch: 'hunt10' },
   // Hunt 11 (item 142): items 137-141's changes. Strict game rotation and sounds-only clues (137) over
   // drawn episodes; the per-story gift spots and the word machine's slot (138); the rhyme room (139) right,
-  // wrong, idle and mashed; Charge's sounds up front and two words (140), with Dad and without; Bluerilla
+  // wrong, idle and mashed; Charge's sounds up front and two words (140); Bluerilla
   // as ally and as villain; and the battle after item 141's split in a brawl and the story fight.
   { name: 'drawn5_h11', query: 'cast=random&games=all', episodes: 5, batch: 'hunt11' },
   { name: 'rhyme_wrong3', query: 'cast=random&room=rhyme', wrong: true, episodes: 3, batch: 'hunt11' },
@@ -245,7 +243,6 @@ const SCENARIOS: Scenario[] = [
   { name: 'rhyme_mash', query: 'seed=1102&room=rhyme', mash: true, batch: 'hunt11' },
   { name: 'charge2_yes', query: 'seed=1103&room=charge', episodes: 2, batch: 'hunt11' },
   { name: 'charge2_no', query: 'seed=1104&room=charge', wrong: true, batch: 'hunt11' },
-  { name: 'charge2_solo', query: 'seed=1105&room=charge', episodes: 2, dadAway: true, batch: 'hunt11' },
   { name: 'machine_wrong', query: 'seed=1106&game=word_machine', wrong: true, batch: 'hunt11' },
   { name: 'rilla_ally', query: 'seed=1107&ally=rilla&games=all', wrong: true, batch: 'hunt11' },
   { name: 'rilla_villain', query: 'seed=1108&villain=rilla&fight=brawl&games=all', mash: true, batch: 'hunt11' },
@@ -318,7 +315,6 @@ const SCENARIOS: Scenario[] = [
   { name: 'rhyme_d2', query: 'seed=1256&room=rhyme&difficulty=2', progress: 'firm', batch: 'hunt12' },
   { name: 'end_mash_h12', query: 'seed=1257&games=all', episodes: 2, endMash: true, batch: 'hunt12' },
   { name: 'tap_egg_all', query: 'cast=random&games=all&words=tap,egg', episodes: 3, batch: 'hunt12' },
-  { name: 'charge_solo_h12', query: 'seed=1259&room=charge&words=tap,egg', episodes: 2, dadAway: true, batch: 'hunt12' },
   // Hunt 13 (item 181): choice mode (174) from both doors, red back, under every probe; Meryl (171-175) as ally in
   // every fight style and as a villain; item 178's newly live pool and new words in every room; keyboard mashing.
   { name: 'choice_title', query: 'seed=1301&games=all', choice: { via: 'title', ally: 'meryl', villain: 'elsa', back: true }, batch: 'hunt13' },
@@ -354,7 +350,7 @@ const SCENARIOS: Scenario[] = [
   // Hunt 14 (item 203): difficulty 2 from her own save (QA_SAVE) and with every ramp at level 2; item 198's words;
   // the new villains in choice mode; the new allies.
   { name: 'save_right', query: 'cast=random&games=all', progress: 'save', episodes: 4, batch: 'hunt14' },
-  { name: 'save_wrong', query: 'cast=random&games=all', progress: 'save', episodes: 3, wrong: true, dadAway: true, batch: 'hunt14' },
+  { name: 'save_wrong', query: 'cast=random&games=all', progress: 'save', episodes: 3, wrong: true, batch: 'hunt14' },
   { name: 'd2_bridge', query: 'seed=1401&room=bridge&games=all', progress: 'level2', wrong: true, batch: 'hunt14' },
   { name: 'd2_shifter', query: 'seed=1402&room=shifter&games=all', progress: 'level2', wrong: true, batch: 'hunt14' },
   { name: 'd2_rhyme', query: 'seed=1403&room=rhyme&games=all', progress: 'level2', batch: 'hunt14' },
@@ -426,8 +422,8 @@ class Recorder {
   /** Free play's shots in the scene with the most (a mash scenario reports that its presses landed). */
   shotsFired = 0;
   /** Each scene's visits, real ms (item 059's pacing check); `wrong` when the scenario answers wrong on purpose. */
-  private visit = { scene: '', at: 0, solo: false };
-  visits: { scene: string; ms: number; wrong: boolean; solo: boolean }[] = [];
+  private visit = { scene: '', at: 0 };
+  visits: { scene: string; ms: number; wrong: boolean }[] = [];
   wrong = false;
   /** No voice manifest on purpose (`voiceless`, M19): every line is a caption with no clip, so `voice-silent ... (none)` is the point, not an issue. */
   voiceless = false;
@@ -491,9 +487,8 @@ class Recorder {
     this.add(clippedIssues(q.voice));
     this.add(letterNameIssues(q.voice));
     if (s.scene !== this.visit.scene) {
-      if (this.visit.scene) this.visits.push({ scene: this.visit.scene, ms: (Date.now() - this.visit.at) * SPEED, wrong: this.wrong, solo: this.visit.solo });
-      // Solo from the start of a visit (M38): Charge's own budget.
-      this.visit = { scene: s.scene, at: Date.now(), solo: Boolean(s.episode?.solo) };
+      if (this.visit.scene) this.visits.push({ scene: this.visit.scene, ms: (Date.now() - this.visit.at) * SPEED, wrong: this.wrong });
+      this.visit = { scene: s.scene, at: Date.now() };
     }
     const sig = {
       scene: s.scene,
@@ -560,7 +555,7 @@ class Recorder {
     // room's two rhyming words (item 139) too: said, each on its card (`onCards`: the last round's stay up
     // under its praise while the hooks already name the next round's, hunt 11).
     // In a battle her fetched things too: read in the house, or put there by a `fetched=` boot (hunt 7: "THE BUN!").
-    const done = [...s.episode.read, ...(s.scene === 'Battle' ? (s.episode.fetched ?? []) : []), ...(s.episode.grab && (s.scene !== 'Entry' || !['intro', 'find'].includes(s.room?.grab?.phase ?? 'intro')) ? [s.episode.grab.word] : []), ...(s.episode.gift ? [s.episode.gift] : []), ...(s.room?.shifter ? [s.room.shifter.start] : []), ...(s.room?.rhyme?.shown ?? []), ...(s.room?.rhyme?.onCards ?? [])];
+    const done = [...s.episode.read, ...(s.scene === 'Battle' ? (s.episode.fetched ?? []) : []), ...(s.episode.grab && (s.scene !== 'Entry' || !['intro', 'find'].includes(s.room?.grab?.phase ?? 'intro')) ? s.episode.grab.words : []), ...(s.episode.gift ? [s.episode.gift] : []), ...(s.room?.shifter ? [s.room.shifter.start] : []), ...(s.room?.rhyme?.shown ?? []), ...(s.room?.rhyme?.onCards ?? [])];
     // Not in `qa fight`'s battles booted alone (`beatMs`): nothing was read in a house there.
     if (!this.beatMs) this.add(giveawayIssues(l, s.scene, done), shot);
   }
@@ -579,7 +574,7 @@ class Recorder {
 }
 
 /** How a scenario plays a room (`playRoom`): wrong first when asked, a beat after a wrong object, standing still at the key word when idle. */
-const roomPlay = (sc: Scenario, idle = Boolean(sc.idle)): RoomPlay => ({ wrongFirst: Boolean(sc.wrong), wrongPauseMs: 400, idleMs: idle ? IDLE_MS : 0, dadAway: Boolean(sc.dadAway) });
+const roomPlay = (sc: Scenario, idle = Boolean(sc.idle)): RoomPlay => ({ wrongFirst: Boolean(sc.wrong), wrongPauseMs: 400, idleMs: idle ? IDLE_MS : 0 });
 
 /** A sentence room at her turn: her read, or with a gap (item 206), which has none, the find. */
 const herTurn = (s: WWState): boolean => s.scene === 'SentenceRoom' && !s.room?.locked && (s.room?.sentence?.pass === 'read' || Boolean(s.room?.sentence?.gap && s.room.sentence.pass === 'find'));
@@ -655,11 +650,6 @@ function chainIssues(kept: string[][]): Issue[] {
     else if (shared.length) out.push({ kind: 'chain-repeat', severity: 'look', scene: 'ShifterRoom', detail: `episode ${i + 1}'s chain ${c} shares ${shared.join(', ')} with the last ${SHIFTER.recentChains}`, key: `chain-repeat:${i}` });
   });
   return out;
-}
-
-/** Charge solo lasts the session until Dad presses (M34, item 119): with Dad away, every episode ends solo (hunt 8). */
-function soloIssues(solos: boolean[]): Issue[] {
-  return solos.flatMap((on, i) => (on ? [] : [{ kind: 'solo-lost', severity: 'bug' as const, scene: '', detail: `episode ${i + 1} ended not solo, with no press from Dad all run`, key: `solo-lost:${i}` }]));
 }
 
 /**
@@ -756,15 +746,15 @@ async function debugProbe(page: Page, rec: Recorder, p: Point, game: (typeof DEB
  * change the store; then 2 to the title.
  */
 async function endMash(page: Page, rec: Recorder, log: Record<string, unknown>[]): Promise<void> {
-  await until(page, (s) => s.scene === 'Victory', 60_000, 'the recap');
+  await until(page, (s) => s.scene === 'Victory' || s.scene === 'Ending', 60_000, 'the recap');
   // During the recap: Dad's buttons and her own, which must not cut it short or skip THE END.
   for (const k of ['Digit2', 'Digit1', 'Digit0', 'Escape', 'Tab', 'Digit3']) {
     await page.keyboard.press(k);
     await page.waitForTimeout(250);
   }
   const mid = await state(page);
-  if (mid.scene !== 'Victory' && mid.scene !== 'TheEnd') rec.add([{ kind: 'end-leak', severity: 'bug', scene: 'Victory', detail: `a press during the recap left it for ${mid.scene}`, key: 'endleak:recap' }], rec.lastShot);
-  if (mid.scene === 'Victory') await toTheEnd(page);
+  if (!['Victory', 'Ending', 'TheEnd'].includes(mid.scene)) rec.add([{ kind: 'end-leak', severity: 'bug', scene: 'Victory', detail: `a press during the recap left it for ${mid.scene}`, key: 'endleak:recap' }], rec.lastShot);
+  if (mid.scene !== 'TheEnd') await toTheEnd(page);
   await until(page, (s) => s.scene === 'TheEnd', 30_000, 'THE END');
   await rec.capture('theend');
   const was = await store(page);
@@ -910,22 +900,25 @@ async function episode(page: Page, sc: Scenario, rec: Recorder, at: (p: Point) =
   }
   await playBattle(page, 2, Boolean(sc.wrong));
   if (probing(sc)) {
-    await until(page, (s) => s.scene === 'Ending' || s.scene === 'Victory', 120_000, 'victory scene');
-    if ((await state(page)).scene === 'Ending') {
-      await page.waitForTimeout(1500);
-      await at('ending');
-    }
+    await until(page, (s) => s.scene === 'Victory', 120_000, 'the recap');
   }
   await until(page, (s) => s.scene === 'Victory' && !s.voice.busy, 180_000, 'victory quiet');
   await page.waitForTimeout(800);
   await rec.capture('victory_end');
   await at('victory');
+  if (probing(sc)) {
+    // The victory scene comes after the recap (item 207).
+    await page.keyboard.press('F2');
+    await until(page, (s) => s.scene === 'Ending', 30_000, 'the victory scene');
+    await page.waitForTimeout(1500);
+    await at('ending');
+  }
 }
 
 /** Where the episode stands, as far as a press could move it (item 080's dad lock probe). */
 function where(s: WWState): string {
   const r = s.room;
-  return JSON.stringify([s.scene, s.episode.stepIndex, r?.round, r?.sentence?.pass, r?.sentence?.index, r?.machine?.index, r?.machine?.phase, r?.grab?.phase, r?.grab?.misses, r?.charge?.read, r?.bridge?.index, r?.bridge?.misses, r?.shifter?.index, r?.shifter?.misses, r?.rhyme?.index, r?.rhyme?.misses, s.battle?.choice?.misses, s.battle?.movePicks, s.episode.read.length]);
+  return JSON.stringify([s.scene, s.episode.stepIndex, r?.round, r?.sentence?.pass, r?.sentence?.index, r?.machine?.index, r?.machine?.phase, r?.grab?.phase, r?.grab?.misses, r?.charge?.phase === 'cast', r?.charge?.round, r?.bridge?.index, r?.bridge?.misses, r?.shifter?.index, r?.shifter?.misses, r?.rhyme?.index, r?.rhyme?.misses, s.battle?.choice?.misses, s.battle?.movePicks, s.episode.read.length]);
 }
 
 /** Everything in the store, raw (item 080's reload probe compares it across a reload). */
@@ -1017,7 +1010,7 @@ function probes(page: Page, sc: Scenario, rec: Recorder, reloadAt: Point | null,
     }
     if (reloadAt === p) {
       await rec.capture(`reload_${p}`);
-      // Read right before the reload: a live room (Charge's wait for Dad) records on its own meanwhile.
+      // Read right before the reload: a live room (Charge's runes) records on its own meanwhile.
       const before = await state(page);
       const was = await store(page);
       // Bounded (hunt 7: one reload at hub part 2 never came back, and the scenario sat silent for its
@@ -1146,8 +1139,7 @@ for (const sc of SCENARIOS.filter((x) => !LOOK && inSet(x))) {
     const heap: number[] = [];
     let stalled: string | null = null;
     const drawn: Drawn[] = [];
-    // Hunt 8: solo at each episode's end, the store's kept chains after each.
-    const solos: boolean[] = [];
+    // Hunt 8: the store's kept chains after each episode.
     const chains: string[][] = [];
     mashHold.title = true;
     const masher = sc.mash ? busyChild(page, Boolean(sc.keys)) : null;
@@ -1174,7 +1166,6 @@ for (const sc of SCENARIOS.filter((x) => !LOOK && inSet(x))) {
         const ep = (await state(page)).episode;
         const plan = ep.house.plan ?? [];
         drawn.push({ ally: ep.ally, villain: ep.villain, fight: rec.fight, ending: rec.endingId, games: plan.map((p) => p.game), rooms: plan.filter((p) => p.slot !== 'counter').map((p) => p.room).sort(), words: [...ep.read] });
-        solos.push(ep.solo);
         chains.push((JSON.parse((await storedBlob(page)) ?? '{}') as { recent?: Record<string, string[]> }).recent?.chains ?? []);
         counts.push(await page.evaluate(() => (window as unknown as { __wwqa: { counts(): Record<string, number> } }).__wwqa.counts()));
         heap.push(await page.evaluate(() => (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0));
@@ -1194,7 +1185,6 @@ for (const sc of SCENARIOS.filter((x) => !LOOK && inSet(x))) {
     // Rotations only where the URL forces nothing they rotate.
     if (!/(^|&)(seed|ally|villain|place|fight|game|room)=|cast=default/.test(sc.query)) rec.add(varietyIssues(drawn));
     rec.add(chainIssues(chains));
-    if (sc.dadAway) rec.add(soloIssues(solos));
     if (sc.mash && rec.shotsFired === 0) rec.add([{ kind: 'mash-dead', severity: 'bug', scene: '', detail: 'a busy child pressed blue, red and yellow all episode and free play never fired a shot', key: 'mash-dead' }]);
     const q = await bounded(qaSince(page, 0), 20_000, NO_SINCE);
     // The whole run's flashes at once: a burst can straddle two polls.
@@ -1251,8 +1241,7 @@ for (const sc of SCENARIOS.filter((x) => !LOOK && inSet(x))) {
 const HELPS = /^(letter_|word_)|x_name/;
 
 /**
- * Hunt 14: help at every waiting choice. Each game at difficulty 2, every ramp recorded at level 2, played alone
- * (no Dad): at each round her yellow, then a wrong answer, must each sound something out before she is asked
+ * Hunt 14: help at every waiting choice. Each game at difficulty 2, every ramp recorded at level 2: at each round her yellow, then a wrong answer, must each sound something out before she is asked
  * again, else `no-help` (the Stretchy Bridge's silent stones had neither). `QA_SET=hunt14`, `-g "qa help"`.
  */
 const HELP_ROOMS: Record<string, string> = {
@@ -1446,10 +1435,10 @@ const FLAGS = [
   'scene=battle&fetched=bogus,zzz', 'scene=battle&charged=zz', 'scene=victory&read=', 'read=cat,dog', 'prep=bogus', 'scene=room&slot=bogus', 'part=7&scene=battle',
   // Item 092: the flags added since (THE END, the warm-up's word, the short battle, the cast and pool switches).
   'scene=theend', 'scene=theend&ally=none', 'grab=cat', 'grab=bogus', 'scene=grab&grab=sheep', 'scene=battle&battle=short', 'battle=bogus', 'cast=bogus', 'games=bogus', 'scene=room&games=bogus',
-  // Hunt 7 (item 116): the Shape-Shifter beside the pool switches (hunt 6's list), the story fight, solo, the new cast.
+  // Hunt 7 (item 116): the Shape-Shifter beside the pool switches (hunt 6's list), the story fight, the new cast.
   'room=shifter&game=word_machine', 'room=shifter&games=all', 'scene=room&slot=b&room=shifter&games=all', 'scene=room&room=shifter&difficulty=3',
   'fight=smaug_story', 'scene=battle&fight=smaug_story', 'scene=battle&part=2&fight=smaug_story', 'scene=battle&fight=smaug_story&villain=tiamat', 'scene=battle&fight=smaug_story&ally=none',
-  'solo=1', 'scene=room&room=charge&solo=1', 'scene=room&room=bridge&solo=1&difficulty=3',
+  'scene=room&room=bridge&difficulty=3',
   'scene=battle&fight=frost_clash', 'scene=battle&fight=space_race&villain=smaug', 'scene=battle&fight=magic_show', 'villain=elsa&ally=elsa', 'ally=moriarty&villain=moriarty', 'scene=house&ally=rilla&villain=ozymandias',
   // Hunt 8 (item 125): item 121's favoured words, odd values and beside the room switches.
   'words=new', 'words=', 'words=bogus,zzz', 'words=TREE,Bee', 'scene=room&room=shifter&words=new', 'scene=grab&words=new', 'scene=parent&words=new',
@@ -1464,7 +1453,7 @@ const FLAGS = [
   // Hunt 11 (item 142): the rhyme room and Charge's two words beside the room switches; the battle with Charge's runes.
   'scene=room&room=rhyme', 'scene=room&slot=b&room=rhyme', 'scene=room&room=rhyme&difficulty=3', 'room=rhyme&games=sentence', 'room=rhyme&game=word_machine',
   'scene=room&room=rhyme&words=new', 'scene=room&room=charge&difficulty=3', 'scene=battle&room=charge', 'scene=battle&part=2&room=charge', 'scene=battle&room=charge&fight=smaug_story',
-  'scene=battle&charged=b,a,t,d,o,g', 'scene=house&ally=rilla', 'scene=house&ally=ozymandias', 'scene=house&ally=jasmine',
+  'scene=battle&charged=bat,dog', 'scene=house&ally=rilla', 'scene=house&ally=ozymandias', 'scene=house&ally=jasmine',
   // Hunt 12 (item 164): the F bridge (item 162) and item 155's ?bridge= with odd values; item 157's words; item 156's
   // summon and Comet Crash; Evil Tiamat's run-in at each part.
   'scene=room&room=bridge&bridge=frog,flag', 'scene=room&room=bridge&bridge=gift,elf&difficulty=3', 'scene=room&room=bridge&bridge=fig,bogus', 'scene=room&room=bridge&bridge=',

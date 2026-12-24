@@ -30,7 +30,7 @@ test('M4: a long counter sentence reads on two rows at 56 px, not one small row'
   // A 56 px line of FONT_COMIC is about 70 px tall; 40 px was about 50.
   expect(name.bounds[3]! - name.bounds[1]!).toBeGreaterThanOrEqual(62);
   const tokens = s.room!.sentence!.tokens.slice(0, -1);
-  const rows = new Set(all.filter((t) => tokens.includes(t.text)).map((t) => Math.round((t.bounds[1]! + t.bounds[3]!) / 20)));
+  const rows = new Set(all.filter((t) => tokens.includes(t.text) && t.bounds[3]! < 280).map((t) => Math.round((t.bounds[1]! + t.bounds[3]!) / 20)));
   expect(rows.size).toBeLessThanOrEqual(2);
   expect((await state(page)).room).toBeTruthy();
   expectNoErrors(errors);

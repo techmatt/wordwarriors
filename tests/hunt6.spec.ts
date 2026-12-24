@@ -210,9 +210,10 @@ test('Shape-Shifter level 1: a stone she reaches while the instruction plays sou
   await until(page, ready(sh(s)!.index), 60_000, 'the link open');
   const sounding = await until(page, (st) => st.voice.history.slice(since).includes(letterSoundLine(letter)), 10_000, `the ${letter} stone sounding`);
   // Hunt 9, M42 (a): standing at it hides its letter, so a copy rides beside her head while it speaks
-  // (the stone's own letter, under her, is lower).
+  // (to her side; the stone's own letter is right under her).
   const her = sounding.room!.player;
-  const byHead = (b: number[]) => Math.abs((b[0]! + b[2]!) / 2 - her.x) < 130 && b[3]! < her.y - 70;
+  const aside = (b: number[]) => Math.abs((b[0]! + b[2]!) / 2 - her.x);
+  const byHead = (b: number[]) => aside(b) > 40 && aside(b) < 160 && (b[1]! + b[3]!) / 2 < her.y - 20;
   const lifted = (await texts(page)).find((t) => t.scene === 'ShifterRoom' && t.text === letter.toUpperCase() && byHead(t.bounds));
   expect(lifted, `the ${letter} lifted beside her head`).toBeTruthy();
   await page.waitForTimeout(250);
@@ -285,7 +286,7 @@ test('Shape-Shifter: a wrong stone sounds with its letter lifted beside her, at 
   expectNoErrors(errors);
 });
 
-test("minigame debug mode: Dad's 2 in the same frame as key 0 out of a debug Charge read records nothing in the real store", SLOW, async ({ page }) => {
+test('minigame debug mode: her green in the same frame as key 0 out of a debug Charge cast records nothing in the real store', SLOW, async ({ page }) => {
   test.setTimeout(90_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=house&part=2&nojourney=1');
@@ -294,10 +295,10 @@ test("minigame debug mode: Dad's 2 in the same frame as key 0 out of a debug Cha
   await page.keyboard.press('0');
   await until(page, (st) => st.scene === 'Debug' && (st.room?.spots.length ?? 0) > 0 && !st.room!.locked, 30_000, 'debug room');
   await choose(page, 'debug:charge');
-  const read = await until(page, (st) => st.room?.charge?.phase === 'read', 60_000, 'the read');
-  // Key 0 back to the debug room and Dad's 2 at once, before Phaser stops the room.
+  const read = await until(page, (st) => st.room?.charge?.phase === 'cast', 60_000, 'the cast');
+  // Key 0 back to the debug room and her green at once, before Phaser stops the room.
   await page.evaluate(() => {
-    for (const code of ['Digit0', 'Digit2']) window.dispatchEvent(new KeyboardEvent('keydown', { code, key: code.slice(-1), bubbles: true }));
+    for (const [code, key] of [['Digit0', '0'], ['Space', ' ']]) window.dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true }));
   });
   const back = await until(page, (st) => st.scene === 'Debug' && Boolean(st.room?.debug), 30_000, 'the debug room again');
   expect(back.episode.read).not.toContain(read.room!.charge!.word);

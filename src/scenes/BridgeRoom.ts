@@ -20,16 +20,14 @@
  *
  * Help fades per word (`bridgeLevel`, ProgressStore `bridgeLevels`):
  *   1. the stones sound themselves as she slides; the pictures show from the start;
- *   2. the stones are silent until help: Dad's 2 or her yellow plays them as a
- *      hint, and they sound on the retry after a wrong picture (hunt 14, Matt:
- *      alone she had no way to hear them). Each counts as help;
- *   3. silent stones; on the far bank she says the whole word aloud and Dad
- *      presses 2, and only then do the pictures appear. Dad's 1 replays the
- *      slide with sounds; after BRIDGE.replays the pictures come anyway.
- *      Nothing from him for DAD_AWAY_MS (item 106): he isn't here, the
- *      session goes solo (`episode.solo`, M34) and the pictures come, no help
- *      counted; while solo, level 3 skips the say step. His 1 / 2 ends solo.
- * Right first time with no help moves the word up a level; a hint, a replay
+ *   2. the stones are silent until help: her yellow plays them as a hint, and
+ *      they sound on the retry after a wrong picture (hunt 14, Matt). Each
+ *      counts as help;
+ *   3. silent stones and no hint: yellow only says what to do again. After a
+ *      wrong picture they sound on the retry, as at level 2.
+ * The pictures stand there from the start at every level, and her pick is what
+ * counts: nobody else is asked (item 207).
+ * Right first time with no help moves the word up a level; a hint
  * or a wrong picture moves it down one. The level is recorded every crossing
  * (`recordedBridgeLevel`), but the room gives at most DIFFICULTY's level
  * (`bridgeLevel`, item 067), so at base difficulty every word plays level 1.
@@ -54,12 +52,11 @@ import { gapFor, SIDE_ROOM_BY_ID, type BridgeGap } from '../../content/house/hou
 import { letterSoundLine, narratorLine, wordLine } from '../../content/voice/ids';
 import { readPraise } from '../episode/lineVariants';
 import { voiceBus, type HeldSound } from '../voice/VoiceBus';
-import { sfxPoof, sfxRight, sfxSelect, sfxStep, sfxSummon } from '../audio/sfx';
+import { sfxPoof, sfxRight, sfxSelect, sfxStep } from '../audio/sfx';
 import { BRIDGE, DEPTH, FONT_COMIC, GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { episode, narrator, type Slot, type Step } from '../episode/Episode';
+import { narrator, type Slot, type Step } from '../episode/Episode';
 import { burst, floatText, popIn, pulse, shockwave } from '../fx/juice';
 import { TEX } from '../fx/textures';
-import { dadPress, setDadAsking, type DadAnswer } from '../input/dadButtons';
 import { bridgeLevel, recordedBridgeLevel, whereDiffers, type BridgeLevel, type BridgePlan, type BridgeRound } from '../rules/bridge';
 import { stepLevel } from '../rules/difficulty';
 import { mixColor } from '../rules/freePlay';
@@ -74,12 +71,11 @@ import type { SceneKey } from './keys';
 
 /**
  * `intro`: a new bridge appears and the helper talks; she waits on the near
- * bank. `slide`: she crosses. `say`: level 3, on the far bank, waiting for
- * Dad. `replay`: the stones sound themselves in turn (a hint, Dad's 1).
+ * bank. `slide`: she crosses. `replay`: the stones sound themselves in turn (a hint).
  * `pick`: the pictures are up; she walks to one. `check`: a pick is playing
  * out. `done`: back to the hub.
  */
-type Phase = 'intro' | 'slide' | 'say' | 'replay' | 'pick' | 'check' | 'done';
+type Phase = 'intro' | 'slide' | 'replay' | 'pick' | 'check' | 'done';
 
 /** The gap, left to right, from the floor's back edge down. */
 const GAP = { left: 330, right: 900, top: 418 };
@@ -127,18 +123,12 @@ export class BridgeRoom extends HouseSideRoom {
   private finished = false;
   /** This word's help level as its bridge appeared (the ramp moves from this). */
   private level: BridgeLevel = 1;
-  /** Do the stones sound themselves now: level 1; at level 2, after a hint or a miss. */
+  /** Do the stones sound themselves now: level 1; later, after a hint or a miss. */
   private voiced = true;
-  /** Any help this word: Dad's hint, a replay, the pictures coming without his yes. */
+  /** Any help this word: a hint, or the stones sounding after a miss. */
   private aided = false;
-  private replays = 0;
-  private picturesUp = false;
   /** The far-bank instruction is said once per word. */
   private toldFind = false;
-  /** Level 2: Dad asked for the hint while the helper was still talking (the intro, a miss's feedback); it comes once she may slide (item 092). */
-  private hintAsked = false;
-  /** Level 3: Dad's 2 as she slid, blending it out loud (hunt 11): kept for the far bank, as level 2's hint is (item 092). */
-  private earlyYes = false;
   private stones: Stone[] = [];
   private onStone = -1;
   /** She stepped on a stone that has not sounded yet (a line was playing): it sounds when the room is quiet. */
@@ -174,7 +164,7 @@ export class BridgeRoom extends HouseSideRoom {
     return this.plan.rounds[Math.min(this.index, this.plan.rounds.length - 1)]!;
   }
 
-  /** Dad helped on this word (a hint, a replay): kept on the episode like the misses, so F9 and back does not make it unaided (item 069). */
+  /** She had help on this word: kept on the episode like the misses, so F9 and back does not make it unaided (item 069). */
   private markAided(): void {
     this.aided = true;
     this.keepAided(this.current.word);
@@ -209,7 +199,6 @@ export class BridgeRoom extends HouseSideRoom {
     for (const r of this.plan.rounds) void voiceBank.ensure(wordLine(r.word));
     // A stone's held sound plays only if decoded (VoiceBus.hold does not wait): its sounds go first (item 062).
     for (const s of new Set(this.plan.rounds.flatMap((r) => r.sounds))) if (s) void voiceBank.ensure(letterSoundLine(s));
-    // Dad's buttons close at shutdown too (HouseSideRoom).
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.releaseHeld());
     if (this.finished) {
       this.locked = true;
@@ -353,7 +342,7 @@ export class BridgeRoom extends HouseSideRoom {
 
   // ---- A round ------------------------------------------------------------
 
-  /** A new bridge: its stones pop up, the far bank's pictures (unless level 3 holds them back), and the helper's words. */
+  /** A new bridge: its stones pop up, the far bank's pictures, and the helper's words. */
   private async startRound(first = false): Promise<void> {
     const f = ++this.flow;
     const r = this.current;
@@ -362,26 +351,18 @@ export class BridgeRoom extends HouseSideRoom {
     this.locked = true;
     this.level = bridgeLevel(progress, r.word);
     this.aided = this.keptAided(r.word);
-    this.replays = 0;
     this.toldFind = false;
-    this.earlyYes = false;
-    this.hintAsked = false;
-    this.resetDadWait();
     this.wrongTries = this.keptMisses(r.word);
     // Back from F9 after a miss or a hint: still helped.
-    this.voiced = this.level === 1 || (this.level === 2 && (this.aided || this.wrongTries > 0));
+    this.voiced = this.level === 1 || this.aided || this.wrongTries > 0;
     this.releaseHeld();
     this.clearStones();
     this.clearSpots();
-    this.picturesUp = false;
-    // Dad's buttons: a level-2 hint, or level 3's yes / no.
-    if (this.level >= 2) this.openDad((a) => this.answer(a));
-    else this.closeDad();
 
     if (first) await this.wait(ARRIVE_MS);
     if (f !== this.flow) return;
     this.makeStones(r);
-    this.makePictures(r, this.level < 3);
+    this.makePictures(r);
     await this.wait(250 + r.units.length * 90);
     if (f !== this.flow) return;
     const lines = [first ? 'bridge_intro' : 'bridge_next', ...(!this.voiced ? ['bridge_quiet'] : first ? [] : ['bridge_slide'])];
@@ -419,30 +400,15 @@ export class BridgeRoom extends HouseSideRoom {
     this.lit = -1;
   }
 
-  /** The far bank's pictures, as spots; `show` puts them up now (level 3 waits for Dad's yes). */
-  private makePictures(r: BridgeRound, show: boolean): void {
+  /** The far bank's pictures, as spots, there from the start at every level. */
+  private makePictures(r: BridgeRound): void {
     r.pictures.forEach((word, i) => {
       const [x, y] = PICTURES[i] ?? PICTURES[PICTURES.length - 1]!;
       const shadow = this.add.ellipse(0, 0, PICTURE_SIZE * 0.8, 22, 0x000000, 0.3);
       const spot = this.addSpot(word, x, y, [shadow, this.standingPicture(word, PICTURE_SIZE)], word === r.word);
       spot.obj.setDepth(y);
-      spot.obj.setVisible(false);
-      spot.enabled = false;
+      popIn(this, spot.obj, 1, i * 110);
     });
-    if (show) this.showPictures(false);
-  }
-
-  private showPictures(fresh = true): void {
-    this.picturesUp = true;
-    this.spots.forEach((s, i) => {
-      s.obj.setVisible(true);
-      s.enabled = true;
-      popIn(this, s.obj, 1, i * 110);
-    });
-    if (fresh) {
-      sfxSummon();
-      for (const s of this.spots) burst(this, s.x, s.y - PICTURE_SIZE / 2, { count: 24, speed: 240 });
-    }
   }
 
   // ---- Sliding ------------------------------------------------------------
@@ -463,14 +429,6 @@ export class BridgeRoom extends HouseSideRoom {
     else if (this.pendingSound && !voiceBus.busy) this.soundStone(i);
 
     if (this.phase === 'slide' && p.x >= FAR_X) void this.arrive();
-    if (this.hintAsked && this.phase === 'slide' && !this.locked && !voiceBus.busy) {
-      this.hintAsked = false;
-      this.answer('yes');
-    }
-    if (this.phase === 'say' && this.dadAway(deltaMs)) {
-      // Item 106: he isn't here. Solo from now on; the pictures come, and his absence is no help asked for.
-      void this.toPictures();
-    }
   }
 
   /** She steps onto stone `i` (-1: off the stones): the last one's sound stops, this one lights and, if the stones are voiced, sounds. */
@@ -487,7 +445,7 @@ export class BridgeRoom extends HouseSideRoom {
 
   /** Do the stones sound now (voiced, and she is sliding or on the far bank). */
   private stonesSound(): boolean {
-    return this.voiced && (this.phase === 'slide' || this.phase === 'say' || this.phase === 'pick');
+    return this.voiced && (this.phase === 'slide' || this.phase === 'pick');
   }
 
   /**
@@ -530,102 +488,30 @@ export class BridgeRoom extends HouseSideRoom {
     burst(this, s.x, STONE_Y, { count: 10, speed: 160, colors: [this.gapLook.glow, 0xffffff], depth: STONE_Y - 39 });
   }
 
-  /** On the far bank: the pictures are there (levels 1 and 2), or she says the word to Dad first (level 3). */
+  /** On the far bank: the pictures are there; she picks the one she read. */
   private async arrive(): Promise<void> {
     const f = ++this.flow;
     this.releaseHeld();
-    // Solo (item 106): nobody to say it to, so the pictures come now.
-    if (!this.picturesUp && episode.solo) {
-      await this.toPictures();
-      return;
-    }
-    if (this.picturesUp) {
-      this.phase = 'pick';
-      if (this.toldFind) return;
-      this.toldFind = true;
-      await this.narrate('bridge_find');
-      if (f === this.flow && this.phase === 'pick') this.locked = false;
-      return;
-    }
-    // His 2 came as she slid and blended it (hunt 11: his cue flashed green, and then he was asked again).
-    if (this.earlyYes) {
-      this.earlyYes = false;
-      await this.toPictures();
-      return;
-    }
-    this.phase = 'say';
-    this.resetDadWait();
-    await this.narrate('bridge_say');
-    if (f !== this.flow || this.phase !== 'say') return;
-    this.locked = false;
-    this.askDad();
-  }
-
-  // ---- Dad ----------------------------------------------------------------
-
-  /**
-   * Dad's button (or F4, or a level-2 hint he asked for while the helper
-   * talked); any press has already ended solo (`openDad`). Level 2: his 2, or her
-   * yellow (`hint`), is a hint (the stones sound, for this word). Level 3, on the far bank: his 2 brings
-   * the pictures; his 1 replays the slide with sounds, then asks again.
-   */
-  private answer(a: DadAnswer): void {
-    this.noteActivity();
-    if (this.level === 2) {
-      if (a !== 'yes' || this.voiced) return;
-      // Item 092: his 2 while the helper talks (the intro, a miss's feedback) was dropped, though
-      // his cue flashed green: it waits for her turn to slide.
-      if (this.phase === 'intro' || this.phase === 'check') {
-        this.hintAsked = true;
-        return;
-      }
-      if (!(this.phase === 'slide' || this.phase === 'pick')) return;
-      this.markAided();
-      this.voiced = true;
-      // On the far bank the hint cuts "Which picture did you read?": it is said again after (item 092).
-      void this.replay('bridge_hint', this.phase === 'pick' ? 'bridge_find' : undefined);
-      return;
-    }
-    // His yes counts during a replay he asked for too (item 069: it was dropped while the cue flashed green, then the wait ran out as a no).
-    const asked = this.phase === 'say' || (this.phase === 'replay' && this.resumePhase === 'say' && a === 'yes');
-    if (this.level === 3 && this.phase === 'slide' && a === 'yes' && !this.picturesUp) {
-      this.earlyYes = true;
-      return;
-    }
-    if (this.level !== 3 || !asked) return;
-    setDadAsking(false);
-    voiceBus.hush();
-    if (a === 'yes') {
-      if (this.phase === 'replay') this.light(-1);
-      void this.toPictures();
-      return;
-    }
-    this.markAided();
-    this.replays++;
-    if (this.replays > BRIDGE.replays) {
-      // Enough listening: the pictures come anyway.
-      void this.toPictures();
-      return;
-    }
-    void this.replay('bridge_listen', 'bridge_your_turn');
-  }
-
-  private async toPictures(): Promise<void> {
-    const f = ++this.flow;
     this.phase = 'pick';
-    this.locked = true;
-    this.showPictures();
+    if (this.toldFind) return;
     this.toldFind = true;
-    await this.wait(400);
-    if (f !== this.flow) return;
     await this.narrate('bridge_find');
     if (f === this.flow && this.phase === 'pick') this.locked = false;
+  }
+
+  /** Level 2's hint (her yellow): the stones sound in turn, then as she slides, for this word. */
+  private stonesHint(): void {
+    this.noteActivity();
+    this.markAided();
+    this.voiced = true;
+    // On the far bank the hint cuts "Which picture did you read?": it is said again after (item 092).
+    void this.replay('bridge_hint', this.phase === 'pick' ? 'bridge_find' : undefined);
   }
 
   /**
    * The stones sound themselves in turn, a glow sliding over them: each held
    * sound for BRIDGE.replayMs, a stop once for BRIDGE.replayOnceMs. `before` is said first, `after`
-   * after (then, at level 3, Dad is asked again).
+   * after.
    */
   private async replay(before: string, after?: string): Promise<void> {
     const f = ++this.flow;
@@ -657,13 +543,12 @@ export class BridgeRoom extends HouseSideRoom {
     this.phase = this.resumePhase;
     this.onStone = -2;
     this.locked = false;
-    if (this.phase === 'say') this.askDad();
   }
 
   // ---- Picking ------------------------------------------------------------
 
   protected choose(spot: Spot): void {
-    if (this.phase !== 'pick' || !this.picturesUp) return;
+    if (this.phase !== 'pick') return;
     this.flow++;
     this.releaseHeld();
     voiceBus.hush();
@@ -723,10 +608,9 @@ export class BridgeRoom extends HouseSideRoom {
     this.onStone = -1;
     this.toldFind = false;
     // A miss brings the help back: the stones sound on the retry (hunt 14, Matt). It is help, so it is kept as such.
-    if (this.level === 2 && !this.voiced) {
+    if (!this.voiced) {
       this.markAided();
       this.voiced = true;
-      this.hintAsked = false;
     }
     this.phase = 'slide';
     this.locked = false;
@@ -742,7 +626,6 @@ export class BridgeRoom extends HouseSideRoom {
     const unaided = firstTry && !this.aided;
     this.phase = 'check';
     this.locked = true;
-    setDadAsking(false);
     // The slot is done with the last word.
     this.recordRead(r.word, firstTry, this.wrongTries, { last });
     // The ramp moves on her recorded level, whatever the room gave (item 067: DIFFICULTY caps only what she gets; a miss steps down from what she got):
@@ -785,7 +668,6 @@ export class BridgeRoom extends HouseSideRoom {
       return;
     }
     this.phase = 'done';
-    this.closeDad();
     await this.say(narratorLine(narrator(), this.doneVariant('bridge_done', 'bridge_done')));
     await this.wait(400);
     this.fadeToHub();
@@ -793,7 +675,7 @@ export class BridgeRoom extends HouseSideRoom {
 
   /**
    * Free play (item 060): while a bridge is introduced and when the last is
-   * crossed. Closed while she slides, blends aloud for Dad, picks, or a pick
+   * crossed. Closed while she slides, picks, or a pick
    * plays out.
    */
   protected override playOpen(): boolean {
@@ -802,19 +684,19 @@ export class BridgeRoom extends HouseSideRoom {
 
   /** Yellow says the instruction again only where hint() has one. */
   protected override hasHint(): boolean {
-    return this.phase === 'slide' || this.phase === 'pick' || this.phase === 'say';
+    return this.phase === 'slide' || this.phase === 'pick';
   }
 
   /**
-   * Yellow: at level 2, over silent stones, the same hint as Dad's 2 (hunt 14, Matt); else the instruction again.
+   * Yellow: at level 2, over silent stones, a hint (hunt 14, Matt); else the instruction again.
    * An idle re-prompt is only ever the instruction.
    */
   protected override hint(idle = false): void {
     if (!idle && this.level === 2 && !this.voiced && (this.phase === 'slide' || this.phase === 'pick')) {
-      this.answer('yes');
+      this.stonesHint();
       return;
     }
-    const key = this.phase === 'slide' ? (this.voiced ? 'bridge_slide' : 'bridge_quiet') : this.phase === 'pick' ? 'bridge_find' : this.phase === 'say' && !idle ? 'bridge_say' : null;
+    const key = this.phase === 'slide' ? (this.voiced ? 'bridge_slide' : 'bridge_quiet') : this.phase === 'pick' ? 'bridge_find' : null;
     if (!key) return;
     const phase = this.phase;
     this.releaseHeld();
@@ -826,12 +708,8 @@ export class BridgeRoom extends HouseSideRoom {
     });
   }
 
-  /** F4: across the bridge in one go; on the far bank at level 3, Dad's yes; with the pictures up, the right one. */
+  /** F4: across the bridge in one go; on the far bank, the right picture. */
   protected override autoAnswer(): boolean {
-    if (this.phase === 'say') {
-      dadPress('yes');
-      return true;
-    }
     if (this.phase === 'slide' && this.player.x < FAR_X) {
       this.player.place(FAR_X + 10, NEAR.y);
       return true;
@@ -862,11 +740,7 @@ export class BridgeRoom extends HouseSideRoom {
         stone: this.onStone,
         voiced: this.voiced,
         aided: this.aided,
-        picturesUp: this.picturesUp,
-        replays: this.replays,
-        timeouts: this.dadTimeouts,
         misses: this.wrongTries,
-        asking: this.phase === 'say' && !this.locked,
         holding: this.held?.playing ? this.held.id : null,
       },
     };

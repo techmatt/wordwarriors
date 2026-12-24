@@ -1,0 +1,462 @@
+{
+ "query": "?seed=14&room=shifter&game=sentence",
+ "who": "julia+kronos v jasmine, fight carpet_race",
+ "finished": true,
+ "total": 409.4,
+ "idle": 308.2,
+ "do": 49,
+ "say": 10.5,
+ "answering": 41.8,
+ "answers": 16,
+ "longest": 21.4,
+ "over15": 4,
+ "scenes": {
+  "Wait": {
+   "idle": 0.1
+  },
+  "Bedroom": {
+   "do": 5.6,
+   "idle": 12.8
+  },
+  "Entry": {
+   "answer": 5.2,
+   "idle": 12.5,
+   "do": 3.5
+  },
+  "Hub": {
+   "idle": 16.9,
+   "answer": 2.2,
+   "do": 10.6
+  },
+  "ShifterRoom": {
+   "idle": 43.6,
+   "answer": 10.9
+  },
+  "ChargeRoom": {
+   "idle": 16.8,
+   "say": 10.5,
+   "do": 1.7
+  },
+  "Journey": {
+   "idle": 9.8
+  },
+  "Battle": {
+   "idle": 137.3,
+   "answer": 16.9,
+   "do": 12.6
+  },
+  "SentenceRoom": {
+   "idle": 21.7,
+   "answer": 6.6
+  },
+  "Victory": {
+   "idle": 20.8,
+   "do": 15
+  },
+  "Ending": {
+   "idle": 15.9
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Entry:entry:intro:horse",
+  "Entry:entry:find:horse",
+  "Entry:entry:find:toy",
+  "Hub:hub:1:circle:",
+  "ShifterRoom:shifter:0:bug:0",
+  "ShifterRoom:shifter:1:bun:1",
+  "ShifterRoom:shifter:2:sun:2",
+  "ShifterRoom:shifter:3:sub:3",
+  "move:1:0:fall",
+  "move:1:1:zigzag",
+  "move:1:2:my",
+  "SentenceRoom:sentence:counter:you:",
+  "SentenceRoom:sentence:counter:dolphin:",
+  "move:2:0:fall",
+  "move:2:1:crunch",
+  "move:2:2:eat"
+ ],
+ "stretches": [
+  {
+   "at": 5,
+   "s": 10.1,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_matt_helper_kronos",
+    "wake_dada_matt_bad_jasmine",
+    "taunt_jasmine_evil_catch",
+    "quest_kronos_1"
+   ]
+  },
+  {
+   "at": 19,
+   "s": 6.5,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_h_sound",
+    "letter_or_sound",
+    "letter_s_sound"
+   ]
+  },
+  {
+   "at": 28,
+   "s": 4.7,
+   "from": "Entry entry:got",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_t_sound",
+    "letter_oy_sound"
+   ]
+  },
+  {
+   "at": 39,
+   "s": 13.2,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_kronos_3_line1",
+    "hub_kronos_3_line2",
+    "hub_kronos_3_line3",
+    "nar_kronos_gift_word_fall",
+    "nar_kronos_find_move_fall"
+   ]
+  },
+  {
+   "at": 58,
+   "s": 15.1,
+   "from": "Hub hub:1:leaving",
+   "to": "ShifterRoom shifter:0:bug",
+   "lines": [
+    "nar_kronos_shifter_intro",
+    "nar_kronos_shifter_starts",
+    "word_jug",
+    "nar_kronos_shifter_read"
+   ]
+  },
+  {
+   "at": 76,
+   "s": 9.4,
+   "from": "ShifterRoom shifter:0:bug",
+   "to": "ShifterRoom shifter:1:bun",
+   "lines": [
+    "word_bug",
+    "nar_kronos_right_3",
+    "nar_kronos_shifter_fix"
+   ]
+  },
+  {
+   "at": 88,
+   "s": 4.5,
+   "from": "ShifterRoom shifter:1:bun",
+   "to": "ShifterRoom shifter:2:sun",
+   "lines": [
+    "word_bun",
+    "nar_kronos_shifter_fixed_2",
+    "nar_kronos_shifter_cue_fix"
+   ]
+  },
+  {
+   "at": 95,
+   "s": 4.6,
+   "from": "ShifterRoom shifter:2:sun",
+   "to": "ShifterRoom shifter:3:sub",
+   "lines": [
+    "word_sun",
+    "nar_kronos_shifter_fixed_2",
+    "nar_kronos_shifter_cue_fix"
+   ]
+  },
+  {
+   "at": 103,
+   "s": 10.6,
+   "from": "ShifterRoom shifter:3:sub",
+   "to": "Hub hub:1:doors",
+   "lines": [
+    "word_sub",
+    "nar_kronos_shifter_fixed",
+    "nar_kronos_shifter_done",
+    "nar_kronos_house_more_3"
+   ]
+  },
+  {
+   "at": 115,
+   "s": 5.5,
+   "from": "Hub hub:1:leaving",
+   "to": "ChargeRoom charge:0:s",
+   "lines": [
+    "letter_s_sound",
+    "letter_l_sound",
+    "letter_u_sound",
+    "letter_g_sound"
+   ]
+  },
+  {
+   "at": 129,
+   "s": 5.9,
+   "from": "ChargeRoom charge:cast:slug",
+   "to": "ChargeRoom charge:0:c",
+   "lines": [
+    "letter_c_sound",
+    "letter_a_sound",
+    "letter_t_sound"
+   ]
+  },
+  {
+   "at": 140,
+   "s": 4.6,
+   "from": "ChargeRoom charge:cast:cat",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "nar_kronos_charge_done_2",
+    "nar_kronos_away_front"
+   ]
+  },
+  {
+   "at": 148,
+   "s": 11.7,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_kronos_fight_carpet_race_start",
+    "nar_kronos_move_pick_3",
+    "nar_kronos_use_move_fall"
+   ]
+  },
+  {
+   "at": 162,
+   "s": 8.4,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_kronos_move_great_5",
+    "nar_kronos_throw_bag"
+   ]
+  },
+  {
+   "at": 172,
+   "s": 4.3,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "word_horse",
+    "word_toy"
+   ]
+  },
+  {
+   "at": 178,
+   "s": 8,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "word_bug",
+    "word_bun",
+    "word_sun",
+    "word_sub",
+    "nar_kronos_use_move_zigzag"
+   ]
+  },
+  {
+   "at": 188,
+   "s": 6.5,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_kronos_move_great_6",
+    "nar_kronos_use_runes"
+   ]
+  },
+  {
+   "at": 196,
+   "s": 5.8,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "letter_l_sound",
+    "letter_u_sound",
+    "letter_g_sound",
+    "word_slug"
+   ]
+  },
+  {
+   "at": 204,
+   "s": 8.2,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "letter_a_sound",
+    "letter_t_sound",
+    "word_cat",
+    "move_jasmine_evil_whirlwinds",
+    "nar_kronos_find_quick_my"
+   ]
+  },
+  {
+   "at": 215,
+   "s": 21.4,
+   "from": "Battle 1 fight",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_kronos_move_great",
+    "ult_jasmine_evil",
+    "taunt_jasmine_evil_sand",
+    "nar_kronos_fight_carpet_race_retreat",
+    "nar_kronos_need_counter_jasmine"
+   ]
+  },
+  {
+   "at": 238,
+   "s": 10.2,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:you",
+   "lines": [
+    "nar_kronos_note_listen",
+    "sent_runs_if_you_have_the_jasmine",
+    "nar_kronos_room_gap",
+    "nar_kronos_find_move_you"
+   ]
+  },
+  {
+   "at": 252,
+   "s": 4.4,
+   "from": "SentenceRoom sentence:counter:you",
+   "to": "SentenceRoom sentence:counter:dolphin",
+   "lines": [
+    "word_you",
+    "nar_kronos_note_read",
+    "letter_d_sound"
+   ]
+  },
+  {
+   "at": 259,
+   "s": 7.7,
+   "from": "SentenceRoom sentence:counter:dolphin",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_runs_if_you_have_the_jasmine",
+    "word_dolphin",
+    "nar_kronos_got_counter_any",
+    "nar_kronos_away_ready"
+   ]
+  },
+  {
+   "at": 269,
+   "s": 11.5,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_kronos_fight_carpet_race_start2",
+    "taunt_jasmine_evil_storm",
+    "nar_kronos_move_pick_4",
+    "nar_kronos_use_move_fall"
+   ]
+  },
+  {
+   "at": 283,
+   "s": 5.6,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "nar_kronos_move_great_2",
+    "nar_kronos_use_bag_2"
+   ]
+  },
+  {
+   "at": 290,
+   "s": 4.4,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "word_horse",
+    "word_toy",
+    "move_kronos_titan_leap"
+   ]
+  },
+  {
+   "at": 296,
+   "s": 6.7,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "word_bug",
+    "word_bun",
+    "word_sun",
+    "word_sub"
+   ]
+  },
+  {
+   "at": 305,
+   "s": 9.7,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "word_slug",
+    "word_cat",
+    "combo_julia_star_clock_twister",
+    "move_jasmine_evil_sand_blast",
+    "nar_kronos_use_move_crunch"
+   ]
+  },
+  {
+   "at": 318,
+   "s": 8.9,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 counter",
+   "lines": [
+    "nar_kronos_move_great_3",
+    "ult_jasmine_evil",
+    "nar_kronos_use_item"
+   ]
+  },
+  {
+   "at": 328,
+   "s": 14.5,
+   "from": "Battle 2 counter",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_kronos_fight_carpet_race_finish",
+    "ult_julia",
+    "ult_kronos",
+    "nar_kronos_use_move_eat"
+   ]
+  },
+  {
+   "at": 345,
+   "s": 18.7,
+   "from": "Battle 2 finish",
+   "to": "Victory",
+   "lines": [
+    "reformed_jasmine_sand",
+    "nar_kronos_victory_1_3",
+    "nar_kronos_recap_read"
+   ]
+  },
+  {
+   "at": 388,
+   "s": 4.7,
+   "from": "Victory",
+   "to": "Victory",
+   "lines": [
+    "word_eat",
+    "nar_kronos_victory_2_3"
+   ]
+  },
+  {
+   "at": 393,
+   "s": 16.4,
+   "from": "Victory",
+   "to": "TheEnd",
+   "lines": [
+    "end_kronos_snow_open",
+    "reformed_jasmine_ride",
+    "end_julia_snow_cheer",
+    "end_dada_matt_snow_close"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

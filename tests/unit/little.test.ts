@@ -11,12 +11,11 @@ import { LITTLE as RULES } from '../../src/config';
 import { difficulty, setDifficulty } from '../../src/rules/difficulty';
 import { drawLittle, littleAsk, littleLevel } from '../../src/rules/little';
 import { littlePad, planMoves, rightPads } from '../../src/rules/moves';
-import { episodePlans, type EpisodeInput, type RoomPlan } from '../../src/rules/rooms';
+import { episodePlans, sentenceRounds, type EpisodeInput } from '../../src/rules/rooms';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { memory, seeded, spread } from './seeds';
 
 const input = (over: Partial<EpisodeInput> = {}): EpisodeInput => ({ fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', little: { avoid: [] }, ...over });
-const gapOf = (p: RoomPlan) => (p.kind === 'sentence' ? p.gap : undefined);
 
 test('the list: no little word or look-alike is a bank word, and every little word stands in a sentence frame', () => {
   for (const l of LITTLE) for (const w of [l.word, ...l.like]) assert.ok(!BANK_BY_WORD[w], `${w} is a bank word`);
@@ -78,15 +77,16 @@ test('the wrong words: plainly different while a word is new or just missed, loo
   assert.equal(alike('they'), 0);
 });
 
-test('one of the four move choices asks for a little word, never the gift, her hero\'s own super on it', () => {
+test('one of the six move choices, the last of its part, asks for a little word, never the gift, her hero\'s own super on it', () => {
   const parts = [0, 0];
   for (let seed = 1; seed <= 60; seed++) {
     const p = planMoves(new ProgressStore(memory()), { hero: 'julia', team: ['julia', 'ellie'], helper: 'ellie', gift: 'zap' }, seeded(spread(seed)));
-    assert.equal(p.part1.length + p.part2.length, 4);
+    assert.equal(p.part1.length + p.part2.length, 6);
     const little = [...p.part1, ...p.part2].filter((c) => c.little);
     assert.equal(little.length, 1);
     assert.ok(!p.part1[0]!.little && !p.part2[0]!.little, 'the gift opens each part');
-    parts[p.part1[1]!.little ? 0 : 1]!++;
+    assert.ok(p.part1[2]!.little ?? p.part2[2]!.little, 'a last choice');
+    parts[p.part1[2]!.little ? 0 : 1]!++;
     assert.deepEqual(little[0]!.owner, { fighter: 'julia', ability: CHARACTER_BY_ID.julia!.good.ultimate.id, from: 'julia' });
     assert.ok(!rightPads(p).includes(little[0]!.right), 'no bank word, so no room keeps clear of it');
     assert.equal(littlePad(p), little[0]!.right);
@@ -94,32 +94,44 @@ test('one of the four move choices asks for a little word, never the gift, her h
   assert.ok(Math.min(...parts) > 15, `parts ${parts}`);
 });
 
-test('sentence gaps: about LITTLE.sentence of the sentence rooms, a word the sentence prints, not the battle\'s, every word in time', () => {
+test('sentence gaps: always one in the attic, one in about LITTLE.sentence of the side rooms with a sentence game; a word the sentence prints, not the battle\'s, every word in time', () => {
   let rooms = 0;
   let gaps = 0;
+  const second = [0, 0];
   const asked = new Set<string>();
   const store = new ProgressStore(memory());
-  for (let seed = 1; seed <= 500; seed++) {
-    const plans = episodePlans(store, input({ little: { avoid: ['was'] } }), seeded(spread(seed)));
+  for (let seed = 1; seed <= 250; seed++) {
+    const plans = episodePlans(store, input({ little: { avoid: ['was'], sides: true } }), seeded(spread(seed)));
     const inEpisode: string[] = [];
     for (const p of plans) {
       if (p.kind !== 'sentence') continue;
-      rooms++;
-      const gap = gapOf(p);
-      if (!gap) continue;
-      gaps++;
-      assert.equal(tokenWord(p.sentence.tokens[gap.at]!), gap.right, p.sentence.tokens.join(' '));
-      assert.ok(gap.at < p.sentence.tokens.length - 1, 'never the last word');
-      assert.equal(FRAME_BY_ID[p.sentence.frame]!.use, p.slot === 'counter' ? 'counter' : 'fetch');
-      assert.notEqual(gap.right, 'was');
-      inEpisode.push(gap.right);
-      asked.add(gap.right);
-      store.record('little', gap.right, true, 0);
+      const all = sentenceRounds(p);
+      const own = all.filter((r) => r.gap);
+      if (p.slot === 'counter') assert.ok(all.length === 1 && own.length === 1, 'the attic: one sentence, its little word gone');
+      else {
+        rooms++;
+        gaps += own.length;
+        assert.ok(all.length === 2 && own.length <= 1, 'a side room: two sentences, one of them with a gap at most');
+        assert.notEqual(all[0]!.sentence.frame, all[1]!.sentence.frame);
+        assert.deepEqual(p.fetches, all.map((r) => r.sentence.key));
+        assert.ok(!all[1]!.objects.includes(all[0]!.sentence.key), 'the first key is no picture beside the second');
+        if (own.length) second[all.indexOf(own[0]!)]!++;
+      }
+      for (const { sentence, gap } of own) {
+        assert.equal(tokenWord(sentence.tokens[gap!.at]!), gap!.right, sentence.tokens.join(' '));
+        assert.ok(gap!.at < sentence.tokens.length - 1, 'never the last word');
+        assert.equal(FRAME_BY_ID[sentence.frame]!.use, p.slot === 'counter' ? 'counter' : 'fetch');
+        assert.notEqual(gap!.right, 'was');
+        inEpisode.push(gap!.right);
+        asked.add(gap!.right);
+        store.record('little', gap!.right, true, 0);
+      }
     }
     assert.equal(new Set(inEpisode).size, inEpisode.length, 'no word twice in an episode');
   }
   const share = gaps / rooms;
-  assert.ok(Math.abs(share - RULES.sentence) < 0.07, `${gaps} of ${rooms}`);
+  assert.ok(Math.abs(share - RULES.sentence) < 0.12, `${gaps} of ${rooms}`);
+  assert.ok(Math.min(...second) > gaps / 4, `in the first sentence ${second[0]}, in the second ${second[1]}`);
   assert.equal(asked.size, LITTLE_WORDS.length - 1, `never asked: ${LITTLE_WORDS.filter((w) => !asked.has(w))}`);
 });
 

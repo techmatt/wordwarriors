@@ -88,13 +88,13 @@ composes, or a built clip says older text (run `voice:build`); `qacategories.tes
 every line in `lines.json` to American spelling.
 
 Shared steps in `tests/harness.ts`: `playRoom(page, opts)` / `playSentenceRoom` take a
-`RoomPlay` (`{ wrongFirst, idleMs, wrongPauseMs, dadAway }`); `playChargeRoom`,
+`RoomPlay` (`{ wrongFirst, idleMs, wrongPauseMs }`); `playChargeRoom`,
 `playBridgeRoom`, `playShifterRoom`, `playRhymeRoom`; `chooseWrong`, `toParentAndBack` (F9 out,
 red back), `dadLock(page, on?)`, `seedSolidFrames(page, extra)` (before `boot`), `toTheEnd`,
 `playAgain`. `leaveBedroom` plays the entry hall's warm-up too unless given `{ grab: false }`.
 
 `playEpisode` checks each battle part's length (40-120 s of simulation time) for whatever
-fight style the cast drew, and its one ultimate and two move choices. The brawl is the default
+fight style the cast drew, and its one ultimate and three move choices. The brawl is the default
 episode's own; the fight of every villain in `EPISODE_VILLAINS` (seven contests, `magic_show`,
 `titan_showdown`) is left to `villains.spec`, both parts. `tests/fights.spec.ts` (slow lane, about
 9 s a style at speed 10, `-g cook_off` for one) plays the other contests, one part each. `tests/storyFight.spec.ts` plays the story fight against Evil

@@ -6,7 +6,7 @@
  */
 
 import type { MoveChoicePlan } from '../../src/rules/moves';
-import type { RoomPlan } from '../../src/rules/rooms';
+import { saidOnly, sentenceRounds, type SentencePlan } from '../../src/rules/rooms';
 import { progress } from '../../src/state/progress';
 
 type Right = (word: string) => boolean;
@@ -22,14 +22,22 @@ export function answerReads(words: readonly string[], right: Right): void {
 }
 
 /**
- * A sentence with a gap (item 206), as SentenceRoom records it: its little word, and nothing of the
- * last word, which was said to her. False for any other room.
+ * A sentence room (item 207), as SentenceRoom records it: each gap's little word, and each last word she
+ * read herself (not a side room's beside a gap, which is said to her). Returns the last words read.
  */
-export function answerGap(p: RoomPlan, right: Right): boolean {
-  if (p.kind !== 'sentence' || !p.gap) return false;
-  const ok = right(p.gap.right);
-  progress.record('little', p.gap.right, ok, ok ? 0 : 1);
-  return true;
+export function answerSentences(p: SentencePlan, right: Right, frame: () => boolean): string[] {
+  const reads: string[] = [];
+  for (const r of sentenceRounds(p)) {
+    if (r.gap) {
+      const ok = right(r.gap.right);
+      progress.record('little', r.gap.right, ok, ok ? 0 : 1);
+    }
+    if (saidOnly(p, r)) continue;
+    reads.push(r.sentence.key);
+    progress.record('frames', r.sentence.frame, frame(), 0);
+  }
+  answerReads(reads, right);
+  return reads;
 }
 
 /** The battle's pads, as BattleScene records them. */

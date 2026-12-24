@@ -14,7 +14,8 @@
  *
  * She walks to a picture and presses green. Right: a burst, the word (the
  * first time it is said), and it
- * flies into her bag as a battle item; then the front door appears. Wrong: a
+ * flies into her bag as a battle item. Then a second one, straight to its clue (item 207);
+ * then the front door appears. Wrong: a
  * giggle and "That's the CAT! We need the ..." and the clue again at the same
  * level; from GRAB.helpAfter misses the clue is the slow sound-out, the
  * letters shown, never blended. No penalty;
@@ -54,6 +55,8 @@ const HELP_GAP_MS = 700;
 export class EntryScene extends RoomScene {
   private phase: Phase = 'intro';
   private word = '';
+  /** Which of the hall's words she is on: 0, then 1. */
+  private nth = 0;
   private level: GrabLevel = GRAB.startLevel;
   private misses = 0;
   private bag: Bag | null = null;
@@ -106,14 +109,9 @@ export class EntryScene extends RoomScene {
 
   protected build(): void {
     const plan = grabPlan();
-    this.word = plan.word;
-    // The level and the misses live on the episode, so a trip to the parent
-    // page (F9) and back neither forgets a miss nor reads the level it moved.
-    const g = episode.grab!;
-    g.level ??= grabLevel(progress, this.word);
-    this.level = g.level as GrabLevel;
-    this.misses = g.misses;
-    const got = episode.fetched.includes(this.word);
+    // Back from the parent page (F9) with both in her bag: the hall as she left it.
+    const got = episode.grab!.at >= plan.words.length;
+    this.ask(got ? plan.words.length - 1 : episode.grab!.at);
     this.setPhase('intro');
 
     const things = ENTRY_HALL.spots.map((p) => new Phaser.Geom.Rectangle(p.x - 70, p.y - 140, 140, 150));
@@ -153,11 +151,10 @@ export class EntryScene extends RoomScene {
       const pic = fitPicture(this.add.image(0, -4, `pic_${word}`).setOrigin(0.5, 1), PIC, PIC);
       const spot = this.addSpot(`grab_${word}`, p.x, p.y, [pic], word === this.word);
       spot.obj.setData('word', word);
-      if (got) {
-        // Back from the parent page with it in her bag: the hall as she left it.
-        spot.enabled = false;
-        if (word === this.word) spot.obj.setVisible(false);
-      }
+      // One in her bag is gone from the floor; with both there, nothing is left to pick.
+      const taken = plan.words.indexOf(word) >= 0 && plan.words.indexOf(word) < episode.grab!.at;
+      if (taken) spot.obj.setVisible(false);
+      if (got || taken) spot.enabled = false;
     });
 
     // The front door: not there until she has the thing (a door she cannot use yet is not there at all).
@@ -174,6 +171,19 @@ export class EntryScene extends RoomScene {
       return;
     }
     void this.run();
+  }
+
+  /**
+   * Word `nth` is the one asked for. Its level and its misses live on the episode, so a trip to the
+   * parent page (F9) and back neither forgets a miss nor reads the level it moved.
+   */
+  private ask(nth: number): void {
+    const g = episode.grab!;
+    this.nth = nth;
+    this.word = g.words[nth]!;
+    g.level ??= grabLevel(progress, this.word);
+    this.level = g.level as GrabLevel;
+    this.misses = g.misses;
   }
 
   /** The board shows the whole word, green: she has it. */
@@ -201,6 +211,7 @@ export class EntryScene extends RoomScene {
 
   /** The letter board: one box per letter, empty until the clue fills or lights it. */
   private buildBoard(): void {
+    this.board?.destroy();
     const n = this.word.length;
     const width = n * TILE + (n - 1) * TILE_GAP;
     const parts: Phaser.GameObjects.GameObject[] = [this.add.rectangle(0, 0, width + 40, TILE + 30, 0x1a1030, 0.55).setStrokeStyle(3, 0xffffff, 0.7)];
@@ -219,7 +230,23 @@ export class EntryScene extends RoomScene {
   private async run(): Promise<void> {
     await this.wait(500);
     this.locked = true;
-    await this.narrate('grab_ask');
+    await this.narrate(this.nth ? 'grab_need' : 'grab_ask');
+    await this.giveClue();
+    this.setPhase('find');
+  }
+
+  /** The first is in her bag: a fresh board, and straight to the second's clue, no line before it (item 207). */
+  private async second(): Promise<void> {
+    this.ask(1);
+    for (const s of this.spots) {
+      const word = s.obj.getData('word') as string | undefined;
+      if (!word) continue;
+      s.correct = word === this.word;
+      s.enabled = word !== episode.grab!.words[0];
+    }
+    this.stepOff();
+    this.buildBoard();
+    this.setPhase('intro');
     await this.giveClue();
     this.setPhase('find');
   }
@@ -326,6 +353,8 @@ export class EntryScene extends RoomScene {
     // right first time is one level harder, a first-try miss one easier.
     progress.setRampLevel('grab', this.word, stepLevel(recordedGrabLevel(progress, this.word), firstTry));
     if (!episode.fetched.includes(this.word)) episode.fetched.push(this.word);
+    Object.assign(episode.grab!, { at: this.nth + 1, level: null, misses: 0 });
+    const last = this.nth + 1 >= episode.grab!.words.length;
 
     const y = spot.y - 80;
     sfxRight();
@@ -339,13 +368,18 @@ export class EntryScene extends RoomScene {
     // Its picture leaves the floor as it flies.
     this.tweens.add({ targets: spot.obj, alpha: 0, duration: 250 });
     sfxSummon();
-    await this.guard(this.bag?.receive(`pic_${this.word}`, spot.x, y) ?? Promise.resolve());
-    // The door pops out as its line starts (item 039: "out the door" came before there was one).
+    const flown = this.guard(this.bag?.receive(`pic_${this.word}`, spot.x, y) ?? Promise.resolve());
+    if (!last) {
+      await flown;
+      return this.second();
+    }
+    // The door pops out as its line starts (item 039: "out the door" came before there was one), and she may
+    // go as it is said (item 207).
     this.openDoor();
-    await this.narrate('grab_door');
+    await this.tell('grab_door');
   }
 
   protected override extraHooks() {
-    return { grab: { word: this.word, level: this.level, misses: this.misses, objects: episode.grab?.objects ?? [], phase: this.phase } };
+    return { grab: { word: this.word, words: episode.grab?.words ?? [], level: this.level, misses: this.misses, objects: episode.grab?.objects ?? [], phase: this.phase } };
   }
 }

@@ -30,10 +30,10 @@ export interface RoomInfo {
   debug?: { done: string[]; games: string[] };
   /** Ghost boxes in Spelling: the word and how many letters are in. */
   spelling?: { word: string; filled: number };
-  /** The sentence game (`gap`: a little word is missing, item 206): its tokens (upper case), key word, frame, which pass, the token in play, and every token her green's read lit, in order. */
-  sentence?: { tokens: string[]; key: string; frame: string; pass: 'listen' | 'read' | 'find' | 'done'; index: number; gap: { word: string; at: number; words: string[]; open: boolean; lit: boolean } | null; skipped: boolean; readLit: number[]; readDot?: { x: number; y: number } | null; bannerBottom?: number };
-  /** The home warm-up (item 033): the word to grab, its level on the ramp (1 easiest), misses so far, the hall's pictures. */
-  grab?: { word: string; level: number; misses: number; objects: string[]; phase: string };
+  /** The sentence game (`gap`: a little word is missing, item 206): its tokens (upper case), key word, frame, which pass, the token in play, and every token her green's read lit, in order. `nth` of `of`: the visit's task on now (item 207); `smudged`: the attic's note still hides its last word. */
+  sentence?: { nth: number; of: number; smudged: boolean; tokens: string[]; key: string; frame: string; pass: 'listen' | 'read' | 'find' | 'done'; index: number; gap: { word: string; at: number; words: string[]; open: boolean; lit: boolean } | null; skipped: boolean; readLit: number[]; readDot?: { x: number; y: number } | null; bannerBottom?: number };
+  /** The home warm-up (item 033): the word to grab now, of the hall's two `words` (item 207), its level on the ramp (1 easiest), misses so far, the hall's pictures. */
+  grab?: { word: string; words: string[]; level: number; misses: number; objects: string[]; phase: string };
   /** The word machine (item 026): the round in play (`index` of `rounds`), its tiles, and what is in the slot. */
   machine?: {
     mode: string;
@@ -50,28 +50,22 @@ export interface RoomInfo {
   /**
    * Charge the Spell (item 053): the visit's words (item 140), the round on
    * now (`round`, its `word` and `runes`), the rune lit (`index`, `sound`),
-   * the phase, whether Dad is being asked now, its timeouts so far, and what
-   * is charged.
+   * the phase, and what is charged.
    */
   charge?: {
     /** Every word the visit spells, a round each (item 140), and the round on now. */
     words: string[];
     round: number;
-    /** The word this round's runes spell (item 058), and how its read went (Dad's yes or no, `modelled` when it went solo, item 106, or `helped`, his yes during that, M34; null before). */
+    /** The word this round's runes spell (item 058). */
     word: string;
-    read: 'yes' | 'no' | 'modelled' | 'helped' | null;
-    /** Solo mode (item 106): the helper says each sound with her and they read the word together. */
-    solo: boolean;
     runes: string[];
     index: number;
     sound: string;
-    phase: 'sounds' | 'explain' | 'prompt' | 'sayback' | 'charging' | 'read' | 'reading' | 'done';
-    asking: boolean;
-    timeouts: number;
+    phase: 'sounds' | 'prompt' | 'sayback' | 'charging' | 'cast' | 'casting' | 'done';
     charged: string[];
-    /** Game time (scene clock) since the visit began, and since this round began when its read was first asked (0 before): the round's length (items 059, 140). */
+    /** Game time (scene clock) since the visit began, and since this round began when its word was ready to cast (0 before): the round's length (items 059, 140). */
     elapsedMs: number;
-    readAtMs: number;
+    castAtMs: number;
     /** Each slot's scale at the top and its letter's (item 200: 1 and 1 whenever nothing pulses). */
     sizes: { slot: number; letter: number }[];
   };
@@ -79,8 +73,7 @@ export interface RoomInfo {
    * The Stretchy Bridge (item 054): the visit's words, the one on the bridge
    * (`index`, `word`, its stones' `units`, the far bank's `pictures`, its help
    * `level`), the phase, the stone she stands on (-1 none), whether the stones
-   * sound now, any help so far, whether the pictures are up, Dad's replays and
-   * timeouts, wrong picks, whether Dad is being asked, and the sound held now.
+   * sound now, any help so far, wrong picks, and the sound held now.
    */
   bridge?: {
     words: string[];
@@ -89,15 +82,11 @@ export interface RoomInfo {
     units: string[];
     pictures: string[];
     level: number;
-    phase: 'intro' | 'slide' | 'say' | 'replay' | 'pick' | 'check' | 'done';
+    phase: 'intro' | 'slide' | 'replay' | 'pick' | 'check' | 'done';
     stone: number;
     voiced: boolean;
     aided: boolean;
-    picturesUp: boolean;
-    replays: number;
-    timeouts: number;
     misses: number;
-    asking: boolean;
     holding: string | null;
   };
   /**
@@ -201,6 +190,8 @@ export interface BattleInfo {
     /** The villain's body, the same way (item 071, M8, M17), or null with no villain standing. */
     villain: number[] | null;
   } | null;
+  /** Words up for her to read before her green throws them (item 207): the bag's, or the counter's. */
+  throw: string[] | null;
   /** Her hero's position on the arena floor. */
   me: { x: number; y: number } | null;
   /** Fetched items used this part. */
@@ -250,6 +241,8 @@ export const hookState: {
   recap: RecapCard[];
   /** The recap is said and its green is live (on to THE END, item 085). */
   recapDone: boolean;
+  /** The recap's card waiting for her green to turn it over (item 207), its word. */
+  recapTurn: string | null;
   ending: EndingInfo | null;
   theEnd: TheEndInfo | null;
   /** The scene last opened; '' before the first. */
@@ -261,6 +254,7 @@ export const hookState: {
   battle: null,
   recap: [],
   recapDone: false,
+  recapTurn: null,
   ending: null,
   theEnd: null,
   scene: '',

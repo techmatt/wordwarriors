@@ -17,7 +17,7 @@
  * - `ultimate` / `finale`: the villain flies up until he is a dot and dives.
  *   Part 1: the heroes are floored and retreat ("To be continued!"). Part 2:
  *   the counter-item stops him (the battle's own counter staging), everyone's
- *   finisher, and he turns good.
+ *   finisher, her finishing word (a move choice, item 207), and he turns good.
  *
  * Big moves get the stage: the camera punches in, a held frame, a splash
  * picture behind the move (`fx_story_<id>`) and too many particles.
@@ -75,7 +75,7 @@ export interface StoryHost extends StageHost, Pick<WalkHost, 'controls'> {
   ultimateWindUp(): Promise<WindUp>;
   ultimateFloors(w: WindUp): Promise<void>;
   ultimateCountered(w: WindUp): Promise<void>;
-  finish(): Promise<void>;
+  finish(choose: () => Promise<void>): Promise<void>;
   retreat(): void;
   /** The fight's closing fade, black or (`white`) the victory's, then on to the next step. */
   closeAndAdvance(white?: boolean): Promise<void>;
@@ -177,7 +177,7 @@ export class StoryDirector {
 
   private async fetched(beat: StoryBeat): Promise<void> {
     const b = this.b;
-    const any = episode.fetched.length > 0 || (episode.charged?.part === b.part && episode.charged.sounds.length > 0);
+    const any = episode.fetched.length > 0 || (episode.charged?.part === b.part && episode.charged.spells.length > 0);
     if (beat.all && any) await this.sayAll(beat.lines);
     if (beat.all) await b.useAllFetched(b.beat(1.4));
     await b.useCharged(b.beat(RUNE_GAP));
@@ -363,7 +363,7 @@ export class StoryDirector {
     const w = await b.ultimateWindUp();
     await this.flyAndDive(w.v, beat.big, false, w.aura);
     await b.ultimateCountered(w);
-    await b.finish();
+    await b.finish(() => this.choice());
     b.phase = 'end';
     await b.wait(b.beat(1.2));
     await b.closeAndAdvance(true);

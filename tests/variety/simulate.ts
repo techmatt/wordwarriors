@@ -45,7 +45,8 @@ import { RHYME_FAMILIES, RHYME_WORDS, nasalNear, rhymeWords } from '../../src/ru
 import { variantKeys } from '../../src/rules/story';
 import { progress } from '../../src/state/progress';
 import { seeded, spread } from '../unit/seeds';
-import { answerGap, answerPads, answerReads } from './answer';
+import { saidOnly, sentenceRounds } from '../../src/rules/rooms';
+import { answerSentences, answerPads, answerReads } from './answer';
 
 const arg = (name: string, fallback: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const EPISODES = Number(arg('episodes', '300'));
@@ -145,12 +146,12 @@ for (let e = 0; e < EPISODES; e++) {
 
   // Words, by where she reads or sees them.
   saw(e, 'words', 'gift word', [gift], ACTIONS.map((w) => w.word));
-  saw(e, 'words', 'warm-up word', [grab.word]);
-  saw(e, 'pictures', 'warm-up hall pictures', grab.objects.filter((w) => w !== grab.word));
+  saw(e, 'words', 'warm-up words', grab.words);
+  saw(e, 'pictures', 'warm-up hall pictures', grab.objects.filter((w) => !grab.words.includes(w)));
   pictureChoice(e, 'warm-up', grab.objects);
   const all = [...moves.part1, ...moves.part2];
   const choices = all.filter((c) => !c.little);
-  const gaps = house.flatMap((p) => (p.kind === 'sentence' && p.gap ? [p.gap] : []));
+  const gaps = house.flatMap((p) => (p.kind === 'sentence' ? sentenceRounds(p).flatMap((r) => (r.gap ? [r.gap] : [])) : []));
   saw(e, 'words', 'little word, battle', all.filter((c) => c.little).map((c) => c.right), LITTLE_WORDS);
   saw(e, 'words', 'little word, sentence gap', gaps.map((g) => g.right), LITTLE_WORDS);
   saw(e, 'words', 'move pads (right)', choices.map((c) => c.right), ACTIONS.map((w) => w.word));
@@ -161,21 +162,23 @@ for (let e = 0; e < EPISODES; e++) {
   saw(e, 'items', 'fetched items', house.slice(0, 2).flatMap((p) => p.fetches), THINGS.map((w) => w.word));
   const read: string[] = [gift, ...choices.map((c) => c.right)];
   for (const p of house) {
-    if (answerGap(p, right)) {
-      saw(e, 'sentences', 'frames (with a gap)', p.kind === 'sentence' ? [p.sentence.frame] : []);
-      continue;
-    }
-    read.push(...p.fetches);
-    saw(e, 'words', `words read: ${p.kind}`, p.fetches);
+    const got = p.kind === 'sentence' ? answerSentences(p, right, right) : p.fetches;
+    read.push(...got);
+    saw(e, 'words', `words read: ${p.kind}`, got);
     if (p.slot !== 'counter') {
       const again = readAgain.get(p.kind) ?? [0, 0];
-      readAgain.set(p.kind, [again[0] + p.fetches.filter((w) => before.has(w)).length, again[1] + p.fetches.length]);
+      readAgain.set(p.kind, [again[0] + got.filter((w) => before.has(w)).length, again[1] + got.length]);
     }
     if (p.kind === 'sentence') {
-      saw(e, 'sentences', `frames (${p.slot === 'counter' ? 'counter' : 'fetch'})`, [p.sentence.frame], FRAMES.filter((f) => f.use === (p.slot === 'counter' ? 'counter' : 'fetch')).map((f) => f.id));
-      saw(e, 'pictures', 'sentence room pictures (not the key)', p.objects.filter((w) => w !== p.key));
-      pictureChoice(e, `sentence ${p.slot}`, p.objects);
-      progress.record('frames', p.sentence.frame, right(), 0);
+      const use = p.slot === 'counter' ? 'counter' : 'fetch';
+      for (const r of sentenceRounds(p)) {
+        if (r.gap) saw(e, 'sentences', 'frames (with a gap)', [r.sentence.frame]);
+        saw(e, 'sentences', `frames (${use})`, [r.sentence.frame], FRAMES.filter((f) => f.use === use).map((f) => f.id));
+        if (saidOnly(p, r)) continue;
+        saw(e, 'pictures', 'sentence room pictures (not the key)', r.objects.filter((w) => w !== r.sentence.key));
+        pictureChoice(e, `sentence ${p.slot}`, r.objects);
+      }
+      continue;
     }
     if (p.kind === 'machine') {
       saw(e, 'pictures', 'machine pictures', p.machine.rounds.map((r) => r.word));
@@ -188,7 +191,10 @@ for (let e = 0; e < EPISODES; e++) {
     }
     if (p.kind === 'charge') {
       saw(e, 'phonics', 'charge runes', chargeRunes(p.charge), RUNES.map((r) => r.sound));
-      for (const r of chargeRunes(p.charge)) progress.record('sounds', r, true, 0);
+      // Modelled, never judged (item 207).
+      for (const r of chargeRunes(p.charge)) progress.model('sounds', r);
+      for (const w of p.fetches) progress.model('words', w);
+      continue;
     }
     if (p.kind === 'bridge') saw(e, 'pictures', 'bridge far-bank pictures (not the word)', p.bridge.rounds.flatMap((r) => r.pictures.filter((w) => w !== r.word)));
     if (p.kind === 'bridge') pictureChoice(e, 'bridge', p.bridge.rounds.flatMap((r) => r.pictures));
@@ -222,14 +228,14 @@ for (let e = 0; e < EPISODES; e++) {
     answerReads(reads, right);
   }
   saw(e, 'words', 'every word read (rooms, counter, pads, gift)', read, LIVE.map((w) => w.word));
-  saw(e, 'words', 'every word read or shown (+ warm-up, pictures)', [...read, grab.word, ...grab.objects], LIVE.map((w) => w.word));
+  saw(e, 'words', 'every word read or shown (+ warm-up, pictures)', [...read, ...grab.objects], LIVE.map((w) => w.word));
   if (NEW_WORDS.length) saw(e, 'words', 'new words (?words=new), read', read.filter((w) => NEW_WORDS.includes(w)), NEW_WORDS);
   saw(e, 'phonics', 'first sounds read', read.map((w) => bank(w)?.onset || '(vowel)'), [...new Set(LIVE.map((w) => w.onset || '(vowel)'))]);
   saw(e, 'phonics', 'short vowels read', read.map((w) => bank(w)?.vowel ?? 'long'), [...VOWEL_LIST, 'long']);
   saw(e, 'phonics', 'levels read', read.map((w) => String(bank(w)?.level ?? '?')), ['1', '2', '3']);
   saw(e, 'phonics', 'rimes read', read.map((w) => bank(w)?.rime));
   answerPads(all, right);
-  progress.record('grabs', grab.word, right(), 0);
+  for (const w of grab.words) progress.record('grabs', w, right(), 0);
   const ending = plans.drawEnding();
   saw(e, 'places', 'victory scene', [ending], ENDINGS.map((x) => x.id));
   progress.remember('ending', ending);

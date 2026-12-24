@@ -11,8 +11,8 @@
 import { test, expect } from '@playwright/test';
 
 import { HUB } from '../content/house/house';
-import { boot, collectErrors, expectNoErrors, until } from './harness';
-import { coverIssues, inter, layoutIssues, type Layout } from './qa/checks';
+import { boot, collectErrors, expectNoErrors, press, shotIn, until, setSpeed } from './harness';
+import { coverIssues, inter, type Layout } from './qa/checks';
 import { qaLayout as layout } from './qa/probe';
 
 /** The box's word texts as one rectangle: left, top, right, bottom. */
@@ -22,26 +22,37 @@ function boxOf(l: Layout): [number, number, number, number] | null {
   return [Math.min(...words.map((t) => t.b[0])), Math.min(...words.map((t) => t.b[1])), Math.max(...words.map((t) => t.b[2])), Math.max(...words.map((t) => t.b[3]))];
 }
 
-test('hub: "stand in the circle" keeps the box off the circle and the gift\'s card', async ({ page }) => {
+test('hub: "find ZAP!" and the circle line keep the box off the two spots, their words and the gift\'s card', async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=house&nojourney=1&qa=1');
-  const s = await until(page, (st) => st.scene === 'Hub' && /^hub_\w+_circle$/.test(st.voice.speaking ?? ''), 90_000, 'the circle line');
-  await page.waitForTimeout(300);
-  const l = await layout(page);
-  const box = boxOf(l);
-  expect(box, 'the circle line is captioned').not.toBeNull();
-  // The circle stands at HUB.circle: its middle is above its spot.
-  const cy = HUB.circle.y;
-  expect(box![3] < cy - 80 || box![1] > cy, `box ${box} clear of the circle`).toBe(true);
-  expect(layoutIssues(l, s.scene, new Set()).filter((i) => i.kind === 'target-covered')).toEqual([]);
-  // Item 089: the line sending her to the circle went to the top, kept off the circle, and hid the gift's card.
-  const gift = s.episode.gift!.toUpperCase();
-  const card = l.texts.find((t) => t.scene === 'Hub' && t.text === gift);
-  expect(card, `the gift's card (${gift})`).toBeTruthy();
-  const boxes = l.covers.filter((c) => c.scene === 'Hub' && c.kind === 'dialogue');
-  expect(boxes.length, 'the dialogue box').toBeGreaterThan(0);
-  expect(boxes.reduce((n, c) => n + inter(c.b, card!.b), 0), 'card under the box').toBe(0);
-  expect(coverIssues(l, 'Hub')).toEqual([]);
+  await until(page, (st) => st.scene === 'Hub' && /_gift_word_/.test(st.voice.speaking ?? ''), 90_000, 'the reveal');
+  // Real speed for the short lines looked at.
+  await setSpeed(page, 1);
+  await until(page, (st) => /_find_move_/.test(st.voice.speaking ?? ''), 90_000, 'the find line');
+  const pads = (await until(page, (st) => Boolean(st.episode.house.gifts), 5_000, 'the two words')).episode.house.gifts!;
+  const check = async (what: string): Promise<void> => {
+    await page.waitForTimeout(300);
+    const l = await layout(page);
+    const box = boxOf(l);
+    expect(box, `${what} is captioned`).not.toBeNull();
+    const cy = HUB.gifts[0].y;
+    expect(box![3] < cy - 230 || box![1] > cy, `box ${box} clear of the spots`).toBe(true);
+    for (const w of pads) {
+      const board = l.texts.find((t) => t.scene === 'Hub' && t.text === w.toUpperCase());
+      expect(board, `the board ${w}`).toBeTruthy();
+      const boxes = l.covers.filter((c) => c.scene === 'Hub' && c.kind === 'dialogue');
+      expect(boxes.length, 'the dialogue box').toBeGreaterThan(0);
+      expect(boxes.reduce((n, c) => n + inter(c.b, board!.b), 0), `${w} under the box`).toBe(0);
+    }
+    expect(coverIssues(l, 'Hub')).toEqual([]);
+  };
+  await check('find');
+  await shotIn('207')(page, 'hub-gift');
+  await until(page, (st) => !st.voice.busy && !st.room?.locked, 20_000, 'quiet');
+  // Yellow: how to take it, then what to find again.
+  await press(page, 'yellow');
+  await until(page, (st) => /^hub_\w+_circle$/.test(st.voice.speaking ?? ''), 10_000, 'the circle line');
+  await check('the circle line');
   expectNoErrors(errors);
 });
 

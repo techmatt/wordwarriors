@@ -35,8 +35,10 @@ EPISODE_VILLAINS.forEach(([villain, ally], i) => {
     }
     for (const k of keys) expect(end.episode.read).toContain(k);
     expect(end.battle?.villains[0]?.hp).toBe(0);
-    // Reformed: his sorry ends the battle, his ending plays in the victory scene.
-    expect(end.voice.history.filter((id) => id.startsWith(`reformed_${villain}_`)).length, 'the sorry and the ending').toBe(2);
+    // Reformed: his sorry ends the battle, his ending plays in the victory scene, after the recap.
+    await page.keyboard.press('F2');
+    const last = await until(page, (s) => s.scene === 'Ending' && (s.ending?.said.length ?? 0) >= 2, 60_000, 'the victory scene, his line said');
+    expect(last.voice.history.filter((id) => id.startsWith(`reformed_${villain}_`)).length, 'the sorry and the ending').toBe(2);
     expectNoErrors(errors);
   });
 });

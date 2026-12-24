@@ -9,7 +9,7 @@ battle between characters she likes, powered up by what she fetched.
 
 An **episode**: bedroom wake-up → entry hall warm-up → the hub and two side rooms →
 battle part 1 (the villain's ultimate wins: retreat) → the attic's counter sentence →
-battle part 2 (victory) → victory scene and recap → THE END. Steps: `src/episode/state.ts`;
+battle part 2 (victory) → recap and victory scene → THE END. Steps: `src/episode/state.ts`;
 everything else (cast draw, choice mode, rooms, dev keys, `?scene=` URLs): `docs/episode.md`.
 The tests play the fixed default episode (`EPISODE_DEFAULTS`, `?cast=default`: Julia,
 helper Ellie, villain Evil Tiamat). **Parked** games keep their code but are out of the
@@ -71,7 +71,7 @@ plus the specs covering what changed (`npx playwright test <spec>`). `test:slow`
 | `npm run variety`, `perf`, `shots`, `qa` | Simulated episodes' variety, boot timings, screenshots, the bug-hunt checker (`docs/tools.md`) |
 
 **Faster tests over thorough tests where reasonable** (Matt): fewer seeds, a faster clock, one
-walk shared by several checks; Matt scales coverage up on problems. A new browser test over
+walk shared by several checks. A new browser test over
 ~10 s gets `SLOW`. Shortcuts, `WW_WORKERS`: `docs/testing.md`, *Speed, GPU and workers*.
 
 **Content work:** edit `content/`, then "the three commands": `npm run voice:lines && npm run
@@ -112,9 +112,9 @@ header, never by asking Matt; promotion (`art:pick`) rides a later, normal item.
 
 ## Standing design rules (law)
 
+- **Less waiting, more doing**: `docs/rulings.md`.
 - **No automatic difficulty.** Every help ramp (warm-up, bridge, Shape-Shifter, rhyme room,
-  a solid frame's skipped listening pass, sound-alike distractors; Charge the Spell has
-  none) records her level but starts at its most helpful and goes no further than
+  a solid frame's skipped listening pass, sound-alike distractors; Charge has none) records her level but starts at its most helpful and goes no further than
   `DIFFICULTY`, which only Matt raises (2 since 2026-12-22): a word she struggles with keeps its help.
   Each game picks words by length in sound units, never by level: decoding games short,
   recognition roles any. Every rotation (cast, forms, rooms, games, variants, scenes,
@@ -141,13 +141,14 @@ header, never by asking Matt; promotion (`art:pick`) rides a later, normal item.
   word is fine: she has already picked it. The right pad fires the supercharged move.
 - **Sentence game:** the sentence's last word is the **key word**, never spoken until she
   has answered (unless a little word is the missing one).
-  - Pass 1 (listen): voiced karaoke that stops at the key word, which pulses in a beat of
-    silence. Skipped once the frame is solid (`SENTENCE_SOLID`), only from `DIFFICULTY` 2.
+  - Two sentences a side-room visit; the attic's one is mended, then read.
+  - Pass 1 (listen): voiced karaoke that stops at the key word, which pulses. Skipped
+    for the second sentence, and once the frame is solid, from `DIFFICULTY` 2.
   - Pass 2 (her turn) starts with nothing lit. Her one green reads the sentence, each
     frame word lit as its line is said, up to the key word, which lights in silence and is
     then sounded out unit by unit (a digraph one sound), never blended and never said
-    whole (a non-decodable key word like MICE gets only its first sound). Then the
-    pictures wake and her next green takes the one she stands at. Yellow before that
+    whole (MICE, not decodable, only its first sound), as the
+    pictures wake; her next green takes the one she stands at. Yellow before that
     first green repeats the instruction; after it, yellow (and a miss) sounds the key word
     out again. Right: the whole sentence is read with the key word.
   - Voice is a prefix line ("Rilla is scared of...") plus the key word's own `word_<x>`

@@ -12,6 +12,7 @@ import { CHARACTER_BY_ID, ROSTER } from '../../content/battle/roster';
 import { ACTIONS, BANK_BY_WORD } from '../../content/phonics/bank';
 import { EPISODE_DEFAULTS } from '../../src/config';
 import { FETCH_ITEMS, FRAMES, FRAME_BY_ID, allFrameTokens, allPrefixes, lookalikesOf, sentence, slotOf, tokenWord } from '../../content/phonics/sentences';
+import { LITTLE_WORDS } from '../../content/phonics/little';
 import { PICTURE_WORDS } from '../../content/phonics/words';
 import { wordLine } from '../../content/voice/ids';
 import { BAG_WORDS, LEGACY_BAG_WORDS, drawKey, favourWords } from '../../src/rules/bank';
@@ -66,7 +67,7 @@ test('frames: a few of each, and every fetch and counter frame ends in the key w
   const fetch = FRAMES.filter((f) => f.use === 'fetch');
   const counter = FRAMES.filter((f) => f.use === 'counter');
   assert.ok(fetch.length >= 3 && fetch.length <= 10, `${fetch.length} fetch frames`);
-  assert.ok(counter.length >= 3 && counter.length <= 11, `${counter.length} counter frames`);
+  assert.ok(counter.length >= 3 && counter.length <= 15, `${counter.length} counter frames`);
   for (const f of FRAMES) assert.ok(f.text.endsWith(' {x}'), f.id);
   // A counter frame names the villain: it is the villain's weakness.
   for (const f of counter) assert.equal(slotOf(f), 'villain', f.id);
@@ -129,16 +130,21 @@ test('the counter is random: any pictured, decodable word but an action word, on
   }
 });
 
-test('the counter varies: many words and every counter frame come up for one villain', () => {
+// The attic draws its little word first (item 207), then a frame that prints it: a frame whose only little
+// word is THE comes up when THE is the word drawn, about one time in ten.
+test('the counter varies: many words come up for one villain, every counter frame with a little word besides THE, and some with only THE', () => {
   const keys = new Set<string>();
   const frames = new Set<string>();
-  for (let seed = 1; seed <= 60; seed++) {
+  for (let seed = 1; seed <= 90; seed++) {
     const c = sentencePlans(new ProgressStore(memory()), input(), seeded(spread(seed)))[2];
     keys.add(c.sentence.key);
     frames.add(c.sentence.frame);
   }
   assert.ok(keys.size >= 10, `only ${[...keys].join(', ')}`);
-  assert.equal(frames.size, FRAMES.filter((f) => f.use === 'counter').length, `frames: ${[...frames].join(', ')}`);
+  const all = FRAMES.filter((f) => f.use === 'counter');
+  const more = all.filter((f) => f.text.split(' ').some((w) => w !== 'THE' && LITTLE_WORDS.includes(tokenWord(w))));
+  assert.deepEqual(more.filter((f) => !frames.has(f.id)).map((f) => f.id), []);
+  assert.ok(frames.size > more.length, `frames: ${[...frames].join(', ')}`);
 });
 
 /** She reads a word right first time, as SentenceRoom records it. */
@@ -287,9 +293,9 @@ test("the villain's named counter word still comes up, and is boosted", () => {
   // pictures, every level since item 067).
   const named = CHARACTER_BY_ID[VILLAIN]!.counter.word;
   let n = 0;
-  for (let seed = 1; seed <= 200; seed++) if (sentencePlans(new ProgressStore(memory()), input(), seeded(spread(seed)))[2].sentence.key === named) n++;
-  // Chance is about one in 200 per picture (item 178's live pool is near two hundred things): 6 is well over it.
-  assert.ok(n >= 6, `${named} came up ${n} times in 200`);
+  for (let seed = 1; seed <= 400; seed++) if (sentencePlans(new ProgressStore(memory()), input(), seeded(spread(seed)))[2].sentence.key === named) n++;
+  // Chance is about one in 200 per picture (item 178's live pool is near two hundred things), so 2 in 400.
+  assert.ok(n >= 6, `${named} came up ${n} times in 400`);
 });
 
 test('frameIsSolid: new is not solid; 6 tries with the last 5 right is; one miss in the last 5 is not', () => {

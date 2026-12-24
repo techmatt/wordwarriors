@@ -1,47 +1,33 @@
 /**
- * Charge the Spell: a side room where she says
- * letter SOUNDS aloud after the helper, then reads the word they spell for
- * Dad. Her real gap is sounds (she knows the names).
+ * Charge the Spell: a side room where she says letter SOUNDS with the helper,
+ * then casts the word they spell. Her real gap is sounds (she knows the names).
  *
  * A visit is CHARGE.words rounds, a word each (src/rules/charge.ts: 3-4
  * sound units, every one a rune). The round's word is shown at the top from
- * its start, one slot per unit. She walks in and it starts by itself: the
- * helper says all the word's sounds straight away, in order, each slot lit
- * as its sound plays (item 140; a beat between them, never blended, never
- * the word), then "Say each sound after me!" (the first round only). Each
- * rune lights on the altar in turn (its slot at the top pulses); the helper
- * shows its gesture (Jolly Phonics style, content/phonics/runes.ts) and says
- * its sound, then a beat (CHARGE.sayBackMs) of quiet for her to say it back,
- * and the rune fires into its slot, heavy with particles. Nothing is pressed
- * per rune: Matt found the per-rune presses slow and frustrating (item 059).
+ * its start, one slot per unit. Matt's shape for a round (item 207), each sound
+ * heard twice and never a third time:
  *
- * With every rune charged the whole word lights at the top and she reads it
- * aloud ("Now read the whole spell!", on the visit's first word only): the
- * room's one press, Dad's. His 2:
- * the word is said, its picture shows and flies into her bag. His 1: "Let's
- * sound it out together!", the word sounded out once, unit by unit (never
- * blended), then said, and the picture goes into the bag all the same. The
- * read is recorded under `words`, and its runes' sounds under `sounds` (right
- * with his 2); the word is a battle item (`episode.fetched`). Then the next
- * round's word takes the bar and its sounds start; the last word's picture
- * flies into the bag to "Our spells are all charged up!", then back to
- * the hub. A two-word visit with Dad answering at once is at most 40 s (hunt
- * 11, M61, Matt's ruling; 33-39 s measured in an episode).
+ * 1. The helper says all the word's sounds, in order, alone, each slot lit as
+ *    its sound plays (a beat between them, never blended, never the word).
+ * 2. Each rune lights on the altar in turn (its slot at the top pulses); the
+ *    helper shows its gesture (Jolly Phonics style, content/phonics/runes.ts)
+ *    and its sound is said once more, with her ("Say it with me!" on the
+ *    visit's first rune only), then a short beat (CHARGE.withMeMs) and the rune
+ *    fires into its slot. Nothing is pressed per rune: Matt found the per-rune
+ *    presses slow and frustrating (item 059).
+ * 3. The whole word lights and she presses green once to cast it: at once the
+ *    word is said and its picture flies into her bag. With no press it casts
+ *    itself after CHARGE.castMs (dad lock holds that).
  *
- * Solo mode (item 106, `episode.solo`): nothing from Dad for DAD_AWAY_MS on
- * the read means he isn't there, so the helper joins in instead, for the rest
- * of the session (hunt 7, M34: the next episode's Charge reads together at
- * once, no wait): "Say it with me!" before each rune's sound, a shorter beat
- * (CHARGE.soloBeatMs), and the read done together ("Let's read the whole
- * spell together!", sounded out, then said). Those runes and that word are
- * recorded as modelled (`progress.model`), never as her reads. His 1 / 2 at
- * any time switches back (during the solo read, his yes is a helped read, M34).
+ * Nobody judges what she says (no Dad buttons, item 207), so the sounds and the
+ * word are recorded as modelled (`progress.model`), never as her reads; the
+ * word is a battle item all the same (`episode.fetched`).
  *
  * Each charged rune becomes a move her hero fires in the next battle
  * (`episode.charged`, `useCharged` in src/battle/volleys.ts).
  *
  * Speech rule: letter SOUNDS only, each its own `letter_<x>_sound` line, never
- * captioned (the rune lights instead); the word itself only after Dad's answer.
+ * captioned (the rune lights instead); the word itself only as it is cast.
  */
 
 import Phaser from 'phaser';
@@ -49,39 +35,32 @@ import Phaser from 'phaser';
 import { RUNE_BY_SOUND, runeArt, type GestureMotion } from '../../content/phonics/runes';
 import { SIDE_ROOM_BY_ID } from '../../content/house/house';
 import { letterSoundLine, narratorLine, wordLine } from '../../content/voice/ids';
-import { readPraise } from '../episode/lineVariants';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxRight, sfxSelect, sfxSummon, sfxWhoosh, sfxZap } from '../audio/sfx';
 import { CHARGE, DEPTH, FONT_COMIC, GAME_WIDTH, SOUND_GAP_MS } from '../config';
 import { castFace, currentStep, episode, helper, narrator, type Slot, type Step } from '../episode/Episode';
 import { bob, burst, fitImage, fitPicture, floatText, popIn, pulse, punch, settle, shake, shockwave, squash } from '../fx/juice';
 import { TEX } from '../fx/textures';
-import { dadPress, setDadAsking, type DadAnswer } from '../input/dadButtons';
 import { dadLock } from '../input/dadLock';
 import type { ChargePlan, ChargeWord } from '../rules/charge';
 import { progress } from '../state/progress';
 import type { RoomInfo } from '../hookState';
 import { Bag } from '../ui/Bag';
+import { makeButtonDot } from '../ui/ButtonDot';
 import type { KeepOut } from '../ui/Caption';
 import { voiceBank } from '../voice/VoiceBank';
 import type { Spot } from '../world/RoomScene';
 import { ARRIVE_MS, HouseSideRoom, INK, LIT, sidePlan } from '../world/SideRoom';
 import type { SceneKey } from './keys';
 
-/** How the read went (`helped`: his yes while she read it with the helper, hunt 7 M34: right, never first try). */
-type ReadAnswer = 'yes' | 'no' | 'modelled' | 'helped';
-
 /**
  * `sounds`: the helper says all the round's sounds first (item 140).
- * `explain`: the helper explains, no rune yet. `prompt`: a rune is lit and
- * the helper says it. `sayback`: her beat to say it back. `charging`: the
- * payoff. `read`: every rune charged, she reads the word, waiting for Dad.
- * `reading`: the word's payoff (said, or sounded out and said). `done`: back
- * to the hub. Dad's 1 / 2 are his answer in `read`, in `reading` while the
- * read is asked or a solo read is not yet recorded, and from the last rune
- * (kept, acted on as the read is asked, M24); any press ends solo.
+ * `prompt`: a rune is lit and its sound is said with her. `sayback`: the beat
+ * after it, her voice finishing. `charging`: the rune flies to its slot.
+ * `cast`: every rune charged, her green casts the word. `casting`: its payoff.
+ * `done`: back to the hub.
  */
-type Phase = 'sounds' | 'explain' | 'prompt' | 'sayback' | 'charging' | 'read' | 'reading' | 'done';
+type Phase = 'sounds' | 'prompt' | 'sayback' | 'charging' | 'cast' | 'casting' | 'done';
 
 const ALTAR = { x: GAME_WIDTH / 2 + 60, y: 600, w: 340, h: 250 };
 /** The rune stands on the altar's top. */
@@ -105,13 +84,12 @@ function barBox(n: number): Phaser.Geom.Rectangle {
   return new Phaser.Geom.Rectangle(BAR.x + 20 - w / 2, BAR.y - h / 2, w, h);
 }
 /**
- * The quiet around each rune, in ms (hunt 11, M61, item 144: trimmed so a two-word visit with Dad
- * answering at once is about 40 s; the sounds and the say-back beat are not here). `lit`: after the
- * rune lights; `lead`: the gesture before its sound; `fly`: the rune into its slot; `after`: once it
- * lands, before the next lights; `sounds`: after the round's sounds up front. Item 140's were 150,
- * 200, 400, 150 and 300.
+ * The quiet around each rune, in ms (item 207 trimmed them again; the sounds themselves are not here).
+ * `lead`: the gesture before its sound; `fly`: the rune into its slot; `sounds`: after the round's sounds up front.
  */
-const RUNE_BEATS = { lit: 80, lead: 120, fly: 300, after: 0, sounds: 150 };
+const RUNE_BEATS = { lead: 60, fly: 200, sounds: 60 };
+/** The cast dot's place, over the altar's empty top. */
+const CAST_DOT = { x: ALTAR.x, y: RUNE.y + 30 };
 
 export class ChargeRoom extends HouseSideRoom {
   /** Nothing to walk to here: no stick hint (item 059 review). */
@@ -120,23 +98,13 @@ export class ChargeRoom extends HouseSideRoom {
   /** The round on now (item 140: a word each; `round` is the hooks' label); `index` the rune lit in it. */
   private wordIndex = 0;
   private index = 0;
-  private phase: Phase = 'explain';
-  /** How the word's read went: Dad's yes, his no (sounded out), read with the helper (solo), or his yes during that (`helped`, M34). */
-  private readAnswer: ReadAnswer | null = null;
-  /** The solo read is recorded once it is sounded out; until then a Dad press records a helped read (M34). */
-  private readRecorded = false;
-  /** Sounds this visit already recorded as modelled (a solo rune), so the solo read does not count them twice. */
-  private modelledSounds = new Set<string>();
-  /** Dad's 1 / 2 while the last rune is said or charges (she can read the word on the bar by then): acted on as the read is asked (M24). */
-  private earlyAnswer: DadAnswer | null = null;
-  /** The rune charging now (phase `charging`). */
-  private chargingIndex = -1;
+  private phase: Phase = 'sounds';
   private finished = false;
-  /** Scene time at the start of the visit and of the round, and when the read was asked from the round's start (its length in game time, for the tests). */
+  /** Scene time at the start of the visit and of the round, and when the word was ready to cast, from the round's start (in game time, for the tests). */
   private startedAt = 0;
   private roundAt = 0;
-  private readAt = 0;
-  /** The say-back beat running now: its time left (it stands still under dad lock). */
+  private castAt = 0;
+  /** The timed beat running now (after a rune's sound, or before the word casts itself): its time left (it stands still under dad lock). */
   private beat: { left: number; done: () => void } | null = null;
   private altar!: Phaser.GameObjects.Image;
   private stone!: Phaser.GameObjects.Image;
@@ -151,8 +119,8 @@ export class ChargeRoom extends HouseSideRoom {
   private barTexts: Phaser.GameObjects.Text[] = [];
   /** The pulse on the slot of the rune lit now. */
   private slotPulse: Phaser.Tweens.Tween | null = null;
-  // `flow` (RoomScene): every chain takes the number when it starts and stops at its next
-  // await once Dad's answer has moved it on, so a press mid-line never leaves two chains talking.
+  /** The green dot over the altar while the word waits for her cast. */
+  private castDot: Phaser.GameObjects.Container | null = null;
   /** The gesture playing now, to stop it at once when the room moves on. */
   private stopGesture: (() => void) | null = null;
   /** The helper's scale at rest: every gesture's squash starts and ends there. */
@@ -167,20 +135,16 @@ export class ChargeRoom extends HouseSideRoom {
     const p = sidePlan('ChargeRoom', this.slot, 'charge');
     this.plan = p.charge;
     this.roomId = p.room;
-    // Back from the parent page (F9) mid-visit: on from the first word not yet read, its first rune not yet charged, or its read.
+    // Back from the parent page (F9) mid-visit: on from the first word not yet cast, its first rune not yet charged, or its cast.
     const left = this.plan.rounds.findIndex((r) => !episode.read.includes(r.word));
     this.finished = left < 0 || episode.house.done.includes(this.slot);
     this.wordIndex = left < 0 ? this.plan.rounds.length - 1 : left;
     const at = episode.charged?.at;
     this.index = at?.word === this.cur.word ? Math.min(at.index, this.cur.runes.length) : 0;
-    this.phase = 'explain';
+    this.phase = 'sounds';
     this.flow++;
     this.stopGesture = null;
-    this.readAnswer = null;
-    this.readRecorded = false;
-    this.modelledSounds = new Set(episode.charged?.modelled ?? []);
-    this.earlyAnswer = null;
-    this.chargingIndex = -1;
+    this.castDot = null;
     this.beat = null;
     this.barSlots = [];
     this.barTexts = [];
@@ -257,8 +221,6 @@ export class ChargeRoom extends HouseSideRoom {
     this.bag = new Bag(this);
     for (const r of this.plan.rounds) void voiceBank.ensure(wordLine(r.word));
 
-    this.openDad((a) => this.answer(a));
-
     this.locked = true;
     // Set on the first frame: in build() the scene clock has not caught up with the game's yet.
     this.startedAt = -1;
@@ -277,21 +239,16 @@ export class ChargeRoom extends HouseSideRoom {
 
   /**
    * A round starts: its word at the top (`fresh`: the round before it is
-   * done, so its word takes the bar), all its
-   * sounds said first (item 140), the game explained on the visit's first,
-   * then its runes one by one. Back mid-round (the parent page), she knows the
-   * game: straight on from the rune she was on, or the read.
+   * done, so its word takes the bar), all its sounds said first (item 140),
+   * then its runes one by one. Back mid-round (the parent page): straight on
+   * from the rune she was on, or the cast.
    */
   private async startRound(fresh: boolean): Promise<void> {
     const f = ++this.flow;
     // The visit's first round counts from her arrival.
     this.roundAt = fresh ? this.time.now : this.startedAt;
-    this.readAt = 0;
+    this.castAt = 0;
     this.phase = 'sounds';
-    this.readAnswer = null;
-    this.readRecorded = false;
-    this.earlyAnswer = null;
-    this.chargingIndex = -1;
     if (fresh) {
       this.slotPulse?.stop();
       this.slotPulse = null;
@@ -316,13 +273,8 @@ export class ChargeRoom extends HouseSideRoom {
       }
       await this.sayAllSounds(f);
       if (f !== this.flow) return;
-      if (this.wordIndex === 0) {
-        this.phase = 'explain';
-        await this.narrate(episode.solo ? 'charge_explain_solo' : 'charge_explain');
-      }
-      if (f !== this.flow) return;
     }
-    if (this.allCharged) await this.askRead();
+    if (this.allCharged) await this.askCast();
     else await this.lightRune();
   }
 
@@ -415,10 +367,10 @@ export class ChargeRoom extends HouseSideRoom {
     }
   }
 
-  /** Nothing to walk to: the room runs itself until the read. */
+  /** Nothing to walk to: the room runs itself until the cast. */
   protected choose(_spot: Spot): void {}
 
-  /** The word's next rune lights on the altar; the helper shows its gesture and says it; a beat for her to say it back; it charges. */
+  /** The word's next rune lights on the altar; the helper shows its gesture and its sound is said with her; a beat; it charges. */
   private async lightRune(): Promise<void> {
     const sound = this.rune;
     const f = ++this.flow;
@@ -436,24 +388,14 @@ export class ChargeRoom extends HouseSideRoom {
     this.tweens.add({ targets: this.glow, alpha: 0.85, scale: 3.1, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     sfxZap();
     burst(this, RUNE.x, RUNE.y, { count: 40, speed: 280, colors: [0xb28dff, 0xffffff] });
-    await this.wait(RUNE_BEATS.lit);
+    // "Say it with me!" on the visit's first rune only (Matt, item 207).
+    await this.gesture(sound, f, this.wordIndex === 0 && this.index === 0);
     if (f !== this.flow) return;
-    // Solo (item 106): the helper says it with her. Fixed as the rune lights: Dad's press mid-rune counts from the next.
-    const solo = episode.solo;
-    await this.gesture(sound, f, solo);
-    if (f !== this.flow) return;
-    // Her turn: the rune glows and the room is quiet while she says it back (solo: a shorter beat, she said it with the helper).
+    // The rune glows a moment longer: her voice finishes after the helper's.
     this.phase = 'sayback';
     settle(this, this.runePic, this.runeScale);
-    this.tweens.add({ targets: this.runePic, scale: this.runeScale * 1.15, duration: 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    await this.waitUnlocked(solo ? CHARGE.soloBeatMs : CHARGE.sayBackMs);
+    await this.waitUnlocked(CHARGE.withMeMs);
     if (f !== this.flow) return;
-    this.tweens.killTweensOf(this.runePic);
-    this.runePic.setScale(this.runeScale);
-    if (solo && !this.modelledSounds.has(sound)) {
-      this.modelledSounds.add(sound);
-      progress.model('sounds', sound);
-    }
     await this.charge();
   }
 
@@ -469,9 +411,9 @@ export class ChargeRoom extends HouseSideRoom {
   /**
    * The helper performs the rune's gesture: they bob and squash in its
    * rhythm while its glyph does the action beside them, and say the sound
-   * (the rune lit while it plays); solo, "Say it with me!" first.
+   * (the rune lit while it plays); `withMe`: "Say it with me!" first.
    */
-  private async gesture(sound: string, f: number, solo: boolean): Promise<void> {
+  private async gesture(sound: string, f: number, withMe: boolean): Promise<void> {
     const r = RUNE_BY_SOUND[sound];
     if (!r) return;
     // One gesture at a time, from the helper's rest scale.
@@ -496,7 +438,7 @@ export class ChargeRoom extends HouseSideRoom {
     this.stopGesture = stop;
     // A beat of the action before the sound, so she sees it.
     await this.wait(RUNE_BEATS.lead);
-    if (solo && f === this.flow) await this.narrate('charge_with_me');
+    if (withMe && f === this.flow) await this.narrate('charge_with_me');
     if (f === this.flow) await this.saySound(sound);
     if (this.stopGesture === stop) stop();
   }
@@ -532,45 +474,20 @@ export class ChargeRoom extends HouseSideRoom {
     await this.say(letterSoundLine(sound));
   }
 
-  /** Dad's button (or F4): only the word's read asks him. A no sounds it out together first. Any press ends solo mode. */
-  private answer(a: DadAnswer): void {
-    // Item 093 (M24): his press once the last rune is lit was dropped, though his cue flashed as if
-    // it landed; it is kept (his latest press) and acted on as the read is asked.
-    // Charging, by the rune that flies (`index` is already the last one's in the beat after the one before it charges).
-    const last = this.cur.runes.length - 1;
-    const lastRune = this.phase === 'charging' ? this.chargingIndex === last : this.index === last && (this.phase === 'prompt' || this.phase === 'sayback');
-    if (lastRune) {
-      this.noteActivity();
-      this.earlyAnswer = a;
-      return;
-    }
-    // From the moment the word lights: Dad may answer while "Now read the whole spell!" still plays,
-    // or while a solo read is sounded out together, until it is recorded.
-    const helping = this.readAnswer === 'modelled' && !this.readRecorded;
-    const open = this.readAnswer === null || helping;
-    if (this.phase !== 'read' && !(this.phase === 'reading' && open && this.allCharged)) return;
-    this.noteActivity();
-    setDadAsking(false);
-    this.flow++;
-    voiceBus.hush();
-    // Hunt 7, M34: a yes while the helper reads it with her is a helped read, never her unaided first try.
-    void this.readWord(a === 'no' ? 'no' : helping ? 'helped' : 'yes');
-  }
-
   /** The rune charges: it fires into its slot in the word with heavy particles, and the next lights. */
   private async charge(): Promise<void> {
     const sound = this.rune;
     const i = this.index;
-    this.chargingIndex = i;
     const f = this.flow;
     this.phase = 'charging';
     this.locked = true;
-    // They fire in the next battle: the house part's own number.
+    // They fire in the next battle: the house part's own number. `at` is where the round is, for F9 and back
+    // (now, not once it lands: a trip mid-flight would model the sound twice).
     const step = currentStep();
-    const charged = (episode.charged ??= { sounds: [], part: step.kind === 'house' ? step.part : 1 });
-    if (!charged.sounds.includes(sound)) charged.sounds.push(sound);
-    // Kept with the episode, so the solo read after F9 and back does not model it again (hunt 10).
-    if (this.modelledSounds.has(sound) && !(charged.modelled ??= []).includes(sound)) charged.modelled.push(sound);
+    const charged = (episode.charged ??= { spells: [], part: step.kind === 'house' ? step.part : 1 });
+    // Said with the helper, so modelled, never her own.
+    progress.model('sounds', sound);
+    charged.at = { word: this.cur.word, index: i + 1 };
 
     const color = RUNE_BY_SOUND[sound]?.move.color ?? 0xffd23f;
     sfxRight();
@@ -611,28 +528,25 @@ export class ChargeRoom extends HouseSideRoom {
     this.glow.setAlpha(0);
     this.stone.setVisible(false);
     this.index++;
-    // Where the round is, for F9 and back (item 140: two words may share a sound, so `sounds` cannot say).
-    charged.at = { word: this.cur.word, index: this.index };
-    await this.wait(RUNE_BEATS.after);
     if (f !== this.flow) return;
     if (!this.allCharged) {
       await this.lightRune();
       return;
     }
-    await this.askRead();
+    await this.askCast();
   }
 
-  /** Every rune charged: the whole word lights at the top and she reads it aloud for Dad. */
-  private async askRead(): Promise<void> {
+  /** Every rune charged: the whole word lights and her one green casts it; with none, it casts itself. */
+  private async askCast(): Promise<void> {
     const f = ++this.flow;
-    this.round = `charge:read:${this.cur.word}`;
-    this.phase = 'reading';
-    this.locked = true;
+    this.round = `charge:cast:${this.cur.word}`;
+    this.phase = 'cast';
     this.slotPulse?.stop();
     this.slotPulse = null;
     sfxSummon();
     this.barTexts.forEach((t, k) =>
-      this.time.delayedCall(k * 90, () => {
+      this.time.delayedCall(k * 60, () => {
+        if (f !== this.flow) return;
         t.setColor(LIT);
         // The last slot and letter are still landing here (`fillSlot`), so the pulse takes over from that.
         for (const o of [t, this.barSlots[k]!]) pulse(this, o, 1, 1.25, 160);
@@ -640,91 +554,56 @@ export class ChargeRoom extends HouseSideRoom {
       }),
     );
     this.tweens.add({ targets: this.bar, scale: 1.08, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    const early = this.earlyAnswer;
-    this.earlyAnswer = null;
-    if (early) {
-      // Dad answered during the last rune: the word lights all through, then his answer, unasked.
-      await this.wait(this.barTexts.length * 90 + 200);
-      if (f !== this.flow) return;
-      this.answer(early);
-      return;
-    }
-    if (episode.solo) {
-      // Solo (item 106): nobody to ask; the word lights all through, then they read it together.
-      await this.wait(this.barTexts.length * 90 + 200);
-      if (f !== this.flow) return;
-      await this.readWord('modelled');
-      return;
-    }
-    // "Now read the whole spell!" on the visit's first word only (hunt 11, M61, item 144): the second's is a
-    // repeat she has just heard; its word lights all through, a beat, and Dad is asked. Yellow still says it.
-    if (this.wordIndex === 0) await this.narrate('charge_read');
-    else await this.wait(this.barTexts.length * 90);
-    if (f !== this.flow) return;
-    this.phase = 'read';
-    this.readAt = this.time.now - this.roundAt;
+    this.glow.setAlpha(0.6).setScale(2.8);
+    this.tweens.add({ targets: this.glow, alpha: 0.95, scale: 3.4, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.castDot?.destroy();
+    this.castDot = makeButtonDot(this, CAST_DOT.x, CAST_DOT.y, 'green', 44).setDepth(DEPTH.prompt);
+    popIn(this, this.castDot, 1);
+    this.castAt = this.time.now - this.roundAt;
+    // Her green casts at once, over the line too: nothing is skipped by it but a wait.
     this.locked = false;
-    this.askDad();
+    if (this.wordIndex === 0) await this.say(narratorLine(narrator(), 'charge_cast'));
+    if (f !== this.flow) return;
+    await this.waitUnlocked(CHARGE.castMs);
+    if (f !== this.flow) return;
+    await this.cast();
+  }
+
+  /** Green while the word waits: the cast. */
+  protected override onGreen(): boolean {
+    if (this.phase !== 'cast') return false;
+    this.player.hop();
+    void this.cast();
+    return true;
   }
 
   /**
-   * The word's payoff: Dad's yes says it; his no sounds it out together
-   * once, unit by unit, then says it; solo, they read it together the same
-   * way. Either way its picture shows and flies into her bag (a battle item),
-   * then the next round (item 140), or after the last back to the hub. His answer is recorded first; a solo read once it is
-   * sounded out (a Dad press until then is his answer).
+   * The spell is cast: at once the word is said and its picture shows and flies
+   * into her bag (a battle item), then the next round (item 140), or after the
+   * last back to the hub. Recorded first, so a skip mid-celebration loses
+   * nothing, and as modelled: nobody judged a read (item 207).
    */
-  private async readWord(answer: ReadAnswer): Promise<void> {
+  private async cast(): Promise<void> {
     const word = this.cur.word;
-    const f = this.flow;
-    const right = answer === 'yes' || answer === 'helped';
-    // Right first time only with Dad's yes to her own read; helped, right with no miss.
-    const firstTry = answer === 'yes';
-    const modelled = answer === 'modelled';
-    this.readAnswer = answer;
-    this.readRecorded = false;
-    this.phase = 'reading';
+    const f = ++this.flow;
+    this.phase = 'casting';
     this.locked = true;
-    setDadAsking(false);
-    if (!modelled) {
-      // Dad's yes is a first-try read; his no one miss; his yes during the solo read a helped one (M34).
-      this.recordRead(word, firstTry, right ? 0 : 1, { last: this.lastRound });
-      // Its sounds with it: a word read right is its sounds said right (the draws lean to shaky sounds).
-      for (const s of new Set(this.cur.runes)) progress.record('sounds', s, firstTry, right ? 0 : 1);
-      this.readRecorded = true;
-    }
+    this.beat = null;
+    voiceBus.hush();
+    this.recordModelled(word, { last: this.lastRound });
+    episode.charged?.spells.push({ word, runes: [...this.cur.runes] });
     this.tweens.killTweensOf(this.bar);
     this.bar.setScale(1);
-
-    if (!right) {
-      // Sounded out together once, each unit lit as it is said; never blended.
-      await this.narrate(modelled ? 'charge_read_together' : 'charge_together');
-      for (let k = 0; k < this.cur.runes.length; k++) {
-        if (f !== this.flow) return;
-        for (const o of [this.barTexts[k]!, this.barSlots[k]!]) pulse(this, o, 1, 1.3, 160);
-        await this.say(letterSoundLine(this.cur.runes[k]!));
-        // A beat between sounds, as every other sound-out has (item 069: back to back they ran toward a blend).
-        if (k < this.cur.runes.length - 1) await this.wait(SOUND_GAP_MS);
-      }
-      await this.wait(200);
-    } else {
-      sfxRight();
-      floatText(this, BAR.x, BAR.y + 110, 'WOW!', '#ffd23f');
-    }
-    if (f !== this.flow) return;
-    if (modelled) {
-      // Read with the helper: modelled, never her read (item 106); its sounds too, unless a solo rune already counted them.
-      this.recordModelled(word, { last: this.lastRound });
-      for (const s of new Set(this.cur.runes)) {
-        if (this.modelledSounds.has(s)) continue;
-        this.modelledSounds.add(s);
-        progress.model('sounds', s);
-        // Kept with the episode too, as a charged rune's (hunt 10): else F9 and back in the second word modelled a
-        // sound the two words share a second time (a code read, hunt 11).
-        if (episode.charged && !(episode.charged.modelled ??= []).includes(s)) episode.charged.modelled.push(s);
-      }
-      this.readRecorded = true;
-    }
+    this.tweens.killTweensOf(this.glow);
+    this.glow.setAlpha(0);
+    this.castDot?.destroy();
+    this.castDot = null;
+    sfxRight();
+    sfxBoom(2);
+    shake(this, 5, 240);
+    shockwave(this, RUNE.x, RUNE.y, 0xffd23f, 320);
+    burst(this, RUNE.x, RUNE.y, { count: 90, speed: 640, scale: 2.2, texture: TEX.star, gravity: 700, colors: [0xb28dff, 0xffd23f, 0xffffff] });
+    floatText(this, BAR.x, BAR.y + 110, 'WOW!', '#ffd23f');
     // Only now is the word said, and its picture shown.
     const n = this.barSlots.length;
     const px = this.slotPos(n - 1).x + BAR.slot / 2 + 30 + PICTURE / 2;
@@ -736,14 +615,13 @@ export class ChargeRoom extends HouseSideRoom {
     await this.say(wordLine(word));
     if (f !== this.flow) return;
     pic.setVisible(false);
-    // The visit's last word: "Our spells are all charged up!" as it flies into the bag, in place of the praise
-    // (hunt 11, M61, item 144: the two were cheers back to back; a right read's WOW! and chime still praise it).
+    // The visit's last word: "Our spells are all charged up!" as it flies into the bag; an earlier one goes straight on.
     const last = this.lastRound;
     if (last) {
       this.phase = 'done';
       sfxSelect();
     }
-    const cheer = last ? narratorLine(narrator(), this.doneVariant('charge_done', 'charge_done_2')) : right ? narratorLine(narrator(), readPraise(firstTry)) : null;
+    const cheer = last ? narratorLine(narrator(), this.doneVariant('charge_done', 'charge_done_2')) : null;
     await Promise.all([this.guard(this.bag.receive(this.wordArt(word), pic.x, pic.y)), cheer ? this.say(cheer) : Promise.resolve(true)]);
     pic.destroy();
     if (f !== this.flow) return;
@@ -757,7 +635,7 @@ export class ChargeRoom extends HouseSideRoom {
     this.fadeToHub();
   }
 
-  /** Waiting for Dad on the read: nothing for DAD_AWAY_MS and the room goes solo (paused under dad lock and while a line plays). */
+  /** The timed beats run on scene time and stand still under dad lock. */
   override update(time: number, deltaMs: number): void {
     super.update(time, deltaMs);
     if (this.startedAt < 0) this.startedAt = this.time.now;
@@ -769,55 +647,38 @@ export class ChargeRoom extends HouseSideRoom {
         done();
       }
     }
-    if (this.phase === 'read' && this.dadAway(deltaMs)) {
-      // Nothing from Dad on the read (item 106): he isn't here, so the helper reads it with her.
-      this.flow++;
-      void this.readWord('modelled');
-    }
   }
 
   /**
-   * Free play (item 060): only while the game is explained and once it is
-   * done. Never from the first rune to Dad's answer: she says sounds back and
-   * reads the word aloud, and Dad listens to her voice, so no SFX then.
-   * `walking` stays false here (no stick hint), so it is not consulted.
+   * Free play (item 060): only once the last word is cast. Never over the
+   * sounds: she says them with the helper, so no SFX then. `walking` stays
+   * false here (no stick hint), so it is not consulted.
    */
   protected override playOpen(): boolean {
-    return this.phase === 'explain' || this.phase === 'done';
+    return this.phase === 'done';
   }
 
-  /** Yellow asks the read again only while Dad is asked. */
+  /** Yellow has something to say only while the word waits for her cast. */
   protected override hasHint(): boolean {
-    return this.phase === 'read';
+    return this.phase === 'cast';
   }
 
-  /** Yellow (never asked for here): on the word, the read ask again. */
+  /** Yellow: what to press, again; the word still casts itself after a full beat. */
   protected override hint(idle = false): void {
-    if (idle || this.phase !== 'read') return;
-    setDadAsking(false);
-    void this.askReadAgain();
+    if (idle || this.phase !== 'cast' || voiceBus.busy) return;
+    if (this.beat) this.beat.left = CHARGE.castMs;
+    void this.say(narratorLine(narrator(), 'charge_cast'));
   }
 
-  private async askReadAgain(): Promise<void> {
-    const f = ++this.flow;
-    this.phase = 'reading';
-    this.locked = true;
-    await this.narrate('charge_read');
-    if (f !== this.flow) return;
-    this.phase = 'read';
-    this.locked = false;
-    this.askDad();
-  }
-
-  /** F4: with the word to read, Dad's yes; otherwise nothing (the runes move on by themselves). */
+  /** F4: casts the word; otherwise nothing (the runes move on by themselves). */
   protected override autoAnswer(): boolean {
-    if (this.phase === 'read') dadPress('yes');
+    if (this.phase === 'cast') void this.cast();
     return true;
   }
 
-  /** The room stays locked after an instruction except while Dad is asked. */
+  /** The room stays locked after an instruction except while the word waits for her cast. */
   protected override stayLocked(): boolean {
-    return this.phase !== 'read';
+    return this.phase !== 'cast';
   }
 
   protected override extraHooks(): Partial<RoomInfo> {
@@ -830,13 +691,9 @@ export class ChargeRoom extends HouseSideRoom {
         index: this.index,
         sound: this.rune,
         phase: this.phase,
-        asking: this.phase === 'read',
-        timeouts: this.dadTimeouts,
-        read: this.readAnswer,
-        solo: episode.solo,
-        charged: [...(episode.charged?.sounds ?? [])],
+        charged: this.plan.rounds.flatMap((r, i) => (i < this.wordIndex || this.phase === 'done' ? r.runes : i === this.wordIndex ? r.runes.slice(0, this.index) : [])),
         elapsedMs: this.time.now - this.startedAt,
-        readAtMs: this.readAt,
+        castAtMs: this.castAt,
         sizes: this.barSlots.map((r, i) => ({ slot: r.scaleX, letter: this.barTexts[i]!.scaleX })),
       },
     };

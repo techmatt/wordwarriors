@@ -46,7 +46,7 @@ import { fighterId, moveKeyWord, moveLine, narratorLine, superLine, tauntLine, u
 import { startMusic } from '../audio/music';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxFanfare, sfxRight, sfxWhoosh } from '../audio/sfx';
-import { CALLS, DEPTH, FONT_COMIC, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH, RUNE_GAP } from '../config';
+import { BATTLE_PACE, CALLS, DEPTH, FONT_COMIC, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH, RUNE_GAP } from '../config';
 import { outfitFor } from '../../content/battle/outfits';
 import { advance, castArt, episode, fightStyle, movePlan, narrator, villainSpec, type Step } from '../episode/Episode';
 import { pickTaunt, variant } from '../episode/lineVariants';
@@ -57,6 +57,7 @@ import { FreePlay } from '../fx/freePlay';
 import { SceneGen, isLeaving, markLeaving } from '../sceneGen';
 import { TEX } from '../fx/textures';
 import { Controls } from '../input/Controls';
+import { dadLock } from '../input/dadLock';
 import { arrowLetters, superArrowLetters } from '../rules/arrowLetters';
 import { isDad } from '../rules/cast';
 import { outfitTall } from '../rules/heights';
@@ -135,6 +136,10 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   private runs = new SceneGen(this);
   /** The move choice's pads and her walk to them (moveChoice.ts). */
   private readonly choices = new MoveChoice(this);
+  /** Words up for her to read before her green throws them (`herGreen`). */
+  private green: { words: string[]; left: number; go: () => void } | null = null;
+  /** The last choice's lines (its super's name, "Great move!"): the bag's words and the runes wait for them. */
+  private praise: Promise<void> = Promise.resolve();
   /** Free play (item 060): her jump and casts while she steers her hero. */
   private play!: FreePlay;
   /** Her hero's `hop` is the free-play jump's (so landing zeroes only that one). */
@@ -174,6 +179,8 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     this.beats = new BattleBeats(this);
     this.waits = [];
     this.heardWaits = [];
+    this.green = null;
+    this.praise = Promise.resolve();
     this.phase = 'intro';
     this.heroes = [];
     this.simRate = 1;
@@ -308,6 +315,11 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
 
   get anchored(): boolean {
     return this.show.anchored;
+  }
+
+  /** The part's first choice is the one opening (counted as it opens). */
+  get firstChoice(): boolean {
+    return this.choicesOpened === 1;
   }
 
   /** A story fight's props as floor boxes (hunt 10, M54); null outside a story fight. */
@@ -445,6 +457,15 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     return this.guard(new Promise((resolve) => this.heardWaits.push({ until: performance.now() + ms, resolve })));
   }
 
+  /**
+   * `words` are up for her to read (item 207: what is in the bag, the counter): resolves on her green, or by
+   * itself after `BATTLE_PACE.herGreen`, which dad lock holds. Nobody judges the read, so nothing is recorded.
+   */
+  async herGreen(words: string[]): Promise<void> {
+    await this.guard(new Promise<void>((resolve) => (this.green = { words, left: this.beat(BATTLE_PACE.herGreen), go: resolve })));
+    this.green = null;
+  }
+
   say(key: string): Promise<boolean> {
     // After a name being called, never over it (item 206).
     return this.guard(voiceBus.sayNext(narratorLine(narrator(), variant(key))));
@@ -552,19 +573,22 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     await this.wait(s);
   }
 
+  /**
+   * Three choices a part (item 207), spaced so none is long in coming: the gift opens the fight, one
+   * follows the bag, one follows the runes, or, with none charged for this part, the combo (the runes
+   * are their part's set piece: both would be a long show with nothing for her to do).
+   */
   private async part1(): Promise<void> {
     await this.intro();
-    await this.wait(this.beat(1.5));
-    await this.useAllFetched(this.beat(3.5));
-    await this.useCharged(this.beat(RUNE_GAP));
-    // 2.5 s to 1.5 (hunt 11, M62): with Charge's runes, PICK A MOVE! under 29 s after the bag opens (tests/opening.spec.ts).
-    await this.wait(this.beat(1.5));
+    await this.wait(this.beat(0.3));
     await this.moveChoice();
-    await this.wait(this.beat(7));
-    await this.beats.combo();
-    await this.wait(this.beat(6));
+    await this.wait(this.beat(BATTLE_PACE.afterChoice));
+    await this.useAllFetched(this.beat(BATTLE_PACE.fetchGap));
     await this.moveChoice();
-    await this.toUltimate(this.beat(7));
+    await this.wait(this.beat(BATTLE_PACE.afterChoice));
+    await this.runesOrCombo();
+    await this.moveChoice();
+    await this.toUltimate(this.beat(BATTLE_PACE.beforeUltimate));
     await this.beats.ultimate();
     this.phase = 'end';
     await this.villainSays();
@@ -574,22 +598,26 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     await this.closeAndAdvance();
   }
 
+  private async runesOrCombo(): Promise<void> {
+    if (episode.charged?.part === this.part) await this.useCharged(this.beat(RUNE_GAP));
+    else await this.beats.combo();
+    await this.wait(this.beat(0.8));
+  }
+
+  /** As part 1, but the third choice is the finishing move: it lands the winning hit (`BattleBeats.finish`). */
   private async part2(): Promise<void> {
     await this.intro();
-    await this.wait(this.beat(1));
-    await this.useAllFetched(this.beat(3));
-    await this.useCharged(this.beat(RUNE_GAP));
-    await this.wait(this.beat(2));
+    await this.wait(this.beat(0.3));
     await this.moveChoice();
-    await this.wait(this.beat(6));
-    await this.beats.combo();
-    await this.wait(this.beat(5));
+    await this.wait(this.beat(BATTLE_PACE.afterChoice));
+    await this.useAllFetched(this.beat(BATTLE_PACE.fetchGap));
+    await this.runesOrCombo();
     await this.moveChoice();
-    await this.toUltimate(this.beat(5));
+    await this.toUltimate(this.beat(BATTLE_PACE.beforeUltimate));
     await this.beats.ultimate();
-    await this.finish();
+    await this.finish(() => this.moveChoice());
     this.phase = 'end';
-    await this.wait(this.beat(1.2));
+    await this.wait(this.beat(0.5));
     await this.closeAndAdvance(true);
   }
 
@@ -649,12 +677,15 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   }
 
   /** Every key word she fetched in the house, in volleys `gap` seconds apart (volleys.ts). */
-  useAllFetched(gap: number): Promise<void> {
+  async useAllFetched(gap: number): Promise<void> {
+    await this.praise;
     return this.volleys.useAllFetched(gap);
   }
 
   /** Charge the Spell's runes, if charged for this part (volleys.ts). */
-  useCharged(gap: number): Promise<void> {
+  async useCharged(gap: number): Promise<void> {
+    // Queued behind "Great move!", the first rune's sound came after its own stone (item 207).
+    await this.praise;
     return this.volleys.useCharged(gap);
   }
 
@@ -706,6 +737,8 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     await this.nameDone();
     // Which choice this is, for what survives a trip to the grown-ups page (F9 restarts the battle).
     const choiceKey = `move:${this.part}:${this.choicesOpened}`;
+    /** The finishing move (item 207): the finish goes straight on after it. */
+    const finishing = this.phase === 'finish';
 
     this.phase = 'choice';
     this.simRate = 0.04;
@@ -786,11 +819,11 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
       this.beats.wordFx(right, f, ab.color);
       this.banner(`SUPER ${right.toUpperCase()}!`, 0xffd23f, true);
     }
-    void (async () => {
+    this.praise = (async () => {
       // A super's name is always said (item 206).
       this.calls.said(called);
       if (voiceBank.has(called)) await this.guard(voiceBus.say(called, 'instruction', f));
-      await this.say('move_great');
+      if (!finishing) await this.say('move_great');
       release();
     })();
     this.stats.abilitiesFired++;
@@ -846,8 +879,8 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     return this.beats.ultimateCountered(w);
   }
 
-  finish(): Promise<void> {
-    return this.beats.finish();
+  finish(choose: () => Promise<void>): Promise<void> {
+    return this.beats.finish(choose);
   }
 
   /**
@@ -898,7 +931,9 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
       const open = !this.choices.active && me.active && !me.floored && (this.phase === 'fight' || this.phase === 'combo');
       const wasUp = this.play.airborne;
       const body = { x: me.cx, y: me.y, mid: me.y - me.cy + me.height * 0.05, face: Math.sign(this.villain.x - me.x) || 1 };
-      this.play.update(this.controls, realDt, body, open, { green: true, cast: ['blue', 'red', 'yellow'] });
+      // Her green throws the words that are up, and is no jump till then.
+      const hers = this.green;
+      this.play.update(this.controls, realDt, body, open, { green: !hers, cast: ['blue', 'red', 'yellow'] });
       if (this.play.airborne) {
         if (!wasUp) me.squash(0.3);
         me.hop = this.play.height;
@@ -907,6 +942,10 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
         // Only the hop free play set: the retreat's bounce owns its own.
         me.hop = 0;
         this.playHop = false;
+      }
+      if (hers) {
+        if (!dadLock.locked) hers.left -= dt;
+        if (hers.left <= 0 || this.controls.pressed('green')) hers.go();
       }
     }
 
@@ -954,6 +993,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
       ...this.stats,
       me: this.heroes[0] ? { x: Math.round(this.heroes[0].x), y: Math.round(this.heroes[0].y) } : null,
       choice: this.choices.info(),
+      throw: this.green?.words ?? null,
       story: this.story?.info() ?? null,
     };
   }

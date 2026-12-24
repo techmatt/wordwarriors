@@ -4,7 +4,8 @@
  *
  * After the quest's setup line she walks into the entry hall, where nine
  * pictured bank words stand, with no words on them (item 059). The narrator
- * asks for one and gives a phonics clue, never the word itself (amendment
+ * asks for two of them, one after the other (item 207), and gives a phonics clue
+ * for each, never the word itself (amendment
  * 1549), at the word's own level on a ramp (GRAB in src/config.ts; `clue`):
  *
  *   1, 2. the sounds, unit by unit, the letters shown;
@@ -17,8 +18,8 @@
  * level 1 at base, DIFFICULTY in src/config.ts). After GRAB.helpAfter misses the clue is the slow sound-out with
  * the letters shown, still never blended.
  *
- * It is one of the episode's answers, so no room or pad asks for it again (src/episode/plans.ts
- * `planInput`, `warmup`). The other eight pictures are any the hall can show: one she reads
+ * Both are the episode's answers, so no room or pad asks for one again (src/episode/plans.ts
+ * `planInput`, `warmup`). The other seven pictures are any the hall can show: one she reads
  * later is fine (Matt, 2026-12-22, docs/rulings.md). A grab is exposure, not a read:
  * ProgressStore `grabs`, never `words` or the word bag.
  */
@@ -103,18 +104,36 @@ export function pickGrab(store: ProgressStore, avoid: Iterable<string> = [], ran
   return pickWeighted(from, weight, 1, rand)[0]!;
 }
 
+/** Can both be asked for in one hall? Another first letter, no look-alikes, and neither the other plus a sound (`grabSays`). */
+export function grabsApart(a: string, b: string): boolean {
+  return a[0] !== b[0] && !lookalikesOf(a).includes(b) && !grabSays(a).includes(b) && !grabSays(b).includes(a);
+}
+
 /**
- * The hall's pictures, left to right and back to front: `word` and
- * `n - 1` others, no look-alike of `word` (no MOP beside the MAP she is asked for). Chosen for
- * reading (`distractorsFor`): while the grab word is new none starts with its
- * first letter; once her grabs of it are firm, one shares its first sound or
+ * The two words to grab, in order (item 207): `pickGrab` twice, the second one that can share the hall
+ * with the first (`grabsApart`: each stands there while she is asked for the other). `first`: that word first.
+ */
+export function pickGrabs(store: ProgressStore, avoid: Iterable<string> = [], rand: Rand = Math.random, first?: string): [string, string] {
+  const out = [...avoid];
+  const a = first ?? pickGrab(store, out, rand);
+  return [a, pickGrab(store, [...out, a, ...GRAB_WORDS.filter((w) => !grabsApart(a, w))], rand)];
+}
+
+/**
+ * The hall's pictures, left to right and back to front: the grab `words` and others up to `n`, no
+ * look-alike of either (no MOP beside the MAP she is asked for). Chosen for
+ * reading (`distractorsFor`): while a grab word is new no other starts with its
+ * first letter; once her grabs of the first are firm, one shares its first sound or
  * rime (HAT among CAT's neighbours), so she reads past the first letter.
  */
-export function hallObjects(store: ProgressStore, word: string, rand: Rand = Math.random, n = GRAB.objects): string[] {
-  // Never the grab word plus a sound (hunt 11: TENT by TEN, CLOCK by LOCK: a miss there says the word she is
+export function hallObjects(store: ProgressStore, words: readonly string[], rand: Rand = Math.random, n = GRAB.objects): string[] {
+  const [word, ...more] = words as [string, ...string[]];
+  // Never a grab word plus a sound (hunt 11: TENT by TEN, CLOCK by LOCK: a miss there says the word she is
   // finding, and the clue's sounds fit both).
-  const plus = HALL_WORDS.filter((w) => w !== word && grabSays(w).includes(word));
-  return shuffle([word, ...distractorsFor(store, word, HALL_WORDS, n - 1, rand, [...plus, ...lookalikesOf(word)], isFirm(store, word, 'grabs'))], rand);
+  const plus = HALL_WORDS.filter((w) => words.some((g) => w !== g && grabSays(w).includes(g)));
+  const alike = more.flatMap((g) => (isFirm(store, g, 'grabs') ? [] : HALL_WORDS.filter((w) => w[0] === g[0])));
+  const avoid = [...plus, ...words.flatMap(lookalikesOf), ...more, ...alike];
+  return shuffle([...words, ...distractorsFor(store, word, HALL_WORDS, n - words.length, rand, avoid, isFirm(store, word, 'grabs'))], rand);
 }
 
 /**

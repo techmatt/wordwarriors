@@ -33,8 +33,9 @@ export interface StoryLine extends SpokenLine {
  * What a beat waits for from her.
  *
  * - `pad`: a move choice. The right word is drawn from `answers` (words that
- *   make sense against what the villain just did) by the bank's weighting;
- *   `gift` is the hub's gift word. The other pads are any move words.
+ *   make sense against what the villain just did; empty: any) by the bank's weighting;
+ *   `gift` is the hub's gift word. The other pads are any move words. A finale's is
+ *   the finishing move, which the story's last pad beat makes a little word.
  * - `dodgePads`: a move choice that is a dodge (HOP, JUMP over the charge).
  * - `dodge`: she walks to the safe spot `spot` before the attack lands. It
  *   misses whether she gets there or not.
@@ -66,7 +67,7 @@ export type StoryMove = 'fire' | 'rain' | 'tail' | 'guards' | 'spin';
  * - `ultimate`: part 1's end: he flies up until he is a dot and dives; the
  *   heroes are floored and retreat ("To be continued!").
  * - `finale`: part 2's end: he dives again, the episode's counter-item stops
- *   him, everyone's finisher, and he turns good.
+ *   him, everyone's finisher and her finishing word (`input` a `pad`), and he turns good.
  */
 export interface StoryBeat {
   id: string;

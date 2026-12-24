@@ -26,7 +26,7 @@ import { FRAMES } from '../content/phonics/sentences';
 import { RUNE_SOUNDS } from '../src/rules/charge';
 import { RHYME_WORDS } from '../src/rules/rhyme';
 import { SHIFT_WORDS } from '../src/rules/shifter';
-import { SLOW, boot, choose, collectErrors, debugTagShown, expectNoErrors, mash, press, seedProgress, state, texts, until } from './harness';
+import { SLOW, boot, choose, collectErrors, debugTagShown, expectNoErrors, grabSecond, mash, press, seedProgress, state, texts, until } from './harness';
 import { layoutIssues } from './qa/checks';
 import { qaLayout } from './qa/probe';
 
@@ -160,8 +160,10 @@ test('green mashed after each choice: the bedroom door, the warm-up grab and its
   const word = ask.room!.grab!.word;
   await choose(page, `grab_${word}`);
   await mashGreen(page);
+  const word2 = await grabSecond(page);
+  await mashGreen(page);
   const door = await until(page, (s) => s.scene === 'Entry' && s.room?.round === 'entry:door' && !s.room.locked, 60_000, 'front door open');
-  expect(door.episode.fetched.filter((w) => w === word), 'the warm-up word fetched once').toEqual([word]);
+  expect(door.episode.fetched, 'each warm-up word fetched once').toEqual([word, word2]);
   expect(door.room!.grab!.misses, 'no miss from the mashing').toBe(0);
   await choose(page, 'door');
   await mashGreen(page);

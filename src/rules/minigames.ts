@@ -74,7 +74,7 @@ export const WORD_MACHINE_GAME: Minigame = { id: 'word_machine', kind: 'machine'
 
 /**
  * Charge the Spell (item 053): a fetch room only. CHARGE.words words a visit, each
- * rune's sound said back, then the word read aloud, judged by Dad (its plan:
+ * rune's sound said twice, then her green casts the word (its plan:
  * the word and runes, src/rules/charge.ts); the word is a battle item
  * (fetched, item 058) and its runes fire in the next battle. It is one of the phonics games, one of which is
  * forced per episode (FORCE_PHONICS_ROOM, src/episode/plans.ts `roomGames`).
@@ -169,6 +169,17 @@ const sideGame = (id: string): string => (MINIGAME_BY_ID[id]?.kind === 'sentence
  */
 export function repeatsLast(last: readonly string[], slot: GameSlot, id: string): boolean {
   return slot === 'fetch' ? last.slice(0, 2).some((g) => sideGame(g) === sideGame(id)) : last[2] === id;
+}
+
+/**
+ * A side room's second sentence (item 207): a fetch frame not among `used`, weighted as the draw of
+ * the games is (its lean, and the ones of her last episodes less).
+ */
+export function drawSecondFrame(store: ProgressStore, used: readonly Minigame[], rand: Rand = Math.random): Minigame {
+  const recent = new Set(store.recentOf('games'));
+  const open = SENTENCE_GAMES.filter((g) => g.slots.includes('fetch') && !used.includes(g));
+  const id = pickWeighted(open.map((g) => g.id), (g) => frameLean(store, MINIGAME_BY_ID[g]!.frame!) * (recent.has(g) ? VARIETY.gameWeight : 1), 1, rand)[0]!;
+  return MINIGAME_BY_ID[id]!;
 }
 
 /**

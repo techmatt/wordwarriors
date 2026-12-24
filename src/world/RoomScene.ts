@@ -159,6 +159,7 @@ export abstract class RoomScene extends Phaser.Scene {
     const ear = this.add.text(0, 1, '👂', { fontSize: '30px', padding: { x: 6, y: 6 } }).setOrigin(0.5);
     this.helpDot = this.add.container(GAME_WIDTH - 60, 60, [makeButtonDot(this, 0, 0, 'yellow', 26, false), ear]).setDepth(DEPTH.hud);
     this.idleMs = 0;
+    this.telling = false;
     this.hasMoved = false;
     this.stickHint = null;
     this.caption = new Caption(this, { avoid: () => this.keepOut(), mode: (u) => this.captionMode(u), showName: (s) => this.showSpeakerName(s), narrow: (u) => this.narrowLine(u), hideWord: (u) => this.hideWord(u) });
@@ -242,13 +243,40 @@ export abstract class RoomScene extends Phaser.Scene {
   /** Say narrator line(s) as instructions, locking input until done; a key with variants says its next (item 087). */
   protected async narrate(...keys: string[]): Promise<void> {
     // Resolved before the first await, so a subclass's narrate() wrapping this one keeps `again`.
+    return this.instruct(this.lineIds(keys));
+  }
+
+  /**
+   * Narrator line(s) she may act over (item 207): the way out is open as it is told, so she is not held for
+   * the telling. Not for a question's instruction, which locks (`narrate`). False when her yellow cut them
+   * short: it has said the instruction itself, so the flow says nothing more.
+   */
+  protected tell(...keys: string[]): Promise<boolean> {
+    return this.tellLines(...this.lineIds(keys));
+  }
+
+  /** `tell` for line ids. */
+  protected async tellLines(...ids: string[]): Promise<boolean> {
+    this.telling = true;
+    const n = this.cutTells;
+    await this.guard(voiceBus.sequence(ids));
+    if (n !== this.cutTells) return false;
+    this.telling = false;
+    return true;
+  }
+
+  /** Lines she may act over are playing (`tell`), and how often her yellow has cut them short. */
+  private telling = false;
+  private cutTells = 0;
+
+  private lineIds(keys: string[]): string[] {
     const ids = keys.map((k) => {
       const v = (this.again && this.heard.get(k)) || variant(k);
       this.heard.set(k, v);
       return narratorLine(narrator(), v);
     });
     this.again = false;
-    return this.instruct(ids);
+    return ids;
   }
 
   /** The variant of each narrator key last said in this run (item 089), for `narrateAgain`. */
@@ -358,8 +386,8 @@ export abstract class RoomScene extends Phaser.Scene {
   }
 
   /**
-   * Dev F4 in a room whose answer is not a spot (Charge the Spell: Dad's
-   * yes). Return true when it answered; false lets F4 choose `correctSpot()`.
+   * Dev F4 in a room whose answer is not a spot (Charge the Spell: her
+   * cast). Return true when it answered; false lets F4 choose `correctSpot()`.
    */
   protected autoAnswer(): boolean {
     return false;
@@ -380,6 +408,20 @@ export abstract class RoomScene extends Phaser.Scene {
   /** The spot a correct answer is at (dev F4 and tests). */
   protected correctSpot(): Spot | undefined {
     return this.spots.find((s) => s.correct === true && s.enabled);
+  }
+
+  /** New things to pick stand in her reach: she steps to the nearest place clear of them all, or a green mashed through the clue picks one she never walked to. */
+  protected stepOff(): void {
+    const { x, y } = this.player;
+    const clear = (px: number, py: number) => this.spots.every((s) => !s.enabled || Phaser.Math.Distance.Between(px, py, s.x, s.y) > REACH + 10);
+    for (let r = 0; r <= 400; r += 20)
+      for (let i = 0; i < 16; i++) {
+        const px = x + r * Math.cos((i * Math.PI) / 8);
+        const py = y + r * Math.sin((i * Math.PI) / 8);
+        if (!this.floor.contains(px, py) || !clear(px, py)) continue;
+        if (r) this.player.place(px, py);
+        return;
+      }
   }
 
   /** The nearest enabled spot within green's reach (`REACH`), the one green picks, or null. */
@@ -438,6 +480,12 @@ export abstract class RoomScene extends Phaser.Scene {
     const yellowHints = !this.locked && this.hasHint();
     if (this.controls.pressed('yellow') && yellowHints) {
       pulse(this, this.helpDot, 1, 1.4, 120);
+      // Over a line she may act over, the hint would queue behind it, locked, and the flow say it again after.
+      if (this.telling) {
+        this.telling = false;
+        this.cutTells++;
+        voiceBus.hush();
+      }
       this.hint();
     }
     this.play.update(this.controls, dt, { x: this.player.x, y: this.player.y, mid: PLAYER_HEIGHT * 0.55, face: this.player.facing }, open, {
@@ -494,7 +542,8 @@ export abstract class RoomScene extends Phaser.Scene {
     }
     // Idle time counts from the last instruction's end (hunt 11: time idled before the bedroom's "Find the door!"
     // carried over, and it was said again 3 s after).
-    if (this.locked) {
+    // Nor while a line she may act over plays (`tell`, item 207).
+    if (this.locked || voiceBus.busy) {
       this.idleMs = 0;
       return;
     }

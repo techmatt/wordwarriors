@@ -60,7 +60,7 @@ test("F9 in the battle's closing fade does not play the finished fight again (th
   expectNoErrors(errors);
 });
 
-test('F9 as the recap fades out to THE END is ignored: THE END comes, not the recap again', async ({ page }) => {
+test('F9 as the recap fades out is ignored: the victory scene comes, not the recap again, then THE END', async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=victory&nojourney=1&read=bed,hat');
   await until(page, (s) => s.scene === 'Victory', 60_000, 'the recap');
@@ -71,6 +71,8 @@ test('F9 as the recap fades out to THE END is ignored: THE END comes, not the re
   }), { timeout: 60_000 }).toBe(true);
   await press(page, 'green');
   await page.keyboard.press('F9');
+  await until(page, (s) => s.scene === 'Ending', 15_000, 'the victory scene');
+  await page.keyboard.press('F2');
   await until(page, (s) => s.scene === 'TheEnd', 15_000, 'THE END');
   // And from THE END the grown-ups page and back: THE END with its music.
   expect(await music(page)).toBe('title');

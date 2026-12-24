@@ -95,6 +95,8 @@ export const NARRATOR_LINES: Template[] = [
   { key: 'victory_1', text: 'We won! Hooray!', say: 'We won, hooray!' },
   { key: 'victory_1_2', text: 'We did it! We won!', say: 'We did it, we won!' },
   { key: 'victory_1_3', text: "Hooray, we won! Let's look at what you read!", say: "Hooray, we won, let's look at what you red!" },
+  // The recap (item 207): the words she read, a card each, turned over by her green.
+  { key: 'recap_read', text: 'Read each word, then press green!', say: 'Reed each word, then press green!' },
   { key: 'victory_2', text: 'You are a real Word Warrior!' },
   { key: 'victory_2_2', text: "You're the best Word Warrior ever!" },
   { key: 'victory_2_3', text: 'Look at all that reading! You are a real Word Warrior!', say: 'Look at all that reading, you are a real Word Warrior!' },
@@ -130,6 +132,11 @@ export const NARRATOR_LINES: Template[] = [
   { key: 'room_gap_2', text: 'Oh no, a word fell out!' },
   { key: 'room_gap_3', text: "There's a hole where a word goes!" },
   { key: 'to_be_continued', text: 'To be continued!' },
+  // The attic's damaged note (amendment 7057): before it is read to her, and once its smudge has cleared.
+  { key: 'note_listen', text: 'Oh no, this note is damaged! Listen!', say: 'Oh no, this note is damaged, listen!' },
+  { key: 'note_listen_2', text: "Look, somebody smudged this note! Let's listen!", say: "Look, somebody smudged this note, let's listen!" },
+  { key: 'note_read', text: 'Now read the last word!' },
+  { key: 'note_read_2', text: 'The smudge is gone! Read the last word!', say: 'The smudge is gone, reed the last word!' },
   { key: 'got_item', text: 'We got it!' },
   { key: 'got_item_2', text: 'That will help us in the fight!' },
   { key: 'got_item_3', text: "Yes, that's one more for the fight!" },
@@ -137,6 +144,8 @@ export const NARRATOR_LINES: Template[] = [
   // The attic's counter, whatever word the bag drew (item 015). A named item
   // ("We found the Magic Hat!") says got_counter_<villain> instead.
   { key: 'got_counter_any', text: 'That is just what we need!' },
+  // Part 1's first bag (item 207): the words are up, and her green throws them.
+  { key: 'throw_bag', text: 'Read your words, then press green to throw them!', say: 'Reed your words, then press green to throw them!' },
   { key: 'use_bag', text: 'Look what we found!' },
   { key: 'use_bag_2', text: 'Look what we brought!' },
   { key: 'use_bag_3', text: "Here's what we found in the house!" },
@@ -172,18 +181,11 @@ export const NARRATOR_LINES: Template[] = [
   // Charge the Spell (item 053, src/scenes/ChargeRoom.ts). No line names a
   // letter or spells a sound: each sound is its own letter_ line, said with
   // the rune's gesture shown (content/phonics/runes.ts). `use_runes` is the battle's.
-  // Item 059: the helper says each rune's sound and she says it back, no presses;
-  // then she reads the word and Dad's one press judges it.
-  { key: 'charge_explain', text: 'Say each sound after me!' },
-  { key: 'charge_read', text: 'Now read the whole spell!' },
-  { key: 'charge_together', text: "Let's sound it out together!" },
-  // Item 106, solo mode (no Dad to judge): the helper says each sound with her
-  // and they read the word together. Nothing here mentions Dad.
-  { key: 'charge_explain_solo', text: "Let's say each sound together!" },
+  // Item 207: the helper says each rune's sound with her, no presses; then her one
+  // green casts the word. Nobody judges it.
   { key: 'charge_with_me', text: 'Say it with me!' },
-  { key: 'charge_with_me_2', text: 'With me!' },
-  { key: 'charge_with_me_3', text: 'Together!' },
-  { key: 'charge_read_together', text: "Let's read the whole spell together!" },
+  { key: 'charge_cast', text: 'Press green to cast the spell!' },
+  { key: 'charge_cast_2', text: 'Cast it! Press green!', say: 'Cast it, press green!' },
   // Two spells a visit since item 140 (hunt 11: "Our spell..." after the second; item 144 cut the
   // second round's "Here comes another spell!", hunt 11 M61).
   { key: 'charge_done', text: 'Our spells are all charged up!' },
@@ -198,11 +200,6 @@ export const NARRATOR_LINES: Template[] = [
   { key: 'bridge_slide_2', text: 'Slide across, and stretch each sound!', say: 'Slide across, and stretch each sound!' },
   { key: 'bridge_slide_3', text: "Let's slide across the stones!" },
   { key: 'bridge_quiet', text: 'These stones are quiet. Read them yourself!', say: 'These stones are quiet, read them yourself!' },
-  { key: 'bridge_say', text: 'Now say the whole word out loud!' },
-  { key: 'bridge_say_2', text: 'What word did the stones make? Say it!', say: 'What word did the stones make? Say it!' },
-  { key: 'bridge_say_3', text: 'Put the sounds together! What word is it?', say: 'Put the sounds together, what word is it?' },
-  { key: 'bridge_listen', text: 'Listen to the stones!' },
-  { key: 'bridge_your_turn', text: 'Now you say it!' },
   { key: 'bridge_hint', text: "Here's a hint! The stones will help.", say: "Here's a hint, the stones will help." },
   { key: 'bridge_find', text: 'Which picture did you read? Walk to it!', say: 'Which picture did you read? Walk to it.' },
   { key: 'bridge_find_2', text: 'Now find its picture!' },

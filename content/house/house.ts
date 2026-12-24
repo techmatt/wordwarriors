@@ -385,13 +385,14 @@ export const ENTRY_HALL = {
 export const HUB = {
   look: 'The small main room of a cosy house seen side-on: a sofa, a rug, a staircase, family pictures, a wooden floor across the lower half; three inner doors along the back wall and a big front door on the right',
   palette: [0xffe8c8, 0x8a5a3a] as [number, number],
-  // Where she lands from the bedroom: right of the circle, clear of the
-  // caption ribbon, so "stand in the magic circle" is a short walk.
-  entry: { x: 900, y: 560 },
+  // Where she lands from the bedroom: below and between the gift's two spots,
+  // out of reach of both.
+  entry: { x: 740, y: 660 },
   // Between doors a and b, clear of both, of where she lands back from either
-  // (door x, y + 90), and of the magic circle.
+  // (door x, y + 90), and of the gift's spots.
   helper: { x: 385, y: 520 },
-  circle: { x: 640, y: 560 },
+  /** The gift's two spots (item 207): its word on one, another word on the other. */
+  gifts: [{ x: 620, y: 550 }, { x: 860, y: 550 }],
   doors: {
     a: { x: 250, y: 400 },
     b: { x: 520, y: 400 },

@@ -56,14 +56,15 @@ function upcoming(key: SceneKey): string[] {
       add('Journey');
       break;
     case 'Battle':
-      // After the second battle comes the victory scene: drawn here, early, so its art can load during the fight.
-      add(next?.kind === 'victory' ? 'Ending' : sceneOf(next), next?.kind === 'victory');
+      add(sceneOf(next));
+      // After the second battle come the recap and the victory scene: drawn here, early, so its art can load during the fight.
+      if (next?.kind === 'victory') add('Ending', true);
       add('Journey');
       break;
-    case 'Ending':
-      add('Victory');
-      break;
     case 'Victory':
+      add('Ending', true);
+      break;
+    case 'Ending':
       add('TheEnd');
       break;
     case 'TheEnd':

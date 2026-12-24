@@ -34,7 +34,7 @@ const TIAMAT: EpisodeInput = {
   rooms: ['kitchen', 'garage'],
   counterRoom: 'attic',
   moveWords: ['hug', 'run', 'kick', 'jump'],
-  warmup: 'drum',
+  warmup: ['drum', 'king'],
 };
 
 /** No ally (the dad narrates), another villain, no move words given (every action word kept out). */

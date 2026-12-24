@@ -66,7 +66,7 @@ test('every word the recap can show has a picture: key words, move words, counte
   for (const w of [...words, ...MOVE_WORDS]) assert.ok(ART_BY_ID[`pic_${w}`], `pic_${w}`);
 });
 
-test('planMoves: two choices a part, 2 or 3 different bank action words each, the gift word opens each part', () => {
+test('planMoves: three choices a part, 2 or 3 different bank action words each, the gift word opens each part', () => {
   for (const gift of [STYLED, PLAIN]) {
     for (let seed = 1; seed <= 40; seed++) {
       const p = planMoves(new ProgressStore(memory()), input(gift), seeded(spread(seed)));

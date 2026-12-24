@@ -215,37 +215,22 @@ export const SENTENCE_SOLID = { tries: 6, lastRight: 5 };
 export const WORD_MACHINE = { rounds: 4, perFamily: 3, tiles: 3, weight: 2, maxUnits: 4 };
 
 /**
- * Dad isn't here (item 106): a game that asks Dad (Charge the Spell's read,
- * the Stretchy Bridge's level 3) waits this long from her turn (scene time,
- * paused under dad lock and while a line plays), then the game goes solo:
- * the helper joins in where Dad would have judged, and stays that way for
- * the rest of the session (`episode.solo`; hunt 7, M34: the episodes after
- * it too). Any Dad 1 / 2 in a game that asks him switches back.
- */
-export const DAD_AWAY_MS = 8000;
-
-/**
  * Charge the Spell (item 053, src/scenes/ChargeRoom.ts): a visit spells
- * `words` words, each a round of `units`
- * (fewest, most) sound units. Each round opens with the helper saying all its
- * sounds, a slot lit per sound (item 140); then the helper says each
- * rune's letter sound and she says it back in `sayBackMs` of quiet, with no
- * presses (item 059); then she reads the whole word aloud and Dad presses 2
- * (right) or 1 (they sound it out together); nothing from him for
- * DAD_AWAY_MS turns on the session's solo mode (item 106, M34). In solo mode the
- * helper says each sound with her ("Say it with me!") and charges the rune
- * after `soloBeatMs`, then they read the word together; those are recorded as
- * modelled, not as her reads. It has no help ramp: the room says every sound. `units` is the game's word length limit;
- * every sound is in play from the start (item 067: no tiers). `weight` is its
- * weight in the rooms' pool (a frame is 1). Hunt 11, M61 (item 144): `sayBackMs`
- * 1200 to 1000 with the room's other gaps (`RUNE_BEATS`, src/scenes/ChargeRoom.ts),
- * so a two-word visit with Dad answering at once is about 40 s, not 46.
+ * `words` words, each a round of `units` (fewest, most) sound units. Matt's
+ * round (item 207): the helper says all its sounds, a slot lit per sound; then
+ * each rune lights and its sound is said once more, with her, `withMeMs` of
+ * quiet after it for her voice to finish, no presses (item 059); then her one
+ * green casts the word, which casts itself after `castMs` (dad lock holds
+ * both). Nobody judges it, so sounds and words are recorded as modelled. It has
+ * no help ramp: the room says every sound. `units` is the game's word length
+ * limit; every sound is in play from the start (item 067: no tiers). `weight`
+ * is its weight in the rooms' pool (a frame is 1).
  */
 export const CHARGE = {
   words: 2,
   units: [3, 4] as [number, number],
-  sayBackMs: 1000,
-  soloBeatMs: 600,
+  withMeMs: 450,
+  castMs: 2500,
   weight: 1,
 };
 
@@ -264,12 +249,10 @@ export const CHARGE = {
  * F (Matt's "fuh", item 162) plays its whole clip.
  * Each word has its own help level: 1 = the
  * stones sound themselves and the pictures show from the start; 2 = silent
- * stones, Dad's 2 or her yellow is a hint (they sound), as does a miss; 3 = she says the word aloud first,
- * Dad's 2 brings the pictures, his 1 replays the slide with sounds (each
+ * stones, her yellow is a hint (they sound in turn, each
  * stone `replayMs`, a stop sound's `replayOnceMs`: each 250 ms or so longer than its sound, since a hint
- * says the sounds one by one, hunt 14; it was 100 ms). Nothing from Dad for DAD_AWAY_MS turns on solo mode
- * (item 106): the pictures come, no help counted, and while solo level 3
- * skips the say step; after `replays` the pictures come anyway. `startLevel` is a word she has never
+ * says the sounds one by one, hunt 14; it was 100 ms), and after a miss they sound; 3 = silent stones, no hint until a miss.
+ * The pictures are there from the start at every level (item 207). `startLevel` is a word she has never
  * crossed (DIFFICULTY caps the ramp). `maxUnits`: the longest word she
  * crosses, in sound units (item 067: every short word is in play from the
  * start, no tiers; a visit still plays words starting with a sound you can
@@ -286,7 +269,6 @@ export const BRIDGE = {
   stretchMs: 600,
   replayMs: 850,
   replayOnceMs: 560,
-  replays: 2,
 };
 
 /**
@@ -351,8 +333,8 @@ export const CASTER_SPELL_BOOST = 25;
 /** How much a wrong pad that has had its turn this round weighs against one still in the pad bag (src/rules/moves.ts `padWeights`). */
 export const PAD_SHOWN_WEIGHT = 0.05;
 
-/** How many of her latest grabs the entry hall's next pick keeps clear of, while another word will do (item 067; was 1; src/rules/grab.ts `pickGrab`). */
-export const RECENT_GRABS = 3;
+/** How many of her latest grabs the entry hall's next pick keeps clear of, while another word will do: three episodes' (item 067; two a hall since item 207; src/rules/grab.ts `pickGrab`). */
+export const RECENT_GRABS = 6;
 
 /** How much likelier a victory scene that fits the cast is (src/rules/endings.ts `pickEnding`). */
 export const FIT_WEIGHT = 3;
@@ -422,10 +404,13 @@ export const FREE_PLAY = {
 /**
  * The victory scene's beats of quiet (ms, `src/scenes/EndingScene.ts`): time to
  * take the scene in before the first line, a breath between lines, a moment
- * after the last. With its four lines and the fades the scene runs 15–30 s
- * (asserted over drawn casts, tests/unit/endings.test.ts).
+ * after the last. With its four lines and the fades the scene runs 11–24 s
+ * (asserted over drawn casts, tests/unit/endings.test.ts); item 207 halved them.
  */
-export const ENDING_PAUSE = { intro: 3000, between: 1500, outro: 3000 };
+export const ENDING_PAUSE = { intro: 1200, between: 700, outro: 1200 };
+
+/** The victory recap (item 207): how long a word's card waits for her green before it turns over by itself, ms. */
+export const RECAP_TURN_MS = 4000;
 
 /**
  * Battle 1's villain health floor (hunt 11, M63): the lowest the simulation may
@@ -446,10 +431,17 @@ export const PART1_VILLAIN_FLOOR = { start: 0.75, step: 0.12, end: 0.45 };
 export const HEALTH_FLOORS = { main: 0.3, heroFloored: 0.06, heroFlooredHp: 0.08, villainFinish: 0.06 };
 
 /**
- * The least time between two of Charge the Spell's runes in the battle, s (hunt
+ * The least time between two of a charged word's runes in the battle, s (hunt
  * 11, M62): back to back, each still waiting for its own sound.
  */
 export const RUNE_GAP = 0.5;
+
+/**
+ * A battle part between its beats, s (item 207, shortened: she watches there): after a word choice, between the
+ * bag's volleys, and before the villain's ultimate; and how long the bag's words (and the counter's) wait for
+ * her green before they throw themselves.
+ */
+export const BATTLE_PACE = { afterChoice: 1.8, fetchGap: 0.8, beforeUltimate: 2.2, herGreen: 5 } as const;
 
 /**
  * The beat between one battle rune's sound ending and the next rune's sound

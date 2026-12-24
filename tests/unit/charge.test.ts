@@ -16,7 +16,7 @@ import { ABILITY_KINDS } from '../../content/battle/types';
 import { letterSoundLine } from '../../content/voice/ids';
 import { NARRATOR_LINES } from '../../content/voice/script';
 import { CHARGE } from '../../src/config';
-import { CHARGE_WORDS, GESTURE_WORDS, RUNE_SOUNDS, chargeRunes, chargeWords, drawChargeWord, gestureWords, planCharge } from '../../src/rules/charge';
+import { CHARGED, CHARGED_KEPT, CHARGE_WORDS, GESTURE_WORDS, RUNE_SOUNDS, chargeRunes, chargeWords, drawChargeWord, gestureWords, planCharge } from '../../src/rules/charge';
 import { CHARGE_GAME, MINIGAMES, MINIGAME_BY_ID, drawGames } from '../../src/rules/minigames';
 import { episodePlans } from '../../src/rules/rooms';
 import { ProgressStore, STORE_KEY } from '../../src/state/ProgressStore';
@@ -190,4 +190,11 @@ test('pool: Charge the Spell is a fetch room only; its plan spells a word', () =
   assert.ok(plans[1].key && plans[2].key, 'door b and the attic still read their words');
   for (const w of a.fetches) assert.ok(!plans[1].fetches.includes(w) && plans[2].key !== w, w);
   assert.throws(() => episodePlans(store, { fill: { villain: 'tiamat', helper: 'ellie', hero: 'julia' }, gift: 'zap', rooms: ['kitchen', 'garage'], counterRoom: 'attic', games: [b, b, CHARGE_GAME] }, seeded(4)));
+});
+
+test('a word it spelled lately stays out while others fit, though a cast is only modelled (item 207)', () => {
+  const store = new ProgressStore(memory());
+  const lately = CHARGE_WORDS.slice(0, CHARGED_KEPT);
+  for (const w of lately) store.remember(CHARGED, w, CHARGED_KEPT);
+  for (let seed = 1; seed <= 40; seed++) for (const r of planCharge(store, { avoid: [] }, seeded(seed)).rounds) assert.ok(!lately.includes(r.word) || CHARGE_WORDS.length <= CHARGED_KEPT + 3, r.word);
 });

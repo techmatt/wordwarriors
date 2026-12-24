@@ -9,8 +9,8 @@
  *     from the pool, one a phonics game while FORCE_PHONICS_ROOM; out the
  *     front door) → map → battle part 1 (the villain's ultimate wins)
  *   → map → house part 2 (the counter sentence in the attic) → map
- *   → battle part 2 (the counter wins) → map → victory (the victory scene,
- *     then the recap, then THE END, where Dad's 2 goes on) → title
+ *   → battle part 2 (the counter wins) → map → victory (the recap,
+ *     then the victory scene, then THE END, where Dad's 2 goes on) → title
  *
  * Scenes never decide where to go next: they call `advance(scene)` when they
  * are done and this module starts the next step's scene, by the journey map
@@ -71,7 +71,7 @@ export {
   wakeKey,
   waker,
 } from './cast';
-export { counterArt, counterWord, drawEnding, fightStyle, giftWord, grabPlan, housePlan, journeyStops, movePlan, namedCounter, planFor } from './plans';
+export { counterArt, counterWord, countWin, drawEnding, fightStyle, giftPads, giftWord, grabPlan, housePlan, journeyStops, movePlan, namedCounter, planFor } from './plans';
 
 /** Steps that get the journey map first. */
 const JOURNEY_BEFORE: Step['kind'][] = ['battle', 'victory'];
@@ -150,7 +150,7 @@ export function advance(scene: Phaser.Scene): void {
   if (currentStep().kind === 'bedroom') rememberCast();
   rememberPlan();
   if (episode.stepIndex >= steps().length) {
-    // progress.episodeDone() ran as the victory scene opened (EndingScene).
+    // progress.episodeDone() ran as the victory step opened (`countWin`).
     countEpisode();
     resetEpisode();
   }

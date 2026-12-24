@@ -97,6 +97,11 @@ export class BattleCalls {
     return this.waiting.length > 0 || Boolean(this.next.hero ?? this.next.villain);
   }
 
+  /** A super's name is still waiting to be said. */
+  get pending(): boolean {
+    return this.waiting.length > 0;
+  }
+
   /** No move's name begins for `ms`: the villain's ultimate is about to have its own. */
   hush(ms: number): void {
     this.hushUntil = performance.now() + ms;

@@ -54,39 +54,31 @@ export interface EpisodeState {
    */
   gift: string | null;
   /**
-   * Charge the Spell (item 053): the sounds she charged in its room, in order,
-   * and the battle part they fire in (the next one). The sounds stay out of
+   * Charge the Spell (item 053): the words she cast in its room, each with its
+   * runes in spelling order, and the battle part they fire in (the next one),
+   * a word's runes and then the word (item 207). The sounds stay out of
    * `read` and `fetched`; the word itself is read and fetched (item 058).
    *
-   * `modelled`: the solo runes already recorded as said with the helper (hunt 10: F9 and back counted them twice).
-   *
-   * `at`: the round charging now and how many of its runes are charged (item 140: two words may share a sound), for F9 and back.
+   * `at`: the round charging now and how many of its runes are charged, for F9 and back.
    */
-  charged: { sounds: string[]; part: 1 | 2; modelled?: string[]; at?: { word: string; index: number } } | null;
-  /**
-   * Dad isn't here (item 106): a game that asks Dad got nothing from him for
-   * DAD_AWAY_MS, so the helper joins in where he would judge, for the rest of
-   * the session (hunt 7, M34: the episodes after it too, not kept in the
-   * store, so a reload asks him again). Any Dad 1 / 2 turns it off. `?solo`
-   * starts the session solo.
-   */
-  solo: boolean;
+  charged: { spells: { word: string; runes: string[] }[]; part: 1 | 2; at?: { word: string; index: number } } | null;
   /** The battles' move choices (item 018), planned with the house: battle 1's words never become the counter word. */
   moves: MovePlan | null;
   /**
    * The house: which room holds which sentence, and which rooms are done.
    * `misses`: wrong tries on a round not yet answered, by `<slot>:<word>` (a
-   * room) or `move:<part>:<n>` (a battle's move choice; `...:done` once it is
+   * room), `gift` (the hub's word) or `move:<part>:<n>` (a battle's move choice; `...:done` once it is
    * recorded), so a trip to the parent page (F9) and back neither turns a miss
-   * into a first try nor records a choice twice (item 039).
+   * into a first try nor records a choice twice (item 039). `gifts`: the words on the hub's two gift spots (`giftPads`).
    */
-  house: { plan: RoomPlan[] | null; done: Slot[]; taught: boolean; misses?: Record<string, number> };
+  house: { plan: RoomPlan[] | null; done: Slot[]; taught: boolean; misses?: Record<string, number>; gifts?: string[] };
   /**
-   * The home warm-up (item 033, src/rules/grab.ts): the word she grabs in the
-   * entry hall and the hall's pictures. Drawn before the house plan, which
-   * keeps the word out of its reading.
+   * The home warm-up (item 033, src/rules/grab.ts): the two words she grabs in the
+   * entry hall, one after the other (item 207; `at`, the one asked for now, 2 with both
+   * found), and the hall's pictures; `level` and `misses` are the one asked for's. Drawn
+   * before the house plan, which keeps the words out of its reading.
    */
-  grab: { word: string; objects: string[]; level: number | null; misses: number } | null;
+  grab: { words: string[]; at: number; objects: string[]; level: number | null; misses: number } | null;
   /** The victory scene (content/house/endings.ts id), drawn when it starts (item 027). */
   ending: string | null;
   /** The victory scene has been counted (progress `remember('ending')`, `episodeDone`): it may be drawn earlier than it opens. */
@@ -119,8 +111,8 @@ function choosePrep(): PrepGame[] {
   return all[episodeCount % all.length]!;
 }
 
-/** Everything an episode starts afresh, the cast (`castEpisode` draws that) and solo (the session's) aside: the start state and `resetEpisode`'s. */
-export function freshProgress(): Omit<EpisodeState, 'hero' | 'ally' | 'villain' | 'villainWasRandom' | 'primary' | 'secondary' | 'place' | 'story' | 'lines' | 'solo'> {
+/** Everything an episode starts afresh, the cast (`castEpisode` draws that) aside: the start state and `resetEpisode`'s. */
+export function freshProgress(): Omit<EpisodeState, 'hero' | 'ally' | 'villain' | 'villainWasRandom' | 'primary' | 'secondary' | 'place' | 'story' | 'lines'> {
   return {
     prep: choosePrep(),
     made: { item: false },
@@ -149,8 +141,6 @@ export const episode: EpisodeState = {
   place: HOME,
   story: { ...DEFAULT_STORY },
   lines: { ...DEFAULT_LINES },
-  // The session's, not the episode's (M34): `resetEpisode` keeps it.
-  solo: typeof location !== 'undefined' && new URLSearchParams(location.search).has('solo'),
   ...freshProgress(),
 };
 
@@ -193,8 +183,9 @@ const SCENE_FOR: Record<Exclude<Step['kind'], 'prep'>, SceneKey> = {
   grab: 'Entry',
   house: 'Hub',
   battle: 'Battle',
-  // The victory step opens on its scene (item 027), which goes on to the recap.
-  victory: 'Ending',
+  // The victory step opens on the recap, which goes on to its scene (item 207: the other way round, she
+  // watched the battle's end and the scene in one go).
+  victory: 'Victory',
   alarm: 'Alarm',
   retreat: 'Retreat',
   spell: 'Spelling',

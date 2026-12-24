@@ -1,0 +1,430 @@
+{
+ "query": "?seed=21&sentence=we_need_a:hat",
+ "who": "julia+jormungandr v elsa, fight frost_clash",
+ "finished": true,
+ "total": 399.4,
+ "idle": 299.9,
+ "do": 52.4,
+ "say": 11.8,
+ "answering": 35.3,
+ "answers": 14,
+ "longest": 20.3,
+ "over15": 3,
+ "scenes": {
+  "Wait": {
+   "idle": 1
+  },
+  "Bedroom": {
+   "do": 7.2,
+   "idle": 16.2
+  },
+  "Entry": {
+   "answer": 5.1,
+   "idle": 15.4,
+   "do": 3.5
+  },
+  "Hub": {
+   "idle": 15,
+   "answer": 2.3,
+   "do": 10.6
+  },
+  "ChargeRoom": {
+   "idle": 17.4,
+   "say": 11.8,
+   "do": 1.7
+  },
+  "SentenceRoom": {
+   "idle": 53.8,
+   "do": 1.7,
+   "answer": 10.1
+  },
+  "Journey": {
+   "idle": 9.8
+  },
+  "Battle": {
+   "idle": 133.8,
+   "answer": 17.8,
+   "do": 12.6
+  },
+  "Victory": {
+   "idle": 22,
+   "do": 15.1
+  },
+  "Ending": {
+   "idle": 15.5
+  },
+  "TheEnd": {
+   "idle": 0.1
+  }
+ },
+ "answered": [
+  "Entry:entry:intro:ghost",
+  "Entry:entry:find:ghost",
+  "Entry:entry:find:moon",
+  "Hub:hub:1:circle:",
+  "SentenceRoom:sentence:b:cake:",
+  "SentenceRoom:sentence:b:tiger:",
+  "move:1:0:sing",
+  "move:1:1:stop",
+  "move:1:2:what",
+  "SentenceRoom:sentence:counter:is:",
+  "SentenceRoom:sentence:counter:witch:",
+  "move:2:0:sing",
+  "move:2:1:fall",
+  "move:2:2:zigzag"
+ ],
+ "stretches": [
+  {
+   "at": 9,
+   "s": 11.5,
+   "from": "Bedroom bedroom:sleep",
+   "to": "Bedroom bedroom:door",
+   "lines": [
+    "wake_dada_jason_helper_jormungandr",
+    "wake_dada_jason_bad_elsa",
+    "taunt_elsa_evil_cold",
+    "quest_jormungandr_3"
+   ]
+  },
+  {
+   "at": 25,
+   "s": 7.7,
+   "from": "Entry entry:intro",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_g_sound",
+    "letter_long_o_sound",
+    "letter_s_sound",
+    "letter_t_sound"
+   ]
+  },
+  {
+   "at": 35,
+   "s": 6.4,
+   "from": "Entry entry:got",
+   "to": "Entry entry:find",
+   "lines": [
+    "letter_m_sound",
+    "letter_long_oo_sound",
+    "letter_n_sound"
+   ]
+  },
+  {
+   "at": 48,
+   "s": 11.3,
+   "from": "Entry entry:door",
+   "to": "Hub hub:1:circle",
+   "lines": [
+    "hub_jormungandr_1_line1",
+    "hub_jormungandr_1_line2",
+    "hub_jormungandr_1_line3",
+    "nar_jormungandr_gift_word_sing",
+    "nar_jormungandr_find_move_sing"
+   ]
+  },
+  {
+   "at": 65,
+   "s": 5.5,
+   "from": "Hub hub:1:leaving",
+   "to": "ChargeRoom charge:0:h",
+   "lines": [
+    "letter_h_sound",
+    "letter_a_sound",
+    "letter_n_sound",
+    "letter_d_sound"
+   ]
+  },
+  {
+   "at": 79,
+   "s": 6.9,
+   "from": "ChargeRoom charge:cast:hand",
+   "to": "ChargeRoom charge:0:p",
+   "lines": [
+    "letter_p_sound",
+    "letter_l_sound",
+    "letter_u_sound",
+    "letter_g_sound"
+   ]
+  },
+  {
+   "at": 98,
+   "s": 8.8,
+   "from": "Hub hub:1:leaving",
+   "to": "SentenceRoom sentence:b:cake",
+   "lines": [
+    "nar_jormungandr_room_listen_3",
+    "sent_go_get_the",
+    "nar_jormungandr_room_your_turn_4"
+   ]
+  },
+  {
+   "at": 114,
+   "s": 7.6,
+   "from": "SentenceRoom sentence:b:cake",
+   "to": "SentenceRoom sentence:b:tiger",
+   "lines": [
+    "sent_go_get_the",
+    "word_cake",
+    "nar_jormungandr_room_your_turn"
+   ]
+  },
+  {
+   "at": 123,
+   "s": 6.2,
+   "from": "SentenceRoom sentence:b:tiger",
+   "to": "SentenceRoom sentence:b:tiger",
+   "lines": [
+    "word_are",
+    "word_scared",
+    "word_of",
+    "word_the",
+    "letter_t_sound"
+   ]
+  },
+  {
+   "at": 131,
+   "s": 6.2,
+   "from": "SentenceRoom sentence:b:tiger",
+   "to": "Hub hub:1:front",
+   "lines": [
+    "sent_they_are_scared_of_the",
+    "word_tiger",
+    "nar_jormungandr_got_item_2",
+    "nar_jormungandr_away_front"
+   ]
+  },
+  {
+   "at": 140,
+   "s": 12.8,
+   "from": "Hub hub:1:leaving",
+   "to": "Battle 1 choice",
+   "lines": [
+    "nar_jormungandr_fight_frost_clash_start",
+    "nar_jormungandr_move_pick_3",
+    "nar_jormungandr_use_move_sing"
+   ]
+  },
+  {
+   "at": 156,
+   "s": 8.8,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_jormungandr_move_great_5",
+    "nar_jormungandr_throw_bag"
+   ]
+  },
+  {
+   "at": 166,
+   "s": 4.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "move_elsa_evil_frost_beam",
+    "word_ghost",
+    "word_moon",
+    "move_jormungandr_tail_spin"
+   ]
+  },
+  {
+   "at": 173,
+   "s": 4.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "word_cake",
+    "word_tiger",
+    "nar_jormungandr_use_move_stop"
+   ]
+  },
+  {
+   "at": 181,
+   "s": 6.4,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "nar_jormungandr_move_great_6",
+    "nar_jormungandr_use_runes"
+   ]
+  },
+  {
+   "at": 189,
+   "s": 5.9,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 fight",
+   "lines": [
+    "letter_a_sound",
+    "letter_n_sound",
+    "letter_d_sound",
+    "word_hand",
+    "move_julia_bounce_stomp"
+   ]
+  },
+  {
+   "at": 197,
+   "s": 9.7,
+   "from": "Battle 1 fight",
+   "to": "Battle 1 choice",
+   "lines": [
+    "letter_l_sound",
+    "letter_u_sound",
+    "letter_g_sound",
+    "word_plug",
+    "move_elsa_evil_icicle_rain",
+    "nar_jormungandr_find_quick_what"
+   ]
+  },
+  {
+   "at": 209,
+   "s": 20.3,
+   "from": "Battle 1 fight",
+   "to": "Hub hub:2:secret",
+   "lines": [
+    "nar_jormungandr_move_great",
+    "ult_elsa_evil",
+    "taunt_elsa_evil_chill",
+    "nar_jormungandr_fight_frost_clash_retreat",
+    "nar_jormungandr_need_counter_elsa"
+   ]
+  },
+  {
+   "at": 231,
+   "s": 10.6,
+   "from": "Hub hub:2:leaving",
+   "to": "SentenceRoom sentence:counter:is",
+   "lines": [
+    "nar_jormungandr_note_listen",
+    "sent_no_match_for_the_elsa",
+    "nar_jormungandr_room_gap",
+    "nar_jormungandr_find_move_is"
+   ]
+  },
+  {
+   "at": 245,
+   "s": 4.3,
+   "from": "SentenceRoom sentence:counter:is",
+   "to": "SentenceRoom sentence:counter:witch",
+   "lines": [
+    "word_is",
+    "nar_jormungandr_note_read",
+    "letter_w_sound"
+   ]
+  },
+  {
+   "at": 251,
+   "s": 7.5,
+   "from": "SentenceRoom sentence:counter:witch",
+   "to": "Hub hub:2:front",
+   "lines": [
+    "sent_no_match_for_the_elsa",
+    "word_witch",
+    "nar_jormungandr_got_counter_any",
+    "nar_jormungandr_away_ready"
+   ]
+  },
+  {
+   "at": 261,
+   "s": 11.6,
+   "from": "Hub hub:2:leaving",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_jormungandr_fight_frost_clash_start2",
+    "taunt_elsa_evil_icicles",
+    "nar_jormungandr_move_pick_4",
+    "nar_jormungandr_use_move_sing"
+   ]
+  },
+  {
+   "at": 276,
+   "s": 5.8,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "nar_jormungandr_move_great_2",
+    "nar_jormungandr_use_bag_2"
+   ]
+  },
+  {
+   "at": 283,
+   "s": 4.6,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 fight",
+   "lines": [
+    "word_ghost",
+    "word_moon",
+    "move_julia_teddy_army"
+   ]
+  },
+  {
+   "at": 295,
+   "s": 8.9,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 choice",
+   "lines": [
+    "word_cake",
+    "word_tiger",
+    "combo_julia_serpent_surf",
+    "move_elsa_evil_flash_freeze",
+    "nar_jormungandr_use_move_fall"
+   ]
+  },
+  {
+   "at": 307,
+   "s": 8.7,
+   "from": "Battle 2 fight",
+   "to": "Battle 2 counter",
+   "lines": [
+    "nar_jormungandr_move_great_3",
+    "ult_elsa_evil",
+    "nar_jormungandr_use_item"
+   ]
+  },
+  {
+   "at": 317,
+   "s": 14.7,
+   "from": "Battle 2 counter",
+   "to": "Battle 2 choice",
+   "lines": [
+    "nar_jormungandr_fight_frost_clash_finish",
+    "ult_julia",
+    "ult_jormungandr",
+    "nar_jormungandr_use_move_zigzag"
+   ]
+  },
+  {
+   "at": 334,
+   "s": 19.7,
+   "from": "Battle 2 finish",
+   "to": "Victory",
+   "lines": [
+    "reformed_elsa_chilly",
+    "nar_jormungandr_victory_1_3",
+    "nar_jormungandr_recap_read"
+   ]
+  },
+  {
+   "at": 377,
+   "s": 5.3,
+   "from": "Victory",
+   "to": "Victory",
+   "lines": [
+    "word_zigzag",
+    "nar_jormungandr_victory_2_3"
+   ]
+  },
+  {
+   "at": 383,
+   "s": 16,
+   "from": "Victory",
+   "to": "TheEnd",
+   "lines": [
+    "end_jormungandr_dessert_open",
+    "reformed_elsa_snowman",
+    "end_julia_dessert_cheer",
+    "end_dada_jason_dessert_close"
+   ]
+  }
+ ],
+ "error": "",
+ "errors": []
+}

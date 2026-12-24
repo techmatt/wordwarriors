@@ -5,7 +5,7 @@
 
 import { test, expect } from '@playwright/test';
 
-import { boot, collectErrors, expectNoErrors, pickPad, SPEED, setSpeed, shotIn, state, until, type WW } from './harness';
+import { boot, collectErrors, expectNoErrors, pastPicks, pickPad, SPEED, setSpeed, shotIn, state, until, type WW } from './harness';
 
 // Hunt 12, M81 (Matt's call (a)): Evil Jormungandr's Crushing Coil was 26 flat discs at effect depth, over the
 // heroes' faces and speech bubbles. It is a serpent now: one drawn, tapered body and a head, under the fighters.
@@ -13,7 +13,7 @@ test('M81: the Crushing Coil is one drawn serpent, body and head, under the figh
   test.setTimeout(60_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=battle&part=1&battle=short&nojourney=1&villain=jormungandr&fight=brawl');
-  await until(page, (st) => st.battle?.phase === 'fight', 30_000, 'the fight');
+  await pastPicks(page);
   await setSpeed(page, 1);
   const depths = await page.evaluate(() => (window as unknown as WW).__ww.cast('crushing_coil'));
   expect(depths, 'Evil Jormungandr holds the Crushing Coil').not.toBeNull();
@@ -43,6 +43,7 @@ test('SHRINK: the villain goes small for a moment, then is his own size again', 
   test.setTimeout(60_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=battle&part=1&battle=short&nojourney=1&villain=jormungandr&fight=brawl');
+  await pastPicks(page);
   const s = await until(page, (st) => st.battle?.phase === 'fight' && st.battle.villains.some((v) => v.onStage && !v.status), 30_000, 'the fight');
   await setSpeed(page, 1);
   const tall = (box: number[]) => box[3]! - box[1]!;
@@ -66,7 +67,7 @@ test('SHRINK: the villain goes small for a moment, then is his own size again', 
 test('a word read right breaks through the villain\'s shield', async ({ page }) => {
   test.setTimeout(60_000);
   const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=1&nojourney=1&villain=anna&fight=snowball_fight&words=shrink&seed=3');
+  await boot(page, '?scene=battle&part=1&nojourney=1&villain=anna&fight=snowball_fight&words=shrink&seed=4');
   for (let i = 0; ; i++) {
     const s = await until(page, (st) => Boolean(st.battle?.choice?.open), 40_000, `choice ${i + 1}, SHRINK not yet met`);
     const { right } = s.battle!.choice!;
@@ -87,7 +88,7 @@ test('a breath reaches the villain across a row fight', async ({ page }) => {
   test.setTimeout(60_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=battle&part=2&battle=short&nojourney=1&villain=meryl&fight=archery_contest');
-  await until(page, (st) => st.battle?.phase === 'fight', 30_000, 'the fight');
+  await pastPicks(page);
   await setSpeed(page, 2);
   expect(await page.evaluate(() => (window as unknown as WW).__ww.cast('sand', 1.3))).not.toBeNull();
   await until(page, (st) => st.battle?.villains[0]?.status === 'stun', 5_000, 'sand in her eyes');
@@ -99,6 +100,7 @@ test('a breath reaches a villain on the far side of a brawl', async ({ page }) =
   test.setTimeout(60_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=battle&part=2&battle=short&nojourney=1&villain=tiamat&fight=brawl');
+  await pastPicks(page);
   await until(page, (st) => st.battle?.phase === 'fight' && st.battle.villains.some((v) => v.onStage && !v.status), 30_000, 'the fight');
   await setSpeed(page, 1);
   // Both on their own edges as the breath sets off, whatever the brawl was doing.
@@ -116,6 +118,7 @@ test('a word she read always leaves its status in battle 1; an ordinary move can
   test.setTimeout(60_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=battle&part=1&battle=short&nojourney=1&villain=jormungandr&fight=brawl');
+  await pastPicks(page);
   await until(page, (st) => st.battle?.phase === 'fight' && st.battle.villains.some((v) => v.onStage && !v.status), 30_000, 'the fight');
   await setSpeed(page, 1);
   // Every shrug drawn (the roll is under a half), so only a sure status gets through. Never one fixed number: Phaser

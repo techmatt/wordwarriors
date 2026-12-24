@@ -26,7 +26,7 @@ import type { BattleCalls } from './calls';
 import type { BattleHud } from './hud';
 import { BRAWL, type BattleSim, type BattleStats } from './sim';
 import type { FightStage, Phase } from './stages/stage';
-import { revealSpot } from './volleys';
+import { revealSpot, wordPlates } from './volleys';
 
 /**
  * The villain's ultimate wound up (`ultimateWindUp`), handed whole to Part 1's `ultimateFloors` or
@@ -72,6 +72,8 @@ export interface BeatsHost extends BattleWorld {
   wait(s: number): Promise<void>;
   say(key: string): Promise<boolean>;
   guard<T>(p: Promise<T>): Promise<T>;
+  /** Her green, or a few seconds without it (BattleScene): `words` are up for her to read. */
+  herGreen(words: string[]): Promise<void>;
   team(): Fighter[];
   /** Her own drawn height, the outfit's extra taken off. */
   heroHeight(): number;
@@ -311,8 +313,16 @@ export class BattleBeats {
     const counter = { name: named?.name ?? `The ${word}`, how: named?.how ?? 'scare' };
     for (const f of b.team()) f.invulnerable = true;
     const h = b.heroes[0]!;
-    if (!b.inStory) void b.say('use_item');
     const at = revealSpot(b, h, 190, 190, 0);
+    // Its word first, written over her head: she reads it, and her green uses it (item 207). The villain
+    // stays grown, roaring, until it lands.
+    v.growUntil = b.now + 60_000;
+    const { plates, ready, pressed } = wordPlates(scene, [word], at.x, at.y - 60);
+    if (!b.inStory) await b.say('use_item');
+    ready();
+    await b.herGreen([word]);
+    pressed();
+    for (const p of plates) p.destroy();
     // A standing person or a wide picture by its own shape (M48).
     const item = fitPicture(scene.add.image(at.x, at.y - 95, counterArt()), 130, 130).setDepth(DEPTH.fx + 5);
     const s = item.scale;
@@ -523,8 +533,11 @@ export class BattleBeats {
     });
   }
 
-  /** Part 2's finish: everyone's biggest move, then the villain is beaten and turns good. */
-  async finish(): Promise<void> {
+  /**
+   * Part 2's finish: everyone's biggest move, then her last word (`choose`, item 207), the hit that wins;
+   * the villain is beaten and turns good.
+   */
+  async finish(choose: () => Promise<void>): Promise<void> {
     const b = this.b;
     const scene = b.stage;
     b.phase = 'finish';
@@ -543,7 +556,12 @@ export class BattleBeats {
       });
     }
     await b.wait(team.length * 0.7 + 0.5);
-    await b.wait(1.6);
+    // Every finisher's name first (item 206): the choice lets go of what is still waiting to be said.
+    for (let i = 0; i < 25 && b.calls.pending; i++) await b.wait(0.1);
+    await b.wait(0.3);
+    await choose();
+    b.phase = 'finish';
+    await b.wait(1.4);
     await b.show.finish(v);
     // The last hit. No name after it: the villain's "sorry" is a bark, and one being said would drop it.
     b.calls.hold();

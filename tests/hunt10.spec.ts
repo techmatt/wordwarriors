@@ -130,12 +130,13 @@ test("the hub's gift word fits its card through its pulse, SPLASH too (it ran pa
   expectNoErrors(errors);
 });
 
-test("Ellie's gift scene shows her drawn bubble, the gift word inside it through its pulse (it was 🔵, DOT's glyph: M55)", async ({ page }) => {
+test("Ellie's gift scene shows her drawn bubble, its \"?\" inside it through its pulse (it was 🔵, DOT's glyph: M55)", async ({ page }) => {
   test.setTimeout(90_000);
   const errors = collectErrors(page);
-  // The default cast's helper is Ellie, her first scene the bubble; `words=` leans the gift to SPLASH, the widest.
+  // The default cast's helper is Ellie, her first scene the bubble. The gift's word itself is on a board over its spot (item 207).
   await boot(page, '?scene=house&cast=default&words=splash&qa=1');
-  const gift = (await until(page, (st) => st.scene === 'Hub' && Boolean(st.episode.gift), 30_000, 'the hub')).episode.gift!.toUpperCase();
+  await until(page, (st) => st.scene === 'Hub', 30_000, 'the hub');
+  const gift = '?';
   let seen = 0;
   for (let i = 0; i < 300 && seen < 8; i++) {
     const l = await qaLayout(page);
@@ -151,6 +152,6 @@ test("Ellie's gift scene shows her drawn bubble, the gift word inside it through
     }
     await page.waitForTimeout(120);
   }
-  expect(seen, 'the bubble and its word seen').toBeGreaterThan(0);
+  expect(seen, 'the bubble and its mark seen').toBeGreaterThan(0);
   expectNoErrors(errors);
 });

@@ -52,6 +52,8 @@ export interface ChoiceHost {
   readonly controls: Controls;
   /** The fight style holds everyone in place (a contest's stage): pads stay on her side, nobody steps back. */
   readonly anchored: boolean;
+  /** The first choice of this part is the one opening. */
+  readonly firstChoice: boolean;
   /**
    * A story fight's props (the stone, the ledge, the hoard) as floor boxes, null outside one
    * (hunt 10, M54): there her reach outranks every other placement rule, and the rings keep
@@ -241,7 +243,8 @@ export class MoveChoice {
       // No charge, jump or shot in flight carries into the choice (holdHero zeroes the hop).
       this.host.stopPlay();
       void (async () => {
-        if (!little) await this.host.say('move_pick');
+        // Once a part (item 207): from then on she knows what the pads are for.
+        if (!little && this.host.firstChoice) await this.host.say('move_pick');
         await this.host.say(moveKey(little ? 'find_quick' : 'use_move', right));
         if (this.current) this.reopen(this.current);
       })();

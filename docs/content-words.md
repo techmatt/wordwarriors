@@ -134,7 +134,7 @@ none of its answers, `storyFight.test.ts`).
 The **gift word** (`drawGift`) is an action word from the move bag, the helper's
 own words double; for a helper in `CASTERS` the bank's
 `spell` words weigh `CASTER_SPELL_BOOST` (25), and only casters' scenes may call it a
-spell. `planMoves` plans all four choices when the house is planned: each part's first
+spell. `planMoves` plans all six choices when the house is planned: each part's first
 is the gift word, the rest from the move bag (left only on a right first pick). Each
 choice shows 2 or 3 pads; wrong pads are other move words chosen by `distractorsFor`,
 unshown ones first, then those still in her **pad bag** (`padBag`; a shown one weighs

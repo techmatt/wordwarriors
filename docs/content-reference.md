@@ -101,7 +101,8 @@ form its own); one is drawn per episode (`src/rules/story.ts`). A scene is
   `CASTERS` scene); `PLATE`, `TOOLS`, `CHARGER` / `UPLOAD` / `LAUNCH`, `TRAINING`,
   `BLANKET`, `NEST`, `TREASURE` are pickups drawn in `src/world/giftSpot.ts`; the line
   names it ("Stand by the plate, and press green, ..."). A new kind is a `GiftSpot`
-  member (`content/house/scenes.ts`) and its `case` in `giftSpot.ts`. Yellow repeats.
+  member (`content/house/scenes.ts`) and its `case` in `giftSpot.ts`. Said on yellow and when she
+  waits; the ask itself is `find_move_<word>`, two spots, a word over each.
 - `done`: after the word flies into her, a complete natural sentence ("let's", not "let us").
 
 Same rules as a quest line (rules.test.ts). Voiced `hub_<owner>_<n>_<key>`; a helper
@@ -150,7 +151,7 @@ fit?, villains }`.
   `FIT_WEIGHT` (3) times likelier; the last `VARIETY.rotations` scenes sit out while two
   are left.
 
-Four lines plus `ENDING_PAUSE` come to ~18–24 s; the unit test keeps every cast shape
+Four lines plus `ENDING_PAUSE` come to ~13–20 s; the unit test keeps every cast shape
 under 30 s. Then the three commands and `art:alts`. View: `?scene=victory&ending=<id>`.
 
 ## A fight style (`FIGHTS`, `content/battle/fights.ts`)

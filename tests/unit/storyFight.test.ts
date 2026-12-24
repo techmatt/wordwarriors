@@ -60,13 +60,16 @@ test('story fights: beats are well formed, spots and splashes drawn, each part e
     for (const [part, beats] of [[1, s.part1], [2, s.part2]] as const) {
       assert.equal(new Set(beats.map((b) => b.id)).size, beats.length, `${s.id} part ${part}: beat ids unique`);
       assert.equal(beats.at(-1)!.kind, part === 1 ? 'ultimate' : 'finale', `${s.id} part ${part}: ends in its ultimate`);
+      assert.ok(padBeats(s, part).length >= 3, `${s.id} part ${part}: three word choices or more (item 207)`);
+      if (part === 2) assert.equal(beats.at(-1)!.input?.kind, 'pad', `${s.id}: the finale has her finishing word`);
       assert.ok(beats.some((b) => b.input?.kind === 'pad' && b.input.answers !== 'gift'), `${s.id} part ${part}: a sensible counter-attack`);
       assert.ok(beats.some((b) => b.input?.kind === 'dodge' || b.input?.kind === 'dodgePads'), `${s.id} part ${part}: a dodge`);
       for (const b of beats) {
         if (b.big) assert.ok(splashes.has(b.big), `${b.id}: splash ${b.big}`);
         const i = b.input;
         if (i && (i.kind === 'dodge' || i.kind === 'grab')) assert.ok(spots.has(i.spot), `${b.id}: spot ${i.spot}`);
-        if (i && (i.kind === 'pad' || i.kind === 'dodgePads') && i.answers !== 'gift') {
+        // With no answers named, any move word is right: her opening move, and the finale's (the little word).
+        if (i && (i.kind === 'pad' || i.kind === 'dodgePads') && i.answers !== 'gift' && i.answers.length) {
           assert.ok(i.answers.length >= 2, `${b.id}: a small set of sensible answers`);
           // A stored word (item 127: WET, SKIP, TWIST) stays an answer: the draw skips it until it comes back; one answer at least is live.
           for (const w of i.answers) assert.ok(MOVE_WORDS.includes(w) || ALL_ACTIONS.some((x) => x.word === w), `${b.id}: ${w} is a move word`);
@@ -134,7 +137,7 @@ test('story fights: the plan has a pad choice per pad beat, the right word sensi
           assert.equal(new Set(c.words).size, c.words.length);
           if (c.little) assert.ok(part === 2 && i === choices.length - 1, 'the little word is the last ask of the fight');
           else if (answers === 'gift') assert.equal(c.right, gift, 'the gift word opens part 1');
-          else {
+          else if (answers.length) {
             assert.ok(answers.includes(c.right), `${beats[i]!.id}: ${c.right} answers what he did`);
             for (const w of c.words) if (w !== c.right) assert.ok(!answers.includes(w), `${beats[i]!.id}: ${w} beside ${c.right} would make sense too`);
           }

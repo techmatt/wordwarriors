@@ -11,8 +11,8 @@
  * base (`ParkedGame`, src/scenes/parked/ParkedGame.ts). The six live rooms
  * (the sentence game, the word machine, Charge the Spell, the Stretchy Bridge,
  * the Shape-Shifter, the rhyme room) extend `HouseSideRoom` below: their slot,
- * the room's art and mood, the arrival and the way back to the hub, the read
- * recorded, and Dad's buttons.
+ * the room's art and mood, the arrival and the way back to the hub, and the read
+ * recorded. None of them asks Dad anything (item 207).
  */
 
 import Phaser from 'phaser';
@@ -23,14 +23,10 @@ import { WORD_BY_ID, pictureFor } from '../../content/phonics/words';
 import { narratorLine } from '../../content/voice/ids';
 import { variant } from '../episode/lineVariants';
 import { sfxWhoosh } from '../audio/sfx';
-import { voiceBus } from '../voice/VoiceBus';
-import { DAD_AWAY_MS, DEPTH, FONT_COMIC, REACH, SOUND_GAP_MS } from '../config';
+import { DEPTH, FONT_COMIC, REACH, SOUND_GAP_MS } from '../config';
 import { backToHub, castFace, episode, narrator, planFor, type Slot, type Step } from '../episode/Episode';
 import { burst, fitImage, pictureSize, popIn } from '../fx/juice';
 import { TEX } from '../fx/textures';
-import { openDadButtons, setDadAsking, type DadAnswer } from '../input/dadButtons';
-import { dadLock } from '../input/dadLock';
-import { isLeaving } from '../sceneGen';
 import type { RoomPlan } from '../rules/rooms';
 import { soundOut, type SoundStep } from '../rules/soundOut';
 import { progress } from '../state/progress';
@@ -128,22 +124,10 @@ export abstract class HouseSideRoom extends SideRoom {
   protected slot: Slot = 'a';
   /** The side room it plays in (content/house/house.ts): its art, entry and gap. Each room sets it from its plan in init. */
   protected roomId = '';
-  private dadCloser: (() => void) | null = null;
-  /** Time spent waiting for Dad's answer (scene clock, paused under dad lock and while a line plays). */
-  private dadWaitMs = 0;
-  /** Times this visit's wait for Dad ran out and the episode went solo (the hooks report it). */
-  protected dadTimeouts = 0;
 
   override init(data: { step?: Step; slot?: Slot }): void {
     super.init(data);
     this.slot = data.slot ?? 'a';
-    this.dadWaitMs = 0;
-    this.dadTimeouts = 0;
-  }
-
-  override create(): void {
-    super.create();
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.closeDad());
   }
 
   /** F9 to the parent page and back reopens this same room. */
@@ -241,7 +225,7 @@ export abstract class HouseSideRoom extends SideRoom {
   }
 
   /**
-   * A round's misses, and whether Dad helped on it, kept on the episode by
+   * A round's misses, and whether she had help on it, kept on the episode by
    * `<slot>:<word>` (episode.house.misses), so F9 and back neither turns a
    * miss into a first try nor makes a helped word unaided (items 039, 069).
    */
@@ -291,9 +275,6 @@ export abstract class HouseSideRoom extends SideRoom {
 
   /** The visit is over: fade out, back to the hub. */
   protected fadeToHub(): void {
-    // His buttons close with the visit (hunt 12: Dad's 1 ✗ / 2 ✓ cue stayed lit in its corner over Charge's black
-    // fade out; a press then already did nothing).
-    this.closeDad();
     this.fadeOutThen(() => backToHub(this, this.slot));
   }
 
@@ -311,7 +292,7 @@ export abstract class HouseSideRoom extends SideRoom {
     this.recordDone(word, { fetch, last });
   }
 
-  /** Read with the helper, no grown-up to judge (item 106): modelled in the store (no read, the bag untouched), and done for the episode like a read. */
+  /** Said with the helper, nobody judging a read (Charge the Spell, item 207): modelled in the store (no read, the bag untouched), and done for the episode like a read. */
   protected recordModelled(word: string, { fetch = true, last = true } = {}): void {
     progress.model('words', word);
     this.recordDone(word, { fetch, last });
@@ -326,56 +307,5 @@ export abstract class HouseSideRoom extends SideRoom {
     if (read && !episode.read.includes(word)) episode.read.push(word);
     if (fetch && !NO_BAG_COPY.has(word) && !episode.fetched.includes(word)) episode.fetched.push(word);
     if (last && !episode.house.done.includes(this.slot)) episode.house.done.push(this.slot);
-  }
-
-  /**
-   * Dad's buttons open for this room (any set it had open closes first); they close at shutdown. A press
-   * once the room is on its way out does nothing (hunt 6: they stay open until Phaser stops the room, a
-   * frame after key 0 or F9, and a 2 in that frame recorded a debug run's Charge read in the real store).
-   */
-  protected openDad(onPress: (a: DadAnswer) => void): void {
-    this.closeDad();
-    this.dadCloser = openDadButtons((a) => {
-      if (isLeaving(this) || this.fadingOut) return;
-      // Any press ends solo mode (item 106): he is here after all.
-      if (episode.solo) {
-        episode.solo = false;
-        this.noteActivity();
-      }
-      onPress(a);
-    });
-  }
-
-  /** A question is put to Dad: his cue lights and the wait for him starts again. */
-  protected askDad(): void {
-    this.dadWaitMs = 0;
-    setDadAsking(true);
-  }
-
-  /** The wait for Dad starts again (a line is about to play over it). */
-  protected resetDadWait(): void {
-    this.dadWaitMs = 0;
-  }
-
-  /**
-   * Called each frame while Dad is asked: true once nothing has come from him
-   * for DAD_AWAY_MS (paused under dad lock and while a line plays). Then the
-   * episode goes solo (item 106) and his cue goes out; the room carries on
-   * without him.
-   */
-  protected dadAway(deltaMs: number): boolean {
-    if (dadLock.locked || voiceBus.busy) return false;
-    this.dadWaitMs += deltaMs;
-    if (this.dadWaitMs < DAD_AWAY_MS) return false;
-    this.dadWaitMs = 0;
-    this.dadTimeouts++;
-    episode.solo = true;
-    setDadAsking(false);
-    return true;
-  }
-
-  protected closeDad(): void {
-    this.dadCloser?.();
-    this.dadCloser = null;
   }
 }

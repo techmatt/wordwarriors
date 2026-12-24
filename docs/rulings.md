@@ -4,7 +4,7 @@ Matt's standing calls that no other doc holds. The design law is in `CLAUDE.md`
 (*Standing design rules*); how to apply a tuning request is in `docs/content.md` (*Matt
 says X → run Y*). A call made on a bug hunt keeps its id (`M<n>`), which code comments
 cite; the open hunt's table is in `docs/qa-findings.md`. A call kept as it was ("keep")
-is a ruling too: do not "fix" it.
+is a ruling too.
 
 ## Words
 
@@ -12,10 +12,8 @@ is a ruling too: do not "fix" it.
   word may use sounds the game does not teach yet (`UNTAUGHT_SOUNDS`, `content/phonics/letters.ts`).
 - **The bank has enough variety.** No new words unless Matt asks; a rare or ambiguous word
   is stored (`STORED_WHY`), not deleted. XRAY stays X's first word, live (item 182). MAT stays a
-  bridge word, though it sounds like "Matt". Plural key words may come later. (He asked for item
-  198's 29 and, by the spelling each teaches, item 206's 40, RAIN to GREEN.)
-- **Words are used broadly** (Matt, 2026-12-22, item 205: "I have no problems with vocab being used
-  broadly, these restrictions are unnecessary"). A word heard in any line, shown anywhere on screen
+  bridge word, though it sounds like "Matt". Plural key words may come later.
+- **Words are used broadly** (Matt, item 205). A word heard in any line, shown anywhere on screen
   (a toy, a sign, a prop, a decal, a banner, another room's picture) or belonging to a character is no
   reason to keep it out of a draw, weigh it down or reword a line: Evil Kronos may be scared of the
   CLOCK. What stays, and nothing more: the exact word she is being asked to read at that moment is
@@ -25,15 +23,14 @@ is a ruling too: do not "fix" it.
   English; and by name BED (the bed she wakes in and presses green on: never a key word or the
   counter, `notKeys`), a counter room's painted things (M85), a door sign's glyph (M84) and Charge's gestures (below).
 - **Little words** (Matt, 2026-12-23, item 206; `content/phonics/little.ts`): THE, WAS, THEY and 13 more
-  are heard, then found written: one of the four move choices ("Quick, find THEY!") and about one
-  sentence in three (`LITTLE.sentence`), whose last word is then said and shown. Saying it is meant.
+  are heard, then found written: one of the six move choices ("Quick, find THEY!") and about one
+  side-room sentence in three (`LITTLE.sentence`), whose last word is then said and shown.
   No picture asks for one; a hint says it whole again and lights it, never letter by letter; a
   look-alike outside the list (THEN, SAW) is only ever a wrong answer. Found in battle, it fires her
-  hero's own super. Their progress is kept apart (`little`).
-- **New words first** (Matt, 2026-12-22, item 198): new words come up more often and words she has
-  seen a lot less often; the easy short words may be crowded out. A word she still misses, the
-  short look-alikes (MAT CAT BAT MAP CAP) above all, keeps its full weight however often she has
-  seen it. `NEW_FIRST` (`src/config.ts`).
+  hero's own super. Kept apart (`little`).
+- **New words first** (Matt, 2026-12-22, item 198; `NEW_FIRST`): new words come up more often, words
+  she has seen a lot less often; the easy short words may be crowded out. A word she still misses, the
+  short look-alikes (MAT CAT BAT MAP CAP) above all, keeps its full weight.
 - **Difficulty 2** (Matt, 2026-12-22, item 198), for every ramp `DIFFICULTY` governs. The per-word
   protection stays: a word she struggles with keeps its help, and a miss brings help back.
 - **A word waits for its picture by itself** (item 191): a word whose `pic_<word>` is still
@@ -81,34 +78,42 @@ is a ruling too: do not "fix" it.
   episode while another fits; the attic never plays last episode's frame. Quest places
   may repeat (M43, kept).
 - **No keyboard answers.** Selection stays walking and green; A–Z stays spelling's.
-- **No game needs Dad beside her, no step waits on him forever:** with his presses missing,
-  "say it with me" solo turns on and solo reads count as modelled. Solo lasts the page
-  session until he presses (his 2 at THE END does not end it); his yes during a solo read
-  records `helped` (M34).
+- **Less waiting, more doing** (Matt, 2026-12-23, item 207; over every earlier wait
+  or listening pass kept): shorten the time she is idle, and give her more active learning, not just
+  more presses. The story, personalities, power names, ending, journey map and VS cards stay.
+- **More for her to do** (item 207): two things in the warm-up, three words a battle part, two
+  sentences a side-room visit; the bag's, Charge's, the counter's and the recap's words wait for her
+  to read them, then green (or a few seconds).
+- **No game waits for Dad** (item 207). A read nobody judges is recorded as modelled, never as
+  hers. Dad lock, choice mode and play again at THE END stay.
 - **She can walk while a room talks** (M3); green waits. After 4 s still in a move choice,
   the stick hint (M5, `STICK_HINT_MS`).
-- **Charge the Spell** (M24, M61, M62, M83): two words a visit, every letter sound and her
-  say-back kept, dead time cut; Dad's press from the last rune lit is kept for the read.
-  In battle the runes fire as one volley, `RUNE_GAP` apart, with a 250 ms beat between one
-  rune's sound and the next (`RUNE_SOUND_BEAT_MS`), so the sounds never run together.
-  Checker budgets: 42 s, solo 68 s (M38).
-- **Stretchy Bridge, level 2** (Matt, 2026-12-22, hunt 14): after a miss the stones sound on the
-  retry, and yellow plays the same hint as Dad's 2; both count as help.
+- **Charge the Spell** (Matt, item 207; two words a visit): the helper says all the
+  sounds once, alone; each rune lights and its sound is said once more, with her ("Say it with me!"
+  on the first); her one green, or a short beat, casts it, and at once the word is said and its
+  picture goes to her bag. Each sound twice, never a third time; no press per rune.
+- **Charge's words in battle** (Matt, same day): each word after its own sounds, "F-L-A-G, FLAG!
+  V-E-T, VET!": its runes together in spelling order, all of them though the other word shares one,
+  the word landing as its own beat. 250 ms between sounds (`RUNE_SOUND_BEAT_MS`, M83).
+- **Stretchy Bridge:** a miss makes the stones sound on the retry, as her yellow does (level 2);
+  both count as help. The pictures are there from the start at every level; her pick is what counts.
+- **The attic's note** (Matt, item 207): always two tasks on one counter sentence. A
+  little word fell out and the last word is smudged: the helper reads it, little word included, and
+  stops before the smudge; she finds the little word. Then the smudge clears and she reads the last
+  word and picks its thing, with no second listening pass.
 - **Rhyme room keeps three rounds** (M64), dead time cut; long instructions on round 1 only.
 - **Shape-Shifter** (M26, M30, M42, M46): the full instruction the first time each beat
   comes, then "Read it!" / "Fix it!". Fix-it praise "You made it match!" / "You got the
   right letter!", never "by yourself" after help. A stone sounding itself lifts its letter
   beside her head. The read praise before a fix-it link stays.
-- **Battle opening** (M28, M63): a room's earlier words fly as one volley; part 1's villain
+- **Battle opening** (M28, M63): a room's words, the hall's too, fly as one volley; part 1's villain
   floor starts at 75% and steps down 12 points per super and the combo, to 45%.
 - **A word she read always shows what it does** (the planner for Matt, 2026-12-22, hunt 14; he may
-  reverse it): its status (frozen, floating, small, dizzy, a pig) always lands on the villain, in
-  both battles, from a super, a fetched thing or the gift. An ordinary move's is still shrugged
-  off half the time in battle 1. Her word also drops the villain's own shield.
+  reverse it): its status always lands on the villain, in both battles, from a super, a fetched thing
+  or the gift, and drops the villain's shield. An ordinary move's is shrugged off half the time in battle 1.
 - **Power names are said aloud** (Matt, 2026-12-23, item 206; `src/battle/calls.ts`, `CALLS`): big
-  moves on both sides whenever there is a quiet gap, teammates in their own voices, again after a
-  while; supers always, waiting briefly for a gap; villains with a roar, cackle or growl; small moves a
-  rare grunt. Her reading first: none during a choice or over a line, a breath between.
+  moves on both sides in a quiet gap, teammates in their own voices; supers always; villains with a
+  roar, cackle or growl; small moves a rare grunt. Her reading first: none during a choice or a line.
 - **Fight style is the villain's own** (`fight` on his roster entry, `brawl` with none),
   with two exceptions, in order: Evil Smaug drawn freely plays his story fight about half
   his episodes (`STORY_FIGHT`); otherwise chef Dada Jason as ally brings a cook-off 70% of
@@ -129,7 +134,7 @@ is a ruling too: do not "fix" it.
   it (`placeContestPads`; a word with no pad stays in the bag). Her side first (`placePads`); behind the villain in a brawl she
   steps out (`stepOutX`). Pads keep off a clash point (`choiceKeepOff`); in a story fight
   no pad opens within her reach (`storyProps` second).
-- **Kept as they are:** the camera punch and shake moving the HUD (M47).
+- The camera punch and shake may move the HUD (M47).
 - **Flashes start at half strength** (M60, `FLASH_ALPHA`).
 - **The Crushing Coil is a snake under the fighters** (M81, `COIL_DEPTH`): a tapered body
   and head round the heroes' feet, never discs over faces.
@@ -172,30 +177,25 @@ is a ruling too: do not "fix" it.
   one episode. Evil Rilla stays off.
 - **Meryl** (M91, M92): a rider off her spot (`riderOver`), and an archer's letter row always,
   draw above a contest's props and banners; her captions read KNIGHTS' CAMP.
-- **No evil family members** (Matt, 2026-12-22): Evil Julia, Evil Ellie, and Dada Matt and
-  Dada Jason in every form are never villains, in the draw or on choice mode's cards
-  (`NEVER_VILLAINS`). Their evil data and art stay, unused; `?villain=` still opens one for a test.
-  The title screen's parade may keep showing them as decoration (Matt, 2026-12-22).
+- **No evil family members** (Matt, 2026-12-22): Julia, Ellie and the dads in every form are never
+  villains, drawn or on choice mode's cards (`NEVER_VILLAINS`). Their evil data and art stay for
+  `?villain=` and the title's parade.
 
 ## Grown-ups and dev
 
 - A `?scene=victory` jump records the victory rotation and counts an episode (M15, kept).
-- Page 2's grid lists the action words grey until met; page 1's first-sound table has one
-  VOWEL row (M69). Two tabs: a `storage` listener re-reads the store (M72).
-- **A stale tab switches to the save file** (Matt, 2026-11-17, from item 193's audit): when
-  the dev server refuses a tab's save as older than the file (409), the tab takes the file
-  at once (`src/state/mirror.ts`) and plays on from her real progress, its own copy kept
-  aside as at boot, never playing on into its own localStorage.
+- Page 2's grid lists the action words grey until met; page 1's first sounds have one VOWEL
+  row (M69). Two tabs: a `storage` listener (M72).
+- **A stale tab switches to the save file** (Matt, 2026-11-17): refused as older than the file (409),
+  it takes the file at once (`src/state/mirror.ts`), its own copy kept aside.
 - **Blue at the title opens choice mode** (M90, kept): a mashed pad lands in the picks; red
   takes her back.
-- An unplugged controller is Matt's check for a drifting stick (M20); a stalled page is
-  watched, not chased unless it recurs outside the checker (M44).
+- A drifting stick: Matt unplugs the controller (M20); a stalled page is only watched (M44).
 
 ## Tunables Matt may want
 
-- `DAD_AWAY_MS` (how long a room waits for Dad before going solo); the draw weights in `src/config.ts`: `SHAKINESS`, `NAMED_COUNTER_BOOST`,
+- The draw weights in `src/config.ts`: `SHAKINESS`, `NAMED_COUNTER_BOOST`,
   `CASTER_SPELL_BOOST`, `PAD_SHOWN_WEIGHT`, `RECENT_GRABS`, `FIT_WEIGHT`, `CAST_SCALE_MAX`.
-- Solo Charge's "Say it with me!" on every rune (now) or the first only (M38's option b).
 
 ## Disk
 
@@ -207,7 +207,6 @@ is a ruling too: do not "fix" it.
 
 - The `say` fields identical to their `text` (`content/voice/script.ts`) are redundant;
   they go with the next voice build (removing one re-synthesises its line).
-- Debug runs still count taunts.
 
 ## Code
 

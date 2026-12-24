@@ -23,8 +23,8 @@ function expectCharged(end: WWState): void {
   const a = plan.find((p) => p.slot === 'a')!;
   expect(a.kind).toBe('charge');
   expect(a.fetches).toHaveLength(2);
-  // Every unit of a charge word is its own rune and the two share none here (item 140), so the runes spell them.
-  expect(end.episode.charged?.sounds.join('')).toBe(a.fetches.join(''));
+  // Every unit of a charge word is its own rune, so the runes spell them.
+  expect(end.episode.charged?.spells.map((s) => s.runes.join(''))).toEqual(a.fetches);
   for (const w of a.fetches) expect(end.episode.fetched).toContain(w);
   expect(end.episode.charged?.part).toBe(1);
 }
@@ -37,8 +37,9 @@ test('two episodes back to back', SLOW, async ({ page }) => {
   await page.waitForTimeout(500);
   await press(page, 'green');
   const first = await playEpisode(page);
-  // Charge's two words, door b's and the attic's.
-  expect(first.end.episode.fetched.length).toBe(4);
+  // The hall's two, Charge's two and door b's.
+  const things = (s: typeof first) => 2 + s.end.episode.house.plan!.slice(0, 2).flatMap((p) => p.fetches).length;
+  expect(first.end.episode.fetched.length).toBe(things(first));
   expect(first.end.battle?.villains[0]?.hp).toBe(0);
   expectCharged(first.end);
   await shotIn('025')(page, `seed1_victory_${first.end.episode.villain}`);
@@ -54,7 +55,7 @@ test('two episodes back to back', SLOW, async ({ page }) => {
   await page.waitForTimeout(800);
   await press(page, 'green');
   const second = await playEpisode(page);
-  expect(second.end.episode.fetched.length).toBe(4);
+  expect(second.end.episode.fetched.length).toBe(things(second));
   expect(second.end.battle?.villains[0]?.hp).toBe(0);
   expectCharged(second.end);
   await shotIn('025')(page, `seed1_second_victory_${second.end.episode.villain}`);

@@ -1,14 +1,13 @@
 /**
- * Dad buttons (item 053): keyboard `1` = no, `2` = yes, for the games that
- * ask a grown-up to judge what she said aloud (Charge the Spell: did she read
- * the word? the Stretchy Bridge from help level 2: hint / pictures; THE END:
- * 2 starts the next episode). They are always live, dad lock included (the lock stops
- * her presses, not his), and do nothing where no game is asking.
+ * Dad buttons (item 053): keyboard `1` = no, `2` = yes, where a scene asks a
+ * grown-up something: choice mode in the bedroom (2), and THE END, whose 2 is
+ * the only way on to a new episode (item 085). No game asks him to judge what
+ * she said (item 207). They are always live, dad lock included (the lock stops
+ * her presses, not his), and do nothing where nothing asks.
  *
- * A game that asks Dad calls `openDadButtons(onPress, label?)` while it is
- * open and the closer it returns when it leaves (item 082). THE END opens
- * them too, with its own cue label, its 2 the only way on to a new episode
- * (item 085). While they are open a small 1 ✗ / 2 ✓ cue sits in the canvas's bottom-right corner (the dad-lock badge has the
+ * A scene that asks calls `openDadButtons(onPress, label)` while it is open,
+ * with its own cue label, and the closer it returns when it leaves (item 082).
+ * While they are open the cue sits in the canvas's bottom-right corner (the dad-lock badge has the
  * bottom-left), and `setDadAsking(true)` lights it while a question is
  * actually waiting. The cue is a DOM element like the dad-lock badge: it is
  * for him, not her, and never shows up as game text.
@@ -34,7 +33,7 @@ const cue = new CornerTag('dad-buttons', 'bottom-right', {
 });
 let asking = false;
 
-/** Installed once, from main.ts. Capture phase, so the keys reach nothing else while a game asks. */
+/** Installed once, from main.ts. Capture phase, so the keys reach nothing else while a scene asks. */
 export function installDadButtons(): void {
   window.addEventListener(
     'keydown',
@@ -55,15 +54,15 @@ function answerFor(code: string): DadAnswer | null {
   return null;
 }
 
-/** Dad pressed a button (the keys, or a test). Nothing happens unless a game is asking. */
+/** Dad pressed a button (the keys, or a test). Nothing happens unless a scene is asking. */
 export function dadPress(a: DadAnswer): void {
   if (!handler) return;
   flash(a);
   handler(a);
 }
 
-/** A game that asks Dad opens the buttons while it runs; call the closer when it leaves. */
-export function openDadButtons(onPress: Handler, label = JUDGE_CUE): () => void {
+/** A scene that asks Dad opens the buttons while it runs, with its cue; call the closer when it leaves. */
+export function openDadButtons(onPress: Handler, label: string): () => void {
   handler = onPress;
   asking = false;
   showCue(label);
@@ -86,12 +85,6 @@ export function setDadAsking(on: boolean): void {
   asking = on;
   style();
 }
-
-/**
- * The cue for a yes / no question; a game asking something else gives its own (THE END's "press 2").
- * No DAD on it (item 126): DAD is a bank word, and the cue shows in rooms before she may read it.
- */
-const JUDGE_CUE = '<b>1</b> ✗ &nbsp; <b>2</b> ✓';
 
 function showCue(label: string): void {
   cue.element.innerHTML = label;

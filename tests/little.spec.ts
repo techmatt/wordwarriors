@@ -8,7 +8,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 
-import { BATTLE_SPEED, boot, choose, chooseWrong, collectErrors, expectNoErrors, pickPad, press, state, storedBlob, texts, until } from './harness';
+import { BATTLE_SPEED, boot, choose, chooseWrong, collectErrors, expectNoErrors, hubGo, pickPad, playSentenceRoom, press, state, storedBlob, texts, toParentAndBack, until } from './harness';
 
 const SHOTS = process.env.WW_SHOTS;
 const shot = async (page: Page, name: string) => {
@@ -82,11 +82,66 @@ test('a sentence with a little word missing: read whole, the word found among wr
   await choose(page);
   await until(page, (st) => st.room?.sentence?.gap?.open === false, 20_000, 'the word back in its place');
   await shot(page, 'gap-found');
-  const after = await until(page, (st) => st.scene !== 'SentenceRoom', 30_000, 'out of the room');
+  // The visit's second sentence is a read (item 207): a room has one gap at most.
+  const second = await until(page, (st) => st.room?.sentence?.nth === 1, 30_000, 'the second sentence');
+  expect(second.room!.sentence!.gap).toBeFalsy();
+  await playSentenceRoom(page);
+  const after = await state(page);
   expect(after.episode.fetched).toContain(key);
   expect(after.episode.read).not.toContain(key);
   expect(after.episode.house.done).toContain('a');
   expect((await littleStat(page, 'have')).stat).toMatchObject({ seen: 1, recent: [false] });
   expect((await littleStat(page, key)).asBankWord).toBeUndefined();
+  expectNoErrors(errors);
+});
+
+test('the attic mends the note, then reads it (amendment 7057): the last word smudged and unsaid until she reads it, no second listening', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = collectErrors(page);
+  await boot(page, '?scene=room&slot=counter&nojourney=1&seed=4');
+  const fix = await until(page, (st) => st.room?.sentence?.pass === 'find' && !st.room.locked, 40_000, 'the note read to her, up to its smudge');
+  const { key, gap, smudged, of, frame } = fix.room!.sentence!;
+  expect([of, smudged]).toEqual([2, true]);
+  // The little word is said with the rest; nothing says, shows or sounds out what is under the smudge.
+  const quiet = async () => {
+    const s = await state(page);
+    expect(s.voice.history).not.toContain(`word_${key}`);
+    expect(s.voice.history.some((id) => id.startsWith('letter_'))).toBe(false);
+    expect(await shown(key)).toBe(0);
+  };
+  const shown = async (w: string) => (await texts(page)).filter((t) => new RegExp(`\\b${w.toUpperCase()}\\b`).test(t.text)).length;
+  expect(fix.voice.history.some((id) => id.startsWith('sent_'))).toBe(true);
+  expect(fix.room!.spots.map((s) => s.id).sort()).toEqual([...gap!.words].sort());
+  await quiet();
+  await shot(page, 'attic-smudged');
+  await press(page, 'yellow');
+  await until(page, (st) => Boolean(st.room?.sentence?.gap?.lit) && !st.room!.locked, 20_000, 'the hint lights the word');
+  await chooseWrong(page);
+  await quiet();
+
+  const h = (await state(page)).voice.history.length;
+  await choose(page);
+  const read = await until(page, (st) => st.room?.sentence?.nth === 1 && st.room.sentence.pass === 'find' && !st.room.locked, 30_000, 'the smudge clear, the last word hers');
+  expect(read.room!.sentence).toMatchObject({ key, frame, smudged: false });
+  expect(read.room!.spots.length).toBe(3);
+  await shot(page, 'attic-clear');
+  // Her answer may come over the sounds; the sentence is not read to her again before it.
+  const since = (await state(page)).voice.history.slice(h);
+  expect(since.some((id) => id.startsWith('sent_'))).toBe(false);
+  expect(since).not.toContain(`word_${key}`);
+  // F9 and back between the two: the note stays mended.
+  await toParentAndBack(page);
+  const back = await until(page, (st) => st.scene === 'Hub' || Boolean(st.room?.sentence), 15_000, 'back');
+  if (back.scene === 'Hub') await hubGo(page, 'door_counter');
+  const again = await until(page, (st) => st.room?.sentence?.pass === 'find' && !st.room.locked, 30_000, 'the last word again');
+  expect(again.room!.sentence).toMatchObject({ nth: 1, key, smudged: false });
+  await choose(page);
+  const after = await until(page, (st) => st.scene !== 'SentenceRoom', 40_000, 'out of the attic');
+  expect(after.voice.history).toContain(`word_${key}`);
+  expect(after.episode.made.item).toBe(true);
+  expect(after.episode.read).toContain(key);
+  expect(after.episode.fetched).not.toContain(key);
+  expect((await littleStat(page, gap!.word)).stat).toMatchObject({ seen: 1, recent: [false] });
+  expect(after.progress.words[key]).toMatchObject({ seen: 1, recent: [true] });
   expectNoErrors(errors);
 });

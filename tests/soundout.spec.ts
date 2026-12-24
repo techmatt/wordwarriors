@@ -31,10 +31,11 @@ for (const [word, sounds] of Object.entries(SOUNDS)) {
     });
     expect(first.room!.sentence!.key).toBe(word);
     await readToKeyWord(page);
-    const awake = await until(page, (s) => (s.room?.spots.length ?? 0) === 3 && !s.room!.locked, 30_000, 'three objects');
-    const wrong = awake.room!.spots.find((sp) => sp.correct === false)!;
     const want = sounds.map((u) => letterSoundLine(u));
     const letters = (h: string[]) => h.filter((id) => /^letter_.*_sound$/.test(id));
+    // The pictures stand there while it sounds (item 207): let it finish.
+    const awake = await until(page, (s) => (s.room?.spots.length ?? 0) === 3 && !s.room!.locked && s.voice.history.some((id) => /_room_find/.test(id)), 30_000, 'three objects, the sounds done');
+    const wrong = awake.room!.spots.find((sp) => sp.correct === false)!;
     // Her green's read already sounded the key word out once (item 085).
     expect(letters(awake.voice.history)).toEqual(want);
     await walkTo(page, wrong.x, wrong.y + 12);

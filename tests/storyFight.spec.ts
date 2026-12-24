@@ -13,7 +13,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { STORY_BY_ID, padBeats } from '../content/battle/stories/index';
 import { LITTLE_SHOWN } from '../content/phonics/little';
 import { REACH } from '../src/config';
-import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, place, press, shotIn, until, type WWState } from './harness';
+import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, pickPad, place, press, shotIn, until, type WWState } from './harness';
 
 const SMAUG = STORY_BY_ID.smaug!;
 const answersOf = (beat: string | null | undefined): string[] | 'gift' | null => {
@@ -144,7 +144,7 @@ for (const part of [1, 2] as const) {
       const answers = answersOf(p.beat);
       // The fight's last ask is the little word (item 206): her own super answers whatever he did.
       if (part === 2 && p === seen.picks.at(-1)) for (const w of p.words) expect(LITTLE_SHOWN,`${w} is a little word`).toContain(w);
-      else if (answers && answers !== 'gift') {
+      else if (answers && answers !== 'gift' && answers.length) {
         expect(answers, `${p.beat}: ${p.right} answers what he did`).toContain(p.right);
         for (const w of p.words) if (w !== p.right) expect(answers).not.toContain(w);
       }
@@ -174,7 +174,7 @@ test('story fight: with no ally the dad who woke her fights beside her; with a d
     const start = await until(page, (s) => s.scene === 'Battle' && Boolean(s.battle), 30_000, `${ally}: set up`);
     expect(start.battle?.heroes.map((h) => h.id), `ally=${ally}`).toEqual([...heroes]);
     const seen = await playStory(page, 2);
-    expect(seen.picks.length, `ally=${ally}: every pad beat`).toBe(1);
+    expect(seen.picks.length, `ally=${ally}: every pad beat`).toBe(3);
     await until(page, (s) => s.scene !== 'Battle', 30_000, `${ally}: the battle over`);
   }
   expect(problems).toEqual([]);
@@ -185,6 +185,8 @@ test("the story fight: Dad's \"show him what we found\" is not echoed by the nar
   test.setTimeout(90_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=battle&part=1&fight=smaug_story&fetched=nest,grass', BATTLE_SPEED);
+  const gift = await until(page, (st) => Boolean(st.battle?.choice?.open), 60_000, 'the gift opens the fight');
+  await pickPad(page, gift.battle!.choice!.right);
   await until(page, (st) => st.voice.history.some((id) => /^story_smaug_fetched/.test(id)), 60_000, "Dad's fetched line");
   // 20 s of the page's clock.
   await page.waitForTimeout(20_000 / BATTLE_SPEED);

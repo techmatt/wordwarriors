@@ -4,7 +4,7 @@
  *
  * Each item shows: tries ever, first-try-right rate over her recent tries, and
  * tries since the page opened (a reload starts it again, item 080), and `+n`
- * for times said along with the helper in solo mode (item 106: modelled, not
+ * for times said along with the helper in Charge the Spell (modelled, not
  * her reads; shakiness ignores them). Colour is the shakiness the game uses to pick targets: red
  * items come up more often. Red / Esc / F9 goes back to the scene it came
  * from, restarted with the data it was given (`{ back, data }`), so a side
@@ -111,7 +111,7 @@ export class ParentScene extends Phaser.Scene {
     // Clear of the DEBUG corner tag while debug mode is on (hunt 10: it covered the title's first word).
     const titleX = debugMode.on ? 110 : 30;
     fitText(this.add.text(titleX, 18, `Grown-ups: Julia's progress  ·  episodes finished: ${snap.episodes}  ·  difficulty ${difficulty()}${difficulty() === 1 ? ' (base: help stays at its start)' : ''}`, { fontFamily: 'Segoe UI, sans-serif', fontSize: '26px', color: '#222' }), GAME_WIDTH - 30 - titleX, 34);
-    this.help = fitText(this.add.text(30, 54, `tries · first-try right (recent) · since the page opened; +n: said with the helper, Dad not there (not counted as reads).  Red = shaky (comes up more often), green = solid. Green / Space: ${PAGE_NEXT[this.page]}. Red button / Esc / F9: back. F8 twice: erase. \` / ~ (below Esc), anywhere: dad lock.`, {
+    this.help = fitText(this.add.text(30, 54, `tries · first-try right (recent) · since the page opened; +n: said with the helper (not counted as reads).  Red = shaky (comes up more often), green = solid. Green / Space: ${PAGE_NEXT[this.page]}. Red button / Esc / F9: back. F8 twice: erase. \` / ~ (below Esc), anywhere: dad lock.`, {
       fontFamily: 'Segoe UI, sans-serif',
       fontSize: '15px',
       color: '#555',
@@ -156,8 +156,8 @@ export class ParentScene extends Phaser.Scene {
     if (rhyme.length) fitText(this.add.text(300, 672, rhyme, { fontFamily: 'Segoe UI, sans-serif', fontSize: '14px', color: '#444' }), 540, 44);
     // The sentence game keeps progress per frame ("WE CAN USE THE ..."), so
     // the little words recur until they are sight words.
-    // Two columns: thirteen frames in one ran off the page (item 040's counter frames); 22 px rows since item 206's six more.
-    const rowH = 22;
+    // Two columns: thirteen frames in one ran off the page (item 040's counter frames); 18 px rows since item 207's four more.
+    const rowH = 18;
     const framesPerCol = Math.ceil(FRAMES.length / 2);
     this.grid('Sentence frames', 'frames', FRAMES.map((f) => f.id), 880, 300, framesPerCol, 190, rowH);
     const framesEnd = 300 + 30 + framesPerCol * rowH + 6;
@@ -165,7 +165,7 @@ export class ParentScene extends Phaser.Scene {
       `Solid (${SENTENCE_SOLID.tries}+ tries, last ${SENTENCE_SOLID.lastRight} right)`,
       difficulty() === 1 ? `frames skip the listening pass from difficulty 2.` : `frames skip the listening pass.`,
     ], { fontFamily: 'Segoe UI, sans-serif', fontSize: '15px', color: '#555' }), GAME_WIDTH - 880 - 20, 40);
-    this.bagView(880, framesEnd + 44);
+    this.bagView(880, framesEnd + 42);
   }
 
   /**

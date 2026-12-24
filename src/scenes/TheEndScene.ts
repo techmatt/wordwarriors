@@ -1,5 +1,5 @@
 /**
- * THE END (item 085): after the victory recap's green, the last screen of an
+ * THE END (item 085): after the victory scene, the last screen of an
  * episode. One of this episode's own places fills the screen (the hub she
  * explored, home or the helper's quest place), her heroes bounce on it (her,
  * and her ally or the dad who woke her), and it reads THE END. Silent but for
@@ -9,7 +9,7 @@
  * recap): her buttons do nothing, so a new episode never starts without a
  * grown-up there; the small DOM cue in the corner tells him.
  *
- * Part of the victory step, as the recap is (Ending → Victory → TheEnd):
+ * Part of the victory step, as the recap is (Victory → Ending → TheEnd):
  * `advance()` from here ends the episode and opens the title.
  */
 

@@ -222,7 +222,7 @@ test('line variants: in turn order, every one before a repeat, carried across ep
 });
 
 test('line variants: every line said several times an episode has at least three', () => {
-  for (const k of ['right', 'wrong', 'move_great', 'room_listen', 'room_your_turn', 'room_find', 'got_item', 'house_doors', 'house_more', 'use_bag', 'machine_silly', 'machine_change', 'bridge_find', 'bridge_say', 'bridge_slide']) {
+  for (const k of ['right', 'wrong', 'move_great', 'room_listen', 'room_your_turn', 'room_find', 'got_item', 'house_doors', 'house_more', 'use_bag', 'machine_silly', 'machine_change', 'bridge_find', 'bridge_slide']) {
     assert.ok(lineVariantKeys(k).length >= 3, `${k}: ${lineVariantKeys(k).length}`);
   }
 });
