@@ -167,7 +167,7 @@ check `Get-CimInstance Win32_Process` and delete what it drew.
     `keep` records a row kept as it is). A fully decided round is archived in Drive
     (`docs/storage.md`, *Disk*), taking only its own candidates.
   Then it rewrites `content/art/waiting.ts` and, when that changes, the golden draws, the
-  recorder's `?missing` and `docs/art.md`, even if a pair failed (a failed rewrite: `npx tsx
+  recorder's `?missing`, `docs/art.md` and `docs/words.txt`, even if a pair failed (a failed rewrite: `npx tsx
   tools/art/waiting.ts --follow`), and prints `git status` to commit.
 
 ## Images outside the game: `art:freeform`

@@ -137,7 +137,8 @@ not `odd`, not stored, not actions), `COVERAGE` in `content/phonics/bank.ts` ask
 - **long vowels**, by their own targets.
 
 `npm run bank:audit` prints the table (`-- --gaps` only shortfalls) and the two-sound trios
-(MAT MAP MAN). `tests/unit/coverage.test.ts` fails when a row drops under its target, so
+(MAT MAP MAN), and rewrites `docs/words.txt`, every live word on one page (never hand-edited;
+`npm test` fails while it is stale). `tests/unit/coverage.test.ts` fails when a row drops under its target, so
 removing, storing or marking a word `odd`, or retiring a family, can go red. Lower a target
 only with its reason.
 

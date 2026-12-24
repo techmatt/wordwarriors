@@ -8,7 +8,7 @@
  *
  * `art:placeholders`, `art:gen` and `art:pick` rewrite the file after their art
  * changes; `npx tsx tools/art/waiting.ts` rewrites it by hand. A change rewrites
- * the golden draws and the recorder's `?missing` too (they follow the live words). A unit test
+ * the golden draws, the recorder's `?missing`, docs/art.md and docs/words.txt too (they follow the live words). A unit test
  * (tests/unit/waiting.test.ts) fails when it disagrees with the PNGs.
  */
 
@@ -59,8 +59,8 @@ function runTsx(file: string, ...args: string[]): void {
 /**
  * Rewrite content/art/waiting.ts from the PNGs. When it changed, a word went live
  * (or out), so the files derived from the live words follow: the golden seeded
- * draws (tests/unit/plansGolden.json), the phonics recorder's `?missing` and
- * docs/art.md's order.
+ * draws (tests/unit/plansGolden.json), the phonics recorder's `?missing`,
+ * docs/art.md's order and the word list (docs/words.txt).
  */
 export async function writeWaiting(opts: { follow?: boolean } = {}): Promise<{ changed: boolean; words: string[] }> {
   const words = await waitingWords();
@@ -85,6 +85,7 @@ export async function writeWaiting(opts: { follow?: boolean } = {}): Promise<{ c
     follow("the recorder's ?missing", path.join('tools', 'recorder', 'missing.ts'));
     // docs/art.md lists the word pictures live words first, so its order follows too.
     follow('docs/art.md', path.join('tools', 'art', 'placeholders.ts'), '--doc-only');
+    follow('docs/words.txt', path.join('tools', 'phonics', 'audit.ts'), '--list-only');
     if (failed.length) throw new Error(`${failed.join(', ')} not rewritten: fix, then run \`npx tsx tools/art/waiting.ts --follow\``);
   }
   return { changed, words };

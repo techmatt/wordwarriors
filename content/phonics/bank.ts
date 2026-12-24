@@ -44,7 +44,8 @@
  * - long vowels: E 3, O A I 2 each, U has UNICORN (item 188, live since item 189), no target.
  *
  * tests/unit/coverage.test.ts fails on any row under target; `npm run
- * bank:audit` prints the table. Lower a target only with its reason.
+ * bank:audit` prints the table, and writes docs/words.txt, the live words on one
+ * page: run it after any change here. Lower a target only with its reason.
  *
  * Pure data: no Phaser, so the voice composer and the unit tests read it.
  */

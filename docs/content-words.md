@@ -47,6 +47,7 @@ A new word keeps the coverage rule (README, *The word bank's coverage rule*;
 5. `voice:lines`, `voice:build` (`word_<word>`; an action also gets every narrator's
    `use_move_`, `gift_word_`, `not_move_`, `was_move_`, `find_move_`), `art:placeholders`,
    `art:alts` / `art:gen`.
+6. `npm run bank:audit`: rewrites `docs/words.txt`, every live word by spelling and role.
 
 Lines may say it, but not a game's own lines while that game asks for it (rules.test.ts names
 the line). Keep a `both` or action word out of roster counter words, and any word out of

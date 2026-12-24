@@ -15,7 +15,7 @@ CAPITALS with no file named is in `src/config.ts`.
 | Matt says | Run |
 | --- | --- |
 | "add a character / ability / taunt" | a group file in `content/battle/roster/`, the three commands |
-| "add words" / "add a move word" | a `BANK` entry in `content/phonics/bank.ts` (role `thing`, `action` or `both`), its brief in `PICTURES` (`content/art/prompts.ts`), its effect in `content/phonics/effects.ts` (words, "A word"), the three commands |
+| "add words" / "add a move word" | a `BANK` entry in `content/phonics/bank.ts` (role `thing`, `action` or `both`), its brief in `PICTURES` (`content/art/prompts.ts`), its effect in `content/phonics/effects.ts` (words, "A word"), the three commands, then `npm run bank:audit`, which rewrites `docs/words.txt` (every live word on one page: look there first) |
 | "show me the new words" / "is X in the game?" | `?words=new` or `?words=x,y` leans every draw to them; the grown-ups page's page 2 shows the newest in blue. Whether everything comes round: `npm run variety` |
 | "Julia knows X" / "she doesn't know what X is" | remove / add `odd: true` on X's `BANK` entry (an odd word is never a picture to match) |
 | "store X" / "X frustrates her" / "bring back X" | add / delete X's line, with its reason, in `STORED_WHY` (`content/phonics/bank.ts`), then the checks in README, *Stored words* (raise any target lowered for it) |

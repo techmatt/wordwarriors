@@ -121,7 +121,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Voice import | `tools/voice/import.ts`, `split.ts`, `tools/recorder/phonics-recorder.html` | `voice:import -- <zip>` (flags, the split, install: `docs/voice-art-pipeline.md`). |
 | Listen-through page | `listen.html` → `src/listen/main.ts`, `words.ts` | Its own Vite entry (`rollupOptions.input`, `vite.config.ts`). `docs/tools.md`. |
 | Art | `tools/art/placeholders.ts`, `generate.ts`, `alts.ts`, `chroma.ts` | `art:placeholders`, `art:gen`, `art:alts` / `art:pick`. `docs/voice-art-pipeline.md`. |
-| Bank audit | `tools/phonics/audit.ts`, `src/rules/bankAudit.ts` | `npm run bank:audit`. README, *The word bank's coverage rule*. |
+| Bank audit | `tools/phonics/audit.ts`, `wordList.ts`, `src/rules/bankAudit.ts` | `npm run bank:audit`; writes `docs/words.txt`. README, *The word bank's coverage rule*. |
 | Variety simulator | `tests/variety/simulate.ts` | `npm run variety -- --episodes=300 --seed=1`. `docs/tools.md`. |
 
 ## Fight styles: each villain's

@@ -72,7 +72,7 @@ walk shared by several checks. A new browser test over ~10 s gets `SLOW`. Shortc
 | `npm run art:placeholders` / `art:gen -- <ids…>` | Paint missing art and rewrite `docs/art.md` / real art |
 | `npm run art:alts -- <ids…>` / `art:pick -- <id> <n>` / `art:freeform` | Draw candidates / promote one / images outside the game |
 | `npm run art:bedroom -- <room> <look>` / `-- --cards` | Promote a magic bedroom's look / make its picker (`docs/content.md`, *Add a bedroom*) |
-| `npm run bank:audit` | The word bank's coverage table (README, *The word bank's coverage rule*) |
+| `npm run bank:audit` | The word bank's coverage table, and `docs/words.txt`, **every live word on one page**: run after any bank change (README, *The word bank's coverage rule*) |
 | `npm run variety`, `perf`, `shots`, `qa` | Simulated episodes' variety, boot timings, screenshots, the bug-hunt checker (`docs/tools.md`) |
 
 **Content work:** edit `content/`, then "the three commands": `npm run voice:lines && npm run
