@@ -46,7 +46,7 @@ Beyond the per-shot checks in `docs/tools.md` and the categories above (bug unle
 | --- | --- |
 | Layout | `text-off-panel` (a word's ink over its panel's edge; a panel is tagged `qaPanel` by `tagPanel`, `src/ui/banner.ts`); `target-covered-ruled` (look: W5, W12, W21, W44 in `ruledCover`, `checks.ts`; W30, W33, W35, W57 in `Recorder.capture`, `recorder.ts`; a picked picture under its own word line is no cover); `glyph-on-hero`, `decal-by-target` (not bedroom, hub, battle, grown-ups or doors), `fighter-offscreen`, `pad-under-fighter`, `pad-in-reach` (looks) |
 | Choices | `spawn-in-reach` (a choice appearing within her reach); a pad that never takes green stops the run naming her position |
-| Speech | `letter-name` (a line naming a letter); `sound-gap` (two letter sounds under 200 ms apart, the battle's runes included, the bridge not); `variant-repeat` (look); `taunt-over-cap` (over two an episode); `debug-restart-line` (look) |
+| Speech | `letter-name` (a line naming a letter); `sound-gap` (two letter sounds under 200 ms apart, the battle's runes included, the bridge not); `variant-repeat` (look); `power-over-reading` (a power's name begun while words are up); `power-repeat` (look: one name again within `CALLS.repeat`); `no-reprompt` (the slow child stood still 24 s and nothing was said); `taunt-over-cap` (over two an episode); `debug-restart-line` (look) |
 | Rotation | `repeat` (the villain or victory scene of the episode before; ally or rooms a look), `repeat-word`, `chain-repeat` (look), `door-b-streak` (look) |
 | Probes | `status-missed`, `status-untried` (`qa status`: a super left nothing on the villain; a word never cast); `no-help` (`qa help`: yellow or a miss that sounds nothing out); `green-ignored` (look: a green the room never took); `reload-store`; `dadlock-leak`, `dadlock-badge`, `dadlock-flow`; `parent-return`, `parent-store`; `debug-leak`, `debug-return`, `debug-check`, `debug-tag`; `end-leak`, `end-store`; `erase-return`; `flag-stuck` (`qa flags`) |
 | Free play | `shots-over-cap`, `mash-dead` |
@@ -158,9 +158,26 @@ fixes are in git, two answers from Matt's planner in `docs/rulings.md`.
 | M94 | One move word can feed on its own misses. Over 300 simulated episodes from an empty save the top move word (PAN, RED, YUM, ZIGZAG by seed) is the right pad 50 to 68 times, 3 to 4 times its share: any miss among its last six tries keeps its full weight and keeps it out of the bag's wait, and being drawn often keeps a miss in the six. (a) after three right reads in a row it counts as read well again; (b) keep, as item 198 ruled. Pick (a), with M93 | |
 | M95 | "These stones are quiet. Read them yourself!" opens every level 2 bridge, three a visit. (a) once a visit, then the usual slide line; (b) keep. Pick (a) | |
 
+## Hunt 15 (2026-12-24)
+
+`QA_SET=hunt15` (`docs/tools.md`), then every fight of `qa status`, the car chase with every kind of ally, `qa help`,
+hunt 14's leftovers and a fight and an episode at real speed: items 204 to 211. Its fixes are in git.
+
+### Matt's calls
+
+| # | Call | Ruling |
+| --- | --- | --- |
+| M96 | Parts of a body as things to fetch: ELLIE NEEDS A NOSE, WE NEED A FOOT, YOU HAVE MY LEG. HAND is out of the fetch frames already (`NOT_FETCHED`), for its idiom. (a) NOSE, FOOT, LEG and THUMB out too; they stay in every other game; (b) keep, as silly. Pick (a) | |
+
+No bug, and not to report again: a word written up for her to read (the runes', the attic's) while her bag's row shows its
+picture among the rest (LEG, HUT): nothing says which picture it is. The Shape-Shifter's letter bubble over her head
+touching a stone (`target-covered`, `hud-text`).
+
+Shots kept with the runs: `fight_rilla_bavmorda` 057; `fight_rilla_kronos` 012; `status_brawl` 153.
+
 ### Where the next hunt resumes
 
-- **Not run again:** `hunt12`'s eight-episode draw (`drawn8_h12`) and hunts 8 to 11's batches.
-- A `hero could not reach` stall under load is the test driver overshooting: run it again alone first.
-- Hunt 12's list above still stands: letters mashed in the reading rooms, a Shape-Shifter visit in two tabs, a pad-only
-  start with a hidden tab.
+- **Not run again:** hunts 8 to 11's batches.
+- A stall under load (`hero could not reach`, `asked again after its right answer`) is the test driver's: run it again
+  alone first.
+- Hunt 12's note on the sea tug's two pads still stands.

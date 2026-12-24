@@ -14,7 +14,7 @@ import { SPEED, VOICE, driver, state, type WWState } from '../harness';
 import { SHOT_QUALITY } from '../sheets';
 import { fighterIssues, layoutIssues, leakIssues, logIssues, padReachIssues, placeholderArt, soundGapIssues, spawnIssues, voiceBuildIssues, type Issue, type Since } from './checks';
 import { qaLayout, qaSince } from './probe';
-import { clippedIssues, giveawayIssues, letterNameIssues, pacingIssues, spellingIssues } from './wording';
+import { clippedIssues, giveawayIssues, letterNameIssues, pacingIssues, powerRepeatIssues, spellingIssues } from './wording';
 
 // Item 083: real voice and real walking: the checker looks and listens as she would.
 VOICE.mode = 'real';
@@ -61,6 +61,9 @@ export class Recorder {
   /** The episode's victory scene (`episode` sets it) and fight style, kept as they pass (the variety check, item 069). */
   endingId = '';
   fight = '';
+  /** Hunt 15: each choice of a battle as it opened first and closed (the probe's clock), for the gaps between them. */
+  choices: { part: number; kind: string; right: string; from: number; to: number }[] = [];
+  private choosing = '';
   /** Free play's shots in the scene with the most (a mash scenario reports that its presses landed). */
   shotsFired = 0;
   /** Each scene's visits, real ms (item 059's pacing check); `wrong` when the scenario answers wrong on purpose. */
@@ -110,6 +113,7 @@ export class Recorder {
     }
     const q = await qaSince(this.page, this.qaT);
     this.qaT = q.now;
+    this.watchChoice(s, q.now);
     // Every spot seen this round: one coming back (the word machine's wrong tile, back in the slot she
     // took it from, under her) is not new (hunt 10, `story_mash_wrong`).
     const round = `${s.scene}:${s.room?.round ?? ''}`;
@@ -151,6 +155,19 @@ export class Recorder {
     // A line: shoot a moment in, so the box and the karaoke are up.
     if (why === 'voice') await this.page.waitForTimeout(Math.max(120, 600 / SPEED));
     await this.capture(why === 'voice' ? `v_${sig.voice}` : `${why}_${String(sig[why]).replace(/[^\w-]+/g, '-').slice(0, 40)}`);
+  }
+
+  /** The battle's choices (`choices`), and a power name said over open pads (item 206: never over a reading moment). */
+  private watchChoice(s: WWState, now: number): void {
+    const c = s.battle?.choice;
+    const id = c ? `${c.kind}:${c.right}` : '';
+    if (id !== this.choosing) {
+      if (this.choosing) this.choices.at(-1)!.to = Math.round(now);
+      if (c) this.choices.push({ part: s.battle!.part, kind: c.kind, right: c.right, from: Math.round(now), to: 0 });
+      this.choosing = id;
+    }
+    const said = s.voice.speaking ?? '';
+    if ((c?.open || s.battle?.herWord) && /^(move|super|combo)_/.test(said)) this.add([{ kind: 'power-over-reading', severity: 'bug', scene: s.scene, detail: `${said} while ${c ? `the pads ask for ${c.right}` : `${s.battle!.herWord} waits for her green`}`, key: `power-over:${said}` }], this.lastShot);
   }
 
   async capture(label: string): Promise<void> {
@@ -232,6 +249,7 @@ export class Recorder {
     this.add(logIssues({ ...q, voice: [], locks: [], spikes: [] }, SPEED));
     // Hunt 12: a sound-out's letter sounds never run together.
     this.add(soundGapIssues(q.voice, q.locks));
+    this.add(powerRepeatIssues(q.voice));
   }
 
   async stop(): Promise<void> {

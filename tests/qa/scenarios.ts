@@ -28,6 +28,8 @@ export interface Scenario {
   idle?: boolean;
   /** A busy child (item 069): blue, red and yellow pressed all episode (free play's casts, yellow's replays). */
   mash?: boolean;
+  /** Hunt 15: a child of four at every choice (`slowChild.ts`): early greens, wandering off, standing still, up to three misses. */
+  slow?: boolean;
   quick?: boolean;
   /**
    * The batch it plays in, only with `QA_SET=<batch>` (or `all`); none: the first batch, the default.
@@ -39,7 +41,8 @@ export interface Scenario {
    * `hunt11` the eleventh's (item 142): items 137-141's; `hunt12` the twelfth's (item 164): items 147-163's;
    * `hunt13` the thirteenth's (item 181): choice mode (174), Meryl (171-175), item 178's words;
    * `hunt14` the fourteenth's (item 203): difficulty 2 and item 198's words, items 194-200's cast, with
-   * `qa help <room>`, `qa fight <villain> <ally>` and `qa status <fight>` beside its scenarios.
+   * `qa help <room>`, `qa fight <villain> <ally>` and `qa status <fight>` beside its scenarios;
+   * `hunt15` the fifteenth's (item 212): items 206-209's changes, most of it played by the slow child.
    */
   batch?: Batch;
   /** Item 080: reload the page at each of these points, one per episode started from the title. */
@@ -73,7 +76,7 @@ export interface Scenario {
 }
 
 /** A scenario batch past the first, named as `QA_SET` names it. */
-const BATCHES = ['more', 'new', 'lenses', 'recent', 'cast', 'hunt8', 'hunt9', 'hunt10', 'hunt11', 'hunt12', 'hunt13', 'hunt14'] as const;
+const BATCHES = ['more', 'new', 'lenses', 'recent', 'cast', 'hunt8', 'hunt9', 'hunt10', 'hunt11', 'hunt12', 'hunt13', 'hunt14', 'hunt15'] as const;
 type Batch = (typeof BATCHES)[number];
 
 /** Where in an episode the item-080 probes act (`episode` calls `at` at each); `pick` is choice mode's ally cards (hunt 13). */
@@ -321,6 +324,17 @@ export const SCENARIOS: Scenario[] = [
   { name: 'pick_meryl', query: 'seed=1413&games=all', choice: { via: 'bedroom', ally: 'jormungandr', villain: 'meryl' }, batch: 'hunt14' },
   { name: 'pick_scar', query: 'seed=1414&games=all', choice: { via: 'title', ally: 'bavmorda', villain: 'scar', back: true }, parentAll: true, batch: 'hunt14' },
   { name: 'pick_kronos', query: 'seed=1415&games=all', choice: { via: 'title', ally: 'ellie', villain: 'kronos' }, lockAll: true, batch: 'hunt14' },
+  // Hunt 15 (item 212): the flow of items 207 and 209 with every side-room game, by a slow child who misses; the
+  // probes that stop at each point once more on it; the car chase's two (item 208); her own save.
+  ...(['sentence', 'charge', 'machine', 'bridge', 'shifter', 'rhyme'] as const).map((g, i) => ({ name: `slow_${g}`, query: `seed=${1501 + i}&games=all&${g === 'machine' ? 'game=word_machine' : `room=${g}`}`, slow: true, batch: 'hunt15' as const })),
+  { name: 'slow_drawn', query: 'cast=random&games=all', slow: true, episodes: 3, batch: 'hunt15' },
+  { name: 'slow_save', query: 'cast=random&games=all', slow: true, progress: 'save', episodes: 2, batch: 'hunt15' },
+  { name: 'slow_mash', query: 'seed=1511&games=all', slow: true, mash: true, batch: 'hunt15' },
+  { name: 'flow_reload', query: 'seed=1512&games=all', reloadAt: ['entry', 'room_a', 'battle1', 'choice1', 'attic', 'victory'], batch: 'hunt15' },
+  { name: 'flow_parent', query: 'seed=1513&games=all', parentAll: true, batch: 'hunt15' },
+  { name: 'flow_lock', query: 'seed=1514&games=all', lockAll: true, batch: 'hunt15' },
+  { name: 'pick_rilla', query: 'seed=1515&games=all', slow: true, choice: { via: 'title', ally: 'tiamat', villain: 'rilla', back: true }, batch: 'hunt15' },
+  { name: 'pick_tiamat', query: 'seed=1516&games=all', choice: { via: 'bedroom', ally: 'rilla', villain: 'tiamat' }, wrong: true, batch: 'hunt15' },
 ];
 
 /** What a scenario's store may start from (`Scenario.progress`). */

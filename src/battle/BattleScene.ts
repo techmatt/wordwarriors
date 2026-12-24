@@ -232,7 +232,8 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
       const t = this.bannerText;
       if (!t?.active || t.alpha < 0.2) return [HUD_BAND, ...rows];
       return [HUD_BAND, ...rows, new Phaser.Geom.Rectangle(t.x - t.width / 2 - 10, t.y - t.height / 2 - 10, t.width + 20, t.height + 20)];
-    });
+      // Nor while words are up to pick from: a long name's ("MAGIC GARDEN!") stood on the first one (hunt 15).
+    }, () => this.phase === 'choice');
     this.hud = new BattleHud(this);
     this.cameras.main.fadeIn(300);
 

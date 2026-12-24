@@ -15,7 +15,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 import { REACH } from '../src/config';
-import { SLOW, boot, choose, collectErrors, expectNoErrors, hubGo, mendNote, readToKeyWord, until, type WWState } from './harness';
+import { SLOW, boot, choose, collectErrors, expectNoErrors, hubGo, mendNote, readToKeyWord, until, type WW, type WWState } from './harness';
 import { area, coverIssues, inter, type Issue } from './qa/checks';
 import { qaLayout as layout } from './qa/probe';
 import type { Rect } from '../src/qa/probe';
@@ -183,6 +183,32 @@ test('the battle move choice: the dialogue and bubbles keep off the pads and the
   const { issues, targets } = await sample(page, 3000, 'Battle');
   expect(targets, 'pads and signs').toBeGreaterThan(0);
   expect(issues).toEqual([]);
+  expectNoErrors(errors);
+});
+
+// Hunt 15: "MAGIC GARDEN!", longer than a choice waits for a name (CALLS.choiceWait), kept its bubble on the first word card.
+test('a power name still being said while the words are up is heard, with no bubble over them', async ({ page }) => {
+  const errors = collectErrors(page);
+  await boot(page, '?scene=battle&part=1&battle=short&nojourney=1&qa=1', undefined, { voice: 'real' });
+  await until(page, (st) => Boolean(st.battle?.choice?.open) && !st.voice.busy, 60_000, 'choice open');
+  const seen = await page.evaluate(
+    () =>
+      new Promise<{ heard: number; bubble: number }>((done) => {
+        const ww = (window as unknown as WW).__ww;
+        const out = { heard: 0, bubble: 0 };
+        let over = false;
+        void ww.say('ult_ellie', 'bark', { x: 500, y: 330 }).then(() => (over = true));
+        const tick = () => {
+          if (over) return done(out);
+          if ((ww.state() as WWState).voice.speaking === 'ult_ellie') out.heard++;
+          if (ww.texts().some((t: { text: string }) => t.text === 'MEGA BUBBLE STORM!')) out.bubble++;
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  expect(seen.heard, 'frames the name was heard').toBeGreaterThan(0);
+  expect(seen.bubble, 'frames its bubble was up').toBe(0);
   expectNoErrors(errors);
 });
 

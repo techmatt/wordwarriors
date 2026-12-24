@@ -25,6 +25,7 @@ import { sfxHit, sfxStomp } from '../audio/sfx';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { burst, fitImage, shake } from '../fx/juice';
 import { TEX } from '../fx/textures';
+import { wordsSought } from '../episode/plans';
 import { scatterDecals } from '../rules/decals';
 import { seededRand } from '../rules/random';
 
@@ -97,7 +98,9 @@ export function applyHouseMood(scene: Phaser.Scene, villainId: string, opts: Hou
 
   // Where each decal goes: the wall strip, or a floor margin, clear of `avoid`;
   // one with no clear spot is not drawn (M58, src/rules/decals.ts).
-  const placed = scatterDecals(mood.decals, { floor, ...(opts.avoid ? { avoid: opts.avoid } : {}), ...(opts.floorOnly ? { floorOnly: true } : {}), rand });
+  // Nor one that is a picture of a word she is to find: she would go to it (hunt 15).
+  const sought = wordsSought();
+  const placed = scatterDecals(mood.decals.filter((d) => !d.shows?.some((w) => sought.includes(w))), { floor, ...(opts.avoid ? { avoid: opts.avoid } : {}), ...(opts.floorOnly ? { floorOnly: true } : {}), rand });
   // Footprints walk in from one side: lay floor decals left to right.
   const order = [...placed].sort((p, q) => p.x - q.x);
 

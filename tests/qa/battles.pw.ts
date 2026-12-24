@@ -77,6 +77,9 @@ for (const [name, query] of Object.entries(HELP_ROOMS)) {
           await place(page, stone.x, stone.y + 12);
           await page.waitForTimeout(150);
         }
+        // Not over the word's own sounds: yellow adds nothing to those (hunt 15).
+        await until(page, (x) => x.scene !== scene || (asked(x) && !x.voice.busy), 60_000, 'quiet');
+        await page.waitForTimeout(200);
         check('yellow', round, await heard(() => press(page, 'yellow')), little);
         if (s.room!.bridge) await slideAcross(page);
         const picked = await until(page, (x) => Boolean(x.room && !x.room.locked && x.room.spots.some((p) => p.correct === true)), 60_000, 'something to pick').then(wrong);
@@ -136,7 +139,7 @@ FIGHT_VILLAINS.forEach((villain, v) => {
       }
       await rec.stop();
       rec.errors(errors, 'Battle');
-      writeFileSync(`${OUT}/${name}.json`, JSON.stringify({ scenario: { name, query: `villain=${villain}&ally=${ally}` }, stalled, parts, shots: rec.shots, issues: [...rec.issues.values()] }, null, 1));
+      writeFileSync(`${OUT}/${name}.json`, JSON.stringify({ scenario: { name, query: `villain=${villain}&ally=${ally}` }, stalled, parts, choices: rec.choices, shots: rec.shots, issues: [...rec.issues.values()] }, null, 1));
     });
   });
 });

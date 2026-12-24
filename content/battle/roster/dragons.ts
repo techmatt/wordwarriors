@@ -138,7 +138,7 @@ export const DRAGONS: CharacterSpec[] = [
       tint: 0xffcc33,
       decals: [
         { id: 'smaug_gold', glyph: '💰', look: 'heaps of gold coins', count: 3 },
-        { id: 'smaug_flame', glyph: '🔥', look: 'a little flame flickering', count: 1 },
+        { id: 'smaug_flame', shows: ['flame'], glyph: '🔥', look: 'a little flame flickering', count: 1 },
       ],
       fx: 'embers',
     },

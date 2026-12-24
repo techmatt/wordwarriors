@@ -403,8 +403,7 @@ export class HubScene extends RoomScene {
     await this.speak(this.nar(moveKey('not_move', gift)), this.nar(moveKey('was_move', other)), this.nar(moveKey('find_move', gift)));
     const right = this.giftSpot;
     if (n >= 2 && right && !right.obj.getData('sparkling')) {
-      right.obj.setData('sparkling', true);
-      this.sparkleSpot(right, right.y - BOARD.up, BOARD.w, BOARD.h, right.y + 1);
+      right.obj.setData('sparkling', this.sparkleSpot(right, right.y - BOARD.up, BOARD.w, BOARD.h, right.y + 1));
     }
   }
 
@@ -500,6 +499,8 @@ export class HubScene extends RoomScene {
     const look = this.look!;
     circle.enabled = false;
     circle.correct = null;
+    // Taken: the stars that pointed at it stop with it (hunt 15: they twinkled on over the bare floor).
+    (circle.obj.getData('sparkling') as Phaser.GameObjects.Particles.ParticleEmitter | undefined)?.stop();
     sfxRight();
     this.tweens.add({ targets: circle.obj, alpha: 0, duration: 900, delay: 700, onComplete: () => circle.obj.setVisible(false) });
     sfxSummon();

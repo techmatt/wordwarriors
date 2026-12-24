@@ -32,6 +32,7 @@ import { qaSince } from './probe';
 import { Reloaded, busyChild, endMash, hider, mashHold, network, probes, resizer } from './probes';
 import { NO_SINCE, OUT, Recorder, VOICE_BUILD, bounded } from './recorder';
 import { LOOK, SCENARIOS, inSet, seededProgress } from './scenarios';
+import { slowChild } from './slowChild';
 import { repeatedLines, tauntIssues, variantIssues } from './wording';
 
 /**
@@ -77,6 +78,7 @@ for (const sc of SCENARIOS.filter((x) => !LOOK && inSet(x))) {
     const chains: string[][] = [];
     mashHold.title = true;
     const masher = sc.mash ? busyChild(page, Boolean(sc.keys)) : null;
+    const slow = sc.slow ? slowChild(page, rec, [...sc.name].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 100_000) : null;
     const hiding = sc.hide ? hider(page) : null;
     const resizing = sc.resize ? resizer(page) : null;
     const net = { failed: [] as string[] };
@@ -110,6 +112,7 @@ for (const sc of SCENARIOS.filter((x) => !LOOK && inSet(x))) {
     } catch (err) {
       stalled = await rec.stall(err, sc.name);
     }
+    slow?.();
     await masher?.stop();
     await hiding?.stop();
     await resizing?.stop();
@@ -125,7 +128,7 @@ for (const sc of SCENARIOS.filter((x) => !LOOK && inSet(x))) {
     const ids = q.voice.map((v) => v.id);
     // Not with debug games in the run: their sandbox puts the store back, variant rounds too, so they repeat on purpose (item 092).
     // An idle or a busy child (yellow mashed) hears a line again on purpose (hunt 7: `shifter_fix` three times under mash).
-    if (!sc.debugAt) rec.add(variantIssues(ids, VARIANT_BASES, Boolean(sc.idle || sc.mash)));
+    if (!sc.debugAt) rec.add(variantIssues(ids, VARIANT_BASES, Boolean(sc.idle || sc.mash || sc.slow)));
     rec.add(tauntIssues([...cuts, ids.length].map((c, i, all) => ids.slice(i ? all[i - 1] : 0, c)).filter((x) => x.length)));
     rec.errors(errors, '');
     // Growth from one episode to the next.
@@ -153,6 +156,7 @@ for (const sc of SCENARIOS.filter((x) => !LOOK && inSet(x))) {
           voiceLines: q.voice.length,
           // Item 087: the transcript, line ids in order, and each id said more than twice.
           said: q.voice.map((v) => v.id),
+          choices: rec.choices,
           repeated: repeatedLines(q.voice.map((v) => v.id)),
           ...(probeLog.length ? { probes: probeLog } : {}),
           ...(sc.net ? { netFailed: net.failed } : {}),

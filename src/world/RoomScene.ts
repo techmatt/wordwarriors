@@ -119,6 +119,10 @@ export abstract class RoomScene extends Phaser.Scene {
    * after a long quiet spell rather than because she pressed yellow.
    */
   protected hint(_idle = false): void {}
+  /** Whether a green at `spot` is taken now: no dot over one that is not. */
+  protected takes(_spot: Spot): boolean {
+    return true;
+  }
   /**
    * Green, before any spot is chosen. A room that uses green for something
    * else at times (the sentence room's green starts her read) returns true to
@@ -469,7 +473,7 @@ export abstract class RoomScene extends Phaser.Scene {
     }
     if (best) {
       const top = best.dotAbove === undefined ? best.obj.getBounds().top : best.y - best.dotAbove * best.obj.scale;
-      this.dot.setPosition(best.x, top - 26).setVisible(!this.locked);
+      this.dot.setPosition(best.x, top - 26).setVisible(!this.locked && this.takes(best));
     } else this.dot.setVisible(false);
 
     // Free play: green jumps only when it means nothing else here, yellow casts
@@ -586,6 +590,7 @@ export abstract class RoomScene extends Phaser.Scene {
       scene: keyOf(this),
       round: this.round,
       locked: this.locked,
+      dot: this.dot.visible ? (this.lastNear?.id ?? null) : null,
       player: { x: this.player.x, y: this.player.y, art: this.player.art },
       spots,
       shown: this.spots.filter((s) => s.obj.visible).map((s) => s.id),

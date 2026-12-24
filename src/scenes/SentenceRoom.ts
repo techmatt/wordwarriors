@@ -125,6 +125,8 @@ export class SentenceRoom extends HouseSideRoom {
   private nth = 0;
   /** Counts the key word's sound-outs: a newer one, or her answer, ends the one playing. */
   private sounding = 0;
+  /** The key word's sounds are playing: yellow has nothing to add. */
+  private soundsOn = false;
   /** The picture she was at as the key word's sounds began: a green still being mashed there waits for them. */
   private barred: Spot | null = null;
   /** The smudge on the note's last word, until it clears. */
@@ -178,6 +180,7 @@ export class SentenceRoom extends HouseSideRoom {
   /** A task starts afresh. */
   private reset(): void {
     this.pass = 'listen';
+    this.soundsOn = false;
     this.skipped = false;
     this.index = -1;
     this.reading = false;
@@ -764,13 +767,19 @@ export class SentenceRoom extends HouseSideRoom {
       void this.narrateAgain('room_find').then(() => this.soundOut());
       return;
     }
-    void this.soundOut();
+    // Being sounded out already: mashed, it said the first sound over and over (hunt 15).
+    if (!this.soundsOn) void this.soundOut();
   }
 
   /** A miss: the usual giggle, then the key word's letters sounded out (the sparkle still comes on the second). */
   protected override async wrong(obj: Phaser.GameObjects.Container): Promise<void> {
     await super.wrong(obj);
     await (this.task.gap ? this.findWord() : this.soundOutAt(this.spots.find((s) => s.obj === obj) ?? null));
+  }
+
+  /** No dot over the picture still waiting for the sounds: a green there does nothing (hunt 15). */
+  protected override takes(spot: Spot): boolean {
+    return spot !== this.barred;
   }
 
   /** The sounds, with `spot`, where she already stands, no answer until they are done: any she walks to is. */
@@ -789,6 +798,7 @@ export class SentenceRoom extends HouseSideRoom {
     const n = ++this.sounding;
     const live = () => this.pass === 'find' && this.sounding === n;
     if (!live()) return;
+    this.soundsOn = true;
     const key = this.task.sentence.key;
     const letters = this.tokenTexts[this.keyIndex]!;
     // The shared rule (src/rules/soundOut.ts): a long-vowel word spells its sounds out (KEY is K, then long E on EY).
@@ -806,7 +816,9 @@ export class SentenceRoom extends HouseSideRoom {
       // A beat on each letter, still lit, so the sounds stay apart.
       await this.wait(LETTER_GAP_MS);
     }
-    if (live()) for (const t of letters) t.setColor(LIT);
+    if (!live()) return;
+    this.soundsOn = false;
+    for (const t of letters) t.setColor(LIT);
   }
 
   /**
@@ -830,9 +842,10 @@ export class SentenceRoom extends HouseSideRoom {
   }
 
   protected choose(spot: Spot): void {
-    if (this.pass !== 'find' || spot === this.barred) return;
+    if (this.pass !== 'find' || !this.takes(spot)) return;
     // The sounds she answered over stop.
     this.sounding++;
+    this.soundsOn = false;
     voiceBus.hush();
     if (!spot.correct) {
       void this.wrong(spot.obj);

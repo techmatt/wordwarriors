@@ -17,6 +17,7 @@ import { expect, type Page } from '@playwright/test';
 
 import { FRAMES, NO_BAG_COPY } from '../content/phonics/sentences';
 
+import { REACH } from '../src/config';
 import type { Button } from '../src/input/Controls';
 import { CHOICES_PER_PART } from '../src/rules/moves';
 import { STORE_KEY, STORE_VERSION, type ProgressData } from '../src/state/ProgressStore';
@@ -293,6 +294,7 @@ async function steer(page: Page, x: number, y: number, close: number, at: (s: WW
  * and press green once the room is listening.
  */
 export async function choose(page: Page, id?: string): Promise<string> {
+  await driver.before?.('room');
   const s = await until(page, (st) => Boolean(st.room && !st.room.locked && st.room.spots.some((sp) => (id ? sp.id === id : sp.correct === true))), 90_000, `spot ${id ?? 'correct'}`);
   const spot = s.room!.spots.find((sp) => (id ? sp.id === id : sp.correct === true))!;
   driver.busy++;
@@ -334,8 +336,9 @@ export async function place(page: Page, x: number, y: number): Promise<void> {
  * the bug-hunt checker's busy child (item 069) holds its yellow meanwhile, or
  * a replay it starts would lock the room just as green lands, a hop and no
  * answer, and the driver would wait for an answer that never comes.
+ * `before` runs ahead of each answer: the checker's slow child (hunt 15, `qa/slowChild.ts`).
  */
-export const driver = { busy: 0, walk: false };
+export const driver: { busy: number; walk: boolean; before?: ((kind: 'room' | 'pad') => Promise<void>) | undefined } = { busy: 0, walk: false };
 
 /**
  * Play a battle part, answering each move choice; `wrongFirst` picks a wrong
@@ -454,6 +457,7 @@ export function castLands(page: Page, word: string, mult: number, status: string
 
 /** In a move choice: onto a word's pad (teleported, or walked when `driver.walk`) and press green until the pick is taken. */
 export async function pickPad(page: Page, word: string): Promise<void> {
+  await driver.before?.('pad');
   const asked = (await state(page)).battle!.choice!;
   const pad = asked.spots.find((sp) => sp.word === word)!;
   /** This choice is over: none is up, or the next one already is (two volleys on end, and a slow poll between them saw neither). */
@@ -570,6 +574,8 @@ export async function playSentenceRoom(page: Page, opts: RoomPlay = {}): Promise
     keys.add(s.room!.sentence!.key);
     if (opts.idleMs && i === nth) await page.waitForTimeout(opts.idleMs);
     if (opts.wrongFirst) await chooseWrong(page, opts.wrongPauseMs);
+    // Already standing at it as its sounds play, a green is not taken till they are done: no dot (hunt 15).
+    await until(page, (st) => Boolean(st.room && (st.room.locked || st.room.dot || !st.room.spots.some((p) => p.correct && Math.hypot(p.x - st.room!.player.x, p.y - st.room!.player.y) < REACH))), 30_000, 'the picture she stands at open');
     await choose(page);
     await until(page, (st) => st.scene !== 'SentenceRoom' || st.room?.sentence?.pass === 'done' || (st.room?.sentence?.nth ?? 0) > i, 30_000, `task ${i} answered`);
   }
@@ -822,8 +828,10 @@ export async function playEntry(page: Page, wrong = 0): Promise<string[]> {
   for (let i = 0; i < wrong; i++) {
     const others = g.objects.filter((w) => !g.words.includes(w));
     const other = others[i % others.length]!;
+    // Counted from here: the checker's slow child misses too, ahead of an answer.
+    const before = (await state(page)).room?.grab?.misses ?? 0;
     await choose(page, `grab_${other}`);
-    await until(page, (st) => (st.room?.grab?.misses ?? 0) === i + 1, 30_000, `miss ${i + 1}`);
+    await until(page, (st) => (st.room?.grab?.misses ?? 0) > before, 30_000, `miss ${i + 1}`);
     await until(page, (st) => st.room?.round === 'entry:find' && !st.room.locked, 90_000, `clue again after miss ${i + 1}`);
   }
   await choose(page, `grab_${g.word}`);

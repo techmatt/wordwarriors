@@ -21,6 +21,8 @@ export interface RoomInfo {
   /** Changes every item: `<game>:<index>:<target>`. Wait for `=== expected`. */
   round: string;
   locked: boolean;
+  /** The spot the green dot is over: a green now takes it. */
+  dot: string | null;
   /** Where she stands, and the image she walks as (her outfit: `char_julia_chef` in a chef episode). */
   player: { x: number; y: number; art: string };
   spots: SpotInfo[];

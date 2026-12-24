@@ -95,7 +95,7 @@ A `Frame` in `FRAMES`: `{ id, text, use, numbers?, not? }`.
   since a sentence can have it missing. `one`: it asks for one thing with
   no A just before the key (WHAT A BIG {x}), so no `NO_ARTICLE` word.
   A frame word that is a bank word is fine: a sentence never takes a word it prints as its key.
-- `NOT_FETCHED` (MOM, DAD, ZOO, HAND, places and stuff like POND) read wrong as a fetch
+- `NOT_FETCHED` (MOM, DAD, KID, MAN, ZOO, HAND, places and stuff like POND) read wrong as a fetch
   key: a new such word joins it; `NO_BAG_COPY` (MOM, DAD)
   never become battle items in any game.
 - The composer makes `sent_<id>` per frame, or `sent_<id>_<character>` per character for

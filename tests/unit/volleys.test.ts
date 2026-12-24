@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { NO_BAG_COPY } from '../../content/phonics/sentences';
+import { firstSound } from '../../src/rules/bank';
 import { seededRand } from '../../src/rules/random';
 import { fetchBeats, planThrows } from '../../src/rules/volleys';
 import { ProgressStore } from '../../src/state/ProgressStore';
@@ -48,6 +49,24 @@ test("planThrows (item 209): each volley asks for one of its own words, beside o
     for (const t of planThrows(s, beats, asked, seededRand(seed + 1000))) assert.ok(!asked.includes(t.right));
   }
   assert.deepEqual([...sizes].sort(), [2, 3]);
+});
+
+test("planThrows (hunt 15): a last volley that starts alike (NET, NEST) goes past the bag for its wrong pads, until the word is firm", () => {
+  const starts = (s: ProgressStore) => {
+    let alike = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      for (const beat of [['net', 'nest'], ['bat', 'bag', 'bug', 'mug']]) {
+        const [t] = planThrows(s, [beat], [], seededRand(seed));
+        assert.ok(t!.words.length >= 2);
+        alike += t!.words.filter((w) => w !== t!.right && firstSound(w) === firstSound(t!.right)).length;
+      }
+    }
+    return alike;
+  };
+  assert.equal(starts(store()), 0);
+  const s = store();
+  for (const w of ['net', 'nest', 'bat', 'bag', 'bug', 'mug']) for (let i = 0; i < 6; i++) s.record('words', w, true, 0);
+  assert.ok(starts(s) > 0, 'a firm word keeps its look-alike');
 });
 
 test('planThrows: one thing in her bag stands beside words she has read; a new store still has a choice', () => {

@@ -259,6 +259,12 @@ function readingWords(said = true): string[] {
   return [...new Set([...(episode.gift ? [episode.gift] : []), ...(episode.house.plan ?? []).flatMap(words), ...rightPads(movePlan())])];
 }
 
+/** The words whose pictures she looks for this episode, as far as it is drawn: the hall's and the rooms'. Draws nothing. */
+export function wordsSought(): string[] {
+  const words = (p: RoomPlan) => (p.kind === 'sentence' ? sentenceRounds(p).map((r) => r.sentence.key) : [p.key, ...p.fetches]);
+  return [...(episode.grab?.words ?? []), ...(episode.house.plan ?? []).flatMap(words)];
+}
+
 /**
  * The warm-up (item 033): its words and the hall's pictures. The house plan is made
  * here too, so the bedroom, which asks for the hall's art, has it: the rooms' games

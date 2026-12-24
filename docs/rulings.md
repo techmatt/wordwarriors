@@ -56,7 +56,7 @@ is a ruling too.
   `numbers`, never after A nor in a counter frame. MOM, DAD, ZOO and HAND are never fetch
   keys (`NOT_FETCHED`); counter frames keep MOM and DAD as a joke. Nor are places and stuff
   (M86, Matt 2026-11-18): POND, CAVE, CASTLE, SHED, SMOKE, SAND, FROST, HUT, TENT, IGLOO
-  (items 198, 206: VOLCANO, PLANET, TORNADO, RAIN, SNOW, NIGHT, MOON, HOUSE, BOY, GIRL), as ZOO. RAN AWAY FROM THE never
+  (items 198, 206: VOLCANO, PLANET, TORNADO, RAIN, SNOW, NIGHT, MOON, HOUSE, BOY, GIRL; hunt 15: KID, MAN), as ZOO. RAN AWAY FROM THE never
   draws ZOO.
 - **MOM and DAD never go in her bag** (M45, `NO_BAG_COPY`): read and recorded, never
   fired; the warm-up never draws them.
@@ -152,6 +152,7 @@ is a ruling too.
   M21 pictures stay. Art outlives scenes (M22, kept: bounded, no reload needed). A
   network-lost picture is asked again later (M25).
 - **Decals** (M58): a decal with no clear spot is not drawn; the hall keeps her start clear.
+  A new decal that pictures a word names it in `shows`, and stays out of an episode that asks for that word (hunt 15: EGG).
 - **Bridge chasm** (M52): its colour leans to the floor, its top edge fades.
 - **Voice manifest missing** (M19): captions from `lines.json` (`captionsOnly`).
 

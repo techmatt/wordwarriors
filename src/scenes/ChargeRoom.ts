@@ -85,9 +85,10 @@ function barBox(n: number): Phaser.Geom.Rectangle {
 }
 /**
  * The quiet around each rune, in ms (item 207 trimmed them again; the sounds themselves are not here).
- * `lead`: the gesture before its sound; `fly`: the rune into its slot; `sounds`: after the round's sounds up front.
+ * `lead`: the gesture before its sound; `fly`: the rune into its slot; `sounds`: after the round's sounds up front, with
+ * `lead` as long as the gap between them (hunt 15: 150 ms ran TOP's P into the T that starts its runes).
  */
-const RUNE_BEATS = { lead: 60, fly: 200, sounds: 60 };
+const RUNE_BEATS = { lead: 60, fly: 200, sounds: SOUND_GAP_MS - 60 };
 /** The cast dot's place, over the altar's empty top. */
 const CAST_DOT = { x: ALTAR.x, y: RUNE.y + 30 };
 

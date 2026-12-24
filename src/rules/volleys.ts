@@ -7,7 +7,7 @@
 
 import { NO_BAG_COPY } from '../../content/phonics/sentences';
 import type { ProgressStore } from '../state/ProgressStore';
-import { BAG_WORDS, distractorsFor, drawWords } from './bank';
+import { BAG_WORDS, distractorsFor, drawWords, firstSound, isFirm } from './bank';
 import { GRAB_WORDS } from './grab';
 import { shuffle, type Rand } from './random';
 
@@ -35,7 +35,8 @@ export function fetchBeats(fetched: readonly string[], rooms: readonly (readonly
  * A battle part's throw choices, one a volley (`beats`). The word asked for is one of the volley's own, by the
  * bank's weighting, not one asked for already (`asked`: the other part's) while it has another. The one or two
  * wrong pads are other things still in her bag: this volley's, the later ones' and `charged` (Charge's words, which
- * go after the volleys in the part their runes fire). Short of those, words she has read before, then the hall's short ones.
+ * go after the volleys in the part their runes fire). Short of those, words she has read before, then the hall's short ones:
+ * short too when what is left starts as a word she is not firm on does (NET beside NEST, hunt 15; Matt, item 211).
  */
 export function planThrows(store: ProgressStore, beats: readonly (readonly string[])[], asked: readonly string[], rand: Rand = Math.random, charged: readonly string[] = []): ThrowAsk[] {
   const all = beats.flat();
@@ -45,9 +46,10 @@ export function planThrows(store: ProgressStore, beats: readonly (readonly strin
     const fresh = beat.filter((w) => !asked.includes(w));
     const right = drawWords(store, fresh.length ? fresh : [...beat], 1, rand)[0]!;
     const n = rand() < 0.5 ? 1 : 2;
+    const firm = isFirm(store, right);
     const wrong: string[] = [];
     for (const pool of [[...beats.slice(i).flat(), ...charged], known, others(GRAB_WORDS)]) {
-      if (wrong.length < n) wrong.push(...distractorsFor(store, right, pool, n - wrong.length, rand, wrong));
+      if (wrong.length < n) wrong.push(...distractorsFor(store, right, firm ? pool : pool.filter((w) => firstSound(w) !== firstSound(right)), n - wrong.length, rand, wrong));
     }
     return { words: shuffle([right, ...wrong], rand), right };
   });

@@ -48,6 +48,9 @@ test('sentence room: one green reads the sentence and sounds out the key word; t
   const h1 = find.voice.history.length;
   await choose(page, wrong.id);
   const soundsSince = (h: string[]) => h.slice(h1).filter((id) => /^letter_.*_sound$/.test(id));
+  // At the picture she just missed, no green dot till its sounds are done: a green there does nothing yet (hunt 15).
+  const sounding = await until(page, (st) => soundsSince(st.voice.history).length === 1 && !st.room?.locked, 30_000, 'the sounds again after a miss');
+  expect(sounding.room!.dot).toBeNull();
   const after = await until(
     page,
     (st) => st.voice.history.some((id) => /^nar_.*_wrong_\d$/.test(id)) && soundsSince(st.voice.history).length >= sounds.length && !st.room?.locked,
@@ -59,6 +62,14 @@ test('sentence room: one green reads the sentence and sounds out the key word; t
   expect(soundsSince(after.voice.history)).toEqual(sounds);
   expect(after.episode.fetched).not.toContain(key);
   expect(after.voice.history).not.toContain(wordLine(key));
+  await until(page, (st) => st.room?.dot === wrong.id, 10_000, 'the dot back');
+
+  // Yellow mashed: the sounds once more, whole, not the first of them once a press (hunt 15).
+  const h2 = after.voice.history.length;
+  for (let i = 0; i < 4; i++) await press(page, 'yellow');
+  const again = await until(page, (st) => st.voice.history.slice(h2).filter((id) => /^letter_.*_sound$/.test(id)).length >= sounds.length, 30_000, 'the sounds again');
+  // Its own lines only: the instruction may still be starting as she mashes.
+  expect(again.voice.history.slice(h2).filter((id) => /^letter_.*_sound$/.test(id))).toEqual(sounds);
 
   // The right one: the whole sentence back, and only now the key word.
   await choose(page);

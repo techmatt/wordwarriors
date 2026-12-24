@@ -269,8 +269,11 @@ export interface HouseMood {
   tint: number;
   /** How strong the tint lies (default 0.16): Evil Elsa's white is stronger, so the house reads frozen white (item 115). */
   tintAlpha?: number;
-  /** Things the villain left lying about. Each is art `decal_<id>`. */
-  decals: { id: string; glyph: string; look: string; count: number }[];
+  /**
+   * Things the villain left lying about. Each is art `decal_<id>`. `shows`: the bank words its art is a picture of;
+   * it stays out of an episode that has her find one of them (hunt 15: EGG asked for beside two dragon eggs).
+   */
+  decals: { id: string; glyph: string; look: string; count: number; shows?: readonly string[] }[];
   /**
    * An ambient effect: falling frost, drifting embers, a thump that shakes the
    * room. `freeze` (item 115) is frost and more: thicker snow, and frost

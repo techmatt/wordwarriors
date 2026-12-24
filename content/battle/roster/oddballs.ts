@@ -217,7 +217,7 @@ export const ODDBALLS: CharacterSpec[] = [
       threat: 'she wants to turn everybody into piggies',
       tint: 0x39ff14,
       decals: [
-        { id: 'bavmorda_bone', glyph: '🦴', look: 'skeleton bones', count: 3 },
+        { id: 'bavmorda_bone', shows: ['bone'], glyph: '🦴', look: 'skeleton bones', count: 3 },
         { id: 'bavmorda_potion', glyph: '🧪', look: 'a bubbling green potion', count: 1 },
       ],
       fx: 'smoke',
@@ -294,7 +294,7 @@ export const ODDBALLS: CharacterSpec[] = [
       threat: "he's going to eat Dada Jason's car",
       tint: 0x8a6a4a,
       decals: [
-        { id: 'rilla_footprint', glyph: '👣', look: 'giant gorilla footprints', count: 4 },
+        { id: 'rilla_footprint', shows: ['foot'], glyph: '👣', look: 'giant gorilla footprints', count: 4 },
         { id: 'rilla_crack', glyph: '💥', look: 'a cracked window', count: 1 },
         { id: 'rilla_banana', glyph: '🍌', look: 'banana peels', count: 3 },
       ],
@@ -461,7 +461,7 @@ export const ODDBALLS: CharacterSpec[] = [
       decals: [
         { id: 'kronos_gear', glyph: '⚙️', look: 'big brass gears scattered on the floor', count: 3 },
         { id: 'kronos_hourglass', glyph: '⏳', look: 'a little tipped-over hourglass with golden sand spilling out', count: 3 },
-        { id: 'kronos_clock', glyph: '🕰️', look: 'a crooked wall clock with its hands running backwards', count: 1 },
+        { id: 'kronos_clock', shows: ['clock'], glyph: '🕰️', look: 'a crooked wall clock with its hands running backwards', count: 1 },
       ],
       fx: 'sand',
     },

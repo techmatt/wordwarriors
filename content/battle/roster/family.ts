@@ -70,7 +70,7 @@ export const FAMILY: CharacterSpec[] = [
       threat: 'she wants to keep every toy for herself',
       tint: 0x5a2a7a,
       decals: [
-        { id: 'julia_toys', glyph: '🧸', look: 'toys tossed all over the floor', count: 3 },
+        { id: 'julia_toys', shows: ['toy', 'teddy', 'ball', 'car', 'block'], glyph: '🧸', look: 'toys tossed all over the floor', count: 3 },
         { id: 'julia_crumbs', glyph: '🍪', look: 'half-eaten cookies', count: 2 },
       ],
       fx: 'sparkle',
@@ -220,7 +220,7 @@ export const FAMILY: CharacterSpec[] = [
       tint: 0xff4a1a,
       decals: [
         { id: 'seraphina_scorch', glyph: '🔥', look: 'little scorch marks', count: 3 },
-        { id: 'seraphina_egg', glyph: '🥚', look: 'dragon eggs left in odd places', count: 2 },
+        { id: 'seraphina_egg', shows: ['egg'], glyph: '🥚', look: 'dragon eggs left in odd places', count: 2 },
       ],
       fx: 'embers',
     },

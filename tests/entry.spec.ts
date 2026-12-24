@@ -258,3 +258,15 @@ test('the letter board keeps clear of the dialogue on the miss lines (item 069)'
   expect([...hits]).toEqual([]);
   expectNoErrors(errors);
 });
+
+test("the villain's mess is no picture of a word she is to find: no dragon eggs beside EGG (hunt 15)", async ({ page }) => {
+  test.setTimeout(60_000);
+  const eggs = async (word: string) => {
+    await boot(page, `?scene=grab&seed=1503&villain=seraphina&grab=${word}&voice=instant&qa=1`);
+    const s = await until(page, (st) => st.scene === 'Entry' && Boolean(st.room?.grab), 30_000, 'the entry hall');
+    expect(s.room!.grab!.words[0]).toBe(word);
+    return { drawn: (await qaLayout(page)).images.filter((im) => im.key === 'decal_seraphina_egg').length, words: s.room!.grab!.words };
+  };
+  expect((await eggs('egg')).drawn).toBe(0);
+  expect((await eggs('log')).drawn).toBeGreaterThan(0);
+});

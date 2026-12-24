@@ -40,10 +40,12 @@ export class Bubbles {
    * `avoid` (item 034) is the boxes the bubble must keep clear of, in order:
    * the battle's HUD band and its banner, so neither covers what someone is
    * saying. The bubble steps above each, or below it when there is no room above.
+   * `hidden`: no bubble shows while it is true; the line is still heard to its end.
    */
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly avoid?: () => (Phaser.Geom.Rectangle | null)[],
+    private readonly hidden?: () => boolean,
   ) {
     this.off = voiceBus.on((u) => this.onLine(u));
     const follow = () => this.follow();
@@ -107,6 +109,7 @@ export class Bubbles {
       this.bubble = null;
       return;
     }
+    b.setVisible(!this.hidden?.());
     const h = b.getData('h') as number;
     const w = b.getData('w') as number;
     b.x = Phaser.Math.Clamp(a.x, w / 2 + 8, GAME_WIDTH - w / 2 - 8);

@@ -7,6 +7,7 @@
  * that feels odd in its moment, stay a human look (contact sheet, review).
  */
 
+import { CALLS } from '../../src/config';
 import type { Issue, Layout, Since } from './checks';
 
 /**
@@ -112,9 +113,23 @@ export function clippedIssues(voice: Since['voice']): Issue[] {
   for (const v of voice) {
     // Battle shouts (a taunt, a move's or an ultimate's name) are shouts, not talk to her; so is a
     // story fight's back-and-forth ("Gold guards! Get them!", read through in hunt 7).
-    if (/^(letter|word|taunt|move|ult|name|story)_/.test(v.id) || v.noLine) continue;
+    // So are a super's or a combo's name and "Throw the MAP!" (items 206, 209).
+    if (/^(letter|word|taunt|move|ult|name|story|super|combo)_|_(throw_it|find_quick)_/.test(v.id) || v.noLine) continue;
     const c = clippedIn(v.text);
     if (c) out.push({ kind: 'clipped-line', severity: 'look', scene: v.scene, detail: `${v.id}: "${c}" in "${v.text.slice(0, 60)}"`, key: `clipped:${v.id}` });
+  }
+  return out;
+}
+
+/** Hunt 15: one spoken power name again within `CALLS.repeat` (item 206). */
+export function powerRepeatIssues(voice: Since['voice']): Issue[] {
+  const last = new Map<string, number>();
+  const out: Issue[] = [];
+  for (const v of voice) {
+    if (!/^(move|combo)_/.test(v.id)) continue;
+    const was = last.get(v.id);
+    if (was !== undefined && v.t > was && v.t - was < CALLS.repeat - 500) out.push({ kind: 'power-repeat', severity: 'look', scene: v.scene, detail: `${v.id} again after ${((v.t - was) / 1000).toFixed(1)} s`, key: `power-repeat:${v.id}` });
+    last.set(v.id, v.t);
   }
   return out;
 }

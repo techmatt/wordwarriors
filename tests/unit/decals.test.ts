@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { ROSTER } from '../../content/battle/roster';
+import { BANK_BY_WORD } from '../../content/phonics/bank';
 import { OUTDOOR_ROOMS, PLACES } from '../../content/house/house';
 import { scatterDecals, type Box } from '../../src/rules/decals';
 import { seededRand } from '../../src/rules/random';
@@ -47,4 +48,8 @@ test('decals (hunt 11): an open-air side room is a real room of a place, and its
     const placed = scatterDecals(decals, { floor: FLOOR, floorOnly: true, rand: seededRand(7) });
     assert.ok(placed.every((p) => p.onFloor), `${v.id}: nothing hangs in mid-air`);
   }
+});
+
+test('decals (hunt 15): what one shows is in bank words, or it would never be kept out', () => {
+  for (const v of ROSTER) for (const d of v.house?.decals ?? []) for (const w of d.shows ?? []) assert.ok(BANK_BY_WORD[w], `${d.id}: ${w}`);
 });

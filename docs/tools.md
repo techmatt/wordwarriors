@@ -123,7 +123,7 @@ server. `tests/unit/listen.test.ts` checks the cover.
 places, every fight style, the word machine, wrong answers, dad lock, seeded progress and
 episodes back to back (`SCENARIOS` in `tests/qa/scenarios.ts`). It records, it does not test:
 about 1.5 minutes an episode, 26 minutes the first batch. Batches: `QA_SET=quick` (three),
-`more`, `new`, `lenses`, `recent`, `cast`, `hunt8` … `hunt14`, `all`; what each plays:
+`more`, `new`, `lenses`, `recent`, `cast`, `hunt8` … `hunt15`, `all`; what each plays:
 the comment on `Scenario.batch`. A scenario outside the first batch needs
 its set (or `QA_SET=all`) even with `-g` (`QA_SET=recent -- -g "qa variants6$"`), else "No
 tests found"; its batch is its `batch` field (none: the first batch; `quick: true` adds it to
@@ -141,6 +141,10 @@ reads it first and does not re-report them.
   none may leave nothing on the villain (`status-missed`) or go uncast (`status-untried`).
 - `progress: 'level2'` (every ramp at 2, every frame solid) and `'save'`: several episodes on from a
   copy of her save, `QA_SAVE=<copy of progress.json>` (skipped without it; never the live file).
+
+**Hunt 15's batch** (`QA_SET=hunt15`) adds the slow child (`slow: true`, `tests/qa/slowChild.ts`): before each answer
+she presses green early, wanders, stands still 24 s (a prompt must come: `no-reprompt`), asks with yellow or
+picks wrong up to three times. Every run's JSON lists its battle choices (`choices`: when each opened and was answered).
 
 **Running it**
 

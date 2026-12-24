@@ -54,9 +54,10 @@ export const NO_ARTICLE: ReadonlySet<string> = new Set(['cheese', 'milk', 'jam',
  * SERAPHINA NEEDS A HAND (the idiom). They stay in the counter frames and the other games.
  * Places and stuff (hunt 13, M86 (a), Matt 2026-11-18): GO GET THE POND, WE CAN USE THE SMOKE, as ZOO
  * was, HUT, TENT and IGLOO included (Matt, item 194). VOLCANO, PLANET and TORNADO (item 198) by the same call;
- * item 206's weather, places and people too: RAIN, SNOW, NIGHT, MOON, HOUSE, BOY and GIRL (GO GET THE GIRL).
+ * item 206's weather, places and people too: RAIN, SNOW, NIGHT, MOON, HOUSE, BOY and GIRL (GO GET THE GIRL);
+ * KID and MAN with them since hunt 15 (YOU HAVE MY KID).
  */
-export const NOT_FETCHED: ReadonlySet<string> = new Set(['mom', 'dad', 'zoo', 'hand', 'pond', 'cave', 'castle', 'shed', 'smoke', 'sand', 'frost', 'hut', 'tent', 'igloo', 'volcano', 'planet', 'tornado', 'rain', 'snow', 'night', 'moon', 'house', 'boy', 'girl']);
+export const NOT_FETCHED: ReadonlySet<string> = new Set(['mom', 'dad', 'zoo', 'hand', 'pond', 'cave', 'castle', 'shed', 'smoke', 'sand', 'frost', 'hut', 'tent', 'igloo', 'volcano', 'planet', 'tornado', 'rain', 'snow', 'night', 'moon', 'house', 'boy', 'girl', 'kid', 'man']);
 
 /**
  * Bank things read as any word but never a battle item (hunt 10, M45 (b)): no copy goes to her bag
@@ -67,7 +68,7 @@ export const NOT_FETCHED: ReadonlySet<string> = new Set(['mom', 'dad', 'zoo', 'h
 export const NO_BAG_COPY: ReadonlySet<string> = new Set(['mom', 'dad']);
 
 /** Places, weather and the night: nobody plays with one or has one (the attic's frames of item 207). */
-const NOT_HAD = ['zoo', 'pond', 'cave', 'castle', 'shed', 'hut', 'tent', 'igloo', 'house', 'volcano', 'planet', 'tornado', 'rain', 'snow', 'night', 'moon'];
+const NOT_HAD = ['zoo', 'pond', 'cave', 'castle', 'shed', 'hut', 'tent', 'igloo', 'house', 'volcano', 'planet', 'tornado', 'rain', 'snow', 'frost', 'smoke', 'night', 'moon'];
 
 /**
  * Few frames on purpose (item 015): the small words recur until they are
@@ -290,9 +291,10 @@ export const LOOKALIKES: string[][] = [
   ['snow', 'frost'], ['snow', 'ice'], ['snow', 'igloo'], ['snow', 'sled'],
   ['leaf', 'plant'], ['leaf', 'twig'], ['leaf', 'tree'],
   ['nose', 'lip'], ['nose', 'kid'], ['bone', 'ham'], ['bone', 'xray'], ['foot', 'leg'], ['foot', 'hand'], ['foot', 'sock'],
-  ['book', 'desk'], ['book', 'map'],
+  // Hunt 15: the open book's page is a castle; the pirate is a smiling girl.
+  ['book', 'desk'], ['book', 'map'], ['book', 'castle'],
   ['bird', 'chick'], ['bird', 'duck'], ['bird', 'hen'], ['bird', 'wing'], ['bird', 'bat'], ['bird', 'penguin'],
-  ['girl', 'kid'], ['girl', 'boy'], ['girl', 'doll'], ['girl', 'mom'], ['girl', 'gum'], ['girl', 'queen'], ['girl', 'witch'],
+  ['girl', 'kid'], ['girl', 'boy'], ['girl', 'doll'], ['girl', 'mom'], ['girl', 'gum'], ['girl', 'queen'], ['girl', 'witch'], ['girl', 'pirate'],
   ['boy', 'kid'], ['boy', 'man'], ['boy', 'dad'], ['boy', 'elf'], ['boy', 'ninja'],
   ['horse', 'zebra'], ['horse', 'unicorn'], ['horse', 'goat'], ['horse', 'cow'],
   ['toy', 'box'], ['toy', 'chest'], ['toy', 'treasure'], ['toy', 'teddy'], ['toy', 'ball'], ['toy', 'yoyo'], ['toy', 'top'], ['toy', 'block'],

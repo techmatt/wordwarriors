@@ -135,8 +135,9 @@ test('Charge the Spell: each sound twice, then her one green casts the word; it 
   for (const r of runes) expect(hub.progress.sounds[r], r).toMatchObject({ seen: 0, recent: [] });
   // A beat between the sounds up front, never back to back (item 069: they ran toward a blend).
   const sounds = await page.evaluate(() => (window as unknown as { __sounds: { id: string; from: number; to: number }[] }).__sounds);
-  const upFront = sounds.slice(-2 * runesOf(words[1]!).length).slice(0, runesOf(words[1]!).length);
-  expect(upFront.map((x) => x.id)).toEqual(runesOf(words[1]!).map(letterSoundLine));
+  // The second word's, and the first of its runes', which follow with no line between (hunt 15).
+  const upFront = sounds.slice(-2 * runesOf(words[1]!).length).slice(0, runesOf(words[1]!).length + 1);
+  expect(upFront.map((x) => x.id)).toEqual([...runesOf(words[1]!), runesOf(words[1]!)[0]!].map(letterSoundLine));
   for (let i = 1; i < upFront.length; i++) expect(upFront[i]!.from - upFront[i - 1]!.to, `gap before ${upFront[i]!.id}`).toBeGreaterThan(250);
   await expectTrueSizes(page);
   // Asserted only by a one-worker timing run (`--workers=1`, item 072): beside other workers the load stretches the game time.
@@ -217,6 +218,9 @@ test('in battle each charged word is its own sounds, every one, then the word; 2
   const said = q.voice.filter((v) => v.scene === 'Battle' && want.includes(v.id));
   expect(said.map((v) => v.id)).toEqual(want);
   expect(said.every((v) => !v.silent && v.dur !== undefined)).toBe(true);
+  // Hers to read and hear: no power's name, taunt or super over them (hunt 15).
+  const from = q.voice.findIndex((v) => v.id.endsWith('_use_runes'));
+  expect(q.voice.slice(from, q.voice.indexOf(said.at(-1)!)).filter((v) => /^(move|taunt|combo)_/.test(v.id)).map((v) => v.id)).toEqual([]);
   // Hunt 12 measured F-R-O-G at -20 to 15 ms clip end to next start (M62's back to back).
   const gaps = said.slice(1).map((v, i) => v.t - said[i]!.t - said[i]!.dur! * 1000);
   console.log(`M83: rune sound gaps ${gaps.map((g) => Math.round(g)).join(', ')} ms (game time)`);

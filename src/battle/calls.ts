@@ -2,7 +2,8 @@
  * Power names said aloud in a battle (item 206; the pacing is CALLS in src/config.ts).
  *
  * Every name goes through here, so one place keeps the rules: her reading comes first. No call
- * starts while a word choice is up (from the moment it begins until her move has fired), nor
+ * starts while a word choice is up (from the moment it begins until her move has fired) or Charge's
+ * words are read and spelled (hunt 15), nor
  * while any line is being said or has only just ended, and none cuts another line off.
  *
  * - `move`: a big move (power 2 or more) says its name, again only after CALLS.repeat, in the
@@ -92,9 +93,9 @@ export class BattleCalls {
     else if (f.team === 'villain' && this.open) this.villainCry(f);
   }
 
-  /** A name is waiting for its gap: a taunt would take it. */
+  /** No taunt now: a name is waiting for its gap, or she is reading. */
   get wanted(): boolean {
-    return this.waiting.length > 0 || Boolean(this.next.hero ?? this.next.villain);
+    return this.held || this.waiting.length > 0 || Boolean(this.next.hero ?? this.next.villain);
   }
 
   /** A combo's, a finisher's or a counter's name (`soon`) is still waiting to be said. */

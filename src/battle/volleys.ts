@@ -146,6 +146,8 @@ export class BattleVolleys {
     if (!c || c.part !== b.part) return;
     const up = () => Boolean(b.heroes[0]?.active && !b.heroes[0].floored);
     if (!c.spells.length || !up()) return;
+    // Each word is hers to read, then its runes' sounds: no power's name or taunt over them, nor cut off by them (hunt 15).
+    const release = b.calls.hold();
     // Said first, so each rune's sound comes with its own stone, not under the next (item 069).
     await b.say('use_runes');
     for (const { word, runes } of c.spells) {
@@ -153,6 +155,7 @@ export class BattleVolleys {
       for (const sound of runes) if (up()) await this.fireRune(sound, gap);
       if (up()) await this.landWord(word);
     }
+    release();
   }
 
   /** A charged word, written over her hero's head till her green. */

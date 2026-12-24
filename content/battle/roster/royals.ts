@@ -142,7 +142,7 @@ export const ROYALS: CharacterSpec[] = [
       tint: 0x7cc7ff,
       decals: [
         { id: 'anna_snowman', glyph: '⛄', look: 'grumpy little snowmen', count: 2 },
-        { id: 'anna_shield', glyph: '🛡️', look: 'a cracked ice shield', count: 1 },
+        { id: 'anna_shield', shows: ['shield'], glyph: '🛡️', look: 'a cracked ice shield', count: 1 },
       ],
       fx: 'frost',
     },
@@ -212,7 +212,7 @@ export const ROYALS: CharacterSpec[] = [
       tint: 0xe8c890,
       decals: [
         { id: 'jasmine_swirl', glyph: '🌀', look: 'little swirls of sand', count: 3 },
-        { id: 'jasmine_whirlwind', glyph: '🌪️', look: 'a tiny whirlwind spinning in a corner', count: 1 },
+        { id: 'jasmine_whirlwind', shows: ['tornado'], glyph: '🌪️', look: 'a tiny whirlwind spinning in a corner', count: 1 },
       ],
       fx: 'smoke',
     },
@@ -288,7 +288,7 @@ export const ROYALS: CharacterSpec[] = [
       threat: 'he wants to fly our house all the way to the South Pole in his rocket',
       tint: 0x9ad8ff,
       decals: [
-        { id: 'ozymandias_penguin', glyph: '🐧', look: 'a little penguin trooper in a tiny silver space helmet, waddling about', count: 3 },
+        { id: 'ozymandias_penguin', shows: ['penguin'], glyph: '🐧', look: 'a little penguin trooper in a tiny silver space helmet, waddling about', count: 3 },
         { id: 'ozymandias_snowpile', glyph: '🧊', look: 'a frosty heap of snow and icicles with a little rocket fin poking out', count: 1 },
       ],
       fx: 'frost',

@@ -21,7 +21,8 @@ export const LITTLE: readonly LittleWord[] = [
   little('the', 'they', 'then', 'she'),
   little('of', 'off', 'for'),
   little('is', 'it', 'his', 'this'),
-  little('are', 'our', 'ate'),
+  // Never OUR: said fast it is ARE, two right answers for "Find ARE!" (Matt, item 212).
+  little('are', 'and', 'ate'),
   little('was', 'saw', 'has'),
   little('said', 'and', 'say'),
   little('they', 'then', 'the'),
