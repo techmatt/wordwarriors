@@ -45,13 +45,13 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
 7. **Hub, part 2.** A secret door (the attic, or the place's secret room) holds the
    villain's counter sentence (`TIAMAT RUNS FROM THE BUS`, drawn each episode), damaged: she
    mends it, then reads it.
-8. **Battle part 2:** the counter, its word read and thrown by her green, beats the ultimate
+8. **Battle part 2:** the counter, its word said and thrown by itself, beats the ultimate
    (a swarm of its picture: "NOT THE BUS!"), her third word is the finishing move, and the villain turns good.
 9. **Victory**: the recap on a podium: she on top, her ally (or the waking dad) left, the
    villain right; with an ally the waking dad cheers on the grass left (`podiumCheer`), the
    other dad, if he came, right. At most nine cards (gift, move words, counter and each
-   room's last word always stay; `recapWords`), each the word alone until her green (or
-   `RECAP_TURN_MS`) turns it over. Then a green dot; her green opens the
+   room's last word always stay; `recapWords`), each the word alone until it
+   turns over, one after another, and is said. After a short look (`RECAP_LOOK_MS`) comes the
    **victory scene** (`content/house/endings.ts`; random, never last episode's): the reformed
    villain and everyone do something nice, four voiced lines, about 16 s. Then **THE END**
    (`src/scenes/TheEndScene.ts`): the hub, her heroes bouncing, a fanfare, no voice. Only

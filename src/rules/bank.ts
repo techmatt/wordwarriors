@@ -17,6 +17,9 @@
  * - need (item 198, NEW_FIRST): a word she has never or barely read leads, one she
  *   has read a lot and reads right steps back, one she still misses never does.
  *
+ * Beside the draws, a word she misses is due back (`dueWords`, M93): an episode's plans have
+ * her read at most one word for that alone.
+ *
  * A bag's new round (`refill`) leaves most of the well-read words out too: a weight
  * alone only reorders a round drawn without replacement.
  *
@@ -33,7 +36,7 @@
  * rime, so she has to read past the start.
  */
 
-import { BANK, BANK_BY_WORD, LEVELS, LIVE, THINGS, VOWEL_LIST, type BankWord } from '../../content/phonics/bank';
+import { ACTIONS, BANK, BANK_BY_WORD, LEVELS, LIVE, THINGS, VOWEL_LIST, type BankWord } from '../../content/phonics/bank';
 import { onsetOf, rimeOf } from '../../content/phonics/families';
 import { heardAs } from '../../content/phonics/letters';
 import { BANK_DRAW, NEW_FIRST, VARIETY } from '../config';
@@ -103,8 +106,31 @@ export function favourWords(words: Iterable<string>): void {
   favoured = new Set(words);
 }
 
-/** Has she missed it lately: a miss among her last few first tries (ProgressStore `recent`)? */
-export const missedLately = (store: ProgressStore, word: string, kind: 'words' | 'little' = 'words'): boolean => store.stat(kind, word).recent.includes(false);
+const MOVES = new Set(ACTIONS.map((w) => w.word));
+
+/**
+ * Has she missed it lately: a miss among her last few first tries (ProgressStore `recent`)? Not a move word she has
+ * read right the last NEW_FIRST.readWell times (M94).
+ */
+export function missedLately(store: ProgressStore, word: string, kind: 'words' | 'little' = 'words'): boolean {
+  const { recent } = store.stat(kind, word);
+  const well = kind === 'words' && MOVES.has(word) && recent.length >= NEW_FIRST.readWell && !recent.slice(-NEW_FIRST.readWell).includes(false);
+  return !well && recent.includes(false);
+}
+
+/**
+ * The words she missed that are due back (M93, NEW_FIRST.due), the one to have her read first at the front: the
+ * soonest due, then those already late, the least late first (a late one can no longer be on time; one still in time
+ * can). Not a word missed the episode before (last episode's reads wait, M37), nor one out of play since.
+ */
+export function dueWords(store: ProgressStore): string[] {
+  if (!NEW_FIRST.due) return [];
+  const { due, now } = store.dues();
+  const words = Object.keys(due).filter((w) => LIVE_WORDS.has(w) && due[w]! < now + NEW_FIRST.due - 1);
+  const late = (w: string) => due[w]! < now;
+  return words.sort((a, b) => Number(late(a)) - Number(late(b)) || (late(a) ? due[b]! - due[a]! : due[a]! - due[b]!));
+}
+const LIVE_WORDS = new Set(LIVE.map((w) => w.word));
 
 /** Read more than NEW_FIRST.barelyReads times, and right every time lately: the words that step back (item 198). */
 function wellRead(store: ProgressStore, word: string): boolean {

@@ -12,7 +12,6 @@ import { test } from 'node:test';
 import { ART_BY_ID } from '../../content/art/assets';
 import { ROSTER } from '../../content/battle/roster';
 import { BANK_BY_WORD } from '../../content/phonics/bank';
-import { SPECIAL_WORDS } from '../../content/phonics/words';
 import { BAG_WORDS } from '../../src/rules/bank';
 
 /**
@@ -22,7 +21,6 @@ import { BAG_WORDS } from '../../src/rules/bank';
 const ALWAYS_SHOWN = new Set([ART_BY_ID.prop_bed!.glyph!]);
 
 function neverDrawn(word: string): string | null {
-  if (SPECIAL_WORDS.some((w) => w.word === word && !w.decodable)) return 'not decodable';
   const b = BANK_BY_WORD[word];
   if (!b) return 'not a bank word';
   if (b.stored) return `stored: ${b.stored}`;
@@ -31,7 +29,7 @@ function neverDrawn(word: string): string | null {
   return null;
 }
 
-test('named counter items (item 153; item 157: the map\'s bedroom stop is 🌅; hunt 12: her bed in the bedroom shows BED): only Evil Julia\'s Cozy Bed never comes up (item 208: Rilla\'s MICE is a RAT now)', () => {
+test('named counter items (item 153; item 157: the map\'s bedroom stop is 🌅; hunt 12: her bed in the bedroom shows BED): only Evil Julia\'s Cozy Bed never comes up', () => {
   const never = ROSTER.flatMap((c) => {
     const why = neverDrawn(c.counter.word);
     return why ? [`${c.id}: ${c.counter.word.toUpperCase()} (${why})`] : [];

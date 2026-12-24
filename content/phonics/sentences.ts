@@ -55,9 +55,10 @@ export const NO_ARTICLE: ReadonlySet<string> = new Set(['cheese', 'milk', 'jam',
  * Places and stuff (hunt 13, M86 (a), Matt 2026-11-18): GO GET THE POND, WE CAN USE THE SMOKE, as ZOO
  * was, HUT, TENT and IGLOO included (Matt, item 194). VOLCANO, PLANET and TORNADO (item 198) by the same call;
  * item 206's weather, places and people too: RAIN, SNOW, NIGHT, MOON, HOUSE, BOY and GIRL (GO GET THE GIRL);
- * KID and MAN with them since hunt 15 (YOU HAVE MY KID).
+ * KID and MAN with them since hunt 15 (YOU HAVE MY KID). NOSE, FOOT, LEG and THUMB (hunt 15, M96), as HAND: ELLIE
+ * NEEDS A NOSE.
  */
-export const NOT_FETCHED: ReadonlySet<string> = new Set(['mom', 'dad', 'zoo', 'hand', 'pond', 'cave', 'castle', 'shed', 'smoke', 'sand', 'frost', 'hut', 'tent', 'igloo', 'volcano', 'planet', 'tornado', 'rain', 'snow', 'night', 'moon', 'house', 'boy', 'girl', 'kid', 'man']);
+export const NOT_FETCHED: ReadonlySet<string> = new Set(['mom', 'dad', 'zoo', 'hand', 'pond', 'cave', 'castle', 'shed', 'smoke', 'sand', 'frost', 'hut', 'tent', 'igloo', 'volcano', 'planet', 'tornado', 'rain', 'snow', 'night', 'moon', 'house', 'boy', 'girl', 'kid', 'man', 'nose', 'foot', 'leg', 'thumb']);
 
 /**
  * Bank things read as any word but never a battle item (hunt 10, M45 (b)): no copy goes to her bag
@@ -123,7 +124,7 @@ export const FETCH_BY_WORD: Record<string, WordEffect> = Object.fromEntries(FETC
 
 /**
  * Pictures a four-year-old could take for each other. A room never shows a
- * look-alike of its key word as a wrong answer (a RAT beside MICE would be a
+ * look-alike of its key word as a wrong answer (a RAT beside MOUSE would be a
  * fair pick, then told it is wrong). Groups may overlap; a word's look-alikes
  * are every other word in any group it is in. The order feeds the seeded draws.
  */
@@ -131,7 +132,6 @@ export const LOOKALIKES: string[][] = [
   ['kit', 'box', 'bag'],
   ['jam', 'plum', 'fig'],
   ['wig', 'hat', 'cap'],
-  ['mice', 'rat', 'bat'],
   ['cat', 'rat', 'bat'],
   ['dog', 'fox'],
   ['bus', 'van', 'jet'],
@@ -279,7 +279,7 @@ export const LOOKALIKES: string[][] = [
   // tornado's cow and house.
   ['witch', 'cat'], ['giant', 'hut'], ['tornado', 'cow'], ['tornado', 'hut'],
   // Item 206's words, in pairs. KID's picture is a boy; TOY's toy box holds toys of the bank's own.
-  ['mouse', 'rat'], ['mouse', 'bat'], ['mouse', 'rabbit'], ['mouse', 'mice'], ['mouse', 'cheese'], // It holds its cheese; NIGHT's roof has a cat asleep on it.
+  ['mouse', 'rat'], ['mouse', 'bat'], ['mouse', 'rabbit'], ['mouse', 'cheese'], // It holds its cheese; NIGHT's roof has a cat asleep on it.
   ['house', 'hut'], ['house', 'shed'], ['house', 'castle'], ['house', 'giant'], ['house', 'tornado'],
   ['car', 'jeep'], ['car', 'van'], ['car', 'truck'], ['car', 'bus'],
   ['train', 'truck'], ['train', 'bus'],

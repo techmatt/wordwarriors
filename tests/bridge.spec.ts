@@ -157,6 +157,10 @@ test('Stretchy Bridge, level 3: silent stones, the pictures there from the start
   await choose(page, b1.word);
   const s2 = await until(page, (st) => bridge(st)?.index === 2, 60_000, 'third bridge');
   expect(levels(s2)[b1.word]).toBe(2);
+  // "These stones are quiet" once a visit, then the usual slide line (M95).
+  const third = await until(page, (st) => bridge(st)?.index === 2 && bridge(st)!.phase === 'slide' && !st.room!.locked, 60_000, 'the third slide');
+  expect(third.voice.history.filter((id) => /_bridge_quiet$/.test(id))).toHaveLength(1);
+  expect(third.voice.history.some((id) => /_bridge_slide$/.test(id))).toBe(true);
   expectNoErrors(errors);
 });
 

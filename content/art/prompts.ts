@@ -83,7 +83,7 @@ const NO_GREEN_OUTFITS_AND_MINIONS = OUTFITS.julia!
  * the screen showing through (a cage's faint back bars), not just the edges.
  * Leave out anything meant to have green in it (a leaf, a dragon).
  */
-const NO_GREEN = new Set(['item_calm_bell', ...NO_GREEN_OUTFITS_AND_MINIONS, ...NO_GREEN_PICTURES, ...FAMILY_ART, ...TIAMAT_ART, ...COUNTER_ITEMS_AND_DECALS, 'prop_silver_sword', ...GLOWING_ITEMS, 'item_bubble_bath', 'item_cleanup_van', 'item_windup_rat', 'char_rilla_evil', 'char_rilla_good', 'face_rilla', 'char_elsa_good', 'pic_mice', 'pic_net', 'prop_magic_circle', 'prop_ice_block', 'prop_bubble', 'prop_medal', 'prop_dragon_scale', 'prop_word_machine', 'prop_machine_tile', 'prop_rune_altar', 'prop_rune_stone', ...ENDING_PROPS, ...SCAR_ART, ...FIGHT_PROPS]);
+const NO_GREEN = new Set(['item_calm_bell', ...NO_GREEN_OUTFITS_AND_MINIONS, ...NO_GREEN_PICTURES, ...FAMILY_ART, ...TIAMAT_ART, ...COUNTER_ITEMS_AND_DECALS, 'prop_silver_sword', ...GLOWING_ITEMS, 'item_bubble_bath', 'item_cleanup_van', 'item_windup_rat', 'char_rilla_evil', 'char_rilla_good', 'face_rilla', 'char_elsa_good', 'pic_net', 'prop_magic_circle', 'prop_ice_block', 'prop_bubble', 'prop_medal', 'prop_dragon_scale', 'prop_word_machine', 'prop_machine_tile', 'prop_rune_altar', 'prop_rune_stone', ...ENDING_PROPS, ...SCAR_ART, ...FIGHT_PROPS]);
 
 /**
  * Sprites in dark green of their own (item 049): keying takes out only the
@@ -447,6 +447,7 @@ export const PICK_NOTES: Record<string, string> = {
   pic_blue: "`current` is candidate 4 of art_alts_206 (brief blue-crayon), promoted by art:pick on 2026-12-23.",
   pic_green: "`current` is candidate 4 of art_alts_206 (brief mid-green), promoted by art:pick on 2026-12-23.",
   arena_city_street: "`current` is candidate 2 of art_alts_208 (brief 208_street_toytown), promoted by art:pick on 2026-12-23.",
+  prop_fight_chase_car: "`current` is candidate 4 of art_alts_209 (brief 209_sedan_cream), promoted by art:pick on 2026-12-24.",
 };
 
 // Item 097: Charge's picture letters, one row per rune.

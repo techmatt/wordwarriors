@@ -37,7 +37,7 @@ import { letterSoundLine, narratorLine, wordLine } from '../../content/voice/ids
 import { variant } from '../episode/lineVariants';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxRight, sfxSelect, sfxSummon, sfxWhoosh, sfxZap } from '../audio/sfx';
-import { CHARGE, DEPTH, FONT_COMIC, GAME_WIDTH, SOUND_GAP_MS } from '../config';
+import { CHARGE, DEPTH, FONT_COMIC, GAME_WIDTH, RUNE_SOUND_BEAT_MS, SOUND_GAP_MS } from '../config';
 import { castFace, currentStep, episode, helper, narrator, type Slot, type Step } from '../episode/Episode';
 import { bob, burst, fitImage, fitPicture, floatText, popIn, pulse, punch, settle, shake, shockwave, squash } from '../fx/juice';
 import { TEX } from '../fx/textures';
@@ -86,9 +86,10 @@ function barBox(n: number): Phaser.Geom.Rectangle {
 /**
  * The quiet around each rune, in ms (item 207 trimmed them again; the sounds themselves are not here).
  * `lead`: the gesture before its sound; `fly`: the rune into its slot; `sounds`: after the round's sounds up front, with
- * `lead` as long as the gap between them (hunt 15: 150 ms ran TOP's P into the T that starts its runes).
+ * `lead` 250 ms between the helper's last sound and the first with her, the battle runes' beat (Matt; at 150 ms TOP's P
+ * ran into the T that starts its runes, hunt 15).
  */
-const RUNE_BEATS = { lead: 60, fly: 200, sounds: SOUND_GAP_MS - 60 };
+const RUNE_BEATS = { lead: 60, fly: 200, sounds: RUNE_SOUND_BEAT_MS - 60 };
 /** The cast dot's place, over the altar's empty top. */
 const CAST_DOT = { x: ALTAR.x, y: RUNE.y + 30 };
 

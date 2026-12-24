@@ -90,7 +90,7 @@ test('a word read right breaks through the villain\'s shield', async ({ page }) 
     await pickPad(page, right);
     if (right === 'shrink') break;
     await setSpeed(page, SPEED);
-    await until(page, (st) => !st.battle?.choice, 30_000, 'choice closed');
+    await until(page, (st) => st.battle?.choice?.right !== right, 30_000, 'choice closed');
   }
   await until(page, (st) => st.battle?.villains[0]?.status === 'tiny', 5_000, 'shrunk through her wall');
   expectNoErrors(errors);

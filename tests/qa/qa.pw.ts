@@ -106,7 +106,7 @@ for (const sc of SCENARIOS.filter((x) => !LOOK && inSet(x))) {
         counts.push(await page.evaluate(() => (window as unknown as { __wwqa: { counts(): Record<string, number> } }).__wwqa.counts()));
         heap.push(await page.evaluate(() => (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0));
         cuts.push((await qaSince(page, 0)).voice.length);
-        // The recap's green, then only Dad's 2 leaves THE END (items 082, 085).
+        // The recap by itself, then only Dad's 2 leaves THE END (items 082, 085, 214).
         if (e + 1 < total) await (sc.endMash ? endMash(page, rec, probeLog) : playAgain(page));
       }
     } catch (err) {

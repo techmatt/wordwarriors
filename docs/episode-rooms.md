@@ -18,7 +18,7 @@ Two sentences a visit, different frames and words (item 207), each on a banner, 
 pulses in silence (skipped once the frame is solid, from `DIFFICULTY` 2, and always for the
 second sentence). Pass 2 is hers: her one green reads the sentence, each word lit as said, up
 to the key word, which lights in silence and is sounded out one sound at a time (SH one sound;
-never blended, never the word; MICE, not decodable, only its first sound) as three things wake on
+never blended, never the word) as three things wake on
 pedestals (yellow sounds the word out again; before that green it repeats the instruction); she walks
 to the one it names and presses green, over the sounds if she likes. Right:
 the whole sentence is read back and the thing flies into her bag. Wrong: a funny retry.
@@ -66,7 +66,7 @@ Words are drawn like any room's (`drawWords`, familiar pictured words), leaning 
 sounds, every sound in play: the second word is never the first, nor a word the first's
 gestures show, and shares none of its sounds where the bank allows. The last 16 it spelled stay
 out while others fit (`CHARGED`: a modelled word leaves no other trace). In the next battle her
-hero fires each word: written up first, till her green (`readFirst`), then its runes in spelling order, each with its sound (1.3× power), then the word
+hero fires the words, one after the other with nothing pressed: its runes in spelling order, each with its sound (1.3× power), then the word
 itself, said as its picture lands (`episode.charged`, `useCharged` in `src/battle/volleys.ts`).
 
 ## The Stretchy Bridge
@@ -92,7 +92,7 @@ words, then the bank's blends and digraphs. `?bridge=mom,dad` names door a's wor
 
 Help per word (`bridgeLevels`; shown in the word's dot on page 2 of the grown-ups page;
 base difficulty: always 1): **1** stones sound; **2**
-silent stones; her yellow is a hint (the stones sound in turn, then as she slides), and after a
+silent stones ("These stones are quiet..." once a visit); her yellow is a hint (the stones sound in turn, then as she slides), and after a
 wrong picture they sound on the retry, both counting as help; **3** silent stones, no hint till a
 miss. The pictures are there from the start at every level. Right first time with no help is one
 level less help next time; a hint or

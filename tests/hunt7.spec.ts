@@ -2,18 +2,17 @@
  * Item 116, the seventh bug hunt (Hunt 7 in docs/qa-findings.md's git history), a test each:
  *
  * - her outfits for the new allies (items 111, 114) stand within 4% of her dress
- *   height, head to soles (hunt 7's "checked and clean"; slow lane);
- * - the story fight's gold grab: yellow mashed says Dad's line again at most once
- *   more, not once a press, and green on the hoard is taken (fix 120; slow lane).
+ *   height, head to soles (hunt 7's "checked and clean"; slow lane).
  *
  * Charge the Spell back from the grown-ups page (fix 124) is tests/charge.spec.ts's.
+ * The story fight's gold grab (fix 120) is tests/storyFight.spec.ts's.
  * The new villains are tests/villains.spec.ts's. Shots land in tests/screenshots/
  * (ignored).
  */
 
 import { test, expect } from '@playwright/test';
 
-import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, pickPad, place, press, state, until } from './harness';
+import { BATTLE_SPEED, SLOW, boot, collectErrors, expectNoErrors, until } from './harness';
 import { outfitFill } from '../src/rules/heights';
 
 /** Her dress, then each wave 1-2 ally's outfit for her: by hand, so a new outfit in content/battle/outfits.ts needs its line here. */
@@ -45,46 +44,4 @@ test('her new outfits stand her own height, head to soles, within 4% of her dres
   }
   console.log(Object.entries(tall).map(([a, t]) => `${a} ${t.toFixed(1)}`).join(', '));
   for (const [ally] of ALLY_OUTFITS) expect(Math.abs(tall[ally]! / tall.ellie! - 1), ally).toBeLessThan(0.04);
-});
-
-test('story fight: yellow mashed at the gold grab says Dad\'s line again, not once a press, and green on the hoard is taken (hunt 7)', SLOW, async ({ page }) => {
-  test.setTimeout(240_000);
-  const errors = collectErrors(page);
-  await boot(page, '?scene=battle&part=1&fight=smaug_story&nojourney=1&battle=short', BATTLE_SPEED, { voice: 'real' });
-  for (;;) {
-    const s = await until(page, (st) => Boolean(st.battle?.choice?.open) || Boolean(st.battle?.story?.walk), 180_000, 'a pick or a walk');
-    const walk = s.battle!.story?.walk;
-    if (walk?.kind === 'grab') {
-      // Wait out Dad's first saying, then mash yellow.
-      // (It starts a frame after the walk does.)
-      await until(page, (st) => st.voice.busy, 10_000, 'the grab line begun');
-      await until(page, (st) => !st.voice.busy, 30_000, 'the grab line said');
-      const said = (await state(page)).voice.history.length;
-      for (let i = 0; i < 6; i++) {
-        await press(page, 'yellow');
-        await page.waitForTimeout(120);
-      }
-      await place(page, walk.spot.x, walk.spot.y);
-      const t0 = Date.now();
-      for (let tries = 0; tries < 60; tries++) {
-        if (!(await state(page)).battle?.story?.walk) break;
-        await press(page, 'green');
-        await page.waitForTimeout(200);
-      }
-      const after = await state(page);
-      expect(after.battle?.story?.walk ?? null, 'green on the hoard took it').toBeNull();
-      // The first yellow's saying, and at most the idle re-prompt's after it: not one per press (six before the fix).
-      expect(after.voice.history.slice(said).filter((id) => id === after.voice.history[said]).length).toBeLessThanOrEqual(2);
-      expect(Date.now() - t0, 'green taken without waiting out a queue of lines').toBeLessThan(12_000);
-      break;
-    }
-    if (walk) {
-      await place(page, walk.spot.x, walk.spot.y);
-      await until(page, (st) => !st.battle?.story?.walk, 60_000, 'walk over');
-      continue;
-    }
-    await pickPad(page, s.battle!.choice!.right);
-    await until(page, (st) => !st.battle?.choice, 30_000, 'choice closed');
-  }
-  expectNoErrors(errors);
 });

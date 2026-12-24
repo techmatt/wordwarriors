@@ -36,7 +36,10 @@ cite (an id not here was superseded); the open hunt's table is in `docs/qa-findi
   fires her hero's own super. Recorded apart (`little`).
 - **New words first** (`NEW_FIRST`): new words come up more often, words she has seen a lot
   less often; the easy short words may be crowded out. A word she still misses, the short
-  look-alikes (MAT CAT BAT MAP CAP) above all, keeps its full weight.
+  look-alikes (MAT CAT BAT MAP CAP) above all, keeps its full weight; a move word read right
+  first time three times running counts as read well again (M94, `readWell`).
+- **A missed word is due back within 5 episodes** (M93, `due`): an episode has her read at most
+  one word for that alone, the one due soonest, never one missed the episode before.
 - **A word waits for its picture by itself:** a word whose `pic_<word>` is missing, still the
   painted placeholder, or a stand-in shared with another word is stored
   (`content/art/waiting.ts`, derived from `public/art/`) until `art:pick` promotes its own.
@@ -55,7 +58,8 @@ cite (an id not here was superseded); the open hunt's table is in `docs/qa-findi
   bank word's picture (M84: the bakery is 🧁).
 - **Sentence frames** (M23, M41, M53, M49, M86): a number word is a key only in a frame
   marked `numbers`, never after A nor in a counter frame. Never fetch keys (`NOT_FETCHED`):
-  MOM, DAD (counter frames keep both as a joke), KID, MAN, BOY, GIRL, HAND, and places and
+  MOM, DAD (counter frames keep both as a joke), KID, MAN, BOY, GIRL, the parts of a body
+  (HAND, NOSE, FOOT, LEG, THUMB: M96), and places and
   stuff: ZOO, POND, CAVE, CASTLE, SHED, SMOKE, SAND, FROST, HUT, TENT, IGLOO, VOLCANO, PLANET,
   TORNADO, RAIN, SNOW, NIGHT, MOON, HOUSE. RAN AWAY FROM THE never draws ZOO.
 - **MOM and DAD never go in her bag** (M45, `NO_BAG_COPY`): read and recorded, never
@@ -81,8 +85,12 @@ cite (an id not here was superseded); the open hunt's table is in `docs/qa-findi
   time she is idle, and give her more active learning, not just more presses. The story,
   personalities, power names, ending, journey map and VS cards stay.
 - **More for her to do:** two things in the warm-up, three words a battle part, two
-  sentences a side-room visit; Charge's, the counter's and the recap's words wait for her
-  to read them, then green (or a few seconds).
+  sentences a side-room visit.
+- **The game stops for her only at a real choice** (reading, picking, building; item 214): a press
+  that only moves things along is never waited for, nor a timeout in its place. In a fight
+  Charge's words, the counter's word and the ultimate go by themselves, and the recap turns its
+  cards, then goes on to the victory scene. What stops: the move pads, the little word, the word to
+  throw, a story fight's walk beats and answer pads; at THE END, Dad's 2.
 - **Throwing is reading:** her partner asks for one thing in her bag by name ("Throw the
   FLAG!") and she picks its written word from two or three, other things in the bag first,
   then words she knows; no pictures, a miss told as at a move pad. One choice a volley: the
@@ -93,15 +101,16 @@ cite (an id not here was superseded); the open hunt's table is in `docs/qa-findi
 - **She can walk while a room talks** (M3); green waits. After 4 s still in a move choice,
   the stick hint (M5, `STICK_HINT_MS`).
 - **Charge the Spell** (two words a visit; steps: `docs/episode-rooms.md`): each sound twice, once
-  alone and once with her, never a third time; no press per rune; her one green, or a short beat,
+  alone and once with her, never a third time, about 250 ms between the two (`RUNE_BEATS`); no press per rune; her one green, or a short beat,
   casts it, and at once the word is said and its picture goes to her bag.
 - **Charge's words in battle:** each word after its own sounds, "F-L-A-G, FLAG! V-E-T, VET!":
   all its runes in spelling order, then the word as its own beat. 250 ms between sounds
-  (`RUNE_SOUND_BEAT_MS`, M83).
+  (`RUNE_SOUND_BEAT_MS`, M83). They fire by themselves, one after the other.
 - **Charge's gesture texts stay** for a teaching mode (`text` in `RUNES`), not composed into
   `lines.json`. What a gesture shows (`gestureWords`) is no word she reads after it that episode.
 - **Stretchy Bridge:** a miss makes the stones sound on the retry, as her yellow does (level 2);
-  both count as help. The pictures are there from the start at every level; her pick is what counts.
+  both count as help. "These stones are quiet. Read them yourself!" comes once a visit, then the
+  usual slide line (M95). The pictures are there from the start at every level; her pick is what counts.
 - **The attic's note:** two tasks on one counter sentence: a little word fallen out, then the last
   word, smudged and unsaid till then, which she reads and picks with no second listen.
 - **Rhyme room keeps three rounds** (M64), dead time cut; long instructions on round 1 only.

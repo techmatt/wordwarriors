@@ -165,6 +165,8 @@ export interface BridgeInput {
   taken: string[];
   /** The visit's words, in place of the draw (`?bridge=mom,dad`, tests, item 155): its pictures are drawn as ever. */
   words?: string[];
+  /** A word she missed that is due back (M93): crossed, where it can be. */
+  due?: string;
 }
 
 /**
@@ -181,7 +183,7 @@ export function planBridge(store: ProgressStore, input: BridgeInput, rand: Rand 
   const sibling = (w: string, also: string[]) => startsLike(w).some((p) => !also.includes(p));
   const inBag = new Set(store.bag().left);
   const boost = (w: string) => (inBag.has(w) ? 2 : 1);
-  const words: string[] = input.words ? [...input.words] : [];
+  const words: string[] = input.words ? [...input.words] : input.due && eligible.includes(input.due) && sibling(input.due, []) ? [input.due] : [];
   for (let k = words.length; k < n; k++) {
     const open = eligible.filter((w) => !words.includes(w));
     const fits = open.filter((w) => sibling(w, words) && words.every((x) => sibling(x, [...words, w])));

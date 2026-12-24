@@ -62,8 +62,7 @@ family needs two familiar pictures. No word is `odd` at present.
 
 `content/phonics/words.ts`: `PICTURE_WORDS` (familiar things and `both`), `MOVE_PICTURES`
 (the rest), `SIGHT_WORDS` (names: the name-free face card is the picture),
-`SPECIAL_WORDS` (non-bank key words kept for the story, MICE), `FLAVOUR_PICTURES` (POW's
-art for the roster).
+`FLAVOUR_PICTURES` (POW's art for the roster).
 
 **A word heard or shown elsewhere is read like any other** (`docs/rulings.md`, *Words are used
 broadly*, with its exceptions by name): so no other thing may share the bed's 🛏️ (`notKeys`,
@@ -95,7 +94,7 @@ A `Frame` in `FRAMES`: `{ id, text, use, numbers?, not? }`.
   since a sentence can have it missing. `one`: it asks for one thing with
   no A just before the key (WHAT A BIG {x}), so no `NO_ARTICLE` word.
   A frame word that is a bank word is fine: a sentence never takes a word it prints as its key.
-- `NOT_FETCHED` (MOM, DAD, KID, MAN, ZOO, HAND, places and stuff like POND) read wrong as a fetch
+- `NOT_FETCHED` (MOM, DAD, KID, MAN, ZOO, parts of a body, places and stuff like POND) read wrong as a fetch
   key: a new such word joins it; `NO_BAG_COPY` (MOM, DAD)
   never become battle items in any game.
 - The composer makes `sent_<id>` per frame, or `sent_<id>_<character>` per character for
@@ -111,8 +110,8 @@ leaves only when she reads it right first time (drawing spends nothing); one wit
 among her last six tries is in reach in the bag or not (`inReach`). When nothing usable is
 left, or only words she reads well, the bag refills (`refill`: every word but most of those she has read more than
 `NEW_FIRST.barelyReads` times and reads right; the longest unread of them come back). Draws weigh
-**shakiness × coverage × recency × need** (`src/rules/bank.ts`): missed words stay and come
-back soon; need (`NEW_FIRST`) puts words she has never or barely read first, by her reads
+**shakiness × coverage × recency × need** (`src/rules/bank.ts`): missed words stay, and one an
+episode is read because it is due (`dueWords`, `NEW_FIRST.due`); need (`NEW_FIRST`) puts words she has never or barely read first, by her reads
 alone, so a new word leads with nothing to switch on; coverage favours the vowels, first sounds and levels met least; recent
 right-first-time reads weigh `VARIETY.wordWeight`. No level gate; decoding games limit
 length themselves. The same weighting draws move pads, gift, warm-up and word machine

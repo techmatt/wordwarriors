@@ -201,6 +201,8 @@ export interface MoveInput {
   gift: string | null;
   /** The little word to ask for, in part 1, for tests and `?little=`; else both are drawn. */
   little?: string;
+  /** A move word she missed that is due back (M93, `dueWords`): the first choice after the gift's that can ask for it does. */
+  due?: string;
 }
 
 /** The episode's little-word choice (item 206): the word, its pads, and her hero's ultimate to fire. */
@@ -226,7 +228,7 @@ export function planMoves(store: ProgressStore, input: MoveInput, rand: Rand = M
     else {
       const eligible = MOVE_WORDS.filter((w) => w !== gift && !rights.includes(w));
       if (!eligible.length) return null;
-      right = drawMove(store, eligible, rand, rights);
+      right = input.due && eligible.includes(input.due) ? input.due : drawMove(store, eligible, rand, rights);
     }
     rights.push(right);
     // Wrong pads from every move word: a pad is a recognition role (item 067: no level gate).

@@ -167,7 +167,7 @@ export class Recorder {
       this.choosing = id;
     }
     const said = s.voice.speaking ?? '';
-    if ((c?.open || s.battle?.herWord) && /^(move|super|combo)_/.test(said)) this.add([{ kind: 'power-over-reading', severity: 'bug', scene: s.scene, detail: `${said} while ${c ? `the pads ask for ${c.right}` : `${s.battle!.herWord} waits for her green`}`, key: `power-over:${said}` }], this.lastShot);
+    if (c?.open && /^(move|super|combo)_/.test(said)) this.add([{ kind: 'power-over-reading', severity: 'bug', scene: s.scene, detail: `${said} while the pads ask for ${c.right}`, key: `power-over:${said}` }], this.lastShot);
   }
 
   async capture(label: string): Promise<void> {

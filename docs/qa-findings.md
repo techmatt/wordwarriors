@@ -129,9 +129,9 @@ fixes are in git, two answers from Matt's planner in `docs/rulings.md`.
 
 | # | Call | Ruling |
 | --- | --- | --- |
-| M93 | A word she misses comes back late. From her save (8 runs of 40 episodes, `npm run variety:save`): a median 8 to 9 episodes, within 3 for about a quarter, within 5 for about a third. About 78 words count as missed lately and compete with the unread ones. A bigger `NEW_FIRST.missed` is no cure: at 6 and at 12 the median is 7, and item 198's words come up later (median first read episode 14 and 17, not 11). (a) a due date: a word just missed is drawn within 5 episodes, one such word an episode at most; (b) keep. Pick (a) | |
-| M94 | One move word can feed on its own misses. Over 300 simulated episodes from an empty save the top move word (PAN, RED, YUM, ZIGZAG by seed) is the right pad 50 to 68 times, 3 to 4 times its share: any miss among its last six tries keeps its full weight and keeps it out of the bag's wait, and being drawn often keeps a miss in the six. (a) after three right reads in a row it counts as read well again; (b) keep, as item 198 ruled. Pick (a), with M93 | |
-| M95 | "These stones are quiet. Read them yourself!" opens every level 2 bridge, three a visit. (a) once a visit, then the usual slide line; (b) keep. Pick (a) | |
+| M93 | A word she misses comes back late. From her save (8 runs of 40 episodes, `npm run variety:save`): a median 8 to 9 episodes, within 3 for about a quarter, within 5 for about a third. About 78 words count as missed lately and compete with the unread ones. A bigger `NEW_FIRST.missed` is no cure: at 6 and at 12 the median is 7, and item 198's words come up later (median first read episode 14 and 17, not 11). (a) a due date: a word just missed is drawn within 5 episodes, one such word an episode at most; (b) keep. Pick (a) | (a), item 214 |
+| M94 | One move word can feed on its own misses. Over 300 simulated episodes from an empty save the top move word (PAN, RED, YUM, ZIGZAG by seed) is the right pad 50 to 68 times, 3 to 4 times its share: any miss among its last six tries keeps its full weight and keeps it out of the bag's wait, and being drawn often keeps a miss in the six. (a) after three right reads in a row it counts as read well again; (b) keep, as item 198 ruled. Pick (a), with M93 | (a), item 214 |
+| M95 | "These stones are quiet. Read them yourself!" opens every level 2 bridge, three a visit. (a) once a visit, then the usual slide line; (b) keep. Pick (a) | (a), item 214 |
 
 ## Hunt 15 (2026-12-24)
 
@@ -142,7 +142,7 @@ hunt 14's leftovers and a fight and an episode at real speed: items 204 to 211. 
 
 | # | Call | Ruling |
 | --- | --- | --- |
-| M96 | Parts of a body as things to fetch: ELLIE NEEDS A NOSE, WE NEED A FOOT, YOU HAVE MY LEG. HAND is out of the fetch frames already (`NOT_FETCHED`), for its idiom. (a) NOSE, FOOT, LEG and THUMB out too; they stay in every other game; (b) keep, as silly. Pick (a) | |
+| M96 | Parts of a body as things to fetch: ELLIE NEEDS A NOSE, WE NEED A FOOT, YOU HAVE MY LEG. HAND is out of the fetch frames already (`NOT_FETCHED`), for its idiom. (a) NOSE, FOOT, LEG and THUMB out too; they stay in every other game; (b) keep, as silly. Pick (a) | (a), item 214 |
 
 No bug, and not to report again: a word written up for her to read (the runes', the attic's) while her bag's row shows its
 picture among the rest (LEG, HUT): nothing says which picture it is. The Shape-Shifter's letter bubble over her head

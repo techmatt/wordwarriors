@@ -31,7 +31,7 @@ import { CHARACTER_BY_ID, MOVE_WORDS, personOf } from '../../content/battle/rost
 import type { CounterItem } from '../../content/battle/types';
 import { COUNTER_ROOM, FETCH_ROOMS, PLACE_BY_ID, SIDE_ROOM_BY_ID } from '../../content/house/house';
 import { BANK, THINGS } from '../../content/phonics/bank';
-import { FETCH_BY_WORD, FRAMES, sentence } from '../../content/phonics/sentences';
+import { FETCH_BY_WORD, FRAMES, NUMBER_WORDS, sentence } from '../../content/phonics/sentences';
 import { LITTLE_WORDS } from '../../content/phonics/little';
 import { FORCE_PHONICS_ROOM, SHIFTER_ROOM, STORY_FIGHT, VARIETY } from '../config';
 import { CHAINS_KEPT, chainKey } from '../rules/shifter';
@@ -46,11 +46,11 @@ import { episodePlans, gapIn, saidOnly, sentenceRounds, type EpisodeInput, type 
 import { CROSS_WORDS, bridgeWords, planBridge } from '../rules/bridge';
 import { BRIDGE_GAME, CHARGE_GAME, LAST_GAMES, MINIGAMES, MINIGAME_BY_ID, PHONICS_GAMES, RHYME_GAME, SENTENCE_GAMES, SHIFTER_GAME, drawGames, lastGames, repeatsLast, type Minigame } from '../rules/minigames';
 import { drawGift, littlePad, planMoves, rightPads, type MovePlan } from '../rules/moves';
-import { planStoryMoves } from '../rules/storyFight';
+import { planStoryMoves, storyAnswers } from '../rules/storyFight';
 import { STORY_BY_ID } from '../../content/battle/stories/index';
 import { GRAB_WORDS, hallObjects, pickGrabs } from '../rules/grab';
 import { progress } from '../state/progress';
-import { distractorsFor } from '../rules/bank';
+import { BAG_WORDS, distractorsFor, dueWords } from '../rules/bank';
 import { fetchBeats, planThrows, type ThrowAsk } from '../rules/volleys';
 import { pickWeighted, shuffle } from '../rules/random';
 import { away, helper, villainSpec } from './cast';
@@ -150,7 +150,11 @@ export function housePlan(): RoomPlan[] {
     const counterRoom = place ? place.secret.id : COUNTER_ROOM;
     const input = planInput(gift, rooms, counterRoom);
     const games = roomGames();
-    episode.house.plan = forcedBridge(forcedSentence(episodePlans(progress, { ...input, ...games }, planRand), input.fill));
+    // The missed word due back is a room's unless the pads have it (M93: one an episode).
+    const due = wordsDue();
+    const forPads = padsDue();
+    const inPads = forPads !== undefined && rightPads(movePlan()).includes(forPads);
+    episode.house.plan = forcedBridge(forcedSentence(episodePlans(progress, { ...input, ...games, due: inPads ? [] : due }, planRand), input.fill));
     rememberPlan();
   }
   return episode.house.plan;
@@ -198,6 +202,12 @@ function forcedBridge(plan: RoomPlan[]): RoomPlan[] {
   });
 }
 
+/** The words of the bed she wakes in: BED. */
+function bedWords(): string[] {
+  const bed = ART_BY_ID.prop_bed?.glyph;
+  return BANK.filter((w) => bed && w.glyph === bed).map((w) => w.word);
+}
+
 /**
  * The house plan's input, the rooms' games aside: `housePlan`'s and
  * `debugPlan`'s (item 088: a debug run keeps clear of the same words). Draws
@@ -211,8 +221,7 @@ function planInput(gift: string, rooms: [string, string], counterRoom: string): 
   const warmup = grabWords();
   // But the bed she wakes in and presses green on (hunt 12, Matt's ruling by name) keeps BED out of the key words
   // and the attic's counter. Only those: item 157 put BED back in play, and she reads it in the other games.
-  const bed = ART_BY_ID.prop_bed?.glyph;
-  const notKeys = BANK.filter((w) => bed && w.glyph === bed).map((w) => w.word);
+  const notKeys = bedWords();
   // The things the counter room's backdrop paints (hunt 12, M85: the hideout's treasure chest behind
   // ...DOES NOT LIKE THE CHEST): on screen while she reads the counter there, so never that word.
   const notCounter = SIDE_ROOM_BY_ID[counterRoom]?.pictures ?? [];
@@ -353,6 +362,29 @@ export function giftPads(): string[] {
   return episode.house.gifts;
 }
 
+/** The move words this episode's pads can ask for: a story fight's own answers, else all. */
+function padWords(): string[] {
+  const story = STORY_BY_ID[fightStyle().story ?? ''];
+  return story ? storyAnswers(story) : MOVE_WORDS;
+}
+
+/** The words she missed that are due back and this episode can ask for (M93), the first in line first; not the gift, which she reads anyway. */
+function wordsDue(): string[] {
+  const pads = padWords();
+  return dueWords(progress).filter((w) => w !== giftWord() && (pads.includes(w) || BAG_WORDS.includes(w)));
+}
+
+/**
+ * The one of those the pads ask for, if it is theirs: the first in line. A word few rooms can ask for (BED, a number)
+ * does not hold up a move word behind it: the episode would have her read neither.
+ */
+function padsDue(): string | undefined {
+  const pads = padWords();
+  const few = new Set([...NUMBER_WORDS, ...bedWords()]);
+  const word = wordsDue().find((w) => pads.includes(w) || !few.has(w));
+  return word !== undefined && pads.includes(word) ? word : undefined;
+}
+
 /** The battles' move choices: made once per episode, on first need (the house plan needs their right words). */
 export function movePlan(): MovePlan {
   if (!episode.moves) {
@@ -360,7 +392,8 @@ export function movePlan(): MovePlan {
     const team = [episode.hero, ...(episode.ally ? [episode.ally] : [])];
     // `?little=was` (tests, item 206): that little word in the battles' choice.
     const little = urlQuery().get('little') ?? '';
-    const input = { hero: episode.hero, team, helper: helper(), gift, ...(LITTLE_WORDS.includes(little) ? { little } : {}) };
+    const due = padsDue();
+    const input = { hero: episode.hero, team, helper: helper(), gift, ...(LITTLE_WORDS.includes(little) ? { little } : {}), ...(due ? { due } : {}) };
     // A story fight (item 107) plans its own choices, one per pad beat, in the same shape.
     const story = STORY_BY_ID[fightStyle().story ?? ''];
     episode.moves = story ? planStoryMoves(progress, story, input, planRand) : planMoves(progress, input, planRand);

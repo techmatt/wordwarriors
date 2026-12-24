@@ -14,7 +14,7 @@ import { CHARACTER_BY_ID, MOVE_WORDS, ROSTER, abilityWords, personOf } from '../
 import { RUNES } from '../../content/phonics/runes';
 import { CASTERS, HUB_SCENES, storyTexts } from '../../content/house/scenes';
 import { ACTIONS, ALL_ACTIONS, BANK_BY_WORD } from '../../content/phonics/bank';
-import { PICTURE_WORDS, SPECIAL_WORDS } from '../../content/phonics/words';
+import { PICTURE_WORDS } from '../../content/phonics/words';
 import { reformedLine, wordLine } from '../../content/voice/ids';
 import { EPISODE_DEFAULTS } from '../../src/config';
 import { CHOICES_PER_PART, drawGift, effectId, planMoves, rightPads, teamMoveWords, type MoveInput, type MovePlan } from '../../src/rules/moves';
@@ -63,7 +63,7 @@ test('every move word has a picture and a word line', () => {
 });
 
 test('every word the recap can show has a picture: key words, move words, counter words', () => {
-  const words = [...PICTURE_WORDS, ...SPECIAL_WORDS].map((w) => w.word);
+  const words = PICTURE_WORDS.map((w) => w.word);
   for (const c of ROSTER) words.push(c.counter.word);
   for (const w of [...words, ...MOVE_WORDS]) assert.ok(ART_BY_ID[`pic_${w}`], `pic_${w}`);
 });

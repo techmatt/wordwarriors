@@ -95,8 +95,6 @@ export const NARRATOR_LINES: Template[] = [
   { key: 'victory_1', text: 'We won! Hooray!', say: 'We won, hooray!' },
   { key: 'victory_1_2', text: 'We did it! We won!', say: 'We did it, we won!' },
   { key: 'victory_1_3', text: "Hooray, we won! Let's look at what you read!", say: "Hooray, we won, let's look at what you red!" },
-  // The recap (item 207): the words she read, a card each, turned over by her green.
-  { key: 'recap_read', text: 'Read each word, then press green!', say: 'Reed each word, then press green!' },
   { key: 'victory_2', text: 'You are a real Word Warrior!' },
   { key: 'victory_2_2', text: "You're the best Word Warrior ever!" },
   { key: 'victory_2_3', text: 'Look at all that reading! You are a real Word Warrior!', say: 'Look at all that reading, you are a real Word Warrior!' },

@@ -12,7 +12,7 @@
  * it under Node with a fake storage.
  */
 
-import { SHAKINESS, VARIETY } from '../config';
+import { NEW_FIRST, SHAKINESS, VARIETY } from '../config';
 import { RECENT } from './saveFile';
 
 export const STORE_KEY = 'wordwarriors.progress';
@@ -82,6 +82,8 @@ export interface ProgressData {
   /** The wrong move pads (item 038): a word leaves when a choice has shown it, so they rotate across episodes. */
   padBag: WordBag;
   episodes: number;
+  /** The words she missed and has not read again (M93): the count of episodes by which each is due back (`dueWords`, src/rules/bank.ts). */
+  due?: Record<string, number>;
   /**
    * Rotations remembered across episodes (item 067), per kind, newest last:
    * `villain` (persons, the last VILLAINS_KEPT), `ally`, `form_<dad>`, `rooms`,
@@ -376,8 +378,17 @@ export class ProgressStore {
     if (kind === 'words') {
       const was = (this.data.recent.words ?? []).filter((w) => w !== id);
       this.data.recent.words = firstTry ? [...was, id].slice(-VARIETY.words) : was;
+      // M93: a miss is due back; read again, right, in a later episode (not thrown minutes after), it is not.
+      const back = this.data.episodes + NEW_FIRST.due;
+      if (!firstTry) (this.data.due ??= {})[id] = back;
+      else if (this.data.due && this.data.due[id]! < back) delete this.data.due[id];
     }
     this.save();
+  }
+
+  /** The words she missed and has not read right since, each with the `episodes` count it is due back by, and that count now (M93). */
+  dues(): { due: Record<string, number>; now: number } {
+    return { due: { ...this.data.due }, now: this.data.episodes };
   }
 
   /** She said an item along with the helper (item 106): counted as modelled, never as a read. */

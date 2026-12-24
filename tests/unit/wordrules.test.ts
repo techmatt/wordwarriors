@@ -119,8 +119,8 @@ test("a frame's own ruled-out key words (hunt 10, M49): never SMAUG RAN AWAY FRO
   assert.ok(drawn.other > 0, 'the test bites: the other frames draw ZOO from this bag');
 });
 
-test('NOT_FETCHED (hunt 10, M53; hunt 13, M86): ZOO, HAND and the places and stuff are never a fetch key word, but a counter frame still draws them; every NO_BAG_COPY word is in NOT_FETCHED (M45)', () => {
-  assert.deepEqual([...NOT_FETCHED].sort(), ['boy', 'castle', 'cave', 'dad', 'frost', 'girl', 'hand', 'house', 'hut', 'igloo', 'kid', 'man', 'mom', 'moon', 'night', 'planet', 'pond', 'rain', 'sand', 'shed', 'smoke', 'snow', 'tent', 'tornado', 'volcano', 'zoo']);
+test('NOT_FETCHED (hunt 10, M53; hunt 13, M86; hunt 15, M96): ZOO, the parts of a body and the places and stuff are never a fetch key word, but a counter frame still draws them; every NO_BAG_COPY word is in NOT_FETCHED (M45)', () => {
+  assert.deepEqual([...NOT_FETCHED].sort(), ['boy', 'castle', 'cave', 'dad', 'foot', 'frost', 'girl', 'hand', 'house', 'hut', 'igloo', 'kid', 'leg', 'man', 'mom', 'moon', 'night', 'nose', 'planet', 'pond', 'rain', 'sand', 'shed', 'smoke', 'snow', 'tent', 'thumb', 'tornado', 'volcano', 'zoo']);
   assert.deepEqual([...NO_BAG_COPY].sort(), ['dad', 'mom']);
   for (const w of NO_BAG_COPY) assert.ok(NOT_FETCHED.has(w), w);
   const counter = new Set<string>();

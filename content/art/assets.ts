@@ -20,7 +20,7 @@ import { STORIES } from '../battle/stories/index.js';
 import { storySplashArt } from '../battle/stories/types.js';
 import { ALL_SIDE_ROOMS, BEDROOMS, ENTRY_HALL, HUB, PLACES, hubArt } from '../house/house.js';
 import { RUNES, runeArt } from '../phonics/runes.js';
-import { FLAVOUR_PICTURES, MOVE_PICTURES, PICTURE_WORDS, SPECIAL_WORDS } from '../phonics/words.js';
+import { FLAVOUR_PICTURES, MOVE_PICTURES, PICTURE_WORDS } from '../phonics/words.js';
 
 export type AssetKind = 'character' | 'minion' | 'arena' | 'room' | 'picture' | 'item' | 'prop';
 
@@ -206,9 +206,8 @@ for (const c of ROSTER) {
   }
 }
 
-// Word pictures: every pictured word, the special words (MICE), the move words
-// and the flavour pictures.
-const picWords = [...PICTURE_WORDS, ...SPECIAL_WORDS, ...MOVE_PICTURES, ...FLAVOUR_PICTURES];
+// Word pictures: every pictured word, the move words and the flavour pictures.
+const picWords = [...PICTURE_WORDS, ...MOVE_PICTURES, ...FLAVOUR_PICTURES];
 for (const w of picWords) {
   assets.push({
     id: `pic_${w.word}`,

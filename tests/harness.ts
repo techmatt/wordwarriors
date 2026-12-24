@@ -346,8 +346,8 @@ export const driver: { busy: number; walk: boolean; before?: ((kind: 'room' | 'p
  * `answered.picks` counts the move choices it answered (a bag throw's is `throwPicks`).
  */
 export async function playBattle(page: Page, part: number, wrongFirst = false, answered = { picks: 0 }): Promise<WWState> {
-  // One driver: from here the throw choices are answered below, not by `throwAtOnce` (its greens for the rest go on).
-  await page.evaluate(() => ((window as unknown as { __throwing?: string }).__throwing &&= 'greens'));
+  // One driver: from here the throw choices are answered below, not by `throwAtOnce`.
+  await page.evaluate(() => ((window as unknown as { __throwing?: string }).__throwing &&= 'off'));
   let first = true;
   for (;;) {
     const s = await until(page, (st) => st.scene !== 'Battle' || Boolean(st.battle?.choice), 180_000, `battle ${part} choice or end`);
@@ -372,11 +372,11 @@ export const moveOpen = (st: WWState): boolean => Boolean(st.battle?.choice?.ope
 
 /**
  * From now on the bag is thrown as it comes up, for a test about something else: each throw choice picked right
- * (item 209), and her green for a charged word and the counter (item 207), as a child who reads fast would.
+ * (item 209), as a child who reads fast would.
  */
 export async function throwAtOnce(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const w = window as unknown as WW & { __throwing?: 'all' | 'greens' };
+    const w = window as unknown as WW & { __throwing?: 'all' | 'off' };
     const on = Boolean(w.__throwing);
     w.__throwing = 'all';
     if (on) return;
@@ -388,7 +388,7 @@ export async function throwAtOnce(page: Page): Promise<void> {
         const there = b!.me && Math.hypot(b!.me.x - pad.x, b!.me.y - pad.y) < 10;
         if (there) w.__ww.input.press('green');
         else w.__ww.place(pad.x, pad.y);
-      } else if (b?.herWord) w.__ww.input.press('green');
+      }
     }, 50);
   });
 }
@@ -626,18 +626,16 @@ export async function toParentAndBack(page: Page): Promise<void> {
   await press(page, 'red');
 }
 
-/** From the recap towards the victory scene (item 207): its cards turned as they wait, the rest said (`hush` speeds it, line by line), then green. */
+/** From the recap to the victory scene, which it goes on to by itself (item 214); `hush` speeds it, line by line. */
 export async function pastRecap(page: Page, hush = false): Promise<void> {
   await expect
     .poll(() => page.evaluate((h) => {
       const ww = (window as unknown as WW).__ww;
-      if (h) ww.hush();
-      // Each card waits for her green a while (item 207).
-      if (ww.state().recapTurn) ww.input.press('green');
-      return ww.state().recapDone;
+      const up = ww.state().scene === 'Victory';
+      if (h && up) ww.hush();
+      return up;
     }, hush), { timeout: 120_000 })
-    .toBe(true);
-  await press(page, 'green');
+    .toBe(false);
 }
 
 /**
@@ -976,7 +974,7 @@ export async function playEpisode(page: Page): Promise<{ end: WWState; keys: str
   expect(end.battle?.ultimates).toBe(1);
   if (!end.battle?.stage.story) expect(end.battle?.movePicks).toBe(CHOICES_PER_PART);
   expectFightLength(end);
-  // The victory's own pacing (its recap, its green) runs at the room speed, until the caller is done.
+  // The victory's own pacing (its recap) runs at the room speed, until the caller is done.
   await part('victory');
   return { end, keys: [...keys, ...counterKeys], grab, times };
 }

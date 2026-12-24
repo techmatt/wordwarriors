@@ -353,13 +353,13 @@ test('room objects: no look-alike of the key, no word of the sentence', () => {
     const objs = distractors(store, 'mop', seeded(spread(seed)), 2, ['we', 'can', 'use', 'the']);
     assert.ok(!objs.includes('can'));
   }
-  assert.ok(lookalikesOf('mice').includes('rat'));
+  assert.ok(lookalikesOf('mouse').includes('rat'));
   assert.ok(lookalikesOf('hat').includes('cap'));
   assert.ok(lookalikesOf('bus').includes('van'));
   // Item 037's look-alikes: a fin beside a fish, a hut beside a tent.
   assert.ok(lookalikesOf('fish').includes('fin'));
   assert.ok(lookalikesOf('tent').includes('hut'));
-  for (let seed = 1; seed <= 50; seed++) assert.ok(!distractors(store, 'mice', seeded(spread(seed))).includes('rat'));
+  for (let seed = 1; seed <= 50; seed++) assert.ok(!distractors(store, 'mouse', seeded(spread(seed))).includes('rat'));
   // A firm key word keeps its look-alikes out too.
   const firm = new ProgressStore(memory());
   for (let i = 0; i < 4; i++) firm.record('words', 'fish', true, 0);

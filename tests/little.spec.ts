@@ -27,7 +27,7 @@ test('the battle asks for a little word: "Quick, find THEY!", a hint and a miss 
     const s = await until(page, (st) => Boolean(st.battle?.choice?.open), 60_000, 'a choice');
     if (s.battle!.choice!.kind === 'little') break;
     await pickPad(page, s.battle!.choice!.right);
-    await until(page, (st) => !st.battle?.choice, 30_000, 'choice closed');
+    await until(page, (st) => st.battle?.choice?.right !== s.battle!.choice!.right, 30_000, 'choice closed');
   }
   const open = await state(page);
   const c = open.battle!.choice!;

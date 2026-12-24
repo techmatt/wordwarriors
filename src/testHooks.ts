@@ -83,10 +83,8 @@ export interface WWState {
   recap: RecapCard[];
   /** The victory scene (item 027): which, who is in it (villain last), its lines, what has been said. */
   ending: EndingInfo | null;
-  /** The recap is said and its green is live, on to THE END (item 085). */
+  /** The recap is said, and stands a moment before the victory scene (item 214). */
   recapDone: boolean;
-  /** The recap's card waiting for her green (item 207), its word. */
-  recapTurn: string | null;
   /** THE END (item 085): its background, the heroes on it, its words, whether Dad's 2 is waiting. */
   theEnd: TheEndInfo | null;
   /** The room in play and the battle (src/hookState.ts, the scenes' own types: item 122). */
@@ -113,7 +111,6 @@ function snapshot(): WWState {
     battle: hookState.battle,
     recap: hookState.recap,
     recapDone: hookState.recapDone,
-    recapTurn: hookState.recapTurn,
     ending: hookState.ending,
     theEnd: hookState.theEnd,
     voice: { speaking: voiceBus.speaking?.id ?? null, busy: voiceBus.busy, history: [...voiceBus.history], waits: [...voiceBus.waits] },

@@ -45,7 +45,7 @@ test('two episodes back to back', SLOW, async ({ page }) => {
   await shotIn('025')(page, `seed1_victory_${first.end.episode.villain}`);
   const heap1 = await page.evaluate(() => (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0);
 
-  // Victory: the recap's green, then Dad's 2 on THE END (items 082, 085), then the title, then green.
+  // Victory: the recap by itself (item 214), then Dad's 2 on THE END (items 082, 085), then the title, then green.
   await playAgain(page);
   // A fresh episode: nothing carried over from the first.
   const fresh = await state(page);

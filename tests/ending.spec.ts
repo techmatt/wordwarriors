@@ -3,7 +3,7 @@
  * the victory step (random casts by seed), each saying all its lines in
  * bubbles after the recap; a fitting dad's own line; never last episode's
  * scene. Screenshots land in tests/screenshots/ (ignored) for a look. THE END:
- * the recap's green on to it, only Dad's 2 leaving it, `?scene=theend`, and
+ * the recap running on to it with nobody pressing, only Dad's 2 leaving it, `?scene=theend`, and
  * resizes and a hidden tab (hunt 5, slow lane).
  */
 
@@ -84,18 +84,20 @@ test('never last episode\'s scene', async ({ page }) => {
   expectNoErrors(errors);
 });
 
-test('the recap\'s green goes on to THE END, and only Dad\'s 2 leaves it', async ({ page }) => {
+test('the recap goes on to THE END by itself, her green no part of it, and only Dad\'s 2 leaves it', async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=victory&seed=2&nojourney=1&read=bed,hat');
   await until(page, (s) => s.scene === 'Victory', 30_000, 'the recap');
-  // Green while the recap is still being said does nothing.
+  // Green while the recap is still being said does nothing, and nothing asks for it: no green dot, in text or in play.
   await press(page, 'green');
   await page.waitForTimeout(300);
   expect((await state(page)).scene).toBe('Victory');
 
-  // Said, then green: THE END, with Dad's 2 waiting.
-  const end = await toTheEnd(page, { hush: true });
+  // From here nobody presses anything (item 214): both cards turned and said, the scene, THE END, Dad's 2 waiting.
+  const end = await until(page, (s) => s.scene === 'TheEnd' && Boolean(s.theEnd?.dad), 60_000, 'THE END by itself');
   expect(end.recap.map((c) => c.word)).toEqual(['bed', 'hat']);
+  expect(end.voice.history).toEqual(expect.arrayContaining(['word_bed', 'word_hat']));
+  expect(end.ending?.said).toEqual(end.ending?.lines);
   const te = end.theEnd!;
   expect(te.text).toBe('THE END');
   // One of this episode's places: its hub, home or the quest place.

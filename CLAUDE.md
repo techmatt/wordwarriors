@@ -107,7 +107,7 @@ one): `docs/voice-art-pipeline.md`.
 
 ## Standing design rules (law)
 
-- **Less waiting, more doing**: `docs/rulings.md`.
+- **Less waiting, more doing**; the game stops for her only at a real choice: `docs/rulings.md`.
 - **No automatic difficulty.** Every help ramp records her level but starts at its most
   helpful and goes no further than `DIFFICULTY`, which only Matt raises (now 2): a word she
   struggles with keeps its help, and a miss brings help back. The ramps: warm-up, bridge,
@@ -144,7 +144,7 @@ one): `docs/voice-art-pipeline.md`.
   - Pass 1 (listen) stops at the key word; skipped for the second sentence, and once the frame
     is solid, from `DIFFICULTY` 2. Pass 2 is her turn: one green reads the sentence up to the key
     word, which lights in silence and is sounded out unit by unit, never blended, never said
-    whole (MICE, not decodable, only its first sound); her next green takes the picture she
+    whole; her next green takes the picture she
     stands at. Right: the whole sentence is read with the key word.
   - Voice is a prefix line ("Rilla is scared of...") plus the key word's own `word_<x>`
     line, so no line can leak the key word. A name in a sentence is the bare character

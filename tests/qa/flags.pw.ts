@@ -95,7 +95,7 @@ for (const mode of flagSet ? (['skip', 'auto'] as const) : []) {
         const at = `${s.scene}:${s.room?.round ?? s.battle?.phase ?? ''}`;
         if (path.at(-1) !== at) path.push(at);
         if (s.scene === 'Victory' && (mode === 'skip' || (!s.voice.busy && s.recap.length > 0))) break;
-        // Auto's green can land on the said recap and open THE END (item 085), where its next F4 would be Dad's yes.
+        // The recap runs on to THE END by itself (item 214), where auto's next F4 would be Dad's yes.
         if (s.scene === 'TheEnd') break;
         if (mode === 'skip') {
           await page.waitForTimeout(2500);
@@ -110,7 +110,7 @@ for (const mode of flagSet ? (['skip', 'auto'] as const) : []) {
       }
       if (!['Victory', 'TheEnd'].includes((await state(page)).scene)) throw new Error(`devkeys ${mode}: no victory in 8 minutes; path ${path.slice(-6).join(' > ')}`);
       if (mode === 'skip') {
-        // The recap's green, then only Dad's 2 leaves THE END (items 082, 085). The last F2 may land on
+        // The recap, then only Dad's 2 leaves THE END (items 082, 085, 214). The last F2 may land on
         // the victory screen a frame after it was read (the ending runs into it by itself) and skip on
         // to THE END (hunt 7's stall): from there, Dad's 2.
         // (Its trip there is a fade, and the Wait scene if THE END's art lags: give it 3 s.)

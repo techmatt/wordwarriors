@@ -188,6 +188,11 @@ export const VARIETY = { rotations: 2, words: 24, wordWeight: 0.25, gameWeight: 
  *   she has read it, never steps back (nor for `VARIETY.wordWeight`), and never waits
  *   for a bag's new round. Over 1, so the short look-alikes (CAT, MAT) keep up with
  *   the words that lead;
+ * - `readWell`: a move word read right first time this many times running counts as read well
+ *   again, whatever its older misses (M94: one missed move word was drawn so often that a miss
+ *   stayed among its six, 3 to 4 times its share);
+ * - `due`: a word she misses is due back within this many episodes (M93): each episode has her read
+ *   at most one word because it is due, the one due soonest (`dueWords`, src/rules/bank.ts). 0: none;
  * - `refill`: a bag's new round holds every word but these: of the words read
  *   more than `barelyReads` times and not missed lately, only this share comes
  *   back, those she has gone longest without. 1 brings every word back.
@@ -196,7 +201,7 @@ export const VARIETY = { rotations: 2, words: 24, wordWeight: 0.25, gameWeight: 
  * lately still skips `VARIETY.wordWeight` and the wait for a new round, and a round still
  * ends early for a barely-read word (`bagPool`, src/rules/bank.ts).
  */
-export const NEW_FIRST = { unread: 40, barely: 2.5, barelyReads: 2, least: 0.5, missed: 2, refill: 0.34 };
+export const NEW_FIRST = { unread: 40, barely: 2.5, barelyReads: 2, least: 0.5, missed: 2, readWell: 3, due: 5, refill: 0.34 };
 
 /**
  * When a sentence frame counts as solid, so its sentences skip the listening
@@ -411,8 +416,8 @@ export const FREE_PLAY = {
  */
 export const ENDING_PAUSE = { intro: 1200, between: 700, outro: 1200 };
 
-/** The victory recap (item 207): how long a word's card waits for her green before it turns over by itself, ms. */
-export const RECAP_TURN_MS = 4000;
+/** The victory recap: how long the finished cards stand after its last line, before the victory scene, ms. */
+export const RECAP_LOOK_MS = 1500;
 
 /**
  * Battle 1's villain health floor (hunt 11, M63): the lowest the simulation may
@@ -440,10 +445,10 @@ export const RUNE_GAP = 0.5;
 
 /**
  * A battle part between its beats, s (item 207, shortened: she watches there): after a move choice, between the
- * bag's volleys, and before the villain's ultimate; and how long a charged word (and the counter's) waits for
- * her green before it throws itself. The bag's words wait till she picks the right one (item 209).
+ * bag's volleys (every fight's, the story fight's too), and before the villain's ultimate. The fight stops only for a
+ * choice (item 214): the bag's words wait till she picks the right one (item 209), Charge's and the counter's never.
  */
-export const BATTLE_PACE = { afterChoice: 1.8, fetchGap: 0.8, beforeUltimate: 2.2, herGreen: 5 } as const;
+export const BATTLE_PACE = { afterChoice: 1.8, fetchGap: 0.8, beforeUltimate: 2.2 } as const;
 
 /**
  * The beat between one battle rune's sound ending and the next rune's sound

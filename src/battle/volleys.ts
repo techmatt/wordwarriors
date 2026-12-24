@@ -15,7 +15,7 @@ import { FETCH_BY_WORD } from '../../content/phonics/sentences';
 import { letterSoundLine, wordLine } from '../../content/voice/ids';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxSummon, sfxWhoosh } from '../audio/sfx';
-import { DEPTH, FONT_COMIC, GAME_WIDTH, RUNE_SOUND_BEAT_MS } from '../config';
+import { DEPTH, GAME_WIDTH, RUNE_SOUND_BEAT_MS } from '../config';
 import { bagBeats, episode, throwPlan } from '../episode/Episode';
 import { burst, fitImage, fitPicture, popIn, slowmo, speedLines } from '../fx/juice';
 import { TEX } from '../fx/textures';
@@ -24,14 +24,9 @@ import { cast, type BattleWorld } from './abilities';
 import type { BattleCalls } from './calls';
 import { FLOOR_TOP, type Fighter } from './Fighter';
 import type { BattleSim, BattleStats } from './sim';
-import { INK } from '../ui/banner';
-import { makeButtonDot } from '../ui/ButtonDot';
-import { fitText } from '../ui/fitText';
 
 /** A volley of fetched things (hunt 6, M28): its pictures this far apart over the bag, px. */
 const VOLLEY_SPREAD = 136;
-/** A word's plate: written big enough to read across the arena. */
-const PLATE = { w: 126, h: 72, font: 46 };
 
 /** A white move's banner is outlined in blue: white on white does not read. */
 const bannerColor = (c: number): number => (c === 0xffffff ? 0x7ad9ff : c);
@@ -51,8 +46,6 @@ export interface VolleyHost extends BattleWorld {
   waitHeard(ms: number): Promise<void>;
   say(key: string): Promise<boolean>;
   guard<T>(p: Promise<T>): Promise<T>;
-  /** Her green, or a few seconds without it (BattleScene): `word` is up for her to read. */
-  herGreen(word: string): Promise<void>;
   /** The volley's word choice, the part's `n`-th: resolves once she has picked the right one. */
   throwChoice(ask: ThrowAsk, n: number): Promise<void>;
   readyThrows(asks: readonly ThrowAsk[]): void;
@@ -66,25 +59,6 @@ interface Flying {
   x: number;
   y: number;
   scale: number;
-}
-
-/**
- * A word written on a plate at (`x`, `y`), for her to read before her green uses it (item 207), with the
- * green dot over it, shown by `ready` once a press counts; `down` takes both away.
- */
-export function wordPlate(scene: Phaser.Scene, word: string, x: number, y: number): { ready(): void; down(): void } {
-  const card = scene.add.rectangle(0, 0, PLATE.w, PLATE.h, 0xfffaf0).setStrokeStyle(6, 0x5a4a8a);
-  const text = fitText(scene.add.text(0, 0, word.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: `${PLATE.font}px`, color: INK }).setOrigin(0.5), PLATE.w - 14, PLATE.h - 8);
-  const plate = scene.add.container(x, y, [card, text]).setDepth(DEPTH.fx + 9);
-  popIn(scene, plate, 1, 0, 240);
-  const dot = makeButtonDot(scene, x, y - PLATE.h / 2 - 34, 'green', 20).setDepth(DEPTH.fx + 9).setVisible(false);
-  return {
-    ready: () => void dot.setVisible(true),
-    down: () => {
-      dot.destroy();
-      plate.destroy();
-    },
-  };
 }
 
 /**
@@ -137,8 +111,8 @@ export class BattleVolleys {
   /**
    * Charge the Spell's words (item 053), if they were charged for this part, one after the other: the word's
    * runes in spelling order, every one of them even if the other word shares it, and then the word itself as
-   * its own bigger hit (Matt, item 207: "F-L-A-G, FLAG! V-E-T, VET!"). Each is written up first, and goes on
-   * her green: she reads it before it is spelled, and the runes are not one long show.
+   * its own bigger hit (Matt, item 207: "F-L-A-G, FLAG! V-E-T, VET!"). All by itself (item 214): the word is
+   * no question, so nothing waits for her green.
    */
   async useCharged(gap: number): Promise<void> {
     const b = this.b;
@@ -146,26 +120,15 @@ export class BattleVolleys {
     if (!c || c.part !== b.part) return;
     const up = () => Boolean(b.heroes[0]?.active && !b.heroes[0].floored);
     if (!c.spells.length || !up()) return;
-    // Each word is hers to read, then its runes' sounds: no power's name or taunt over them, nor cut off by them (hunt 15).
+    // The runes' sounds spell a word: no power's name or taunt over them, nor cut off by them (hunt 15).
     const release = b.calls.hold();
     // Said first, so each rune's sound comes with its own stone, not under the next (item 069).
     await b.say('use_runes');
     for (const { word, runes } of c.spells) {
-      if (up()) await this.readFirst(word);
       for (const sound of runes) if (up()) await this.fireRune(sound, gap);
       if (up()) await this.landWord(word);
     }
     release();
-  }
-
-  /** A charged word, written over her hero's head till her green. */
-  private async readFirst(word: string): Promise<void> {
-    const b = this.b;
-    const spot = revealSpot(b, b.heroes[0]!, PLATE.w, PLATE.h + 60, 10);
-    const plate = wordPlate(b.stage, word, spot.x, spot.y - PLATE.h / 2);
-    plate.ready();
-    await b.herGreen(word);
-    plate.down();
   }
 
   /**

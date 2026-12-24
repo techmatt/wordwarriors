@@ -16,7 +16,7 @@ import { FAMILIES, FAMILY_WORDS, sillyWord } from '../../content/phonics/familie
 import { DIGRAPH_SOUNDS, LETTERS, LONG_VOWEL_SOUNDS } from '../../content/phonics/letters';
 import { FETCH_ITEMS, FRAMES, allFrameTokens, allPrefixes, lookalikesOf, sentence, tokenWord } from '../../content/phonics/sentences';
 import { SPELL_WORDS, spellWordsFor } from '../../content/phonics/spelling';
-import { PICTURE_WORDS, SPECIAL_WORDS, WORDS } from '../../content/phonics/words';
+import { PICTURE_WORDS, WORDS } from '../../content/phonics/words';
 import { WAKERS, coreLine, heroKey, homeQuestLine, letterSoundLine, moveKey, moveLine, narratorLine, nameLine, questLine, rimeLine, sillyLine, tauntLine, ultimateLine, villainKey, wakeCastKey, wakeLine, wordLine } from '../../content/voice/ids';
 import { NARRATOR_LINES } from '../../content/voice/script';
 import { ProgressStore, STORE_KEY } from '../../src/state/ProgressStore';
@@ -151,7 +151,7 @@ test("roster: each dad's good forms wear his colour (item 078)", () => {
 test('roster: named counter words are pictured, and neither a move word nor a sentence word', () => {
   // Item 015 draws the counter word from her word bag; a villain's named
   // counter item is flavour for when the draw lands on its word.
-  const pictured = new Set([...PICTURE_WORDS, ...SPECIAL_WORDS].map((w) => w.word));
+  const pictured = new Set(PICTURE_WORDS.map((w) => w.word));
   const frameTokens = new Set(allFrameTokens());
   for (const c of ROSTER) {
     const w = c.counter.word;
@@ -233,7 +233,6 @@ test('voice: every line id the game derives exists in lines.json and the manifes
   for (const t of allFrameTokens()) want.push(wordLine(t));
   for (const f of FETCH_ITEMS) want.push(wordLine(f.word));
   for (const c of ROSTER) want.push(wordLine(c.counter.word));
-  for (const w of SPECIAL_WORDS) want.push(wordLine(w.word));
   for (const c of ROSTER) {
     for (const f of FRAMES) {
       const s = sentence(f.id, { villain: c.id, helper: c.id, hero: c.id }, 'net');
@@ -263,7 +262,7 @@ test('speech rule: a line said while she is asked for a word is never that word'
   // word waits are held to that game's words; `leakIssues` (tests/qa/checks.ts) watches the rest in play.
   const words = (s: string) => s.toLowerCase().split(/[^a-z]+/);
   const asked: [RegExp, readonly string[]][] = [
-    [/^room_/, [...BAG_WORDS, ...ROSTER.map((c) => c.counter.word), ...SPECIAL_WORDS.map((w) => w.word)]],
+    [/^room_/, [...BAG_WORDS, ...ROSTER.map((c) => c.counter.word)]],
     [/^grab_/, GRAB_WORDS],
     [/^machine_/, FAMILY_WORDS],
     [/^charge_/, CHARGE_WORDS],

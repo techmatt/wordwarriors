@@ -9,7 +9,8 @@
  * drawn from the beat's `answers` out of her move bag by the bank's weighting
  * (`drawMove`: shaky and fresh words first; with none of them left in the
  * bag, by the weighting alone, never refilling the bag mid-round), never a
- * word already right this episode; `gift` is the hub's gift word. Its wrong pads are any other move
+ * word already right this episode; a missed word due back (M93) goes first where it is an answer;
+ * `gift` is the hub's gift word. Its wrong pads are any other move
  * words (`padChoice`, as the brawl's), but never another of the beat's sensible answers,
  * so only one pad on the floor makes sense. The last pad beat asks for a little word
  * (item 206, `littleChoice`): her hero's ultimate answers whatever he did.
@@ -25,6 +26,12 @@ import type { ProgressStore } from '../state/ProgressStore';
 import { drawWords } from './bank';
 import { drawMove, littleChoice, padChoice, padWeights, type MoveChoicePlan, type MoveInput, type MovePlan } from './moves';
 import type { Rand } from './random';
+
+/** The move words a story fight's choices can ask for: every pad beat's answers but the last's (a little word's). */
+export function storyAnswers(story: StoryScript): string[] {
+  const beats = [...padBeats(story, 1), ...padBeats(story, 2)].slice(0, -1);
+  return beats.flatMap(({ input }) => ((input?.kind === 'pad' || input?.kind === 'dodgePads') && input.answers !== 'gift' ? input.answers : [])).filter((w) => MOVE_WORDS.includes(w));
+}
 
 export function planStoryMoves(store: ProgressStore, story: StoryScript, input: MoveInput, rand: Rand = Math.random): MovePlan {
   const gift = input.gift;
@@ -47,7 +54,8 @@ export function planStoryMoves(store: ProgressStore, story: StoryScript, input: 
       const bag = store.bag('moves');
       const inBag = new Set(bag.left);
       const bagged = eligible.filter((w) => inBag.has(w));
-      if (bagged.length) right = drawMove(store, bagged, rand, rights);
+      if (input.due && fresh.includes(input.due)) right = input.due;
+      else if (bagged.length) right = drawMove(store, bagged, rand, rights);
       else if (!bag.round) right = drawMove(store, eligible, rand, rights);
       else right = drawWords(store, eligible, 1, rand)[0]!;
     }

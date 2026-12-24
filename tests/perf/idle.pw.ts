@@ -102,8 +102,9 @@ function install(): void {
     let act: (() => void) | null = null;
     const r = s.room;
     const b = s.battle;
-    // Builds before item 211 call it `throw`, a row of words: this bot plays older builds too.
-    const herWord = b?.herWord ?? (b as { throw?: string[] | null } | null)?.throw?.join('+');
+    // Older builds only (this bot plays them too): a word that waited for her green, `throw` before item 211, gone since 214.
+    const old = b as { herWord?: string | null; throw?: string[] | null } | null;
+    const herWord = old?.herWord ?? old?.throw?.join('+');
     const walkAndPress = (me: { x: number; y: number }, to: { x: number; y: number }) => () => {
       if (go(me, to)) green(now);
     };
@@ -126,9 +127,10 @@ function install(): void {
         act = at.kind === 'grab' ? walkAndPress(b.me, at.spot) : () => void go(b.me!, at.spot);
       }
     } else if (s.scene === 'Victory') {
-      // A recap card (item 207) she reads and turns over: hers to do, but nobody judges it, so no answer.
+      // Older builds only: a recap card that waited for her green (items 207 to 213), and the green after the recap.
+      // Since item 214 it all runs by itself (`recapTurn` is gone from the state).
       const turn = (s as { recapTurn?: string | null }).recapTurn;
-      if (turn || s.recapDone) {
+      if (turn || (s.recapDone && 'recapTurn' in s)) {
         kind = 'do';
         key = turn ? `recap:${turn}` : 'recap';
         const at = since.key === key ? since.at : now;

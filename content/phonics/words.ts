@@ -51,14 +51,7 @@ export const SIGHT_WORDS: Word[] = [
   { word: 'bavmorda', decodable: false, character: 'bavmorda' },
 ];
 
-/**
- * Sentence key words that are not CVC: special cases kept because they are
- * the right word for the story (Matt's MICE). Not decodable, so the hint
- * sounds only the first letter, as for a name.
- */
-export const SPECIAL_WORDS: Word[] = [{ word: 'mice', glyph: '🐭', decodable: false }];
-
-export const WORDS: Word[] = [...PICTURE_WORDS, ...SIGHT_WORDS, ...SPECIAL_WORDS];
+export const WORDS: Word[] = [...PICTURE_WORDS, ...SIGHT_WORDS];
 
 /**
  * The bank's other words: its actions (the battle's move pads and the

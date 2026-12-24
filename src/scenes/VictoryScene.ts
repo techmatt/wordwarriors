@@ -1,9 +1,10 @@
 /**
  * Victory: fireworks, confetti, the heroes bouncing on a podium, the villain
  * turned good again and bouncing with them, and the recap: the words she read,
- * a card each, the word alone until she has read it and her green (or a few
- * seconds) turns it over to its picture (item 207). Once the recap is
- * said, a green dot: green fades the recap away and goes on to the victory scene
+ * a card each, dealt as words alone, then turned over to their pictures one
+ * after another, each word said as its card turns. It runs by itself (item
+ * 214): nothing here is a question, so no press is waited for. After a short
+ * look at the finished recap it fades and goes on to the victory scene
  * (EndingScene, item 027), where the villain says its own line, and THE END.
  */
 
@@ -13,19 +14,17 @@ import { WORD_BY_ID, pictureFor } from '../../content/phonics/words';
 import { narratorLine, wordLine } from '../../content/voice/ids';
 import { startMusic } from '../audio/music';
 import { voiceBus } from '../voice/VoiceBus';
-import { sfxBoom, sfxRight, sfxSelect, sfxVictory, sfxWhoosh } from '../audio/sfx';
-import { DEPTH, FONT_COMIC, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH, RECAP_TURN_MS } from '../config';
+import { sfxBoom, sfxRight, sfxVictory, sfxWhoosh } from '../audio/sfx';
+import { DEPTH, FONT_COMIC, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH, RECAP_LOOK_MS } from '../config';
 import { castArt, castFace, castScale, counterWord, countWin, episode, narrator, podiumCheer, podiumCheerRight, podiumSecond, villainSpec } from '../episode/Episode';
 import { variant } from '../episode/lineVariants';
 import { burst, fitImage, fitPicture, shockwave } from '../fx/juice';
 import { SceneGen } from '../sceneGen';
 import { TEX } from '../fx/textures';
 import { Controls } from '../input/Controls';
-import { dadLock } from '../input/dadLock';
 import { startScene } from '../art/gate';
 import { hookState } from '../hookState';
 import { INK } from '../ui/banner';
-import { makeButtonDot } from '../ui/ButtonDot';
 import { Bubbles } from '../ui/Bubbles';
 import { Caption, type KeepOut } from '../ui/Caption';
 import { fitText } from '../ui/fitText';
@@ -43,6 +42,18 @@ const CHEER_SPOT = { x: 168, y: 546 };
 /** Where the other dad cheers when he came in too (hunt 11, M70): on the grass right of the podium, the left spot's mirror. */
 const CHEER_SPOT_RIGHT = { x: GAME_WIDTH - CHEER_SPOT.x, y: CHEER_SPOT.y };
 
+/** The cards are dealt this far apart, and the last stands this long before the first turns over (ms). */
+const DEAL = { gap: 70, look: 450 };
+
+/** A recap card on the table, its word alone till it turns. */
+interface Card {
+  word: string;
+  pic: string | null;
+  box: Phaser.GameObjects.Container;
+  back: Phaser.GameObjects.Rectangle;
+  label: Phaser.GameObjects.Text;
+}
+
 /** A card's room at its biggest, for the caption to keep off. */
 function cardBox(x: number): KeepOut {
   const w = 130 * CARD_SCALE * 1.12 + 12;
@@ -52,17 +63,11 @@ function cardBox(x: number): KeepOut {
 
 export class VictoryScene extends Phaser.Scene {
   private controls!: Controls;
-  /** The recap is said: green goes on to the victory scene. */
-  private ready = false;
-  /** Green was pressed: the recap is fading out. */
+  /** The recap is fading out. */
   private leaving = false;
-  private dot: Phaser.GameObjects.Container | null = null;
   private confetti: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
   private fireworks: Phaser.Time.TimerEvent | null = null;
   private runs = new SceneGen(this);
-  /** Set while a card waits for her green to turn it over, and how long it still waits, ms. */
-  private turn: (() => void) | null = null;
-  private turnLeft = 0;
   /** The recap's cards: the caption keeps off them. */
   private cards: Phaser.GameObjects.Container[] = [];
 
@@ -80,16 +85,9 @@ export class VictoryScene extends Phaser.Scene {
     hookState.room = null;
     hookState.recap = [];
     hookState.recapDone = false;
-    this.ready = false;
     this.leaving = false;
-    this.dot = null;
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      hookState.recapDone = false;
-      hookState.recapTurn = null;
-    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (hookState.recapDone = false));
     this.cards = [];
-    this.turn = null;
-    hookState.recapTurn = null;
     this.controls = new Controls(this);
     this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'room_victory').setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
     // The recap cards light up as each word is said, so the box shows only
@@ -189,36 +187,33 @@ export class VictoryScene extends Phaser.Scene {
       if (gone()) return;
       await voiceBus.say(narratorLine(n, variant('victory_2')));
       if (gone()) return;
-      // Said: a green dot (top right, clear of the title, the podium and the cards), and green goes on to the victory scene.
-      this.dot = makeButtonDot(this, GAME_WIDTH - 90, 105, 'green', 30).setDepth(DEPTH.hud);
-      this.ready = true;
       hookState.recapDone = true;
+      await this.wait(RECAP_LOOK_MS);
+      if (gone()) return;
+      this.toEnding();
     })();
   }
 
-  /** Green on the said recap: the fireworks stop, everything fades, and the victory scene opens. */
+  private wait(ms: number): Promise<void> {
+    return new Promise((resolve) => this.time.delayedCall(ms, () => resolve()));
+  }
+
+  /** The fireworks stop, everything fades, and the victory scene opens. */
   private toEnding(): void {
     if (this.leaving) return;
     this.leaving = true;
-    this.ready = false;
-    hookState.recapDone = false;
-    sfxSelect();
     voiceBus.hush();
     this.fireworks?.remove();
     this.confetti?.stop();
-    const all = this.children.list.filter((o) => o !== this.dot);
-    this.dot?.destroy();
-    this.dot = null;
-    this.tweens.add({ targets: all, alpha: 0, duration: 450, ease: 'Sine.easeIn' });
+    this.tweens.add({ targets: [...this.children.list], alpha: 0, duration: 450, ease: 'Sine.easeIn' });
     this.time.delayedCall(500, () => startScene(this, 'Ending'));
   }
 
   /**
-   * The words she read this episode pop up one by one, each the word alone, to
-   * read once more: her green turns the card over to its picture and it is said
-   * (item 207: she watched up to nine of them said to her). It turns by itself
-   * after `RECAP_TURN_MS`. Shown, never counted: nothing says "six words", and
-   * nobody judges the read, so nothing is recorded.
+   * The words she read this episode, dealt as words alone, all at once, so each
+   * can be read before its turn; then one after another each turns over to its
+   * picture and is said, the next as soon as it is. Shown, never counted: nothing
+   * says "six words", and nobody judges a read, so nothing is recorded.
    * Order is the order she read them (episode.read); words show upper case.
    */
   private async recap(gone: () => boolean): Promise<void> {
@@ -230,58 +225,58 @@ export class VictoryScene extends Phaser.Scene {
       counter: counterWord(),
       keys: (episode.house.plan ?? []).filter((p) => p.slot !== 'counter').map((p) => p.key),
     });
-    const gap = 132;
-    for (const [i, w] of words.entries()) {
+    if (!words.length) return;
+    sfxWhoosh();
+    const cards = words.map((w, i) => this.deal(w, i, words.length));
+    await this.wait(words.length * DEAL.gap + DEAL.look);
+    for (const card of cards) {
       if (gone()) return;
-      const x = GAME_WIDTH / 2 + (i - (words.length - 1) / 2) * gap;
-      const card = this.add.rectangle(0, 0, 130, 170, 0xfffaf0).setStrokeStyle(6, 0x5a4a8a);
-      const pic = this.pictureOf(w);
-      hookState.recap.push({ word: w, picture: pic });
-      // The word alone, big, till the card turns. Shrunk to the card if it is long (a name); never cut off.
-      const label = fitText(this.add.text(0, 0, w.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: '50px', color: INK }).setOrigin(0.5), 116, 60);
-      const parts: Phaser.GameObjects.GameObject[] = [card, label];
-      // Along the bottom, in front of the podium's feet: in the middle of the
-      // screen they hid the grown-ups' heads (item 039).
-      // Over the dialogue box (DEPTH.hud + 5): the card being said is the highlighter.
-      const c = this.add.container(x, CARD_Y, parts).setDepth(DEPTH.hud + 6).setData('qaTarget', `card_${w}`);
-      this.cards.push(c);
-      c.setScale(0);
-      this.tweens.add({ targets: c, scale: CARD_SCALE, duration: 300, ease: 'Back.easeOut' });
-      this.tweens.add({ targets: c, y: CARD_Y - 8, duration: 700, yoyo: true, repeat: -1, delay: 300 + i * 90, ease: 'Sine.easeInOut' });
-      sfxRight();
-      burst(this, x, CARD_Y, { count: 30, speed: 300 });
-      // The card is the highlighter: lit gold and a little bigger until its word is said.
-      card.setStrokeStyle(10, 0xffd23f);
-      this.tweens.add({ targets: c, scale: CARD_SCALE * 1.12, duration: 200, delay: 300, ease: 'Back.easeOut' });
-      // What to do, once: green waits for it, as everywhere.
-      if (i === 0) await voiceBus.say(narratorLine(narrator(), 'recap_read'));
-      if (gone()) return;
-      const dot = makeButtonDot(this, x, CARD_Y - 100, 'green', 18).setDepth(DEPTH.hud + 7);
-      hookState.recapTurn = w;
-      this.turnLeft = RECAP_TURN_MS;
-      await new Promise<void>((resolve) => (this.turn = resolve));
-      this.turn = null;
-      hookState.recapTurn = null;
-      dot.destroy();
-      if (gone()) return;
-      sfxWhoosh();
-      // Over it goes: edge on, then its picture with the word under it.
-      this.tweens.killTweensOf(c);
-      await new Promise<void>((resolve) => this.tweens.add({ targets: c, scaleX: 0, scaleY: CARD_SCALE * 1.12, duration: 110, onComplete: () => resolve() }));
-      if (gone()) return;
-      // A standing person or a wide picture by its own shape (M48: TUG was a thin band), inside the card above its word.
-      if (pic) {
-        c.add(fitPicture(this.add.image(0, -22, pic), 100, 100, CARD_PIC_MAX));
-        label.setY(58);
-        fitText(label.setScale(1).setFontSize(38), 120, 50);
-      }
-      this.tweens.add({ targets: c, scaleX: CARD_SCALE * 1.12, duration: 130, ease: 'Back.easeOut' });
-      this.tweens.add({ targets: c, y: CARD_Y - 8, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      await voiceBus.say(wordLine(w));
-      if (gone()) return;
-      card.setStrokeStyle(6, 0x5a4a8a);
-      this.tweens.add({ targets: c, scale: CARD_SCALE, duration: 200 });
+      await this.turnOver(card, gone);
     }
+  }
+
+  /** Card `i` of `n`, its word alone and big. */
+  private deal(word: string, i: number, n: number): Card {
+    const x = GAME_WIDTH / 2 + (i - (n - 1) / 2) * 132;
+    const back = this.add.rectangle(0, 0, 130, 170, 0xfffaf0).setStrokeStyle(6, 0x5a4a8a);
+    // Shrunk to the card if it is long (a name); never cut off.
+    const label = fitText(this.add.text(0, 0, word.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: '50px', color: INK }).setOrigin(0.5), 116, 60);
+    // Along the bottom, in front of the podium's feet: in the middle of the
+    // screen they hid the grown-ups' heads (item 039).
+    // Over the dialogue box (DEPTH.hud + 5): the card being said is the highlighter.
+    const box = this.add.container(x, CARD_Y, [back, label]).setDepth(DEPTH.hud + 6).setData('qaTarget', `card_${word}`).setScale(0);
+    this.cards.push(box);
+    this.tweens.add({ targets: box, scale: CARD_SCALE, duration: 300, delay: i * DEAL.gap, ease: 'Back.easeOut' });
+    this.bobCard(box, 300 + i * 90);
+    return { word, pic: this.pictureOf(word), box, back, label };
+  }
+
+  private bobCard(box: Phaser.GameObjects.Container, delay = 0): void {
+    this.tweens.add({ targets: box, y: CARD_Y - 8, duration: 700, yoyo: true, repeat: -1, delay, ease: 'Sine.easeInOut' });
+  }
+
+  /** A card's turn: over to its picture, the word under it, lit gold and a little bigger while the word is said. */
+  private async turnOver({ word, pic, box, back, label }: Card, gone: () => boolean): Promise<void> {
+    const big = CARD_SCALE * 1.12;
+    back.setStrokeStyle(10, 0xffd23f);
+    this.tweens.killTweensOf(box);
+    await new Promise<void>((resolve) => this.tweens.add({ targets: box, scaleX: 0, scaleY: big, duration: 110, onComplete: () => resolve() }));
+    if (gone()) return;
+    // A standing person or a wide picture by its own shape (M48: TUG was a thin band), inside the card above its word.
+    if (pic) {
+      box.add(fitPicture(this.add.image(0, -22, pic), 100, 100, CARD_PIC_MAX));
+      label.setY(58);
+      fitText(label.setScale(1).setFontSize(38), 120, 50);
+    }
+    hookState.recap.push({ word, picture: pic });
+    this.tweens.add({ targets: box, scaleX: big, duration: 130, ease: 'Back.easeOut' });
+    this.bobCard(box);
+    sfxRight();
+    burst(this, box.x, CARD_Y, { count: 30, speed: 300 });
+    await voiceBus.say(wordLine(word));
+    if (gone()) return;
+    back.setStrokeStyle(6, 0x5a4a8a);
+    this.tweens.add({ targets: box, scale: CARD_SCALE, duration: 200 });
   }
 
   /**
@@ -298,13 +293,10 @@ export class VictoryScene extends Phaser.Scene {
     return null;
   }
 
-  override update(_time: number, deltaMs: number): void {
+  override update(): void {
     this.controls.update();
-    // A card turns by itself after a while; dad lock holds it.
-    if (this.turn && !dadLock.locked) this.turnLeft -= deltaMs;
-    // Green turns the card that waits for it, and leaves once the recap is said; F2 (skip) goes on at any time.
-    if (this.turn && (this.turnLeft <= 0 || this.controls.pressed('green'))) this.turn();
-    else if ((this.ready && this.controls.pressed('green')) || this.controls.dev('F2')) this.toEnding();
+    // Her buttons do nothing here; F2 (skip) goes on at any time.
+    if (this.controls.dev('F2')) this.toEnding();
     // Not on the way out (item 089: back from the page, the whole recap played again).
     if (this.controls.dev('F9') && !this.leaving) openParent(this, { back: 'Victory' });
     this.controls.endFrame();

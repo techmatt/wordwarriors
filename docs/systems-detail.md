@@ -158,6 +158,9 @@ How the bags draw: `docs/content-words.md`; inside:
 
 - **Word bank:** `tag()` gives `units`, `level`, `vowel`, `onset`, `rime`; `wordWeight`, `refill`,
   `distractorsFor` (`isFirm`). `COVERAGE` measured by `coverageRows`.
+- **A missed word due back** (M93): `record` writes `due` (word → the `episodes` count it is due by);
+  `dueWords` orders them; `src/episode/plans.ts` gives the first to `planMoves` / `planStoryMoves` when a
+  pad can ask for it, else the list to `episodePlans`, which takes one: bridge, side sentence, counter.
 - **Moves:** `drawGift`, `planMoves` (six choices, `CHOICES_PER_PART` a part, the gift first in
   each, one a little word by `drawLittle`). `ownerFor`: the gift is her hero with the helper's move,
   a teammate's ability word that teammate's move, else her hero with the word's effect. `rightPads`
@@ -182,7 +185,7 @@ writing; under `hold` it replaces what `release` restores.
 and implements every host (`BattleWorld`, `StageHost`, `ChoiceHost`,
 `StoryHost`). `BattleSim`: `think()`, `hit()` the one damage path (`HEALTH_FLOORS`,
 `PART1_VILLAIN_FLOOR`), projectiles, taunts, `separate()`. `BattleVolleys`:
-`useAllFetched()` (each volley opens on `throwChoice`, `throwPlan`), `useCharged()`; `herGreen(word)` holds `wordPlate`. `BattleBeats`: combo, `wordFx`, ultimate, `finish`.
+`useAllFetched()` (each volley opens on `throwChoice`, `throwPlan`), `useCharged()`. `BattleBeats`: combo, `wordFx`, ultimate, `finish`.
 `MoveChoice`: pads (`padPlace.ts`: `placeContestPads`, `choiceKeepOff`). `ownerOf(owner,
 word)`; `ambience()` (`ARENAS`).
 

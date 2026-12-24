@@ -193,8 +193,6 @@ export interface BattleInfo {
     /** The villain's body, the same way (item 071, M8, M17), or null with no villain standing. */
     villain: number[] | null;
   } | null;
-  /** A word up for her to read before her green uses it (item 207): a charged one, or the counter's. */
-  herWord: string | null;
   /** Her hero's position on the arena floor. */
   me: { x: number; y: number } | null;
   /** Fetched items used this part. */
@@ -242,10 +240,8 @@ export const hookState: {
   room: RoomInfo | null;
   battle: BattleInfo | null;
   recap: RecapCard[];
-  /** The recap is said and its green is live (on to THE END, item 085). */
+  /** The recap is said: a last look at it, then the victory scene comes by itself (item 214). */
   recapDone: boolean;
-  /** The recap's card waiting for her green to turn it over (item 207), its word. */
-  recapTurn: string | null;
   ending: EndingInfo | null;
   theEnd: TheEndInfo | null;
   /** The scene last opened; '' before the first. */
@@ -257,7 +253,6 @@ export const hookState: {
   battle: null,
   recap: [],
   recapDone: false,
-  recapTurn: null,
   ending: null,
   theEnd: null,
   scene: '',

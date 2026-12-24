@@ -26,7 +26,7 @@ import type { BattleCalls } from './calls';
 import type { BattleHud } from './hud';
 import { BRAWL, type BattleSim, type BattleStats } from './sim';
 import type { FightStage, Phase } from './stages/stage';
-import { revealSpot, wordPlate } from './volleys';
+import { revealSpot } from './volleys';
 
 /**
  * The villain's ultimate wound up (`ultimateWindUp`), handed whole to Part 1's `ultimateFloors` or
@@ -72,8 +72,6 @@ export interface BeatsHost extends BattleWorld {
   wait(s: number): Promise<void>;
   say(key: string): Promise<boolean>;
   guard<T>(p: Promise<T>): Promise<T>;
-  /** Her green, or a few seconds without it (BattleScene): `word` is up for her to read. */
-  herGreen(word: string): Promise<void>;
   team(): Fighter[];
   /** Her own drawn height, the outfit's extra taken off. */
   heroHeight(): number;
@@ -313,14 +311,6 @@ export class BattleBeats {
     for (const f of b.team()) f.invulnerable = true;
     const h = b.heroes[0]!;
     const at = revealSpot(b, h, 190, 190, 0);
-    // Its word first, written over her head: she reads it, and her green uses it (item 207). The villain
-    // stays grown, roaring, until it lands.
-    v.growUntil = b.now + 60_000;
-    const plate = wordPlate(scene, word, at.x, at.y - 60);
-    if (!b.inStory) await b.say('use_item');
-    plate.ready();
-    await b.herGreen(word);
-    plate.down();
     // A standing person or a wide picture by its own shape (M48).
     const item = fitPicture(scene.add.image(at.x, at.y - 95, counterArt()), 130, 130).setDepth(DEPTH.fx + 5);
     const s = item.scale;
@@ -329,10 +319,15 @@ export class BattleBeats {
     scene.tweens.add({ targets: halo, scale: 5, alpha: 0.6, duration: 500, yoyo: true, repeat: -1 });
     sfxSummon();
     flash(scene, 0xfff3a0, 250);
+    // It hangs over her head while the partner calls it, the villain grown and roaring; then its word, big and said,
+    // and it is used, all by itself (item 214: she read it in the attic). A story fight's own beat has called it.
+    if (!b.inStory) {
+      v.growUntil = b.now + 60_000;
+      await b.say('use_item');
+    }
     speedLines(scene, item.x, item.y, 0xfff3a0, 900);
     b.banner(`${counter.name.toUpperCase()}!`, 0xffb703, true);
-    // The thing's own word, which she has read; a named item's banner says more than its word.
-    if (!named) b.calls.soon(wordLine(word), h);
+    void b.guard(voiceBus.sayNext(wordLine(word)));
     await b.wait(0.6);
 
     const beat: CounterBeat = { v, ult, giant, h, item, halo, s, name: counter.name, how: counter.how };

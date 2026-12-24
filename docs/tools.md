@@ -83,7 +83,7 @@ share is steadier than a raw count.
 under a minute) plays many short runs on from a **copy** of her `progress.json` (never the
 live file) and prints how often words she has never read, barely read, reads right and still
 misses come up, by game, the episode each unread word is first read, how many episodes until a word
-she misses is read again, and each game's rooms and longest wait. `--new-first='{"unread":8}'`
+she misses is read again, the move words asked for most, and each game's rooms and longest wait. `--new-first='{"unread":8}'`
 tries other `NEW_FIRST` knobs; the before run above works for it too (copy the script in).
 Run r is seeded `--seed` + r, so to compare over several seeds space them by `--runs` or more (100,
 200, 300): neighbours replay the same runs and a chance gap looks certain.

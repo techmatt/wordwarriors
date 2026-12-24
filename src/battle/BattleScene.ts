@@ -60,7 +60,6 @@ import { FreePlay } from '../fx/freePlay';
 import { SceneGen, isLeaving, markLeaving } from '../sceneGen';
 import { TEX } from '../fx/textures';
 import { Controls } from '../input/Controls';
-import { dadLock } from '../input/dadLock';
 import { arrowLetters, superArrowLetters } from '../rules/arrowLetters';
 import { recordRead } from '../rules/bank';
 import { isDad } from '../rules/cast';
@@ -141,8 +140,6 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   private runs = new SceneGen(this);
   /** The move choice's pads and her walk to them (moveChoice.ts). */
   private readonly choices = new MoveChoice(this);
-  /** A word up for her to read before her green uses it (`herGreen`). */
-  private green: { word: string; left: number; go: () => void } | null = null;
   /** The last move choice's lines (its super's name, "Great move!"): the bag's choice and the runes wait for them. */
   private praise: Promise<void> = Promise.resolve();
   /** Free play (item 060): her jump and casts while she steers her hero. */
@@ -184,7 +181,6 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     this.beats = new BattleBeats(this);
     this.waits = [];
     this.heardWaits = [];
-    this.green = null;
     this.praise = Promise.resolve();
     this.phase = 'intro';
     this.heroes = [];
@@ -461,15 +457,6 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
    */
   waitHeard(ms: number): Promise<void> {
     return this.guard(new Promise((resolve) => this.heardWaits.push({ until: performance.now() + ms, resolve })));
-  }
-
-  /**
-   * `word` is up for her to read (item 207: a charged word, the counter): resolves on her green, or by
-   * itself after `BATTLE_PACE.herGreen`, which dad lock holds. Nobody judges the read, so nothing is recorded.
-   */
-  async herGreen(word: string): Promise<void> {
-    await this.guard(new Promise<void>((resolve) => (this.green = { word, left: this.beat(BATTLE_PACE.herGreen), go: resolve })));
-    this.green = null;
   }
 
   say(key: string): Promise<boolean> {
@@ -959,9 +946,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
       const open = !this.choices.active && me.active && !me.floored && (this.phase === 'fight' || this.phase === 'combo');
       const wasUp = this.play.airborne;
       const body = { x: me.cx, y: me.y, mid: me.y - me.cy + me.height * 0.05, face: Math.sign(this.villain.x - me.x) || 1 };
-      // Her green uses the word that is up, and is no jump till then.
-      const hers = this.green;
-      this.play.update(this.controls, realDt, body, open, { green: !hers, cast: ['blue', 'red', 'yellow'] });
+      this.play.update(this.controls, realDt, body, open, { green: true, cast: ['blue', 'red', 'yellow'] });
       if (this.play.airborne) {
         if (!wasUp) me.squash(0.3);
         me.hop = this.play.height;
@@ -970,10 +955,6 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
         // Only the hop free play set: the retreat's bounce owns its own.
         me.hop = 0;
         this.playHop = false;
-      }
-      if (hers) {
-        if (!dadLock.locked) hers.left -= dt;
-        if (hers.left <= 0 || this.controls.pressed('green')) hers.go();
       }
     }
 
@@ -1021,7 +1002,6 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
       ...this.stats,
       me: this.heroes[0] ? { x: Math.round(this.heroes[0].x), y: Math.round(this.heroes[0].y) } : null,
       choice: this.choices.info(),
-      herWord: this.green?.word ?? null,
       story: this.story?.info() ?? null,
     };
   }

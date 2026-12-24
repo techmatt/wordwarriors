@@ -2,7 +2,7 @@
 
 import type { Page } from '@playwright/test';
 
-import { choose, hubGo, leaveBedroom, pastRecap, playBattle, playEntry, playRoom, playSentenceRoom, press, until, type RoomPlay, type WWState } from '../harness';
+import { choose, hubGo, leaveBedroom, pastRecap, playBattle, playEntry, playRoom, playSentenceRoom, press, state, until, type RoomPlay, type WWState } from '../harness';
 import { dadLockProbe, mashHold } from './probes';
 import type { Recorder } from './recorder';
 import type { Point, Scenario } from './scenarios';
@@ -141,14 +141,17 @@ export async function episode(page: Page, sc: Scenario, rec: Recorder, at: (p: P
   if (probing(sc)) {
     await until(page, (s) => s.scene === 'Victory', 120_000, 'the recap');
   }
-  await until(page, (s) => s.scene === 'Victory' && !s.voice.busy, 180_000, 'victory quiet');
-  await page.waitForTimeout(800);
-  await rec.capture('victory_end');
-  await at('victory');
-  if (sc.endMash && !probing(sc)) return;
-  // The victory scene comes after the recap (item 207).
-  if (probing(sc)) await page.keyboard.press('F2');
-  else await pastRecap(page);
+  // The recap runs on into the victory scene by itself (item 214): the probes and the end masher take it as it starts.
+  if (probing(sc) || sc.endMash) {
+    await until(page, (s) => s.scene === 'Victory' && s.recap.length > 0, 180_000, 'the first card');
+    await at('victory');
+    if (sc.endMash && !probing(sc)) return;
+    if ((await state(page)).scene === 'Victory') await page.keyboard.press('F2');
+  } else {
+    await until(page, (s) => s.scene === 'Ending' || s.recapDone, 180_000, 'the recap said');
+    await rec.capture('victory_end');
+    await pastRecap(page);
+  }
   rec.endingId = (await until(page, (s) => s.scene === 'Ending' && Boolean(s.ending?.id), 60_000, 'the victory scene')).ending!.id;
   await page.waitForTimeout(1500);
   if (probing(sc)) await at('ending');

@@ -40,9 +40,10 @@ CAPITALS with no file named is in `src/config.ts`.
 | "make it the chef episode" | `?ally=dada_jason` (Julia's chef outfit follows) |
 | "here is real art for X" | copy it to `public/art/<id>.png` (ids in `docs/art.md`) |
 | "here are my letter sound recordings" / "here is a recorder zip" | `npm run voice:import -- <zip>`, then `voice:build`; report each card installed or refused and why |
-| "less / more waiting between a battle's beats" / "her words should wait longer" | `BATTLE_PACE` |
+| "less / more waiting between a battle's beats" | `BATTLE_PACE` |
+| "a word she misses should come back sooner" / "a missed move word should calm down sooner" | `NEW_FIRST` (`due`, `readWell`) |
 | "a longer / shorter beat on each of Charge's sounds" / "the spell should wait longer for her" | `CHARGE` (`withMeMs`, `castMs`) |
-| "the recap's cards should wait longer" / "a longer look at the ending" | `RECAP_TURN_MS` / `ENDING_PAUSE` |
+| "a longer look at the finished recap" / "at the ending" | `RECAP_LOOK_MS` / `ENDING_PAUSE` |
 | "a new gesture for X" / "X's rune should fire Y" | X's entry in `RUNES` (`content/phonics/runes.ts`: `gesture`, `move`); no voice commands (the gesture's `text` is not voiced) |
 | "higher / floatier jumps" / "more or fewer shots" / "charge sooner" | `FREE_PLAY` (`jump`, `maxShots`, `chargeMs`, `fullChargeMs`, `shotSpeed`, `shotLifeMs`) |
 | "stop forcing the phonics room" | `FORCE_PHONICS_ROOM` (`CHARGE.weight`, `BRIDGE.weight` then) |

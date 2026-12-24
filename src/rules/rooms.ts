@@ -171,6 +171,11 @@ export interface EpisodeInput {
    * `only`: this word wherever a frame has it, the side rooms' included (`?blank=`).
    */
   little?: { avoid: string[]; sides?: boolean; only?: string };
+  /**
+   * Words she missed that are due back, first first (M93, `dueWords`): one of them, at most, is read here for that
+   * alone, on the bridge, else as a side room's key word, else as the attic's counter.
+   */
+  due?: string[];
 }
 
 /** What the planners share while an episode's rooms are planned (`episodePlans`). */
@@ -184,6 +189,8 @@ interface PlanContext {
   named: string[];
   /** Every word the rooms planned so far read (each a battle item), in planning order. */
   taken: string[];
+  /** The missed word first in line to come back (`EpisodeInput.due`), if any. */
+  due?: string;
 }
 
 type RoomBase = Omit<PlanBase, 'fetches'>;
@@ -229,7 +236,7 @@ const MACHINE: OwnWordsPlanner<MachinePlan> = {
 // The Stretchy Bridge (item 054) reads several words too, never the
 // villain's own named counter word, so the attic can still draw it.
 const BRIDGE: OwnWordsPlanner<BridgePlan> = {
-  plan: (ctx) => planBridge(ctx.store, { avoid: [...ctx.avoid, ...ctx.named], taken: ctx.taken }, ctx.rand),
+  plan: (ctx) => planBridge(ctx.store, { avoid: [...ctx.avoid, ...ctx.named], taken: ctx.taken, ...(ctx.due ? { due: ctx.due } : {}) }, ctx.rand),
   reads: bridgeWords,
   room: (base, b) => ({ ...base, kind: 'bridge', bridge: b, fetches: bridgeWords(b) }),
 };
@@ -358,7 +365,7 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
   // The words she reads outside the rooms: the gift, the right pads and the warm-up's.
   const avoid = new Set([gift, ...(input.moveWords ?? ACTION_WORDS), ...(input.warmup ?? [])]);
   const named = CHARACTER_BY_ID[fill.villain]?.counter.word;
-  const ctx: PlanContext = { store, rand, fill, avoid, named: named ? [named] : [], taken: [] };
+  const ctx: PlanContext = { store, rand, fill, avoid, named: named ? [named] : [], taken: [], ...(input.due?.[0] ? { due: input.due[0] } : {}) };
   const notKeys = new Set(input.notKeys ?? []);
 
   // The games with words of their own plan them first, kind by kind, so the
@@ -403,10 +410,30 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
   /** Each side room's second sentence's key word. */
   const more: (string | undefined)[] = [];
   const firsts: string[] = [];
+  // Not the villain's named counter word either: the attic's to draw (item 092). Nor MOM or DAD (hunt 9, M41).
+  const fetchable = (g: Minigame) =>
+    BAG_WORDS.filter((w) => FETCHABLE.has(w) && !NOT_FETCHED.has(w) && !avoid.has(w) && !notKeys.has(w) && !keys.includes(w) && !taken.includes(w) && !ctx.named.includes(w)).filter(fits(g));
+  // The counter: not a word fetched this episode. Every bag word is decodable (item 009;
+  // the long-vowel KEY and YOYO too since item 048, and may be the counter: item 090).
+  // Nor a thing its room's backdrop paints (hunt 12, M85).
+  const backdrop = new Set(input.notCounter ?? []);
+  const counters = () => BAG_WORDS.filter((w) => !avoid.has(w) && !notKeys.has(w) && !backdrop.has(w) && !keys.includes(w) && !taken.includes(w)).filter(fits(games[2]));
+  // A missed word due back (M93): the first one a sentence can end in, and which; none if the bridge has one already.
+  const back = ((): { word: string; game: Minigame } | undefined => {
+    if (ctx.due && taken.includes(ctx.due)) return undefined;
+    // Not a sentence with a little word missing: its last word is said to her, not read.
+    const sides = [0, 1].flatMap((i) => [gaps[i]?.[0] ? undefined : games[i], gaps[i]?.[1] ? undefined : seconds[i]]).filter((g) => g?.kind === 'sentence') as Minigame[];
+    for (const word of input.due ?? []) {
+      const game = sides.find((g) => fetchable(g).includes(word)) ?? (counters().includes(word) ? games[2] : undefined);
+      if (game) return { word, game };
+    }
+    return undefined;
+  })();
+  /** `g`'s key word: the missed one that is due, if it is this sentence's, else a draw from `eligible`. */
+  const keyFor = (g: Minigame, eligible: string[], boost?: (w: string) => number): string =>
+    back?.game === g ? back.word : drawKey(store, eligible.filter((w) => w !== back?.word), rand, [...keys, ...taken], boost);
   const fetchKey = (g: Minigame): string => {
-    // Not the villain's named counter word either: the attic's to draw (item 092). Nor MOM or DAD (hunt 9, M41).
-    const eligible = BAG_WORDS.filter((w) => FETCHABLE.has(w) && !NOT_FETCHED.has(w) && !avoid.has(w) && !notKeys.has(w) && !keys.includes(w) && !taken.includes(w) && !ctx.named.includes(w)).filter(fits(g));
-    const key = drawKey(store, eligible, rand, [...keys, ...taken]);
+    const key = keyFor(g, fetchable(g));
     keys.push(key);
     return key;
   };
@@ -421,12 +448,7 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
     firsts.push(fetchKey(games[i]!));
     if (seconds[i]) more[i] = fetchKey(seconds[i]!);
   }
-  // The counter: not a word fetched this episode. Every bag word is decodable (item 009;
-  // the long-vowel KEY and YOYO too since item 048, and may be the counter: item 090).
-  // Nor a thing its room's backdrop paints (hunt 12, M85).
-  const backdrop = new Set(input.notCounter ?? []);
-  const eligible = BAG_WORDS.filter((w) => !avoid.has(w) && !notKeys.has(w) && !backdrop.has(w) && !keys.includes(w) && !taken.includes(w)).filter(fits(games[2]));
-  firsts.push(drawKey(store, eligible, rand, [...keys, ...taken], (w) => (w === named ? NAMED_COUNTER_BOOST : 1)));
+  firsts.push(keyFor(games[2], counters(), (w) => (w === named ? NAMED_COUNTER_BOOST : 1)));
 
   const slots = ['a', 'b', 'counter'] as const;
   const roomIds = [input.rooms[0], input.rooms[1], input.counterRoom];

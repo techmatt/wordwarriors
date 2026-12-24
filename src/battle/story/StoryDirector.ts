@@ -32,7 +32,7 @@ import { personOf } from '../../../content/battle/roster';
 import { narratorLine, storyLine } from '../../../content/voice/ids';
 import { voiceBus } from '../../voice/VoiceBus';
 import { sfxBoom, sfxFire, sfxJump, sfxPoof, sfxShout, sfxStomp, sfxTwinkle, sfxUltimate, sfxWhoosh } from '../../audio/sfx';
-import { DEPTH, GAME_WIDTH, RUNE_GAP } from '../../config';
+import { BATTLE_PACE, DEPTH, GAME_WIDTH, RUNE_GAP } from '../../config';
 import type { WindUp } from '../beats';
 import { episode, narrator } from '../../episode/Episode';
 import { burst, fitImage, flash, floatText, hitstop, popIn, punch, shake, shockwave, slowmo, speedLines } from '../../fx/juice';
@@ -179,7 +179,7 @@ export class StoryDirector {
     const b = this.b;
     const any = episode.fetched.length > 0 || (episode.charged?.part === b.part && episode.charged.spells.length > 0);
     if (beat.all && any) await this.sayAll(beat.lines);
-    if (beat.all) await b.useAllFetched(b.beat(1.4));
+    if (beat.all) await b.useAllFetched(b.beat(BATTLE_PACE.fetchGap));
     await b.useCharged(b.beat(RUNE_GAP));
     if (beat.all && any) await this.sayAll(beat.after);
     // Back to her mark from the last thing's pad: the next dodge starts from there.

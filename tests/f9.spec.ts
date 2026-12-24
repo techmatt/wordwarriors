@@ -7,7 +7,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 
-import { BATTLE_SPEED, boot, choose, collectErrors, debugTagShown, expectNoErrors, pickPad, press, state, until, type WW, type WWState } from './harness';
+import { BATTLE_SPEED, boot, choose, collectErrors, debugTagShown, expectNoErrors, pickPad, state, until, type WW, type WWState } from './harness';
 
 const music = async (page: Page) => (await state(page)).music;
 
@@ -32,7 +32,7 @@ test("F9 in the battle's closing fade does not play the finished fight again (th
     const s = await until(page, (st) => Boolean(st.battle?.choice?.open) || st.battle?.phase === 'end', 90_000, 'a choice or the end');
     if (s.battle?.phase === 'end') break;
     await pickPad(page, s.battle!.choice!.right);
-    await until(page, (st) => !st.battle?.choice, 30_000, 'choice closed');
+    await until(page, (st) => st.battle?.choice?.right !== s.battle!.choice!.right, 30_000, 'choice closed');
   }
   // Pressed from the page, on the first frame of the fade, and still fading two frames on (item 202): it lasts 60 ms
   // at the battle clock, a press from here could land in the next scene, where F9 opens the page, rightly.
@@ -64,12 +64,8 @@ test('F9 as the recap fades out is ignored: the victory scene comes, not the rec
   const errors = collectErrors(page);
   await boot(page, '?scene=victory&nojourney=1&read=bed,hat');
   await until(page, (s) => s.scene === 'Victory', 60_000, 'the recap');
-  await expect.poll(() => page.evaluate(() => {
-    const ww = (window as unknown as WW).__ww;
-    ww.hush();
-    return (ww.state() as WWState).recapDone;
-  }), { timeout: 60_000 }).toBe(true);
-  await press(page, 'green');
+  // F2 starts the fade the recap ends in by itself.
+  await page.keyboard.press('F2');
   await page.keyboard.press('F9');
   await until(page, (s) => s.scene === 'Ending', 15_000, 'the victory scene');
   await page.keyboard.press('F2');

@@ -127,6 +127,8 @@ export class BridgeRoom extends HouseSideRoom {
   private voiced = true;
   /** Any help this word: a hint, or the stones sounding after a miss. */
   private aided = false;
+  /** "These stones are quiet" is said once a visit (M95). */
+  private quietSaid = false;
   /** The far-bank instruction is said once per word. */
   private toldFind = false;
   private stones: Stone[] = [];
@@ -151,6 +153,7 @@ export class BridgeRoom extends HouseSideRoom {
     this.index = crossed < 0 ? this.plan.rounds.length : crossed;
     this.finished = crossed < 0;
     this.phase = 'intro';
+    this.quietSaid = false;
     this.flow++;
     this.stones = [];
     this.onStone = -1;
@@ -363,8 +366,10 @@ export class BridgeRoom extends HouseSideRoom {
     this.makePictures(r);
     await this.wait(250 + r.units.length * 90);
     if (f !== this.flow) return;
-    const lines = [first ? 'bridge_intro' : 'bridge_next', ...(!this.voiced ? ['bridge_quiet'] : first ? [] : ['bridge_slide'])];
-    await this.narrate(...lines);
+    // Silent stones say so once a visit, then the usual slide line (M95).
+    const quiet = !this.voiced && !this.quietSaid;
+    if (quiet) this.quietSaid = true;
+    await this.narrate(first ? 'bridge_intro' : 'bridge_next', ...(quiet ? ['bridge_quiet'] : first ? [] : ['bridge_slide']));
     if (f !== this.flow || this.phase !== 'intro') return;
     this.phase = 'slide';
     this.locked = false;
@@ -693,7 +698,7 @@ export class BridgeRoom extends HouseSideRoom {
       this.stonesHint();
       return;
     }
-    const key = this.phase === 'slide' ? (this.voiced ? 'bridge_slide' : 'bridge_quiet') : this.phase === 'pick' ? 'bridge_find' : null;
+    const key = this.phase === 'slide' ? 'bridge_slide' : this.phase === 'pick' ? 'bridge_find' : null;
     if (!key) return;
     const phase = this.phase;
     this.releaseHeld();

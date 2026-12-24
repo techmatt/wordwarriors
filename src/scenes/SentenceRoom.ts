@@ -3,7 +3,7 @@
  * and three things standing on pedestals. She reads the sentence, then walks
  * to the thing its last word names and presses green; it flies into her bag.
  *
- *   RILLA IS SCARED OF MICE            (mice, a hen, a jet on pedestals)
+ *   WE CAN USE THE NET                 (a net, a hen, a jet on pedestals)
  *
  * A side room's visit is two sentences (item 207), each a `Task`. The first has three passes,
  * all no-fail; the second starts at `read`:
@@ -19,8 +19,7 @@
  * - `find`: the pedestals wake up as the key word is sounded out one sound at a time, never
  *   blended and never said whole, and she may answer over the sounds (item 207): she walks to
  *   the answer, and her next green takes the picture she stands at. Yellow sounds out the key word again
- *   (SH of SHIP is one sound; a non-decodable word like MICE gives only its
- *   first sound), and so does a miss.
+ *   (SH of SHIP is one sound), and so does a miss.
  *
  * The key word is never spoken until she has answered: the prefix line stops
  * before it, and its own `word_<key>` line plays only as confirmation, after
@@ -44,7 +43,6 @@
 import Phaser from 'phaser';
 
 import { tokenWord } from '../../content/phonics/sentences';
-import { WORD_BY_ID } from '../../content/phonics/words';
 import { narratorLine, villainKey, wordLine } from '../../content/voice/ids';
 import { voiceBus, type Utterance } from '../voice/VoiceBus';
 import { sfxRight, sfxStep, sfxSummon } from '../audio/sfx';
@@ -803,9 +801,7 @@ export class SentenceRoom extends HouseSideRoom {
     const letters = this.tokenTexts[this.keyIndex]!;
     // The shared rule (src/rules/soundOut.ts): a long-vowel word spells its sounds out (KEY is K, then long E on EY).
     const steps = soundOut(key);
-    // A word that does not sound out (MICE) gets just its first sound.
-    const most = WORD_BY_ID[key]?.decodable === false ? 1 : steps.length;
-    for (const step of steps.slice(0, most)) {
+    for (const step of steps) {
       if (!live()) break;
       const lit = letters.slice(step.index, step.index + step.span);
       for (const other of letters) other.setColor(INK);

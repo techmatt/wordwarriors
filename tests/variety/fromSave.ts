@@ -127,6 +127,8 @@ const again = [0, 0];
 const metBy: number[][] = [];
 /** Episodes from a miss until the word is read again; one not read again by the run's end counts as NEVER. */
 const back: number[] = [];
+/** How often each move word was the one to find on the pads, the gift's too (M94). */
+const asked: Record<string, number> = {};
 /** Rooms a game had in the first EPISODES, and the longest wait between two, over the runs. */
 const games: Record<string, { rooms: number; gap: number }> = {};
 
@@ -170,6 +172,7 @@ function playRun(run: number): void {
       g.gap = Math.max(g.gap, e - (last[k] ?? 0));
       last[k] = e;
     }
+    for (const w of new Set([...got.pads!, ...got.gift!])) asked[w] = (asked[w] ?? 0) + 1;
     // The little words are no bank words: counted by word, not by group.
     for (const k of ['little gaps', 'little pads']) for (const w of got[k]!) (byPlace[k] ??= {})[w] = (byPlace[k]![w] ?? 0) + 1;
     for (const k of stood.values()) standing[k]![1] += 1;
@@ -188,10 +191,10 @@ function playRun(run: number): void {
 const NEVER = 9999;
 if (PART) {
   for (let run = Number(PART); run < RUNS; run += JOBS) playRun(run);
-  console.log(`PART ${JSON.stringify({ reads, byPlace, standing, again, metBy, back, games, firstRead: Object.fromEntries(firstRead) })}`);
+  console.log(`PART ${JSON.stringify({ reads, byPlace, standing, again, metBy, back, games, asked, firstRead: Object.fromEntries(firstRead) })}`);
   process.exit(0);
 }
-interface Part { reads: typeof reads; byPlace: typeof byPlace; standing: typeof standing; again: number[]; metBy: number[][]; back: number[]; games: typeof games; firstRead: Record<string, number[]> }
+interface Part { reads: typeof reads; byPlace: typeof byPlace; standing: typeof standing; again: number[]; metBy: number[][]; back: number[]; games: typeof games; asked: typeof asked; firstRead: Record<string, number[]> }
 const parts = await Promise.all(Array.from({ length: JOBS }, (_, i) => new Promise<Part>((done, fail) => {
   const child = spawn(process.execPath, ['--import', 'tsx', ...process.argv.slice(1), `--part=${i}`], { stdio: ['ignore', 'pipe', 'inherit'] });
   let out = '';
@@ -209,6 +212,7 @@ for (const p of parts) {
   for (const [w, at] of Object.entries(p.firstRead)) firstRead.get(w)!.push(...at);
   metBy.push(...p.metBy);
   back.push(...p.back);
+  for (const [w, c] of Object.entries(p.asked)) asked[w] = (asked[w] ?? 0) + c;
   for (const [k, g] of Object.entries(p.games)) games[k] = { rooms: (games[k]?.rooms ?? 0) + g.rooms, gap: Math.max(games[k]?.gap ?? 0, g.gap) };
   again[0]! += p.again[0]!;
   again[1]! += p.again[1]!;
@@ -239,6 +243,9 @@ console.log(`\nWords the episode before also had her read: ${((100 * again[0]!) 
 back.sort((a, b) => a - b);
 const within = (e: number) => `${((100 * back.filter((x) => x <= e).length) / Math.max(1, back.length)).toFixed(0)}%`;
 console.log(`\nA word she misses is read again after ${median(back)} episodes (median); within 3: ${within(3)}, 5: ${within(5)}, 10: ${within(10)}, ${EPISODES / 2}: ${within(EPISODES / 2)}.`);
+const top = Object.entries(asked).sort((a, b) => b[1] - a[1]);
+const mean = top.reduce((s, [, c]) => s + c, 0) / ACTIONS.length;
+console.log(`Move words asked for, the most first: ${top.slice(0, 5).map(([w, c]) => `${w.toUpperCase()} in ${((100 * c) / n).toFixed(1)}% of episodes (${(c / mean).toFixed(1)}x the mean)`).join(', ')}.`);
 console.log(`Games, rooms per 10 episodes (longest wait, episodes): ${Object.entries(games).sort((a, b) => b[1].rooms - a[1].rooms).map(([k, g]) => `${k} ${((10 * g.rooms) / n).toFixed(1)} (${g.gap})`).join(', ')}.`);
 const at = (e: number) => (metBy.reduce((s, c) => s + (c[Math.min(e, c.length) - 1] ?? 0), 0) / RUNS).toFixed(1);
 console.log(`\nOf the ${unread.length} never read, read by episode: ${[1, 2, 3, 5, 10, 15, 20, 30, 50].filter((e) => e <= MEET).map((e) => `${e}: ${at(e)}`).join(', ')}.`);
