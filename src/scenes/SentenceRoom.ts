@@ -11,14 +11,12 @@
  * - `listen` (skipped once the frame is solid): the sentence is read to her
  *   up to the key word, each banner word lighting as it is spoken. At the key
  *   word the voice stops and the word pulses in silence: that one is hers.
- * - `read`: her turn, nothing lit. Her one green reads the sentence aloud,
- *   word by word, each banner word lighting as its `word_<x>` line is said
- *   (item 085: no more one green per word). The read stops at the key word,
- *   which lights in silence. Yellow before that green says the
- *   instruction again. Then the pass becomes...
+ * - `read`: her turn, told so, then by itself (Matt, item 216) the sentence is read for her to
+ *   read along, word by word, each banner word lighting as its `word_<x>` line is said. The
+ *   read stops at the key word, which lights in silence. Then the pass becomes...
  * - `find`: the pedestals wake up as the key word is sounded out one sound at a time, never
  *   blended and never said whole, and she may answer over the sounds (item 207): she walks to
- *   the answer, and her next green takes the picture she stands at. Yellow sounds out the key word again
+ *   the answer, and her green takes the picture she stands at. Yellow sounds out the key word again
  *   (SH of SHIP is one sound), and so does a miss.
  *
  * The key word is never spoken until she has answered: the prefix line stops
@@ -57,7 +55,6 @@ import { progress } from '../state/progress';
 import type { RoomInfo } from '../hookState';
 import { Bag } from '../ui/Bag';
 import { bannerArt, bannerPanelWidth, inkOf, PANEL_MARGIN, tagPanel } from '../ui/banner';
-import { makeButtonDot } from '../ui/ButtonDot';
 import type { CaptionMode, KeepOut } from '../ui/Caption';
 import { voiceBank } from '../voice/VoiceBank';
 import { NEAR_SCALE, type Spot } from '../world/RoomScene';
@@ -96,14 +93,14 @@ const BANNER_GAP = 10;
 const KEY_BEAT_MS = 1200;
 /** How big the lit word grows (the layout leaves room for it). */
 const LIT_SCALE = 1.08;
-/** The biggest the key word grows: its pulse in the listening pass, its pop as her read reaches it, a lit letter (room left for it, item 128). */
+/** The biggest the key word grows: its pulse in the listening pass, its pop as the read reaches it, a lit letter (room left for it, item 128). */
 const KEY_GROW = 1.3;
 /** The pause after each letter sound, so the sounds never run together. */
 const LETTER_GAP_MS = 450;
 /** A gap's sign, and lit by a hint. */
 const SIGN = 0xfff8e8;
 const SIGN_LIT = 0xffe066;
-/** Her green's read: the breath between one word's line and the next. */
+/** Her turn's read: the breath between one word's line and the next. */
 const WORD_GAP_MS = 120;
 /** A gap's key word picture on the banner, its side as a share of the words' ink height (grown LIT_SCALE it still fits KEY_GROW), and the air before it. */
 const KEY_PIC = 1.2;
@@ -111,7 +108,7 @@ const KEY_PIC_GAP = 14;
 /** A gap's written words on the pedestals: the sign's height and least width. */
 const SIGN_H = 92;
 const SIGN_MIN_W = 130;
-/** Her green's read: the key word lit in silence before its sounds. */
+/** Her turn's read: the key word lit in silence before its sounds. */
 const KEY_LIT_MS = 400;
 /** The smudge over the note's last word. */
 const SMUDGE = 0x6b5a7a;
@@ -133,9 +130,7 @@ export class SentenceRoom extends HouseSideRoom {
   private skipped = false;
   /** The highlighted token, or -1. */
   private index = -1;
-  /** Her green's read is under way (pass `read`, from the press until the pedestals wake). */
-  private reading = false;
-  /** Every token her green's read lit, in order (the tests' hook). */
+  /** Every token her turn's read lit, in order (the tests' hook). */
   private readLit: number[] = [];
   /** One container per token, centred on the word, so it can pulse in place. */
   private tokenBoxes: Phaser.GameObjects.Container[] = [];
@@ -145,16 +140,12 @@ export class SentenceRoom extends HouseSideRoom {
   private bannerRows = 1;
   /** A cap on a picture's box (hunt 12, M82: a standing person no taller than the square under a two-row banner), or none. */
   private picMax: { w: number; h: number } | undefined;
-  /** The cream band's bottom edge, around the banner's middle (item 128): the read dot sits just under it. */
-  private panelBottom = 70;
   /** Each token's Text objects: one for a frame word, one per letter for the key word. */
   private tokenTexts: Phaser.GameObjects.Text[][] = [];
   /** While a line plays, the banner follows it: line id and how many tokens it covers. */
   private karaoke: { id: string; n: number } | null = null;
   private bag!: Bag;
   private banner!: Phaser.GameObjects.Container;
-  /** In `read`, before her green, a green dot under the first word: the read is hers to start. */
-  private readDot!: Phaser.GameObjects.Container;
 
   constructor() {
     super('SentenceRoom' satisfies SceneKey);
@@ -181,7 +172,6 @@ export class SentenceRoom extends HouseSideRoom {
     this.soundsOn = false;
     this.skipped = false;
     this.index = -1;
-    this.reading = false;
     this.readLit = [];
     this.karaoke = null;
     // Back from the parent page (F9) after a miss: still a miss.
@@ -270,7 +260,6 @@ export class SentenceRoom extends HouseSideRoom {
       new Phaser.Geom.Rectangle(Math.min(...xs) - 250, top, Math.max(...xs) - Math.min(...xs) + 500, foot - top),
     ];
     this.bag = this.moodAndBag(avoid);
-    this.readDot = makeButtonDot(this, 0, 0, 'green', 16).setDepth(DEPTH.hud).setVisible(false);
     // Back from the parent page (F9) after she found it, mid-celebration: the
     // room is done, so straight back to the hub (item 039: it replayed, and a
     // second find fetched and recorded the word twice). No banner: the last
@@ -488,7 +477,6 @@ export class SentenceRoom extends HouseSideRoom {
     const art = bannerArt(this, BANNER_W, panelH);
     this.bannerH = art.height;
     this.bannerRows = rows.length;
-    this.panelBottom = art.panel[3];
     rows.forEach((row, r) => {
       const [left, right] = overhang(row);
       let x = -rowWidth(row) / 2 + (left - right) / 2;
@@ -535,18 +523,6 @@ export class SentenceRoom extends HouseSideRoom {
     });
   }
 
-  /**
-   * Before her green in `read`, the green dot bobs under the first word; hidden otherwise.
-   * On the banner's bottom trim, just under the cream band (hunt 9: under the whole banner, item 128's taller art hung
-   * it 115 px below the word, over the top of the left picture, where a green dot means "take this").
-   */
-  private placeReadDot(time: number): void {
-    const box = this.tokenBoxes[0];
-    const show = this.pass === 'read' && !this.locked && !!box;
-    this.readDot.setVisible(show);
-    if (show) this.readDot.setPosition(this.banner.x + box.x, this.banner.y + this.panelBottom + 14 + Math.sin(time / 180) * 4);
-  }
-
   /** Say a line with the banner following it, word by word, over the first `n` tokens. */
   private async readAlong(id: string, n: number): Promise<void> {
     this.karaoke = { id, n };
@@ -557,7 +533,6 @@ export class SentenceRoom extends HouseSideRoom {
   override update(time: number, deltaMs: number): void {
     super.update(time, deltaMs);
     this.followVoice();
-    this.placeReadDot(time);
     if (this.task.gap) for (const spot of this.spots) {
       const sign = spot.obj.getData('pic') as Phaser.GameObjects.Container | undefined;
       const lit = spot.correct === true && this.pass === 'find' && time < this.litUntil;
@@ -612,6 +587,8 @@ export class SentenceRoom extends HouseSideRoom {
     this.pass = 'read';
     this.light(-1);
     await this.narrate('room_your_turn');
+    if (this.pass !== 'read') return; // F4 jumped ahead meanwhile
+    await this.readAloud();
   }
 
   /**
@@ -660,10 +637,9 @@ export class SentenceRoom extends HouseSideRoom {
     if (this.pass === 'find') this.litUntil = this.time.now + LITTLE.litMs;
   }
 
-  /** Her green's read is over (or F4 skipped it): wake the pedestals. */
+  /** Her turn's read is over (or F4 skipped it): wake the pedestals. */
   private async startFind(narrate = true): Promise<void> {
     this.pass = 'find';
-    this.reading = false;
     this.walking = true;
     this.light(this.task.gap?.at ?? this.keyIndex);
     for (const spot of this.spots) {
@@ -690,15 +666,9 @@ export class SentenceRoom extends HouseSideRoom {
     await this.narrate('room_find');
   }
 
-  /**
-   * In `read`, her one green reads the whole sentence (`readAloud`). In
-   * `find` green takes the picture she stands at. Everywhere else it is
-   * consumed (and input is locked while the read plays anyway).
-   */
+  /** In `find` green takes the picture she stands at. Everywhere else it is consumed (and input is locked anyway). */
   protected override onGreen(): boolean {
-    if (this.pass === 'find') return false;
-    if (this.pass === 'read' && !this.reading) void this.readAloud();
-    return true;
+    return this.pass !== 'find';
   }
 
   /** A little puff on a banner word as it lights. */
@@ -708,14 +678,13 @@ export class SentenceRoom extends HouseSideRoom {
   }
 
   /**
-   * Her green's read (item 085): each frame word lit and said in turn, with
+   * Her turn's read, which starts by itself (item 216): each frame word lit and said in turn, with
    * its own `word_<x>` line, so light and voice stay together; then the key
    * word lights in silence, the pedestals wake and it is sounded out, unit by unit, never said
    * whole. Locked up to the sounds; F4 may cut it short.
    */
   private async readAloud(): Promise<void> {
     const s = this.task.sentence;
-    this.reading = true;
     this.locked = true;
     this.readLit = [];
     sfxStep(0);
@@ -745,16 +714,12 @@ export class SentenceRoom extends HouseSideRoom {
     return this.pass === 'done' && this.walking;
   }
 
-  /** Yellow says something again only before her read (the instruction) and while she finds the key word. */
+  /** Yellow helps only while she finds the key word: before that nothing waits for her. */
   protected override hasHint(): boolean {
-    return (this.pass === 'read' && !this.reading) || this.pass === 'find';
+    return this.pass === 'find';
   }
 
   protected override hint(idle = false): void {
-    if (this.pass === 'read') {
-      if (!this.reading) void this.narrateAgain('room_your_turn');
-      return;
-    }
     if (this.pass !== 'find') return;
     if (this.task.gap) {
       void this.findWord(...(idle ? ['room_gap'] : []));
@@ -818,12 +783,13 @@ export class SentenceRoom extends HouseSideRoom {
   }
 
   /**
-   * An instruction unlocks input when it ends, but once the answer is found
+   * An instruction unlocks input when it ends, but her turn's read follows its own
+   * at once, and once the answer is found
    * the room stays locked: on the F4 path the hushed narrate()/speak() ends
    * after found() has begun and would otherwise unlock mid-celebration.
    */
   protected override stayLocked(): boolean {
-    return this.pass === 'done';
+    return this.pass === 'read' || this.pass === 'done';
   }
 
   /** Dev F4: jump straight to `find` (no lines) and hand back the right object. */
@@ -970,6 +936,6 @@ export class SentenceRoom extends HouseSideRoom {
 
   protected override extraHooks(): Partial<RoomInfo> {
     const { sentence: s, gap } = this.task;
-    return { sentence: { nth: this.nth, of: this.tasks.length, smudged: this.smudge !== null, tokens: [...s.tokens], key: s.key, frame: s.frame, pass: this.pass, index: this.index, gap: gap ? { word: this.answer, at: gap.at, words: [...gap.words], open: this.blank !== null, lit: this.time.now < this.litUntil } : null, skipped: this.skipped, readLit: [...this.readLit], readDot: this.readDot.visible ? { x: this.readDot.x, y: this.readDot.y } : null, bannerBottom: this.banner ? this.banner.y + this.bannerH / 2 : 0 } };
+    return { sentence: { nth: this.nth, of: this.tasks.length, smudged: this.smudge !== null, tokens: [...s.tokens], key: s.key, frame: s.frame, pass: this.pass, index: this.index, gap: gap ? { word: this.answer, at: gap.at, words: [...gap.words], open: this.blank !== null, lit: this.time.now < this.litUntil } : null, skipped: this.skipped, readLit: [...this.readLit] } };
   }
 }

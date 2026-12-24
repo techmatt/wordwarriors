@@ -1,5 +1,5 @@
 /**
- * Victory scenes (item 027): after battle 2, before the recap, the villain,
+ * Victory scenes (item 027): after battle 2 and the recap, the villain,
  * good again, does something nice with everyone who took part (the hero, the
  * ally, the dads there). One is drawn per episode, never last episode's, and
  * a scene that fits the cast is likelier (src/rules/endings.ts).

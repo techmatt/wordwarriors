@@ -13,8 +13,8 @@ const IDLE_MS = 9000;
 /** How a scenario plays a room (`playRoom`): wrong first when asked, a beat after a wrong object, standing still at the key word when idle. */
 const roomPlay = (sc: Scenario, idle = Boolean(sc.idle)): RoomPlay => ({ wrongFirst: Boolean(sc.wrong), wrongPauseMs: 400, idleMs: idle ? IDLE_MS : 0 });
 
-/** A sentence room at her turn: her read, or with a gap (item 206), which has none, the find. */
-const herTurn = (s: WWState): boolean => s.scene === 'SentenceRoom' && !s.room?.locked && (s.room?.sentence?.pass === 'read' || Boolean(s.room?.sentence?.gap && s.room.sentence.pass === 'find'));
+/** A sentence room at her turn: the find (its read runs by itself, item 216). */
+const herTurn = (s: WWState): boolean => s.scene === 'SentenceRoom' && !s.room?.locked && s.room?.sentence?.pass === 'find';
 
 /** An idle child: wait for the choice to be up, then stand still. */
 async function standStill(page: Page, sc: Scenario, ready: (s: WWState) => boolean, what: string): Promise<void> {

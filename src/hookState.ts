@@ -34,8 +34,8 @@ export interface RoomInfo {
   bedroom?: { id: string; asleep: boolean; turn: number; busy: boolean; riding: boolean; state: string; followers: number; hero: { rise: number; size: number }; toys: { id: string; busy: boolean; dressed: boolean }[] };
   /** Ghost boxes in Spelling: the word and how many letters are in. */
   spelling?: { word: string; filled: number };
-  /** The sentence game (`gap`: a little word is missing, item 206): its tokens (upper case), key word, frame, which pass, the token in play, and every token her green's read lit, in order. `nth` of `of`: the visit's task on now (item 207); `smudged`: the attic's note still hides its last word. */
-  sentence?: { nth: number; of: number; smudged: boolean; tokens: string[]; key: string; frame: string; pass: 'listen' | 'read' | 'find' | 'done'; index: number; gap: { word: string; at: number; words: string[]; open: boolean; lit: boolean } | null; skipped: boolean; readLit: number[]; readDot?: { x: number; y: number } | null; bannerBottom?: number };
+  /** The sentence game (`gap`: a little word is missing, item 206): its tokens (upper case), key word, frame, which pass, the token in play, and every token her turn's read lit, in order. `nth` of `of`: the visit's task on now (item 207); `smudged`: the attic's note still hides its last word. */
+  sentence?: { nth: number; of: number; smudged: boolean; tokens: string[]; key: string; frame: string; pass: 'listen' | 'read' | 'find' | 'done'; index: number; gap: { word: string; at: number; words: string[]; open: boolean; lit: boolean } | null; skipped: boolean; readLit: number[] };
   /** The home warm-up (item 033): the word to grab now, of the hall's two `words` (item 207), its level on the ramp (1 easiest), misses so far, the hall's pictures. */
   grab?: { word: string; words: string[]; level: number; misses: number; objects: string[]; phase: string };
   /** The word machine (item 026): the round in play (`index` of `rounds`), its tiles, and what is in the slot. */

@@ -162,6 +162,7 @@ function install(): void {
         key = `say:${r.bridge.word}`;
         if ((r.bridge as { asking?: boolean }).asking) act = () => void w.__ww.dad('yes');
       } else if (r.sentence?.pass === 'read') {
+        // Older builds only: her green began the read (item 216: it starts by itself, input locked).
         kind = 'do';
         key = `read:${r.round}`;
         act = () => green(now);

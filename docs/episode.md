@@ -52,8 +52,8 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
 9. **Victory**: the recap on a podium: she on top, her ally (or the waking dad) left, the
    villain right; with an ally the waking dad cheers on the grass left (`podiumCheer`), the
    other dad, if he came, right. At most nine cards (gift, move words, counter and each
-   room's last word always stay; `recapWords`), each the word alone until it
-   turns over, one after another, and is said. After a short look (`RECAP_LOOK_MS`) comes the
+   room's last word always stay; `recapWords`), popping in one after another with its
+   picture as its word is said, no press. After a short look (`RECAP_LOOK_MS`) comes the
    **victory scene** (`content/house/endings.ts`; random, never last episode's): the reformed
    villain and everyone do something nice, four voiced lines, about 16 s. Then **THE END**
    (`src/scenes/TheEndScene.ts`): the hub, her heroes bouncing, a fanfare, no voice. Only

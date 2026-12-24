@@ -501,30 +501,11 @@ async function walkHeroTo(page: Page, x: number, y: number, close = 20): Promise
 }
 
 /**
- * Take the sentence room to its key word: wait for pass `read` (or `find`,
- * when it is already there), then her one green, which reads the sentence and
- * sounds out the key word (item 085); pressed again only if the press was not
- * taken. Returns once the pass is `find`; a sentence with a gap (item 206) goes there by itself.
+ * The sentence room at its key word: pass `find`, which it reaches by itself, reading the sentence
+ * on the way (item 216), or with a gap (item 206) straight from the listening.
  */
-export async function readToKeyWord(page: Page): Promise<WWState> {
-  for (let guard = 0; guard < 10; guard++) {
-    const s = await until(
-      page,
-      (st) => st.scene === 'SentenceRoom' && Boolean(st.room?.sentence) && (st.room!.sentence!.pass === 'find' || (st.room!.sentence!.pass === 'read' && !st.room!.locked)),
-      90_000,
-      'sentence read pass',
-    );
-    const sent = s.room!.sentence!;
-    if (sent.pass === 'find') return s;
-    driver.busy++;
-    try {
-      await press(page, 'green');
-      await until(page, (st) => st.room?.sentence?.pass !== 'read' || st.room.sentence.readLit.length > 0, 10_000, 'the read under way');
-    } finally {
-      driver.busy--;
-    }
-  }
-  throw new Error('her read never reached the key word');
+export function readToKeyWord(page: Page): Promise<WWState> {
+  return until(page, (st) => st.scene === 'SentenceRoom' && st.room?.sentence?.pass === 'find', 90_000, 'the read to the key word');
 }
 
 /** The attic's first task (item 207): the note's little word found, so its last word stands clear and its pictures are up. */

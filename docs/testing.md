@@ -68,7 +68,7 @@ the bridge behind door b, in a shared `beforeAll`), `tests/villains.spec.ts` (`E
 
 Each room has its spec: `charge`, `bridge`, `shifter`, `rhyme`, `machine`, `sentenceread`, `little`;
 `digraphs.spec` (`?grab=<word>` picks the hall's word; each multi-letter unit said once, as its
-sound), `ending.spec` (recap → THE END → only Dad's 2). The battle's move choice is
+sound), `keys.spec` (the browser's own keys, Tab), `ending.spec` (recap → THE END → only Dad's 2). The battle's move choice is
 `moveChoice.spec`, F9 at awkward moments `f9.spec`; also `lazyart.spec` (every picture slowed 150 ms:
 the hub waits, then opens complete), `hiddenTab.spec` (the voice holds), `heights.spec`,
 `opening.spec` (a battle opening with real voice, in game time). The hunt-named specs

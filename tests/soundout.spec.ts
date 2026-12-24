@@ -36,7 +36,7 @@ for (const [word, sounds] of Object.entries(SOUNDS)) {
     // The pictures stand there while it sounds (item 207): let it finish.
     const awake = await until(page, (s) => (s.room?.spots.length ?? 0) === 3 && !s.room!.locked && s.voice.history.some((id) => /_room_find/.test(id)), 30_000, 'three objects, the sounds done');
     const wrong = awake.room!.spots.find((sp) => sp.correct === false)!;
-    // Her green's read already sounded the key word out once (item 085).
+    // Her turn's read already sounded the key word out once (item 085).
     expect(letters(awake.voice.history)).toEqual(want);
     await walkTo(page, wrong.x, wrong.y + 12);
     const ready = await until(page, (s) => Boolean(s.room && !s.room.locked), 30_000, 'room listening');

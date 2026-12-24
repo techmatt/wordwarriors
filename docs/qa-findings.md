@@ -96,7 +96,7 @@ Left as they are, each for its reason; a hunt does not re-report them.
 | W37 | Sentence room | The bag's row sits on the banner's top trim: worth a look only past nine things. |
 | W40 | Victory | VICTORY!'s box overshoots the top by 4 px at its pop-in; the ink stays inside. |
 | W43 | Victory | The first recap card pops over the face card for a moment. |
-| W44, W49, W52 | Sentence and rhyme rooms | Under a two-row banner the find box sits on a picture's foot (22 px at most); the green dot under the second row; a three-line box over the cards' top 25 px. |
+| W44, W49, W52 | Sentence and rhyme rooms | Under a two-row banner the find box sits on a picture's foot (22 px at most); a three-line box over the cards' top 25 px. |
 | W47 | Taunts | Elsa's "Ready, little sister?" with no Anna: a fond name. |
 | W48, W61 | Grown-ups, dev | The DEBUG tag over the title in a small window; the parked pick screen's box on the cards' top 10 px. |
 | W50 | Victory | Two dev-only villains' reformed lines near the closing line. |

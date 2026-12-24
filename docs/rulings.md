@@ -88,9 +88,13 @@ cite (an id not here was superseded); the open hunt's table is in `docs/qa-findi
   sentences a side-room visit.
 - **The game stops for her only at a real choice** (reading, picking, building; item 214): a press
   that only moves things along is never waited for, nor a timeout in its place. In a fight
-  Charge's words, the counter's word and the ultimate go by themselves, and the recap turns its
+  Charge's words, the counter's word and the ultimate go by themselves, and the recap shows its
   cards, then goes on to the victory scene. What stops: the move pads, the little word, the word to
   throw, a story fight's walk beats and answer pads; at THE END, Dad's 2.
+- **The recap** (Matt, 2026-12-24, as before item 207): each card pops in with its picture, its
+  word said as it comes, then the next, with no green; before the victory scene.
+- **In the sentence game her turn starts by itself** after the helper's pass (Matt, 2026-12-24).
+  Getting out of bed and casting Charge's word keep their green and their timeouts.
 - **Throwing is reading:** her partner asks for one thing in her bag by name ("Throw the
   FLAG!") and she picks its written word from two or three, other things in the bag first,
   then words she knows; no pictures, a miss told as at a move pad. One choice a volley: the
@@ -101,8 +105,8 @@ cite (an id not here was superseded); the open hunt's table is in `docs/qa-findi
 - **She can walk while a room talks** (M3); green waits. After 4 s still in a move choice,
   the stick hint (M5, `STICK_HINT_MS`).
 - **Charge the Spell** (two words a visit; steps: `docs/episode-rooms.md`): each sound twice, once
-  alone and once with her, never a third time, about 250 ms between the two (`RUNE_BEATS`); no press per rune; her one green, or a short beat,
-  casts it, and at once the word is said and its picture goes to her bag.
+  alone and once with her, never a third time, 400 ms between the two (`RUNE_BEATS`; Matt asked for the longer pause); no
+  press per rune; her one green, or a short beat, casts it, and at once the word is said and its picture goes to her bag.
 - **Charge's words in battle:** each word after its own sounds, "F-L-A-G, FLAG! V-E-T, VET!":
   all its runes in spelling order, then the word as its own beat. 250 ms between sounds
   (`RUNE_SOUND_BEAT_MS`, M83). They fire by themselves, one after the other.

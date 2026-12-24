@@ -16,11 +16,10 @@ rhyme room. Rotation and URLs: `docs/episode.md`.
 Two sentences a visit, different frames and words (item 207), each on a banner, key word last
 (`WE CAN USE THE NET`). Pass 1 is read to her karaoke-style and stops at the key word, which
 pulses in silence (skipped once the frame is solid, from `DIFFICULTY` 2, and always for the
-second sentence). Pass 2 is hers: her one green reads the sentence, each word lit as said, up
-to the key word, which lights in silence and is sounded out one sound at a time (SH one sound;
-never blended, never the word) as three things wake on
-pedestals (yellow sounds the word out again; before that green it repeats the instruction); she walks
-to the one it names and presses green, over the sounds if she likes. Right:
+second sentence). Pass 2 is hers and starts by itself ("Your turn to read!"): the
+sentence is read, each word lit as said, up to the key word, which lights in silence and is
+sounded out one sound at a time (SH one sound; never blended, never the word) as three things
+wake on pedestals (yellow sounds the word out again); she walks to the one it names and presses green, over the sounds if she likes. Right:
 the whole sentence is read back and the thing flies into her bag. Wrong: a funny retry.
 
 About one in three (`LITTLE.sentence`, item 206) has a **gap** instead: a little word fell out
@@ -51,6 +50,7 @@ every unit a rune (so no Q, X or CK). The word shows at the top from the start, 
 
 1. The helper says all the word's sounds once, alone, each slot lighting as it plays,
    `SOUND_GAP_MS` (400 ms) apart, never blended, never the word.
+   The same 400 ms comes before the first rune (`RUNE_BEATS`).
 2. Each rune lights on the altar in turn (`rune_<x>`: the letter drawn as a thing starting
    with its sound) with its gesture (Jolly Phonics style, `content/phonics/runes.ts`), its sound
    is said once more, with her ("Say it with me!" on the visit's first rune), and it fires into

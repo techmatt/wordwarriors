@@ -24,7 +24,7 @@ const ROWS: [string, string, string][] = [
   ['Hub: Ellie gives the gift word', 'default_hub', 'hub_ellie_1_circle'],
   ['Hub: Dada Jason sends her to the doors', 'jason_hub', 'nar_dada_jason_house_doors'],
   ['Side room: listening pass (the banner lights, the reader shows)', 'default_room', 'sent_'],
-  ['Side room: her turn, a word said on green', 'anna_room', 'word_'],
+  ['Side room: her turn, a word said', 'anna_room', 'word_'],
   ['Side room: find it', 'default_room', 'find'],
   ['Victory: the recap says each word', 'default_victory', 'word_'],
   ['The victory scene: the villain, good again, says its own line', 'anna_victory', 'reformed_smaug_marshmallows'],

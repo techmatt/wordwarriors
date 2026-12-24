@@ -192,6 +192,11 @@ existing image first as the default, `more` after; keep copies in a subfolder.
   way (`magenta` for a green thing, `room` for a background, which needs a `style`), `refs` sends pictures
   with the prompt (`{k}` the candidate), and `pieces` names things drawn side by side, each cut to
   `pieces/<id>-<k>-<piece>.png`. "NOT cut apart" in the log: they touch; redraw that one.
+- **New looks for one of the cast** (item 216, twenty in one pass): a row a look with `refs` her
+  original (`art-originals/char_<id>_good.png`) and a style that names what stays (face, glasses,
+  hair) and what changes. `aspect: [3, 4]`: with a ref the tool may copy its shape, 1149×1368,
+  which `[2, 3]` drops. Rows with no green of their own take `mode: noGreen`, as the game cuts the
+  family; a see-through veil or tulle comes out tinted, so ask for solid cloth.
 - A rider's 2:3 art is limited by height: `size` sets how tall it stands, `box` keeps it
   crisp. A face card can be a square crop of an original, `--reprocess`ed.
 - **Prompting:** the model drifts to sunset skylines and wet floors unless ruled out ("no

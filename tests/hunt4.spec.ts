@@ -1,30 +1,14 @@
 /**
- * The fourth bug hunt's fixes (item 089; Hunt 4 in docs/qa-findings.md's git history), a test each:
+ * The fourth bug hunt's fixes (item 089; Hunt 4 in docs/qa-findings.md's git history):
  *
- * - yellow in the sentence room says again the instruction variant she heard, not
- *   the next (fix 84);
  * - key 0 out of a debug game as its word is said saves nothing to the real store,
  *   not even the narrator's next "got it" variant (fix 85).
  *
- * Its F9 tests (fixes 86-88) are tests/f9.spec.ts's.
+ * Its F9 tests (fixes 86-88) are tests/f9.spec.ts's, its same-variant test (fix 84) tests/sentenceread.spec.ts's.
  */
 
 import { test, expect } from '@playwright/test';
-import { SLOW, boot, choose, collectErrors, expectNoErrors, press, readToKeyWord, state, storedBlob as stored, until } from './harness';
-
-test('yellow in the sentence room says again the variant she heard, not the next', async ({ page }) => {
-  const errors = collectErrors(page);
-  await boot(page, '?scene=room&slot=a&nojourney=1', undefined, { voice: 'real' });
-  const s = await until(page, (st) => st.room?.sentence?.pass === 'read' && !st.room.locked && st.voice.history.some((h) => /_room_your_turn(_\d+)?$/.test(h)), 90_000, 'her turn');
-  const heard = s.voice.history.filter((h) => /_room_your_turn(_\d+)?$/.test(h)).at(-1)!;
-  for (let i = 0; i < 2; i++) {
-    await press(page, 'yellow');
-    const again = await until(page, (st) => /_room_your_turn(_\d+)?$/.test(st.voice.speaking ?? ''), 15_000, 'the instruction again');
-    expect(again.voice.speaking).toBe(heard);
-    await until(page, (st) => !st.room!.locked, 30_000, 'listening again');
-  }
-  expectNoErrors(errors);
-});
+import { SLOW, boot, choose, collectErrors, expectNoErrors, readToKeyWord, state, storedBlob as stored, until } from './harness';
 
 test('key 0 out of a debug game as its word is said saves nothing (the next line variant stayed in the sandbox)', SLOW, async ({ page }) => {
   test.setTimeout(90_000);

@@ -84,14 +84,16 @@ for (const cast of CASTS) {
     await shot(page, `${cast.name}_hub_doors`);
     await hubGo(page, 'door_a');
     const room = recorder(page, `${cast.name}_room`);
-    await until(page, (s) => s.scene === 'SentenceRoom' && s.room?.sentence?.pass === 'read' && !s.room.locked, 90_000, 'her turn');
+    await until(page, (s) => s.scene === 'SentenceRoom' && s.room?.sentence?.pass === 'read' && s.room.sentence.readLit.length > 0, 90_000, 'her turn');
     await shot(page, `${cast.name}_room_read`);
-    await press(page, 'yellow');
-    await page.waitForTimeout(900);
-    await shot(page, `${cast.name}_room_yellow`);
     await readToKeyWord(page);
     await page.waitForTimeout(600);
     await shot(page, `${cast.name}_room_find`);
+    // Not over the word's own sounds: yellow adds nothing to those (hunt 15).
+    await until(page, (st) => Boolean(st.room) && !st.room!.locked && !st.voice.busy && st.voice.history.some((id) => /_room_find/.test(id)), 30_000, 'the find line said');
+    await press(page, 'yellow');
+    await page.waitForTimeout(900);
+    await shot(page, `${cast.name}_room_yellow`);
     // Both sentences (item 207), from the key word she stands at, and out.
     await playSentenceRoom(page);
     await room.stop();

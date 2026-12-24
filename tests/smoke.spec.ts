@@ -150,15 +150,12 @@ test('sentence room: listen, read along, a wrong object costs nothing, the right
   expect(sent.tokens.at(-1)).toBe(key.toUpperCase());
   for (const t of sent.tokens) expect(t).toBe(t.toUpperCase());
 
-  // Pass 1, listening: then her turn, nothing lit yet.
-  const read = await until(page, (s) => s.room?.sentence?.pass === 'read' && !s.room.locked, 90_000, 'read pass');
-  expect(read.voice.history).toContain('nar_ellie_room_listen');
-  expect(read.voice.history).not.toContain(wordLine(key));
-  expect(read.room!.sentence!.index).toBe(-1);
-  expect(read.room!.spots.length).toBe(0);
-
-  // Her one green reads it all to the key word (item 085); the three objects wake up.
+  // Pass 1, listening, then her turn, which reads it all to the key word by itself (item 216); the three objects wake up.
   const find = await readToKeyWord(page);
+  const heard = find.voice.history;
+  expect(heard).toContain('nar_ellie_room_listen');
+  expect(heard.indexOf('nar_ellie_room_your_turn')).toBeGreaterThan(heard.indexOf('nar_ellie_room_listen'));
+  expect(heard).not.toContain(wordLine(key));
   expect(find.room!.sentence!.index).toBe(sent.tokens.length - 1);
   const awake = await until(page, (s) => (s.room?.spots.length ?? 0) === 3, 10_000, 'three objects');
   expect(awake.room!.spots.filter((sp) => sp.correct === true).length).toBe(1);
@@ -179,7 +176,7 @@ test('sentence room: listen, read along, a wrong object costs nothing, the right
   await choose(page);
   await until(page, (s) => s.voice.history.includes(wordLine(key)), 30_000, 'key word confirmation');
   const h2 = (await state(page)).voice.history.length;
-  const second = await until(page, (s) => s.room?.sentence?.nth === 1 && s.room.sentence.pass === 'read' && !s.room.locked, 30_000, 'her turn at the second sentence');
+  const second = await until(page, (s) => s.room?.sentence?.nth === 1 && s.room.sentence.pass !== 'listen', 30_000, 'her turn at the second sentence');
   const next = second.room!.sentence!;
   expect(next.key).not.toBe(key);
   expect(next.frame).not.toBe(sent.frame);
@@ -202,7 +199,7 @@ test('a solid sentence frame skips the listening pass (from difficulty 2; at ?di
   expect(s.room!.sentence!.skipped).toBe(true);
   // The room opens with an arrival beat (ARRIVE_MS) before any pass runs, so the
   // pass may still read 'listen' here; it must go straight to 'read', never listening.
-  const read = await until(page, (st) => st.room?.sentence?.pass === 'read' && !st.room.locked, 30_000, 'read pass');
+  const read = await readToKeyWord(page);
   expect(read.voice.history).not.toContain('nar_ellie_room_listen');
   expect(read.voice.history).toContain('nar_ellie_room_your_turn');
 
@@ -219,7 +216,7 @@ test('dad lock: the backquote key stops every press but not walking, and again c
   const errors = collectErrors(page);
   await seedSolidFrames(page);
   await boot(page, '?scene=room&slot=a&nojourney=1&difficulty=2');
-  const read = await until(page, (st) => st.room?.sentence?.pass === 'read' && !st.room.locked, 30_000, 'read pass');
+  const read = await until(page, (st) => st.room?.sentence?.pass === 'find' && !st.room.locked && !st.voice.busy && st.voice.history.some((id) => /_room_find/.test(id)), 30_000, 'the find line said');
   await page.keyboard.press('Backquote');
   expect(await dadLock(page)).toBe(true);
   await expect(page.locator('#dad-lock')).toBeVisible();
@@ -228,7 +225,8 @@ test('dad lock: the backquote key stops every press but not walking, and again c
   await page.keyboard.press('Enter');
   await page.waitForTimeout(400);
   const locked = await state(page);
-  expect(locked.room!.sentence!.index).toBe(read.room!.sentence!.index);
+  expect(locked.voice.history, 'nothing said for a press').toEqual(read.voice.history);
+  expect(locked.room!.sentence!.pass).toBe('find');
   expect(locked.scene).toBe('SentenceRoom');
   // Walking still works.
   const from = locked.room!.player!;
@@ -237,8 +235,8 @@ test('dad lock: the backquote key stops every press but not walking, and again c
   await page.keyboard.press('Shift+Backquote');
   expect(await dadLock(page)).toBe(false);
   await expect(page.locator('#dad-lock')).toHaveCount(0);
-  await press(page, 'green');
-  await until(page, (st) => st.room?.sentence?.index !== read.room!.sentence!.index, 10_000, 'green reads on after the unlock');
+  await press(page, 'yellow');
+  await until(page, (st) => st.voice.history.slice(read.voice.history.length).some((id) => /^letter_.*_sound$/.test(id)), 10_000, 'yellow sounds the word out after the unlock');
   expectNoErrors(errors);
 });
 
@@ -294,7 +292,7 @@ test('F9 out of a sentence room and back: it restarts cleanly', SLOW, async ({ p
   test.setTimeout(180_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=room&slot=a&nojourney=1');
-  await until(page, (s) => s.room?.sentence?.pass === 'read' && !s.room.locked, 90_000, 'read pass');
+  await until(page, (s) => s.room?.sentence?.pass === 'read', 90_000, 'read pass');
   await toParentAndBack(page);
   // The parent page returns to the current step (the house), so she is back in the hub, room a still open.
   const back = await until(page, (s) => s.scene === 'Hub' || s.scene === 'SentenceRoom', 15_000, 'back from parent');

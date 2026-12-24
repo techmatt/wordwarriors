@@ -124,8 +124,8 @@ export abstract class RoomScene extends Phaser.Scene {
     return true;
   }
   /**
-   * Green, before any spot is chosen. A room that uses green for something
-   * else at times (the sentence room's green starts her read) returns true to
+   * Green, before any spot is chosen. A room that has no use for green at
+   * times (the sentence room before the find) returns true to
    * consume the press; the default lets the nearest spot be chosen.
    */
   protected onGreen(): boolean {

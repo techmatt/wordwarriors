@@ -257,7 +257,7 @@ export function composeLines(): LineSpec[] {
   for (const p of allPrefixes()) {
     lines.push({ id: p.id, speaker: PHONICS_SPEAKER, group: group.phonics, ...spoken(p) });
   }
-  // Every other token in a sentence gets a word line, for the yellow hint.
+  // Every other token in a sentence gets a word line, for her turn's read.
   const forms = tokenForms();
   for (const t of allFrameTokens()) {
     if (wordLineWords.has(t)) continue;

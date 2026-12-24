@@ -37,7 +37,7 @@ for (const [name, query] of Object.entries(HELP_ROOMS)) {
     await seedProgress(page, seededProgress('level2'));
     await boot(page, `?${query}&seed=1450&difficulty=2&qa=1`, SPEED);
     const rec = new Recorder(page, `${OUT}/help_${name}`);
-    const asked = (s: WWState) => Boolean(s.room && !s.room.locked && (s.room.spots.some((x) => x.correct === true) || s.room.bridge?.phase === 'slide' || s.room.sentence?.pass === 'read'));
+    const asked = (s: WWState) => Boolean(s.room && !s.room.locked && (s.room.spots.some((x) => x.correct === true) || s.room.bridge?.phase === 'slide'));
     const levels: (number | undefined)[] = [];
     let stalled: string | null = null;
     try {
@@ -65,10 +65,6 @@ for (const [name, query] of Object.entries(HELP_ROOMS)) {
         if (seen.has(asking)) throw new Error(`${asking} asked again after its right answer`);
         seen.add(asking);
         const little = s.room!.sentence?.gap?.word;
-        if (s.room!.sentence?.pass === 'read') {
-          await press(page, 'green');
-          await until(page, (x) => x.room?.sentence?.pass === 'find' && !x.room.locked, 60_000, 'the pictures awake');
-        }
         levels.push(s.room!.bridge?.level ?? s.room!.shifter?.level ?? s.room!.rhyme?.level);
         const wrong = () => state(page).then((x) => x.room!.spots.find((p) => p.correct === false && p.id !== 'door')!);
         // A stone is sounded by standing at it (the fix-it beat, the machine's tiles).

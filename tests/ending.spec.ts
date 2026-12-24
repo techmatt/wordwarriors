@@ -93,7 +93,7 @@ test('the recap goes on to THE END by itself, her green no part of it, and only 
   await page.waitForTimeout(300);
   expect((await state(page)).scene).toBe('Victory');
 
-  // From here nobody presses anything (item 214): both cards turned and said, the scene, THE END, Dad's 2 waiting.
+  // From here nobody presses anything (item 214): both cards shown and said, the scene, THE END, Dad's 2 waiting.
   const end = await until(page, (s) => s.scene === 'TheEnd' && Boolean(s.theEnd?.dad), 60_000, 'THE END by itself');
   expect(end.recap.map((c) => c.word)).toEqual(['bed', 'hat']);
   expect(end.voice.history).toEqual(expect.arrayContaining(['word_bed', 'word_hat']));

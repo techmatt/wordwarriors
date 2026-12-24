@@ -143,10 +143,10 @@ one): `docs/voice-art-pipeline.md`.
   missing one).
   - Two sentences a side-room visit; the attic's one is mended, then read.
   - Pass 1 (listen) stops at the key word; skipped for the second sentence, and once the frame
-    is solid, from `DIFFICULTY` 2. Pass 2 is her turn: one green reads the sentence up to the key
-    word, which lights in silence and is sounded out unit by unit, never blended, never said
-    whole; her next green takes the picture she
-    stands at. Right: the whole sentence is read with the key word.
+    is solid, from `DIFFICULTY` 2. Pass 2 is her turn, and starts by itself, no green: the sentence
+    is read up to the key word, which lights in silence and is sounded out unit by unit, never
+    blended, never said whole; her green takes the picture she stands at. Right: the whole
+    sentence is read with the key word.
   - Voice is a prefix line ("Rilla is scared of...") plus the key word's own `word_<x>`
     line, so no line can leak the key word. A name in a sentence is the bare character
     name, the villain's too.
