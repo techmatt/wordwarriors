@@ -21,14 +21,11 @@ after the news, the hub and every side room; no room art is per-villain):
 
 The attic's sentence is drawn fresh each episode: a counter frame (`use: 'counter'`,
 weighted toward shaky frames) and a counter word from her word bag. Any pictured bank
-word can beat a villain, his own things too (Evil Kronos and the CLOCK), but not what the counter
-room's art paints (`pictures`). The picture she finds flies into her bag, and in battle 2 a
-swarm of it scurries at the villain, who leaps up ("NOT THE MOP!") while the ultimate
-fizzles; the narrator says `got_counter_any`, which fits every word.
-
-The counter word is never one the episode asks for elsewhere (the warm-up, a fetch room, the gift,
-a right pad), an action word, or one its own sentence prints. KEY and YOYO may be the counter
-(Matt's ruling: she sounds them out fine).
+word can beat a villain, his own things too, but not what the counter room's art paints
+(`pictures`), one the episode asks for elsewhere, an action word, or one its own sentence prints. The
+picture she finds flies into her bag, and in battle 2 a swarm of it scurries at the villain, who leaps
+up ("NOT THE MOP!") while the ultimate fizzles; the narrator says `got_counter_any`, which fits
+every word.
 
 **Named counter items are flavour.** When the draw lands on the villain's own
 `counter.word`, battle 2 shows the named item (`item_<id>` art, banner, `how`) and the
@@ -38,26 +35,8 @@ move or sentence word (`tests/unit/rules.test.ts`). `how`: `block | reflect | sw
 reveal | restore | shutdown | calm | scare` (`swallow`: the item sucks the ultimate in;
 with `scare` the swarm is the item's `glyph`). A new item `id` needs `item_<id>` art
 (`npm run art:gen -- item_<id>`). `tests/unit/namedCounters.test.ts` lists the items
-that can never come up and why: BED shows on her bed before any room, so it is never a key
-word or the counter (`notKeys`). The family's evil sides (`?villain=` only) have theirs in
-`roster/family.ts` and `dadForms.ts`.
-
-| Villain | Word | Battle-2 item | `how` |
-| --- | --- | --- | --- |
-| Evil Seraphina | NUT | Golden Nut | calm |
-| Evil Elsa | CUP | Cocoa Cup | restore |
-| Evil Anna | CAT | Cuddly Cat | calm |
-| Evil Jasmine | BAT | Flappy Bat | reflect |
-| Evil Ozymandias | FISH | Fish Bucket | calm |
-| Evil Jormungandr | FOX | Tickle Fox | restore |
-| Evil Smaug | BAG | Gold Bag | block |
-| Evil Tiamat | HAT | Magic Hat | swallow |
-| Evil Scar | BUG | Glitch Bug | shutdown |
-| Evil Moriarty | MAP | Truth Map | reveal |
-| Evil Bavmorda | CAP | Bounce Cap | reflect |
-| EvilRilla | RAT | Wind-up Rat | scare |
-| Evil Meryl | BELL | Calm Bell | calm |
-| Evil Kronos | KEY | Clockwork Key | restore |
+that can never come up and why (BED: `notKeys`). Each villain's item is `counter` on its roster
+entry.
 
 ## A quest and a quest place (`content/house/quests.ts`, `PLACES` in `content/house/house.ts`)
 
@@ -142,8 +121,8 @@ fit?, villains }`.
   `FIT_WEIGHT` (3) times likelier; the last `VARIETY.rotations` scenes sit out while two
   are left.
 
-Four lines plus `ENDING_PAUSE` come to ~13–20 s; the unit test keeps every cast shape
-under 30 s. Then the three commands and `art:alts`. View: `?scene=victory&ending=<id>`.
+The scene comes to 11–25 s for every cast shape (`tests/unit/endings.test.ts`, with
+`ENDING_PAUSE`). Then the three commands and `art:alts`. View: `?scene=victory&ending=<id>`.
 
 ## A fight style (`FIGHTS`, `content/battle/fights.ts`)
 
@@ -174,10 +153,10 @@ the tops of the doors down in front, with the seats, wheels and bumper at fixed 
 (`ON`): a new `chase_car` picture must keep that layout, or `ON` changes with it.
 
 Then the three commands and `art:alts`. View: `?scene=battle&part=1&fight=<id>`.
-Check a new style with every word as well as every ally (item 199 did only the allies: hunt 14 found
-breaths that died short of the villain and shields that ate the word): add it to `OWN_FIGHT` in
-`tests/qa/battles.pw.ts` and run `qa status` (`docs/tools.md`), then `WW_PAIRS=+<villain>`, then a
-small, a big and a flying ally in `tests/shots/polish.pw.ts`, both parts.
+Check a new style with every word as well as every ally (breaths have died short of the villain, and
+shields eaten the word): add it to `OWN_FIGHT` in `tests/qa/battles.pw.ts` and run `qa status`
+(`docs/tools.md`), then `WW_PAIRS=+<villain>`, then a small, a big and a flying ally in
+`tests/shots/polish.pw.ts`, both parts.
 
 ## A story fight (`STORIES`, `content/battle/stories/`)
 
@@ -225,8 +204,7 @@ announced. A template keyed per hero, villain or move word (`HERO_LINES`,
 **Variants**: a line heard often has several, said in turn across episodes via `recent`
 (`src/episode/lineVariants.ts`, `lineVariantKeys`). Add `<key>_<n>` beside the key;
 scenes say it through `narrate`, `say` or `variant(key)`; one compared by id uses
-`isVariant`. A fighter says its least-said taunt, none more than twice an episode; a
-big move is called out in a quiet gap, again after `CALLS.repeat`.
+`isVariant`.
 
 ## Art
 

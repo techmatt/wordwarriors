@@ -17,7 +17,7 @@ export default defineConfig({
   },
   preview: { port: PORT, strictPort: true },
   // Only the game's pages: with no entries the dependency scan globs every *.html in the tree.
-  // listen.html is the listen-through page (item 161, README "Listening through the sounds").
+  // listen.html is the listen-through page (docs/tools.md, "Listening through the sounds").
   optimizeDeps: { entries: ['index.html', 'listen.html'] },
   build: {
     rollupOptions: { input: { main: 'index.html', listen: 'listen.html' } },

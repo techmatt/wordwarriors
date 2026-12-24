@@ -13,13 +13,13 @@ the rest is a human look (contact sheet, `lines.json`, a played round).
 | Category | Item 059's example | Checker |
 | --- | --- | --- |
 | Spelling that isn't American, on screen or said. | PRACTISE (also colour, favourite, armoury). | `not-american` (bug); `tests/unit/qacategories.test.ts` holds every line |
-| UI (banners, dialogue, bubbles, badges) covering a picture or target she needs. | The sentence banner SMAUG CAN NOT BEAT THE GIFT over the tops of the pictures. | `target-covered` (bug: real box overlap of a banner, dialogue box, bubble or face card with a picture or target; `tests/cover.spec.ts`) |
+| UI (banners, dialogue, bubbles, badges) covering a picture or target she needs. | The sentence banner over the tops of the pictures. | `target-covered` (bug: real box overlap of a banner, dialogue box, bubble or face card with a picture or target; `tests/cover.spec.ts`) |
 | Giveaways: the answer's letters visible, so she can match letters instead of reading or sounding out. | The entry hall printed VAN under the van picture. | `giveaway` (a `pic_<word>` with its word printed within 140 px), `shows-target` |
-| Pictures a four-year-old wouldn't recognize as the word. | SIX was a die (she said DICE); now a decorated numeral 6. | human look: the contact sheet, each picture named aloud as she would |
+| Pictures a four-year-old wouldn't recognize as the word. | SIX was a die (she said DICE). | human look: the contact sheet, each picture named aloud as she would |
 | Clipped or incomplete lines instead of complete, natural sentences. | TOO STRONG, LET GO (meant: let's go). | `clipped-line` (look; a heuristic, battle shouts excluded) |
 | Words or phrases that feel odd in their moment. | SUPER POWER. | human look: read each line where it plays |
-| Missing voice lines: a caption shows and nothing is said. | Item 062: clips not decoded in time played silent. | `voice-silent` (bug: a line played with no clip, with why: `queued`, `decoding`, `failed`, `none`, `suspended`); `voice-unbuilt`, `voice-stale`, `voice-no-clip` (bug: a line in `lines.json` with no manifest entry, a clip for old text, or no mp3); `voice-no-line`; `tests/unit/qacategories.test.ts` and `rules.test.ts` hold every line built |
-| Pacing: anything slow, repetitive, or asking for presses that don't teach; every minigame snappy for an impatient four-year-old. | Charge the Spell asked a press per rune and more; it frustrated her. Now one press a word, two words in at most 36 s. | `slow-room` (look; per-room budgets in `ROOM_BUDGET_MS`), `locked-long`, `locked-silent` |
+| Missing voice lines: a caption shows and nothing is said. | Clips not decoded in time played silent. | `voice-silent` (bug: a line played with no clip, with why: `queued`, `decoding`, `failed`, `none`, `suspended`); `voice-unbuilt`, `voice-stale`, `voice-no-clip` (bug: a line in `lines.json` with no manifest entry, a clip for old text, or no mp3); `voice-no-line`; `qacategories.test.ts`, `rules.test.ts` |
+| Pacing: anything slow, repetitive, or asking for presses that don't teach; every minigame snappy for an impatient four-year-old. | Charge the Spell asked a press per rune; it frustrated her. | `slow-room` (look; per-room budgets in `ROOM_BUDGET_MS`), `locked-long`, `locked-silent` |
 
 ## Writing up a hunt
 
@@ -29,14 +29,13 @@ the rest is a human look (contact sheet, `lines.json`, a played round).
   `variety`; code reads, each claim checked by a second reader; contact-sheet reads, each
   checked on its full shot; a content sweep; a completeness read whose gaps become scenarios.
 - Its section is `## Hunt <N> (<dates>)` with a `### Matt's calls` table whose last column
-  is `Ruling`, and `### Where the next hunt resumes`. `tests/qa/prune.ts` reads it: a
-  hunt's runs are thinned (uncited PNGs deleted) only once its section exists and every
-  Ruling cell is filled, keeping each shot cited as `` `<scenario>` <n> `` or by
-  `qa/<tag>/…` path. Write the calls rows (Ruling empty) before committing a section
-  mid-hunt (W55).
+  is `Ruling`, and `### Where the next hunt resumes`. Write the calls rows (Ruling empty) before
+  committing a section mid-hunt (W55): `tests/qa/prune.ts` reads them (`docs/tools.md`, *Retention*).
+- Shots worth keeping are cited as `` `<scenario>` <n> `` (the numbers on the scenario's line) or by
+  `qa/<tag>/…` path.
 - Fixes go to git and the hunt's report, not here. Once Matt rules, calls in force move to
   `docs/rulings.md`, issues he leaves become *Known issues*, and the section's calls table
-  may go; keep its shots line while its runs are within the three-hunt cap.
+  may go; the section goes once its runs are past the three-hunt cap.
 
 ## The checker's issue kinds
 
@@ -58,15 +57,13 @@ lines; the Shape-Shifter's first creature wearing its word is no giveaway (said 
 not read); `variant-repeat` means nothing with debug games in the run (the sandbox puts
 the rounds back); `sound-gap` is measured in game time.
 
-**The probing scenarios:** `QA_SET=lenses` holds `reload_points` (`reloadAt`, the store
-compared either side), `hidden_tab` (away 2.5 s every 9 s; frames do not stop as in a real
-hidden tab, so frame spikes are expected), `resize`, `slow_net` / `flaky_net` (0.3 to 1.5 s
-added, or one fetch in seven failed, never the manifest), `lock_all`, `parent_all` and
-`parent_none` (same seed, no visits); with `lenses` or `all` come `qa flags` (`FLAGS`:
-every URL the code reads and odd values, each watched 9 s) and `qa devkeys skip|auto` (F2
-at every step then a played episode; F4 and green to the recap). `QA_SET=recent` holds
-`debug_rooms`, `end_mash`, `variants6` and `voiceless` (the manifest 404s); `erase_mid` is
-in `hunt9`. A reload or F9 to the title draws the cast again: probe a drawn thing (the
+**The probing scenarios:** `QA_SET=lenses` holds `reload_points` (`reloadAt`), `hidden_tab` (away 2.5 s
+every 9 s; frames do not stop as in a real hidden tab, so frame spikes are expected), `resize`,
+`slow_net` / `flaky_net`, `lock_all`, `parent_all` and `parent_none` (same seed, no visits); with
+`lenses` or `all` come `qa flags` (`FLAGS`: every URL the code reads and odd values, each watched 9 s)
+and `qa devkeys skip|auto` (F2 at every step then a played episode; F4 and green to the recap).
+`QA_SET=recent` holds `debug_rooms`, `end_mash`, `variants6` and `voiceless` (the manifest 404s);
+`erase_mid` is in `hunt9`. A reload or F9 to the title draws the cast again: probe a drawn thing (the
 story fight) with its URL flag (`fight=`). Real-speed runs: `WW_SPEED=1 QA_SET=all QA_TAG=<tag> npm run qa --
 -g "qa (tug_two_pads|charge_real|rhyme_real)$"`.
 
@@ -111,28 +108,6 @@ Left as they are, each for its reason; a hunt does not re-report them.
 | W59 | Hub | The gift card stays up empty for a second as the word flies. |
 | W63 | Ultimate | The vignette's corners show a faint dotted diagonal, zoomed: a polish item (a gradient texture). |
 | W65, W66, W67 | Choice mode's picks | The instruction box on the second row's feet (49 px) while it plays; a card's name bubble over its neighbour, or over the PICK heading, as she walks past: green waits, nothing covered is read. W65 and W66 ruled in `ruledCover`. |
-
-## Hunt 12 (2026-10-25 to 26)
-
-Runs `h12a` to `h12j`. Its calls (M78 to M85) stand in `docs/rulings.md`.
-
-Shots kept with the runs (a scenario and its numbers on one line, as `citesShot` reads
-them): `jorm_edge` 052, 085, 129; `shifter_lock` 069; `bridge_f_parent` 096;
-`elsa_summon_wrong` 090, 092, 098; `jasmine_slow` 091; `bridge_f_d2` 074; `ozy_comet` 116;
-`shifter5_h12` 161, 292, 455; `bridge_f_voiceless` 023, 024, 067, 070;
-`elsa_summon` 032, 065; `tug_two_pads` 051, 075, 085, 121, 124, 131; `elsa_skyrace_wrong` 085, 100;
-`tiamat_cook` 071; `tap_egg_all` 368; `end_mash_h12` 045; `drawn5_h12` 177, 179;
-`shifter_wrong_h12` 037; `rhyme3_h12` 059; `bridge_f` 090, 243, 246; `drawn8_h12` 749, 782;
-`tap_egg` 033; `rhyme_wrong_h12` 175; `rhyme_d2` 014; `story_h12` 124; `devkeys_skip` 024.
-
-### Where the next hunt resumes
-
-- **Never driven:** keyboard hunt-and-peck (A-Z, digits, Shift) mashed in the Shape-Shifter, the bridge and the
-  rhyme room; F2 and F4 in those rooms (`qa devkeys`' fixed seeds seldom draw them: an env query is the cheap
-  way); two tabs with a Shape-Shifter visit finishing in the other; a start from the pad alone with a hidden tab
-  (the harness unlocks audio by key or click).
-- **The sea tug's two pads** keep off the water where they can; with no dry floor between her reach and the
-  serpent the lower ring can still stand in it. Watch it live.
 
 ## Hunt 13 (2026-11-16)
 
@@ -180,4 +155,5 @@ Shots kept with the runs: `fight_rilla_bavmorda` 057; `fight_rilla_kronos` 012; 
 - **Not run again:** hunts 8 to 11's batches.
 - A stall under load (`hero could not reach`, `asked again after its right answer`) is the test driver's: run it again
   alone first.
-- Hunt 12's note on the sea tug's two pads still stands.
+- **The sea tug's two pads** keep off the water where they can; with no dry floor between her reach and the
+  serpent the lower ring can still stand in it. Watch it live.

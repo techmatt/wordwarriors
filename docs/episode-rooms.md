@@ -18,8 +18,9 @@ Two sentences a visit, different frames and words (item 207), each on a banner, 
 pulses in silence (skipped once the frame is solid, from `DIFFICULTY` 2, and always for the
 second sentence). Pass 2 is hers: her one green reads the sentence, each word lit as said, up
 to the key word, which lights in silence and is sounded out one sound at a time (SH one sound;
-never blended, never the word) as three things wake on pedestals (yellow sounds the word out
-again); she walks to the one it names and presses green, over the sounds if she likes. Right:
+never blended, never the word; MICE, not decodable, only its first sound) as three things wake on
+pedestals (yellow sounds the word out again; before that green it repeats the instruction); she walks
+to the one it names and presses green, over the sounds if she likes. Right:
 the whole sentence is read back and the thing flies into her bag. Wrong: a funny retry.
 
 About one in three (`LITTLE.sentence`, item 206) has a **gap** instead: a little word fell out

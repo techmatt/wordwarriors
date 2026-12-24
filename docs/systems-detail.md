@@ -66,16 +66,15 @@ true` is what F4 walks to. Stick hint: before she first moves, and after `STICK_
 still in a move choice. Player moves one axis at a time against the floor rectangle.
 
 - **Bedroom:** `BEDROOMS[0]`; the waker's `wake_*` lines, the other dad
-  (`wake_<dad>_hi` half the time), the helper's `questSetupLine()`, the mood reveal, each
+  (`wake_<dad>_hi`), the helper's `questSetupLine()`, the mood reveal, each
   `BedroomObject`'s `reaction` + `sound` on green, the door after `DOOR_SPARKLE_MS`.
-- **Hub:** phases `intro → circle → doors → secret → front → leaving`. Part 1: story scene,
-  its `prop` with the gift word, the `circle` spot (`src/world/giftSpot.ts`), doors `a` and `b`. Part 2: the attic's `counter` door. Backdrop
+- **Hub:** phases `intro → circle → doors → secret → front → leaving`; the story scene's `prop`
+  and `circle` spot (`src/world/giftSpot.ts`), doors `a`, `b` and part 2's `counter`. Backdrop
   `hubArt(episode.place)`; away from home the way out is `prop_portal`, lines `away_*`.
 - **Entry hall:** `grabPlan()` draws the two words (`pickGrabs`, clear of the right pads and
   the villain's named counter word), then the house plan, then the pictures (`hallObjects`).
-  `clue(word, level, help)`: the sounds by unit (`show` writes letters on the board), never
-  `word_<w>` nor a letter name; after `GRAB.helpAfter` misses, the sounds alone
-  (`HELP_GAP_MS`). Right: `record('grabs')`, `setRampLevel('grab', …)` (`stepLevel`), onto `episode.fetched`.
+  `clue(word, level, help)` (`show` writes letters on the board; `HELP_GAP_MS` after misses).
+  Right: `record('grabs')`, `setRampLevel('grab', …)` (`stepLevel`), onto `episode.fetched`.
 - **House mood:** `applyHouseMood(scene, villainId, { seed, floor, reveal, calm, avoid,
   floorOnly })`: tint, `decal_<id>` scatter (`scatterDecals`, deterministic per seed, off
   doors and spots, none drawn without a clear place), ambient `fx`. `calm` (live side rooms,
@@ -103,31 +102,25 @@ the warm-up's: `warmup`, another room's), nor one its own sentence prints.
 (`keepMisses`, `keepAided`). `RoomScene.tell` says a line she may act over (`narrate` and
 `speak` lock her out).
 
+What each game does is in `docs/episode-rooms.md`; inside:
+
 - **Sentence:** `tasks`: a side room's two sentences, or the attic's note mended (`blot`) then read
-  (`mendedFlow`); hook `nth`, `of`, `smudged`. `listen` skipped on the second and when `skipsListening` (`frameIsSolid`, `DIFFICULTY` 2+).
-  Right: prefix line + `word_<key>`, picture into the Bag, record `words`, `frames`. A `gap`
-  (`drawGaps`, `gapFlow`): `listen` → `find`, records `little`.
+  (`mendedFlow`); hook `nth`, `of`, `smudged`. `listen` skipped on the second and when
+  `skipsListening`. Records `words`, `frames`; a `gap` (`drawGaps`, `gapFlow`) `little`.
 - **Word machine:** `planMachine`: words from the bag, one family then another, leaning to
   shaky `rimes` and `onsets`. Tiles say their sound near her (`onNear`); green →
   `letter_<x>_sound`, `rime_<r>`. Wrong: `machine_makes` + `silly_<w>`. Hook `room.machine`.
-- **Charge the Spell:** `planCharge`: `CHARGE.words` rounds from `CHARGE_WORDS`, runes the
-  word's sounds, clear of what the gestures show (`gestureWords`). `sayAllSounds`, then per
-  rune the gesture and the sound (`RUNE_BEATS`), then her green (`cast`).
-  `episode.charged` keeps the words; `useCharged` fires them in battle. Hooks
-  `room.charge`, `battle.runesFired`. No help ramp.
-- **Stretchy Bridge:** `planBridge`: `BRIDGE.words` from `CROSS_WORDS` by `bridgeEase`.
-  `bridgeLevel`. Stones per sound unit (`gapFor`), each sound held by `voiceBus.hold` while
-  she stands on it; a wrong picture
-  explained by `whereDiffers`. Hook `room.bridge`.
-- **Shape-Shifter:** `SHIFTER_ROOM` puts it behind door b in 3 episodes in 7. Row,
-  entry (`entryOf`) and `rowKeepClear` from `optionRow.ts`, shared with the rhyme room.
-  `planShifter`: `SHIFTER.links` links through `SHIFT_WORDS`, one letter a link, fresh by
-  `recent.chains`; `beatFor` makes each link read it (`wrongPictures`) or fix it
-  (`stonesFor`). Misses through `soundLines`; right: `morph`. Hook `room.shifter`.
-- **Rhyme room:** weight `RHYME.weight`. `RHYME_FAMILIES` (`things` printable, `actions`
-  only shown). `planRhyme`: printed word, `shownFor` the cards, `wrongPictures`.
-  Yellow `rhyme_listen` and the
-  sound-out. Hook `room.rhyme`.
+- **Charge the Spell:** `planCharge` from `CHARGE_WORDS`; `sayAllSounds`, then per rune the
+  gesture and the sound (`RUNE_BEATS`), then her green (`cast`). `episode.charged` keeps the
+  words. Hooks `room.charge`, `battle.runesFired`.
+- **Stretchy Bridge:** `planBridge` from `CROSS_WORDS` by `bridgeEase`. Each stone's sound is
+  held by `voiceBus.hold`; a wrong picture explained by `whereDiffers`. Hook `room.bridge`.
+- **Shape-Shifter:** `planShifter`: links through `SHIFT_WORDS`, fresh by `recent.chains`;
+  `beatFor` makes each link read it (`wrongPictures`) or fix it (`stonesFor`); right: `morph`. Row,
+  entry (`entryOf`) and `rowKeepClear` from `optionRow.ts`, shared with the rhyme room. Hook
+  `room.shifter`.
+- **Rhyme room:** `RHYME_FAMILIES` (`things` printable, `actions` only shown). `planRhyme`:
+  printed word, `shownFor` the cards, `wrongPictures`; yellow `rhyme_listen`. Hook `room.rhyme`.
 
 ## Debug mode, dad lock, Dad's buttons
 
@@ -161,16 +154,14 @@ SHUTDOWN); DOM `#dad-buttons`, bright when `lit`; tests `__ww.dad('yes')`.
 
 ## Words and moves
 
-- **Word bank:** `tag()` gives `units`, `level`, `vowel`, `onset`, `rime`. `wordWeight` =
-  shakiness × coverage (least-met vowels, onsets, levels) × recency × `need` (new words first,
-  `NEW_FIRST`); every word is in play. `refill` starts a bag's new round without most well-read words.
-  `distractorsFor`: other first sounds while new, a shared onset or rime once `isFirm`.
-  `COVERAGE` measured by `coverageRows`; `tests/unit/coverage.test.ts` fails on a gap.
-- **Moves:** `drawGift`: an action word, the helper's own moves weighted double, not spent.
-  `planMoves`: six choices (`CHOICES_PER_PART` a part), 2–3 pads, the gift first in each part, one
-  a little word (`drawLittle`), others from `moveBag`;
-  `ownerFor`: the gift is her hero with the helper's move, a teammate's ability word that
-  teammate's move, else her hero with the word's effect. `rightPads` keeps the rooms off them.
+How the bags draw: `docs/content-words.md`; inside:
+
+- **Word bank:** `tag()` gives `units`, `level`, `vowel`, `onset`, `rime`; `wordWeight`, `refill`,
+  `distractorsFor` (`isFirm`). `COVERAGE` measured by `coverageRows`.
+- **Moves:** `drawGift`, `planMoves` (six choices, `CHOICES_PER_PART` a part, the gift first in
+  each, one a little word by `drawLittle`). `ownerFor`: the gift is her hero with the helper's move,
+  a teammate's ability word that teammate's move, else her hero with the word's effect. `rightPads`
+  keeps the rooms off them.
 - **Difficulty:** `helpLevel(recorded, start)` for `grabLevel`, `bridgeLevel`,
   `shifterLevel`, `rhymeLevel`; `rampsAdvance()` gates `skipsListening` and `isFirm`.
 - **Recap:** nine cards; past nine, the gift, move words, counter and after, and each side
@@ -210,16 +201,8 @@ word)`; `ambience()` (`ARENAS`).
   `SHAPED_PICTURES` keep their aspect (long side ≤ `PICTURE_STRETCH`), others the square
   slot. The battle's `FpsMeter` measures every 500 ms and moves `fxQuality`.
 
-## Tools
+## Voice build
 
-- **Voice build:** `lines.json` one object per line. edge-tts via a `uvx` worker pool
-  (`EDGE_TTS_PIN`); `align.ts` puts word timings on the shown text, strictly (a misalignment
-  fails the build); `carrier.ts` cuts a sound out of a carrier word. `voice:lines` refuses
-  duplicate ids; `tests/unit/rules.test.ts` checks the game's ids exist.
-- **Voice import:** `docs/voice-art-pipeline.md`. The recorder page ports `SPLIT` /
-  `countTake` / `countReason` between `detector:begin` and `detector:end`;
-  `tests/unit/voiceImport.test.ts` runs both. Clips install through `installClip`.
-- **Listen-through:** its own Vite entry; `listenWords()` covers every live sound (`HARD`
-  ones twice), each word sounded out and said whole.
-- **Variety simulator:** the episode's own draws on one store; `Math.random` seeded, so a
-  seed replays.
+`lines.json` has one object per line; `voice:lines` refuses duplicate ids. `align.ts` puts word
+timings on the shown text, strictly (a misalignment fails the build). Clips install through
+`installClip`. The rest: `docs/voice-art-pipeline.md`.

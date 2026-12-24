@@ -1,5 +1,5 @@
 /**
- * The listen-through page (item 161, `listen.html`; README, *Listening through
+ * The listen-through page (`listen.html`; docs/tools.md, *Listening through
  * the sounds*): a plain page, no Phaser, for Matt to check every phonic sound by
  * ear. It plays the built clips (`public/voice-gen/manifest.json`), the same
  * files the game plays, with SOUND_GAP_MS between sounds as the game sounds a

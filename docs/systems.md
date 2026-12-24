@@ -57,7 +57,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Stick hint, button dot | `src/ui/stickHint.ts`, `src/ui/ButtonDot.ts` | The pulsing stick that says she may walk; `makeButtonDot`, the only way the game asks for a press. |
 | Corner tags | `src/ui/cornerTag.ts` | `CornerTag`: the DOM badges for debug mode, dad lock and Dad's buttons. |
 | Bag | `src/ui/Bag.ts` | The backpack, top left: `contents()`, `receive(art, x, y)`. Draws only; the caller updates `episode`. |
-| Juice | `src/fx/juice.ts` | `burst`, `shockwave`, `shake`, `flash`, `hitstop`, `slowmo`, `fitImage`, `FpsMeter`. A grow-and-shrink on something she keeps looking at (a letter, a stone) is `pulse`, never a `yoyo` tween: a yoyo begun mid-tween returns to the half-grown size it started from; `settle` stops one at its true size. Colours: `src/fx/colour.ts`. |
+| Juice | `src/fx/juice.ts` | `burst`, `shockwave`, `shake`, `flash`, `hitstop`, `slowmo`, `fitImage`, `FpsMeter`. A grow-and-shrink on something she keeps looking at is `pulse`, never a `yoyo` tween (`docs/engineering.md`, *Phaser facts that bit*); `settle` stops one at its true size. Colours: `src/fx/colour.ts`. |
 | Word pictures' fit | `src/art/pictureBox.ts` | `fitPicture` / `pictureSize`, Phaser-free. |
 | Free play | `src/fx/freePlay.ts`, `src/rules/freePlay.ts` | Green jumps, blue / red / yellow cast, in every walking room and in battle outside a move choice. |
 
@@ -99,7 +99,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | House data | `content/house/house.ts` | `BEDROOMS`, `SIDE_ROOMS`, `PLACES`, `HUB`, `ENTRY_HALL`. Art ids derive from it. |
 | Quests | `content/house/quests.ts` | `QUESTS`, `questFor(id)` (else `HOME_QUEST`). |
 | Word effects | `content/phonics/effects.ts` | One `WordEffect` per bank word; `EFFECT_BY_WORD`. |
-| Progress | `src/state/ProgressStore.ts`, `src/state/progress.ts` | localStorage `wordwarriors.progress`, version 1; the one instance. Mirrored to the save file by the main checkout's dev server (`src/state/saveFileServer.ts`, `mirror.ts`, `saveFile.ts`; `docs/storage.md`, *Her save file*). |
+| Progress | `src/state/ProgressStore.ts`, `src/state/progress.ts` | localStorage `wordwarriors.progress`, version 1; the one instance. Its save file (`saveFileServer.ts`, `mirror.ts`, `saveFile.ts`): `docs/storage.md`, *Her save file*. |
 
 ## Battle
 
@@ -126,28 +126,27 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 
 ## Fight styles: each villain's
 
-The villain's own style (`fight` on its roster entry, `brawl` without one) is the
-episode's style, unless the ally has a `fightNudge`: chef Dada Jason as ally makes it a
-cook-off 70% of the time, whoever the villain is (`pickFight`, drawn once an episode;
-`?fight=` forces one). A villain with a story fight (Evil Smaug), drawn freely or chosen
-in choice mode, plays it instead by `STORY_FIGHT`, ahead of any nudge. No family
-member is drawn as a villain (`NEVER_VILLAINS`, `src/config.ts`).
+The villain's `fight` (roster; `brawl` without one) is the episode's style, drawn once an episode
+(`pickFight`), but for an ally's `fightNudge` (chef Dada Jason: a cook-off 70% of the time) and,
+ahead of any nudge, a villain's story fight (`STORY_FIGHT`), whether he is drawn freely or chosen in
+choice mode. `?fight=` forces one.
 
 | Villain | Fight style |
 | --- | --- |
-| Evil Dada Jason (`dada_jason`; family, `?villain=` only) | Cook-off (`cook_off`) |
-| Evil Elsa (`elsa`) | Frost-beam clash in the ice palace (`frost_clash`) |
-| Evil Ozymandias (`ozymandias`) | Space race from the iceberg launch pad (`space_race`) |
-| Evil Jormungandr (`jormungandr`) | Rope pull against the coils (`sea_tug`) |
-| Evil Smaug (`smaug`) | Sky race through the treasure cave (`sky_race`), or his story fight (`smaug_story`) in about half the episodes that can draw it |
-| Evil Moriarty (`moriarty`) | Magic show at the foggy fairground (`magic_show`, the brawl's staging) |
-| Evil Bavmorda (`bavmorda`) | Spell-beam clash (`spell_clash`) |
-| Evil Kronos (`kronos`) | Titan showdown in his clock tower (`titan_showdown`, the brawl's staging) |
-| Evil Jasmine (`jasmine`) | Flying-carpet race through a sandstorm (`carpet_race`, the race with `scenery: 'desert'`) |
-| Evil Seraphina (`seraphina`) | Dragon tug: a flock of little dragons called from side to side (`dragon_tug`, the tug with `pull: 'dragons'`) |
-| Evil Anna (`anna`) | Snowball fight from behind two forts, till one falls down (`snowball_fight`, `forts`) |
-| Evil Meryl (`meryl`) | Archery contest over a row of targets (`archery_contest`, `flip` with `row: 'targets'`) |
-| Evil Scar (`scar`) | Lights out: the factory's lamps switched back on (`lights_out`, `flip` with `row: 'lamps'`) |
-| EvilRilla (`rilla`) | Car chase: her side drives Dada Jason's car through the city, the hungry robot after it (`car_chase`, a race with `scenery: 'city'`, staged by `ChaseStage`) |
-| Evil Dada Jason, warlock (`dada_jason_warlock`; family, `?villain=` only) | Spell-beam clash (`spell_clash`) |
-| Everyone else: Tiamat, and by `?villain=` only Julia, Ellie, Dada Matt, his lifter, cyber and blade forms, Dada Jason's warrior form | Free-for-all (`brawl`) |
+| Elsa | `frost_clash`: frost beams in the ice palace |
+| Ozymandias | `space_race`, from the iceberg launch pad |
+| Jormungandr | `sea_tug`: a rope pull against the coils |
+| Smaug | `sky_race` through the treasure cave, or his story fight `smaug_story` |
+| Moriarty | `magic_show` at the foggy fairground (the brawl's staging) |
+| Bavmorda; warlock Dada Jason | `spell_clash`: spell beams |
+| Kronos | `titan_showdown` in his clock tower (the brawl's staging) |
+| Jasmine | `carpet_race`: a race with `scenery: 'desert'` |
+| Seraphina | `dragon_tug`: a tug with `pull: 'dragons'` |
+| Anna | `snowball_fight` (`forts`), till one falls down |
+| Meryl | `archery_contest`: `flip` with `row: 'targets'` |
+| Scar | `lights_out`: `flip` with `row: 'lamps'` |
+| EvilRilla | `car_chase`: a race with `scenery: 'city'`, staged by `ChaseStage` |
+| Dada Jason | `cook_off` |
+| Tiamat, and the rest of the family | `brawl` |
+
+The family's evil sides play by `?villain=` only.

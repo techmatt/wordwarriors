@@ -143,7 +143,8 @@ A script there cannot import game code or find `node_modules` (README, *Operatio
   `is_symlink()`), so Drive is counted once.
 - **Not to clear** (Matt): no git-history rewrite to drop old mp3s or PNGs from `.git`;
   npm's cache and Playwright's browsers (`%LOCALAPPDATA%\ms-playwright`) are machine-wide and
-  not this project's to clear; `art-originals/restore/` stays, as the undo for promotions.
+  not this project's to clear, nor are the run logs; all of `art-originals/` stays, `restore/`
+  included, as the undo for promotions.
 
 ## Renaming a character
 

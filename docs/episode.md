@@ -19,14 +19,12 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
    still); it sparkles after `DOOR_SPARKLE_MS` (12 s).
 3. **Entry hall warm-up** (`src/scenes/EntryScene.ts`). `GRAB.objects` (9) pictures, no
    words. The helper asks for two, one after the other ("let's grab the..."), with a clue by
-   the word's level, never the word nor a letter's name: levels 1-2 the sounds by unit
-   (a digraph one sound) as a board fills in each letter; level 3 the sounds over blank
-   boxes. Right: the word said, into her bag as a battle item; after the second the front
-   door appears. Wrong: "That's the... CAT! We need the..." and the clue again; from miss
-   `GRAB.helpAfter` (3) a slow sound-out, letters shown, never blended. Levels start at
-   `GRAB.startLevel` and step with first tries, capped by `DIFFICULTY`. Words up to
-   `GRAB.maxUnits` (4) units, never MOM or DAD. No room or pad asks for either
-   again that episode. A grab is exposure (store `grabs`).
+   the word's level, never the word nor a letter's name: levels 1-2 the sounds by unit as a board
+   fills in each letter; level 3 the sounds over blank boxes. Right: the word said, into her bag as
+   a battle item; after the second the front door appears. Wrong: "That's the... CAT! We need
+   the..." and the clue again; from miss `GRAB.helpAfter` (3) a slow sound-out, letters shown.
+   Words up to `GRAB.maxUnits` (4) units, never MOM or DAD; no room or pad asks for either again
+   that episode. A grab is exposure (store `grabs`).
 4. **The hub (quest place).** The helper's place (else the house), laid out like the
    house. The helper (ally, or the waking dad) plays a story scene
    (`content/house/scenes.ts`) giving her a **gift word**: said, then found written over one
@@ -61,32 +59,25 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
 
 A journey map shows before each battle, the trip home and the victory.
 
-**Bags.** Key words (side rooms and attic) come from her **word bag**: the bank's pictured
-words without replacement, kept with her progress, leaning to missed words and to vowels
-and first sounds met least; a word leaves only when read right first time, and a dev
-`?scene=` jump spends nothing. Frames repeat on purpose (sight words). The **move bag**
-does the same for the pads' action words (`docs/content.md`).
-
-**Parked:** Sound to Letter, Blend Path, Word to Picture, Spell the Spell, the alarm and the
-camp retreat are in no episode; `?scene=` opens each.
+**Bags.** Key words (side rooms and attic) come from her **word bag**, the pads' action words
+from her **move bag**: without replacement, kept with her progress; a word leaves only when read
+right first time, and a dev `?scene=` jump spends nothing (`docs/content-words.md`). Frames repeat on
+purpose (sight words).
 
 ## Who is in an episode
 
 Drawn fresh each time (`src/rules/cast.ts`):
 
-- **Active cast:** `ACTIVE_CAST` in `src/config.ts`, as persons. Allies: Dada Matt, Dada
-  Jason, Scar, Ellie, Seraphina, Elsa, Anna, Jasmine, Ozymandias, Moriarty, Bluerilla
-  (`rilla`), Meryl, Smaug, Jörmungandr, Kronos, Bavmorda, Tiamat. Villains: Jörmungandr, Smaug, Bavmorda, Tiamat,
-  Elsa, Ozymandias, Moriarty, Kronos, Seraphina, Scar, Meryl, Jasmine, Anna, EvilRilla. A dad comes in all
-  his forms. No family member (Julia, Ellie, the dads) is ever a villain (`NEVER_VILLAINS`). Anyone else plays by `?ally=` / `?villain=`; adding a name switches them on.
+- **Active cast:** `ACTIVE_CAST` in `src/config.ts`, as persons, allies and villains; adding a name
+  switches it on, and anyone else plays by `?ally=` / `?villain=`. No family member (Julia, Ellie,
+  the dads) is ever a villain (`NEVER_VILLAINS`).
 - **Villain:** equally likely, her last four sitting out, never last episode's.
 - **Ally:** an active ally who is not the villain.
 - **Dads:** the waker (narrator with no ally) is Dada Matt 60%, Dada Jason 40%
   (`CAST_ODDS`, no memory); half the time the other comes too. A dad already ally or
   villain takes no other role; if both are busy the ally dad wakes her.
 - **Forms**, one per dad per episode: Dada Matt builder / weightlifter / cyberdecker /
-  spell-blade; Dada Jason chef / warrior / warlock. Each a whole character in the dad's own
-  voice (`person` in the roster).
+  spell-blade; Dada Jason chef / warrior / warlock (`docs/content.md`, *A dad's form*).
 - **Quest:** the helper's place (`content/house/quests.ts`), else home.
 - **Outfit:** some allies dress her to match: `OUTFITS`, `content/battle/outfits.ts`.
 
@@ -97,15 +88,14 @@ pick screens.
 
 ### Choice mode
 
-An episode a grown-up turns on (also how Matt tries a character), never offered nor a reward. **3 / blue on the title** (`3: CHOOSE!` top
-right), or in the bedroom, where blue is hers, **Dad's 2** until she leaves (`PRESS 2 TO
-CHOOSE`, live under dad lock): that episode is dropped and its draws leave her rotations
-(`forgetCast`, `src/episode/draws.ts`). Two pick steps (`episode.choice`,
-`src/scenes/PickScene.ts`): cards of every active ally, then every active villain but her
-ally (`choiceAllies`, `choiceVillains`). The card in reach says its name in that
-character's voice; green chooses, red goes back, yellow repeats. A dad's card is the
-person; his form is drawn as usual. Then a normal episode. Her play counts; her picks stay out of
-`recent.ally` / `recent.villain`; what the episode drew itself is remembered.
+An episode a grown-up turns on (also how Matt tries a character), never offered nor a reward.
+**3 / blue on the title** (`3: CHOOSE!` top right), or in the bedroom, where blue is hers, **Dad's 2**
+until she leaves (`PRESS 2 TO CHOOSE`, live under dad lock): that episode is dropped and its draws
+leave her rotations (`forgetCast`, `src/episode/draws.ts`). Two pick steps (`episode.choice`,
+`src/scenes/PickScene.ts`): cards of every active ally, then every active villain but her ally. The
+card in reach says its name in that character's voice; green chooses, red goes back, yellow repeats.
+A dad's card is the person; his form is drawn as usual. Then a normal episode. Her play counts; her
+picks stay out of `recent.ally` / `recent.villain`; what the episode drew itself is remembered.
 
 ### Cast URLs
 
@@ -142,12 +132,11 @@ THE END, where 2 is the only way on; the cue sits bottom-right.
 ### Minigame debug mode
 
 Key **0** (or numpad 0) toggles it in a game room (hub, warm-up, side rooms, attic), in real play, dad
-lock or not. The Debug scene (`src/scenes/DebugRoom.ts`): the room's background, the door
-out open, one pedestal per pool game (the sentence frames share one). Green plays it on a fresh plan; finishing returns with
-a ✔ (0 or F2 in the game returns without). The open door, or F2, leaves debug and moves on.
-0 in the debug room turns it off and restarts the room. Nothing played counts
-(`src/episode/debug.ts`): the store is held (`ProgressStore.hold`) and the episode and draws'
-memory restored. Leaving by the door is not sandboxed.
+lock or not. The Debug scene (`src/scenes/DebugRoom.ts`) has one pedestal per pool game (the sentence
+frames share one): green plays it on a fresh plan; finishing returns with a ✔ (0 or F2 in the game
+returns without). The open door, or F2, leaves debug and moves on (that is not sandboxed); 0 in the
+debug room turns it off and restarts the room. Nothing played counts (`src/episode/debug.ts`): the
+store is held, and the episode and the draws' memory restored.
 
 ### Free play
 
@@ -157,11 +146,9 @@ lock silences it; knobs `FREE_PLAY` (`src/fx/freePlay.ts`).
 
 ## No letter names
 
-No clue or hint says a letter's name (Matt: names beside sounds confused her). The
-warm-up's clues and the Shape-Shifter's hints and misses say the plain sound (`soundLines`,
-`src/rules/soundOut.ts`). A long vowel's sound (`letter_long_e_sound`) is a sound, not a
-name. X-RAY's `x_name` ("ecks") is the letter's name: the one exception
-(`docs/rulings.md`).
+No clue or hint says a letter's name (names beside sounds confused her; X-RAY is the one exception:
+`docs/rulings.md`): `soundLines`, `src/rules/soundOut.ts`. A long vowel's sound
+(`letter_long_e_sound`) is a sound, not a name.
 
 ## Dev keys and URLs
 
@@ -220,16 +207,12 @@ family words.
 ### Variety across episodes
 
 Each rotation keeps recent picks in the store (`recent`, `src/rules/recent.ts`; counts in
-`VARIETY`) and avoids them while two choices are left (one, for forms and line variants): the ally, each dad's form, the
-villain (last 4), quest line, hub scene and line variants (so a line of three goes round),
-the victory scene, the side rooms, the games, the warm-up's last 6 words. Games rotate
-strictly: no side room plays a game either played last episode while another fits (fetch
-frames count as one), and the attic never repeats last episode's frame (`repeatsLast`,
-`recent.last_games`). So door a alternates Charge and the Bridge. A game of her last two episodes weighs
-`VARIETY.gameWeight`; her latest right-first-time reads (`VARIETY.words`) weigh
-`VARIETY.wordWeight` in every word draw (a missed word keeps full weight). **New words
-lead** (`NEW_FIRST`): a word she has never or barely read weighs more in every
-draw, one she has read a lot and reads right weighs less and mostly sits out a bag's new
-round, and one she still misses never steps back. The cast is
-remembered as she walks into the bedroom, rooms and games once the plan is made; a fixed
-cast, an override, a `?scene=` jump or URL-forced games are not.
+`VARIETY`) and avoids them while two choices are left (one, for forms and line variants): the ally,
+each dad's form, the villain, quest line, hub scene and line variants, the victory scene, the side
+rooms, the games, the warm-up's last 6 words. Games rotate strictly (`docs/rulings.md`; fetch frames
+count as one; `repeatsLast`, `recent.last_games`), so door a alternates Charge and the Bridge. A game
+of her last two episodes weighs `VARIETY.gameWeight`; her latest right-first-time reads
+(`VARIETY.words`) weigh `VARIETY.wordWeight` in every word draw, and **new words lead** (`NEW_FIRST`):
+`docs/content-words.md`, *Key words and the word bag*. The cast is remembered as she walks into the
+bedroom, rooms and games once the plan is made; a fixed cast, an override, a `?scene=` jump or
+URL-forced games are not.

@@ -11,15 +11,12 @@ send the hosted link. The hosted copy, `C:\Code\techmatt.github.io\phonics-recor
 it over, and Matt commits it. **Download zip** saves `phonics-<name>.zip`; put it in
 `voice-import/` in the scratch home.
 
-- **`?only=<ids>`** (`?only=f,a`): just those sounds, one card each, in the order asked; a
-  sound with no card in the full set gets an extra card (`EXTRA`). Ids are the game's sound
-  keys (`sh`, `long_e`, `th_voiced`; `ck` is the K card). Takes are `g` + the full card's
-  number + the sound (`g02f`; extra cards from 13); more in `docs/recording.md`.
-- **`?missing`** is `?only=` with the page's `MISSING` list (zip `phonics-<name>-missing.zip`):
-  every sound a live bank word sounds out whose `letter_<x>_sound` has no good recording (no
-  clip, a stale one, or one the sound's `rerecord` in `content/phonics/letters.ts` names,
-  asked for until an import replaces that file). `EXTRA` cards use the sound's `example`
-  word and its `record` tip. Both live in the page's `missing:begin` / `missing:end` block,
+- **`?only=<ids>`** and **`?missing`** show just some cards (`docs/recording.md`). Ids are the game's
+  sound keys (`sh`, `long_e`, `th_voiced`; `ck` is the K card); a sound with no card in the full set
+  gets an extra one (`EXTRA`, from the sound's `example` word and `record` tip). `?missing` is every
+  sound a live bank word sounds out whose `letter_<x>_sound` has no good recording: no clip, a stale
+  one, or one the sound's `rerecord` in `content/phonics/letters.ts` names, asked for until an import
+  replaces that file. Both lists live in the page's `missing:begin` / `missing:end` block,
   written by **`npm run recorder:missing`** (`voice:lines` and `voice:import` run it;
   `tests/unit/recorder.test.ts` fails while it is stale).
 - **The zip:** `manifest.json` (`phonics-recorder/2`: `recorder`, the speaker's name, and
@@ -28,22 +25,20 @@ it over, and Matt commits it. **Download zip** saves `phonics-<name>.zip`; put i
 **`npm run voice:import -- <zip> [--take gNN] [--allow-short] [--dry]`** (`tools/voice/import.ts`,
 splitter `tools/voice/split.ts`):
 
-- Each card is high-passed at 80 Hz, cut by its loudness envelope, and must hold exactly 12
-  sounds (word, three repeats, three times), or nothing installs and it says which card to
-  re-record and why: "no sound" (empty take), "found 10 … ran together" (pauses under about
-  0.25 s), "too quiet" (a sound over 30 dB under the card's loudest), "did it stop early?".
-- Each clip is faded, normalised to -17 dBFS RMS and encoded as 96 kbps mono MP3
-  (`@breezystack/lamejs`, pure JS).
+- Each card is cut by its loudness envelope and must hold exactly 12 sounds (word, three repeats,
+  three times), or nothing installs and it says which card to re-record and why: "no sound",
+  "found 10 … ran together" (pauses under about 0.25 s), "too quiet" (a sound over 30 dB under the
+  card's loudest), "did it stop early?".
 - For each sound it takes the most typical repeat (the medoid, by band spectrum and length)
   that passes the bridge's hold check (`holdPlan`: a held sound must loop 0.1 s or more). If
   none passes, the word goes in and the sound does not, unless `--allow-short` (Matt's call):
   then the repeat with the longest steady part goes in, with a note. F is not a held sound:
   it is `whole` in `content/phonics/letters.ts` (Matt: "go with a fuh version"), so the bridge
-  plays it uncut, the importer takes any repeat, and the recorder's F card asks for "fuh".
-- Clips install as `content/voice/clips/<id>.<hash8>.mp3` for `letter_<x>_sound` (the K card
-  fills `letter_ck_sound` too) and `word_<word>` where the game has the word; a replaced file
-  is deleted; a later card's word replaces an earlier card's. A sound with no line yet waits
-  in `index.json`'s `waiting` map until the next import.
+  plays it uncut and the importer takes any repeat.
+- Clips (faded, -17 dBFS RMS, 96 kbps mono MP3) install as `content/voice/clips/<id>.<hash8>.mp3` for
+  `letter_<x>_sound` (the K card fills `letter_ck_sound` too) and `word_<word>` where the game has the
+  word; a replaced file is deleted; a later card's word replaces an earlier card's. A sound with no
+  line yet waits in `index.json`'s `waiting` map until the next import.
 - Every run writes `voice-import/review.html` in the scratch home (envelopes, cuts, each clip
   with a player and the bridge's cut); `--dry` writes only that.
 
@@ -85,17 +80,16 @@ existing real art is skipped unless `--force`; `--sheet` rebuilds the contact sh
 re-cuts game PNGs from the originals; `--shrink` re-quantizes the named PNGs. Run it
 backgrounded; runs on disjoint ids can run side by side.
 
-- **What it runs:** `codex exec` read-only in the scratch home, prompt on stdin; Codex never
-  writes the repo (images collected from `~/.codex/generated_images/`). It prints the plan's
-  allowance after each image and stops at a usage limit; it never touches `auth.json`.
+- **What it runs:** `codex exec` read-only in the scratch home; Codex never writes the repo (images
+  collected from `~/.codex/generated_images/`). It prints the plan's allowance after each image and
+  stops at a usage limit; it never touches `auth.json`.
 - **Output:** the original to `art-originals/<id>.png`; the game PNG to `public/art/<id>.png`,
   the only file committed. Sprites are drawn on #00FF00, keyed (`tools/art/chroma.ts`; each
   prints its green-fringe pixel count, 0 clean), trimmed and fitted to twice their display
   box; rooms are cropped to 1280×720. PNGs are palette-quantized: a room ~0.3 MB, a sprite
-  40–80 KB. `npm run dev` reloads the page on art written mid-run.
+  40–80 KB.
 - **Cost:** 27–75 s an image (photo references the slow end), about 0.25–0.5% of the
-  5-hour window each (the plan's, so side-by-side runs all climb).
-  "Selected model is at capacity" skips a candidate; top up with `--n=1`.
+  5-hour window each. "Selected model is at capacity" skips a candidate; top up with `--n=1`.
 - **Family likeness:** Julia, Ellie, Dada Matt and Dada Jason are drawn from Matt's photos in
   `art-originals/refs/` (private; never commit). `REFS` in `content/art/prompts.ts` names each
   photo and crop; the crop goes with that person's `char_*`, `face_*` and outfit ids
@@ -132,10 +126,10 @@ npm run art:pick -- <id> <n|keep|0> [<id> <n|keep|0>…] [--round=<name>]
 ```
 
 A round may run as a **readonly** item: it ends with `pick:` in the report's header, never by asking
-Matt, and `art:pick` rides a later item. It changes nothing tracked (candidates in `art-originals/alts/<id>-<n>.png`, numbered on;
-sheet, picker manifest `<name>.json` and preview cuts in `art-originals/picks/`).
-`--sheet=<name>` names the round; without it, by the minute it started, so two runs started
-together collide: name each. The sheet shows the current image, then each candidate cut as
+Matt, and `art:pick` rides a later item. It changes nothing tracked (candidates in
+`art-originals/alts/<id>-<n>.png`, numbered on; sheet, picker manifest `<name>.json` and preview cuts in
+`art-originals/picks/`). `--sheet=<name>` names the round; without it, by the minute it started, so two
+runs started together collide: name each. The sheet shows the current image, then each candidate cut as
 the game cuts it; `--sheet-only` and `--manifest-only` rebuild without drawing. Row notes:
 `PICK_NOTES`. Run directly, the tool needs its subcommand (`npx tsx tools/art/alts.ts alts
 <ids…>`). Stopping a backgrounded loop leaves the running `tsx` to finish its candidate:
@@ -143,9 +137,9 @@ check `Get-CimInstance Win32_Process` and delete what it drew.
 
 - **`--brief=<file>`** (in the scratch home) replaces the tracked asset prompt; style block,
   photo and `NOTES` still go round it. Use one per look for a picture already drawn from its
-  prompt: without it the candidates are near-copies of the live one (item 199 redrew a round). Its label is the file's base name, a lower-case slug.
-  One id per run, and briefs for one id one after another (side by side they number alike);
-  each candidate gets a sidecar `alts/<id>-<k>.json`. Briefs are `<item>_<name>_<look>.txt`.
+  prompt: without it the candidates are near-copies of the live one. Its label is the file's base
+  name, a lower-case slug (`<item>_<name>_<look>.txt`). One id per run, and briefs for one id one after
+  another (side by side they number alike); each candidate gets a sidecar `alts/<id>-<k>.json`.
 - **A round only for this round's candidates:** the manifest lists every candidate an id has,
   earlier rounds' too: run `--manifest-only --sheet=<name>` over the ids, then keep `current`
   and the options labelled `brief <item>_…`
@@ -175,9 +169,6 @@ check `Get-CimInstance Win32_Process` and delete what it drew.
   Then it rewrites `content/art/waiting.ts` and, when that changes, the golden draws, the
   recorder's `?missing` and `docs/art.md`, even if a pair failed (a failed rewrite: `npx tsx
   tools/art/waiting.ts --follow`), and prints `git status` to commit.
-- **A word waiting for its picture is out of play by itself:** its painted placeholder puts
-  it on `content/art/waiting.ts`, so the bank stores it; `art:pick` taking its picture live
-  takes it off. The tests check rules, so they list no word to edit.
 
 ## Images outside the game: `art:freeform`
 

@@ -16,14 +16,14 @@ CAPITALS with no file named is in `src/config.ts`.
 | --- | --- |
 | "add a character / ability / taunt" | a group file in `content/battle/roster/`, the three commands |
 | "add words" / "add a move word" | a `BANK` entry in `content/phonics/bank.ts` (role `thing`, `action` or `both`), its brief in `PICTURES` (`content/art/prompts.ts`), its effect in `content/phonics/effects.ts` (words, "A word"), the three commands |
-| "show me the new words" / "is X in the game?" | `?words=new` (`NEW_WORDS`, `src/rules/bank.ts`) or `?words=x,y` leans every draw to them; the grown-ups page's page 2 shows the newest in blue. Whether everything comes round: `npm run variety` |
+| "show me the new words" / "is X in the game?" | `?words=new` or `?words=x,y` leans every draw to them; the grown-ups page's page 2 shows the newest in blue. Whether everything comes round: `npm run variety` |
 | "Julia knows X" / "she doesn't know what X is" | remove / add `odd: true` on X's `BANK` entry (an odd word is never a picture to match) |
 | "store X" / "X frustrates her" / "bring back X" | add / delete X's line, with its reason, in `STORED_WHY` (`content/phonics/bank.ts`), then the checks in README, *Stored words* (raise any target lowered for it) |
 | "more wake-up lines" / "another sorry for X" | `WAKE_LINES` in `content/voice/script.ts` (`up_<n>`, `good_<n>`, `door_<n>`, `WAKE_VARIANTS`); `reformed.sorry` / `.ending` on X in the roster; then `voice:lines`, `voice:build` |
 | "add a sentence / frame" / "what X does in battle" | `FRAMES` in `content/phonics/sentences.ts`; X's effect in `content/phonics/effects.ts`; the three commands |
 | "add a hub scene / quest line" | `HUB_SCENES` in `content/house/scenes.ts`; a quest's `lines` in `content/house/quests.ts` (reference, "A hub scene", "A quest"), the three commands |
 | "X casts spells" / "X's gift should sound like a spell" | `CASTERS` in `content/house/scenes.ts`; `spell` on `BANK` entries marks spell-sounding words |
-| "make it harder / easier" / "let the help fade" / "back to base" | `DIFFICULTY` (1 to 3, now 2: `docs/episode.md`, *Difficulty and variety*) |
+| "make it harder / easier" / "let the help fade" / "back to base" | `DIFFICULTY` (1 to 3: `docs/episode.md`, *Difficulty and variety*) |
 | "longer / shorter words in X" | `GRAB.maxUnits`, `BRIDGE.maxUnits`, `WORD_MACHINE.maxUnits`, `CHARGE.units` (sound units: SH is one). No level gate otherwise |
 | "she sees X too often" / "repeats too soon" | `VARIETY` (`rotations`, `words`, `wordWeight`, `gameWeight`; `docs/episode.md`, *Variety across episodes*) |
 | "more / fewer new words" / "she keeps getting words she knows" / "bring the easy words back" | `NEW_FIRST` (`unread`, `barely`: how far new words lead; `least`, `refill`: how rare a well-read word gets; `missed`: the ones she still misses). Judge it with `npm run variety:save` (`docs/tools.md`) |
@@ -39,7 +39,7 @@ CAPITALS with no file named is in `src/config.ts`.
 | "make X a race / a cook-off" / "chef Jason should cook more" | `fight` on X in the roster; `fightNudge.chance` on `dada_jason` (reference, "A fight style") |
 | "make it the chef episode" | `?ally=dada_jason` (Julia's chef outfit follows) |
 | "here is real art for X" | copy it to `public/art/<id>.png` (ids in `docs/art.md`) |
-| "here are my letter sound recordings" / "here is a recorder zip" | `npm run voice:import -- <zip>`, then `voice:build`; report each card installed or refused and why (`docs/recording.md`) |
+| "here are my letter sound recordings" / "here is a recorder zip" | `npm run voice:import -- <zip>`, then `voice:build`; report each card installed or refused and why |
 | "less / more waiting between a battle's beats" / "her words should wait longer" | `BATTLE_PACE` |
 | "a longer / shorter beat on each of Charge's sounds" / "the spell should wait longer for her" | `CHARGE` (`withMeMs`, `castMs`) |
 | "the recap's cards should wait longer" / "a longer look at the ending" | `RECAP_TURN_MS` / `ENDING_PAUSE` |
@@ -54,7 +54,7 @@ CAPITALS with no file named is in `src/config.ts`.
 | "the bridge needs pictures like X" | a familiar `BANK` thing starting like X (words, "The Stretchy Bridge's pictures"), the three commands, `art:gen` |
 | "the warm-up is too hard / too easy" / "start new words at level N" | `GRAB.startLevel` (and `helpAfter`) |
 | "for X I pick n" / "keep Y" (from an `art_alts_*` sheet) | `npm run art:pick -- X n Y keep` (every pair in one run), commit what it lists; only a character's or `HAND` brief it prints is written by hand (`docs/voice-art-pipeline.md`, *Candidates*) |
-| "try a new look for X" / "draw X as …" | a brief file in the scratch home (`C:\Code\wordwarriors-scratch`), then `npm run art:alts -- X --n=2 --brief=scratch/<name>.txt --sheet=art_alts_<item>_<name>` (readonly; Matt picks; `docs/voice-art-pipeline.md`, *Candidates*) |
+| "try a new look for X" / "draw X as …" | a brief file in the scratch home, then `npm run art:alts -- X --n=2 --brief=scratch/<name>.txt --sheet=art_alts_<item>_<name>` (readonly; Matt picks; same section) |
 
 ## A character (`content/battle/roster/`)
 
@@ -63,12 +63,11 @@ that seeded draws read: a new character goes at the end of its group (else of
 `dadForms.ts`) and moves the `plansGolden` draws. Also there: `minions.ts`, `combos.ts`,
 `arenas.ts`, `dads.ts`, `abilities.ts` (`ab`, `ult`, `MOVE_WORDS`).
 
-Random episodes draw it only once its id is in `ACTIVE_CAST` (`src/config.ts`);
-`?ally=<id>` / `?villain=<id>` play it regardless. `size` sets its height beside her
-(`castScale`, 0.7 to `CAST_SCALE_MAX` 1.7). A dad in any form stands his own height
-everywhere (`ADULT_HEIGHTS`: Jason 1.44, Matt 1.33), each picture drawn
-`height / ADULT_FILL[art]` tall. **New dad art needs its `ADULT_FILL` line** (head top to
-soles, not hat or raised weapon, by eye on a 1% grid; `tests/unit/heights.test.ts`).
+`?ally=<id>` / `?villain=<id>` play it before its id is in `ACTIVE_CAST`. `size` sets its height
+beside her (`castScale`, 0.7 to `CAST_SCALE_MAX`). A dad in any form stands his own height
+everywhere (`ADULT_HEIGHTS`), each picture drawn `height / ADULT_FILL[art]` tall. **New dad art needs
+its `ADULT_FILL` line** (head top to soles, not hat or raised weapon, by eye on a 1% grid;
+`tests/unit/heights.test.ts`).
 
 A `CharacterSpec`:
 
@@ -85,8 +84,8 @@ A `CharacterSpec`:
     `mount` (`'carpet'` or `'broom'`) and `trail`
     (`{ tint, shape: 'spark' | 'star' | 'smoke' | 'square' }`).
   - `speed` (px/s), `size` (1 person, 1.4 big, 1.8 giant), `hp` (cosmetic). An evil side
-    of 2 or more is a battle giant (`Fighter.giant`: Evil Tiamat, Evil Kronos); rooms still
-    cap at `CAST_SCALE_MAX`. `box` changes only the picture's shape and crispness.
+    of 2 or more is a battle giant (`Fighter.giant`). `box` changes only the picture's shape and
+    crispness.
   - A rider drawn on its mount (Meryl, `size` 1.7 to fit): `box` (`{ w, h }`), `muzzle`
     (`{ x, y }`, where bolts leave, shares from the bottom middle); `onFoot` briefs
     `char_<id>_foot` for cards, title, icons and walking; `face_<id>` is cut from it.
@@ -127,14 +126,14 @@ As an ally it narrates: ~1,100 lines (`nar_<id>`, untracked voice).
 
 A form is a whole character, not an outfit: a full `CharacterSpec` with
 `person: 'dada_matt'` and a `form` name (`dada_matt_lifter`, `_cyber`, `_blade`;
-`dada_jason_warrior`, `_warlock`; the person's own entry has the default form, `builder`).
+`dada_jason_warrior`, `_warlock`; the person's own entry has the default form).
 
 - **Voice**: the person's speakers, no `voices.json` entry; narrator, wake-up and
-  sentence lines and names are per person (`PERSONS`). Combos are per person too.
+  sentence lines, names and combos are per person (`PERSONS`).
 - **Art**: `char_<form>_good` / `_evil`, `face_<form>`, from the person's photo
   (`refFor`), starting from `MATT_FACE` / `JASON_FACE` (`roster/dads.ts`).
 - **Casting**: `drawCast` gives each dad one form per episode in every role;
-  `castId('dada_matt')` is it, and `castArt` / `castFace` use it.
+  `castId('dada_matt')` is it.
 
 To add one: the list above (no speakers), plus an `ADULT_FILL` line per image. Keep hyphens
 out of its lines (`docs/voice-art-pipeline.md`, *Voice build facts*).
@@ -143,12 +142,10 @@ out of its lines (`docs/voice-art-pipeline.md`, *Voice build facts*).
 
 `{ id, name, kind, cooldown, color, color2?, power, count?, glyph?, status?, minion?,
 duration?, homing?, words?, shout?, art?, upright?, pointed?, letters?, riders? }`,
-written `ab(...)`; an ultimate is `ult(...)` (no cooldown). Kinds (`ABILITY_KINDS`,
-`content/battle/types.ts`; one function each in `src/battle/abilities.ts`): `bolt beam
-cone lightning slam spin dash summon polymorph freeze teleport clones trap rain shield
-heal grow coil eclipse wave grid orbit`. Statuses: `freeze pig stun bubble tiny`
-(`bubble` floats the target off for `duration` s; `tiny` shrinks it), applied only by `bolt
-cone lightning slam wave polymorph freeze`.
+written `ab(...)`; an ultimate is `ult(...)` (no cooldown). Kinds: `ABILITY_KINDS`
+(`content/battle/types.ts`; one function each in `src/battle/abilities.ts`). Statuses: `freeze pig
+stun bubble tiny` (`bubble` floats the target off for `duration` s; `tiny` shrinks it), applied only
+by `bolt cone lightning slam wave polymorph freeze`.
 
 - `power` 1–3 scales damage, particles, shake; `shout: true` plays the "Ha!" SFX, on
   any kind but not on a move that fires every few seconds.
@@ -157,9 +154,8 @@ cone lightning slam wave polymorph freeze`.
 - `letters: true` on a bolt silently spells, a tile per unit, a word she read this
   episode (`src/rules/arrowLetters.ts`). `orbit` rings the caster
   with `count` for `duration` s, then flings them.
-- `words`: flavour, bank action words (`MOVE_WORDS`) or POW and ICE. When a pad's word
-  is one a teammate's ability answers to, that teammate fires the styled move; a
-  helper's words are twice as likely to be the gift word.
+- `words`: flavour, bank action words (`MOVE_WORDS`) or POW and ICE. A teammate whose ability
+  answers a pad's word fires the styled move; a helper's words are twice as likely to be the gift word.
 - A big move (power 2+) is called out: `<name>!`. The villain's cry round it: `content/battle/cries.ts`.
 - Melee kinds (`slam spin dash teleport`) carry the caster to the target in a brawl; in
   a contest stage they play in place and send their force across.
@@ -173,8 +169,8 @@ An outfit swaps a character's images (`char_<owner>_<id>`, `face_<owner>_<id>`) 
 cast matches (`OUTFITS.julia`'s chef: `when: { ally: ['dada_jason'] }`), from getting out
 of bed on; asleep, the title and pick screens keep the default. A record holds `when`
 (allies and/or villains, roster ids, so a dad's form counts), `skipTaunts`, the prompt
-parts (`who`, `body`, `faceLook`, `glyph`) and `fill`. First match wins. Add: the record, `art:placeholders`, `art:alts` / `art:pick`.
-**New outfit art needs its `fill`** (head to soles, measured like `ADULT_FILL`):
-`outfitTall` (`src/rules/heights.ts`) draws her as tall as in her dress (`DRESS_FILL`);
-`tests/unit/heights.test.ts` checks it. Anything shown after she wakes asks
-`castArt(id)` / `castFace(id)` (`src/episode/Episode.ts`), never `charArt`.
+parts (`who`, `body`, `faceLook`, `glyph`) and `fill`. First match wins. Add: the record,
+`art:placeholders`, `art:alts` / `art:pick`. **New outfit art needs its `fill`** (head to soles,
+measured like `ADULT_FILL`; `outfitTall`, `src/rules/heights.ts`; `tests/unit/heights.test.ts`).
+Anything shown after she wakes asks `castArt(id)` / `castFace(id)` (`src/episode/Episode.ts`), never
+`charArt`.

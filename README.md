@@ -25,11 +25,8 @@ npm run dev
 
 Then open **http://localhost:5174** in Chrome or Edge and press F11. Plug the Xbox 360 pad in
 first; press green (A) on the title. Keyboard: arrows walk, Space/Enter green, Tab yellow
-(say it again / hint), Esc red, 3 blue, backquote / tilde dad lock. **1** (no) and **2**
-(yes) are Dad's buttons; at THE END only Dad's 2 starts the next episode. **0** toggles
-minigame debug mode in a game room. Wherever she is free to move, green jumps and blue, red
-and yellow cast (free play). Nothing is bound to Shift (it opens Sticky Keys). Details:
-`docs/episode.md`.
+(say it again / hint), Esc red, 3 blue; the grown-up's keys (dad lock, Dad's 1 and 2, debug mode)
+and free play: `docs/episode.md`, *Grown-up controls*.
 
 - **`npm ci`** installs exactly what `package-lock.json` pins (about a minute). A fresh
   checkout or worktree needs it first (without it `npx tsc` lands on npm's "not the tsc
@@ -59,16 +56,10 @@ and yellow cast (free play). Nothing is bound to Shift (it opens Sticky Keys). D
 
 ## Playing an episode
 
-Title → bedroom (a dad wakes her: the helper, the villain) → the entry hall's warm-up → the
-hub (the gift word and two side-room doors: door a Charge the Spell or the Stretchy Bridge;
-door b the Shape-Shifter in 3 episodes of 7, never twice running, else a sentence frame, the
-word machine or the rhyme room) → battle part 1 (too strong, retreat) → the hub again (the
-attic's counter word) → battle part 2 → the recap → the victory scene → THE END (Dad's 2
-plays again). Selection is walking everywhere; yellow says it again or hints.
-
-**[`docs/episode.md`](docs/episode.md)** walks through every step, the cast draw
-(`EPISODE_DEFAULTS`), choice mode, dad lock and Dad's buttons, the side rooms, dev keys and
-`?scene=` URLs, and difficulty and variety (`DIFFICULTY`, `VARIETY`, `NEW_FIRST`).
+Title → bedroom → the entry hall's warm-up → the hub and two side rooms → battle part 1 (too
+strong, retreat) → the attic → battle part 2 → the recap and the victory scene → THE END (Dad's 2
+plays again). Every step, the cast draw, choice mode, dev keys, `?scene=` URLs, difficulty and
+variety: **[`docs/episode.md`](docs/episode.md)**.
 
 ## Tests
 
@@ -101,11 +92,6 @@ Each pinned hash covers the whole `ProgressStore` snapshot, so a new stored fiel
 hash. A field that is not a draw (like item 186's `savedAt`) is left out in `digest`
 (`tests/unit/plansGolden.ts`) instead of re-pinning.
 
-### Speed, GPU and workers
-
-Clocks 5× fast (`WW_SPEED`), battles at 10, four GPU workers (`WW_WORKERS`, `WW_GPU=0`),
-instant voice, teleport and short battles: `docs/testing.md`, *Speed, GPU and workers*.
-
 ### Ports and servers
 
 Matt plays on conductor's `game` target, the main checkout's dev server on **:5240**, not 5174.
@@ -113,15 +99,11 @@ The suite serves on 5184 (`CONDUCTOR_PORT` when set), never the dev port 5174; s
 the checker 5195, perf 5196 (`src/port.ts`). Two runs in one worktree, stopping a run, boot
 timeouts: `docs/testing.md`, *Ports and servers*.
 
-### Not tests: boot timings, screenshots and variety
+### Speed, and the tools that are not tests
 
-`npm run perf`, `SHOTS_TAG=<tag> npm run shots`, `npm run variety -- --episodes=300 --seed=1`
-and the cast-voice probe: `docs/tools.md`.
-
-### The bug-hunt checker
-
-`QA_TAG=<tag> npm run qa` (batches by `QA_SET`; it records, it does not test):
-`docs/tools.md`, *The bug-hunt checker*. Findings and Matt's calls: `docs/qa-findings.md`.
+The clocks run 5× fast on four GPU workers: `docs/testing.md`, *Speed, GPU and workers*. Boot timings
+(`npm run perf`), screenshots (`shots`), draws over many episodes (`variety`) and the bug-hunt checker
+(`qa`; it records, it does not test): `docs/tools.md`.
 
 ## Content work
 
@@ -135,16 +117,8 @@ npm run art:placeholders  # paint missing art, rewrite docs/art.md
 ```
 
 `npm run voice:status` lists every line as recorded, stale or still edge-tts, letter sounds
-first (`docs/recording.md`).
-
-### Matt's recordings: the phonics recorder and `voice:import`
-
-The recorder page (`tools/recorder/phonics-recorder.html`, `?only=`, `?missing`), its hosted
-copy (never edited there) and `npm run voice:import -- <zip>`: `docs/voice-art-pipeline.md`.
-
-### Listening through the sounds: `listen.html`
-
-http://localhost:5174/listen.html plays every phonic sound as the game sounds it out:
+first (`docs/recording.md`). The recorder page and `npm run voice:import -- <zip>`:
+`docs/voice-art-pipeline.md`. Every phonic sound by ear, http://localhost:5174/listen.html:
 `docs/tools.md`.
 
 ### The word bank's coverage rule
@@ -167,16 +141,7 @@ not `odd`, not stored, not actions), `COVERAGE` in `content/phonics/bank.ts` ask
 removing, storing or marking a word `odd`, or retiring a family, can go red. Lower a target
 only with its reason.
 
-**Sound units:** QU and NG are units like SH (QU sounds as Q's "Kwuh"); doubled letters (FF
-LL SS ZZ GG BB) are one unit sounding as the letter, without raising the level. A hand-`spelled`
-word with one short vowel (THUMB: TH U MB, MB saying M) is tagged like any word, one with two
-(HELMET) by its first, at level 2 or 3; a long-vowel one marked `late` is level 3; a silent letter (KITE's E) has the sound `''`, lit and unsaid.
-
-**Untaught sounds** (Matt's ruling): a familiar picture word may hold a sound she has not
-been taught, spelled by hand, each such sound its own placeholder line (`UNTAUGHT_SOUNDS` in
-`content/phonics/letters.ts`): such as `long_oo` (ZOO), `schwa` (ZEBRA), `er` (TIGER), `ar`
-(SHARK), `x_name` (X-RAY). Such a word is level 3 (`late`), never in a family or on the
-bridge.
+Sound units, hand-spelled words and untaught sounds: `docs/content-words.md`, *A word*.
 
 Any line may say a bank word (`docs/rulings.md`, *Words are used broadly*), but a game's own
 lines never say the word it is asking for (`tests/unit/rules.test.ts`).
@@ -185,18 +150,15 @@ lines never say the word it is asking for (`tests/unit/rules.test.ts`).
 
 A **stored** word is out of every pool (`THINGS`, `ACTIONS`, `LIVE`), so nothing draws it at
 any difficulty and a saved bag drops it. `STORED_WHY` in `content/phonics/bank.ts` lists each
-with its reason; the grown-ups page lists them on page 3. Today that is BUSH (a wrong short
-U). A word **waiting for its picture** is stored too (`WAITING_WHY`): `content/art/waiting.ts`,
-generated from `public/art/` by the art commands, lists every word whose `pic_<word>` is
-missing, the painted placeholder or shared with another word (`tests/unit/waiting.test.ts`).
-Every other word, `odd` ones included, is live (Matt). A stored word keeps its entry,
-picture, `word_<x>` line, effect and move lines (the composer writes them from `ALL_ACTIONS`
-and `ALL_FAMILIES`), so storing or restoring one changes nothing in `lines.json`. **To bring
-one back, delete its line in `STORED_WHY`**, then `npm run bank:audit`, `npm test` and `npm
-run variety` (which exits 1 if a stored word is drawn). A stored word stays in a roster
-ability's `words` and a story beat's `answers` (both filtered when drawn); a villain's named
-counter waits while its word is stored (`tests/unit/namedCounters.test.ts`). An `odd` thing is
-out of play, but an odd `both` word keeps its move pad.
+with its reason (today BUSH, a wrong short U), as does the grown-ups page's page 3. A word
+**waiting for its picture** is stored too (`WAITING_WHY`; `docs/rulings.md`, *A word waits for its
+picture by itself*). Every other word, `odd` ones included, is live (Matt). A stored word keeps its
+entry, picture, `word_<x>` line, effect and move lines, so storing or restoring one changes nothing
+in `lines.json`. **To bring one back, delete its line in `STORED_WHY`**, then `npm run bank:audit`,
+`npm test` and `npm run variety` (which exits 1 if a stored word is drawn). A stored word stays in a
+roster ability's `words` and a story beat's `answers` (both filtered when drawn); a villain's named
+counter waits while its word is stored. An `odd` thing is out of play, but an odd `both` word keeps
+its move pad.
 
 ## Storage
 
@@ -212,31 +174,29 @@ folder in a checkout), or nowhere. Details, the shared voice folder's rules (`--
 
 ### Picture letters
 
-Charge's `rune_<sound>` ids are the one art whose prompt asks for a letter: `spriteStyle` in
-`content/art/prompts.ts` gives them `LETTER_STYLE` ("only the named capital letter"). Each
-brief comes from the rune's `picture` in `content/phonics/runes.ts`, so a new look edits
-`look` there. They show on the Charge room's stone (150 px), a done Charge door's badge (54
-px) and the battle's charged-move stone (84 px). The battle HUD's 30 px rune chips keep the bare letter: a picture
-letter does not read at that size.
+Charge's `rune_<sound>` ids are the one art whose prompt asks for a letter (`LETTER_STYLE`,
+`content/art/prompts.ts`). Each brief comes from the rune's `picture` in `content/phonics/runes.ts`,
+so a new look edits `look` there. They show on the Charge room's stone, a done Charge door's badge
+and the battle's charged-move stone; the battle HUD's 30 px rune chips keep the bare letter, since a
+picture letter does not read at that size.
 
 ## Operational facts
 
 **New operational facts go here**, or into the docs file of their subject (`docs/testing.md`,
 `docs/tools.md`, `docs/voice-art-pipeline.md`, `docs/storage.md`), never only into a report.
 
-- **Julia's progress is in `C:\Code\gdrive-sync\wordwarriors\progress\progress.json`**,
-  mirrored by the main checkout's dev server on every write. Read her progress there, not
-  from a browser. Worktrees and test servers never touch it: `docs/storage.md`, *Her save file*.
+- **Julia's progress** is read in `C:\Code\gdrive-sync\wordwarriors\progress\progress.json`, not from
+  a browser: the main checkout's dev server mirrors every write there; worktrees and test servers
+  never touch it (`docs/storage.md`, *Her save file*).
 - **A throwaway script that imports game code does not go in the scratch home:** outside
   every checkout, a `.ts` file run from there finds neither the game's code nor
   `node_modules`. Put it in the worktree and delete it after; or import by `file:///` URL
   (`pathToFileURL(path.resolve('content/…'))` from the worktree root); or keep the body in the
   scratch home and run it from the worktree root as `node --import tsx --input-type=module -e
   "$(cat <scratch home>/<file>.mjs)"`. Throwaway specs live under `tests/`.
-- **Stopping a backgrounded process by its launcher leaves the real one running:** a
-  Playwright run's `cli.js`, workers and `vite`; an `npx vite` on 5174. Find them by command
-  line or port (`netstat -ano | findstr <port>`), check they are this worktree's, and stop
-  them (`docs/testing.md`, *Ports and servers*).
+- **Stopping a backgrounded process by its launcher leaves the real one running** (a Playwright
+  run's `cli.js`, workers and `vite`; an `npx vite`): how to find and stop them is in
+  `docs/testing.md`, *Ports and servers*.
 - **Phaser sizes a Text by a fixed sample string, not its own glyphs:** an emoji stands above
   that sample in Chrome on Windows. `installGlyphMetrics` (`src/ui/glyphMetrics.ts`, called in
   `main.ts`) measures emoji text properly, so no hand padding is needed.

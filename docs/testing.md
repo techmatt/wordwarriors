@@ -8,18 +8,14 @@ how to write for it.
 Playwright's server (`tests/vite.test.config.ts`, started by `tests/servers.ts`) runs
 `vite build` (about 5 s) into `node_modules/.ww-test-dist`, leaving `public/` in place, then
 `vite preview`, which serves `/art/` and `/voice-gen/` straight from `public/`. The build is
-skipped when nothing it is built from changed (`tests/testBuild.ts`): `src/`, `content/`,
-`index.html`, `listen.html`, the vite configs, `tsconfig.json` and the lockfile are hashed into a stamp
-beside the build (`.inputs`); the same hash next run reuses the build (about 0.3 s to
-check). `WW_REBUILD=1` builds anyway. The server starts with `node`, not `npx` (every `npx`
-costs about 2 s here, `node --import tsx` 0.3 s).
+skipped when nothing it is built from changed (`tests/testBuild.ts` hashes the inputs);
+`WW_REBUILD=1` builds anyway.
 
 So a run tests the code as it was when it started: edits to `src/` or `content/` mid-run
-reach no page under test, and a long run beside edits needs nothing set up. A spec edited
-mid-run needs a rerun (Playwright loads spec files once). `public/` is served live, so art
-written mid-run by `art:gen` can still reach a test. `WW_DEV_SERVER=1` serves the dev
-server instead (hot reload; it reloads pages under edits). Test pages add `?hooks=1`, which
-turns the test hooks on in a production build.
+reach no page under test. A spec edited mid-run needs a rerun (Playwright loads spec files once).
+`public/` is served live, so art written mid-run by `art:gen` can still reach a test.
+`WW_DEV_SERVER=1` serves the dev server instead (it reloads pages under edits). Test pages add
+`?hooks=1`, which turns the test hooks on in a production build.
 
 ## Writing a browser test
 
@@ -59,27 +55,22 @@ turns the test hooks on in a production build.
 
 Every browser test plays the fixed default episode (the harness adds `cast=default`) and
 its rooms play the sentence game (`games=sentence`) unless the URL asks otherwise (`seed=`
-for a draw, `game=word_machine`, `games=all` for the real pool). `FORCE_PHONICS_ROOM` follows
-the same rule: `games=sentence` and any `game=` keep the test's rooms; `games=all` gets
-Charge the Spell or the Stretchy Bridge behind door a, and `SHIFTER_ROOM` the Shape-Shifter
-behind door b, so `playRoom` and the bug-hunt checker play them.
+for a draw, `game=word_machine`, `games=all` for the real pool). `FORCE_PHONICS_ROOM` and
+`SHIFTER_ROOM` follow the same rule: only `games=all` gets their rooms behind doors a and b.
 
 Drawn casts: `tests/entry.spec.ts` (two seeds, bedroom to hub; also the warm-up's clue
 levels, misses and F9), `tests/soak.spec.ts` (two whole episodes, seed 1 and the next draw,
 Charge behind door a), `tests/drawn.spec.ts` (seed 19, the word machine behind door a and
-the bridge behind door b, in a shared `beforeAll`), `tests/villains.spec.ts` (`?villain=elsa`,
-`ozymandias`, `moriarty`, `kronos`, item 199's five and `rilla`, about 29 s each; the first four and
-the last carry the later good allies, Smaug, Jormungandr, Kronos, Bavmorda and Tiamat: `tests/episodeVillains.ts`).
+the bridge behind door b, in a shared `beforeAll`), `tests/villains.spec.ts` (`EPISODE_VILLAINS`,
+`tests/episodeVillains.ts`: ten villains, about 29 s each, five with a good-side ally).
 
-Rooms: `charge.spec`, `bridge.spec` (three help levels, a wrong picture), `shifter.spec`
-(one room at base level, ~8 s; its pacing test slow lane), `rhyme.spec`
-(`?scene=room&slot=a&room=rhyme`, three rounds with a miss, ~8 s), `machine.spec`,
-`sentenceread.spec`, `digraphs.spec` (`?grab=<word>` picks the hall's word; each
-multi-letter unit said once, as its sound), `ending.spec` (recap → THE END → only Dad's 2).
-The battle's move choice is `moveChoice.spec`, F9 at awkward moments `f9.spec`.
-Also `lazyart.spec` (every picture slowed 150 ms: the hub waits, then opens complete),
-`hiddenTab.spec` (the voice holds), `heights.spec`, `opening.spec` (a battle opening with
-real voice, in game time). The hunt-named specs (`hunt4`–`hunt7`, `hunt10`, `hunt11`, `lenses`, `rulings`)
+Each room has its spec: `charge`, `bridge`, `shifter`, `rhyme`, `machine`, `sentenceread`, `little`;
+`digraphs.spec` (`?grab=<word>` picks the hall's word; each multi-letter unit said once, as its
+sound), `ending.spec` (recap → THE END → only Dad's 2). The battle's move choice is
+`moveChoice.spec`, F9 at awkward moments `f9.spec`; also `lazyart.spec` (every picture slowed 150 ms:
+the hub waits, then opens complete), `hiddenTab.spec` (the voice holds), `heights.spec`,
+`opening.spec` (a battle opening with real voice, in game time). The hunt-named specs
+(`hunt4`–`hunt7`, `hunt10`, `hunt11`, `lenses`, `rulings`)
 hold bug-hunt fixes: an item that next touches a test in one moves it, and its neighbours on the
 subject, to the subject's spec. No sweep.
 
@@ -103,14 +94,11 @@ Smaug (about 10 s a part, plus no ally and a dad ally); its walks are answered w
 `story_*` and `pairs_*` (ignored).
 
 **Every ally × villain pair:** `npm run test:pairs` (about 35 s a pair, one at a time without
-`--fully-parallel`; by that rate about 2.9 h for all 294). Off unless run by that script or with `WW_PAIRS` set; otherwise
-`pairs.spec.ts` shows one skipped test. An npm script cannot set `WW_PAIRS` under cmd, so the
-spec reads `npm_lifecycle_event` (`test:pairs`) as `WW_PAIRS=+`. `WW_PAIRS` is a substring of
-`<ally>+<villain>` (`WW_PAIRS=scar+ npm run test:pairs` one ally, `+elsa` one villain).
-`WW_PAIRS_FROM=battle` plays only the battles and the victory: use it when the question is how a fight looks. Add
-`--fully-parallel` to spread one run over the workers. A test's title is `<ally> + <villain>:
-…`, so several allies: `WW_PAIRS=+ npx playwright test tests/pairs.spec.ts -g "(elsa|anna) \+ "`.
-Never beside art generation (the machine ran out of memory).
+`--fully-parallel`: about 2.9 h for all 294). Off unless run by that script or with `WW_PAIRS` set, a
+substring of `<ally>+<villain>` (`WW_PAIRS=scar+ npm run test:pairs` one ally, `+elsa` one villain).
+`WW_PAIRS_FROM=battle` plays only the battles and the victory: use it when the question is how a fight
+looks. A test's title is `<ally> + <villain>: …`, so several allies: `WW_PAIRS=+ npx playwright test
+tests/pairs.spec.ts -g "(elsa|anna) \+ "`. Never beside art generation (the machine ran out of memory).
 
 ## Speed, GPU and workers
 
@@ -156,16 +144,13 @@ timed visit in `charge.spec.ts` asserts its limit only on one worker; elsewhere 
 `timing` annotation. Timing run: `npx playwright test tests/charge.spec.ts -g "each sound twice"
 --workers=1`.
 
-The browser draws with the GPU (full `chromium`, `--use-angle=d3d11`; `gpuProjects` in
-`tests/gpu.ts`, every config's one project: 1280×720 and
-`--autoplay-policy=no-user-gesture-required`): battles at ~56 fps against software GL's
-11-18. `WW_GPU=0` goes back to software GL (one worker, so the Charge timing asserts there).
-Four workers on the GPU, three when under 10 GB is free as the run starts (`playwright.config.ts`);
-`WW_WORKERS=<n>` for a run (`1` when memory is short). Tests spread one by one (`fullyParallel`;
-a spec sharing one page says `mode: 'serial'`, as `drawn.spec`), the long specs first (`LONG_SPECS`,
-the `episodes` project): a new spec of whole episodes goes in that list. A run that times
-something wants `--workers=1`. A plugged-in pad can drive the GPU browser
-(*Bug-hunt checker* in `docs/tools.md`).
+The browser draws with the GPU (`gpuProjects` in `tests/gpu.ts`, every config's one project);
+`WW_GPU=0` goes back to software GL (one worker, so the Charge timing asserts there). Four workers,
+three when under 10 GB is free as the run starts (`playwright.config.ts`); `WW_WORKERS=<n>` for a run
+(`1` when memory is short, and `--workers=1` for one that times something). What was measured:
+`docs/engineering.md`, *Browser and tests*. Tests spread one by one (`fullyParallel`; a spec sharing
+one page says `mode: 'serial'`, as `drawn.spec`), the long specs first: a new spec of whole episodes
+goes in `LONG_SPECS`.
 
 ## Ports and servers
 
@@ -176,13 +161,12 @@ from Claude Code and point `WW_BASE_URL` at it: a backgrounded server dies at it
 timeout, mid-suite. Run the Playwright process itself in the background; its server lives as
 long as the run. `WW_BASE_URL` is for a server you keep running yourself.
 
-`npm test`'s `@smoke` run serves on `CONDUCTOR_PORT` too: a dev server started by hand for a
-manual check in a conductor item must be stopped before the fast lane, or the lane fails at once
-with "is already used" (item 186).
+`npm test`'s `@smoke` run serves on `CONDUCTOR_PORT` too: stop a dev server started by hand on it
+before the fast lane, or the lane fails at once with "is already used".
 
 Matt plays on conductor's `game` target: the **main checkout's** dev server on **:5240**
-(`npm run dev -- --port 5240`, set in the control folder's `conductor.toml`), not 5174. Its
-origin is where the browser's own copy of her progress lives (`docs/storage.md`, *Her save file*).
+(`npm run dev -- --port 5240`, set in the control folder's `conductor.toml`), not 5174. Her
+browser's own copy of her progress lives at that origin (`docs/storage.md`, *Her save file*).
 
 Side tools' ports: shots 5194 (`SHOTS_PORT`), the checker 5195 (`QA_PORT`), perf 5196
 (`PERF_PORT`); none falls back to `CONDUCTOR_PORT`.

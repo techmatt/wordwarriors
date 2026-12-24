@@ -11,8 +11,9 @@ picture: room object, key word, counter, warm-up, fetched item), `A(...)` an `ac
 clear battle effect: move pad, gift word), `B(...)` `both`. `glyph` is the placeholder
 emoji (no Emoji 13+; leave out for a generic stand-in); `say` respells for edge-tts.
 
-Tags come from the spelling: `units` (SH CH TH CK NG QU kept together, QU as Q; a doubled
-letter one unit), `level` (1 CVC, 2 blend, 3 digraph; both is 3), `vowel`, `onset`,
+Tags come from the spelling: `units` (SH CH TH CK NG QU kept together, QU as Q's "Kwuh"; a doubled
+letter, FF LL SS ZZ GG BB, one unit sounding as the letter), `level` (1 CVC, 2 blend, 3 digraph;
+both is 3; a doubled letter does not raise it), `vowel`, `onset`,
 `rime`. A word needs exactly one short vowel between consonants (`tag()` throws), and
 every unit a letter sound. Exceptions spell `spelled` by hand, each unit's letters and
 sound (KEY: `[['k', 'k'], ['ey', 'long_e']]`):
@@ -65,10 +66,9 @@ family needs two familiar pictures. No word is `odd` at present.
 art for the roster).
 
 **A word heard or shown elsewhere is read like any other** (`docs/rulings.md`, *Words are used
-broadly*): a toy, a sign, a hub prop or a character's line keeps nothing out. Two exceptions on
-screen: the bed's 🛏️ keeps BED out of the key words (`notKeys`), so no other thing may share it
-(`tests/unit/castSaid.test.ts`), and a rune's gesture keeps its glyph's word from the reads after
-it (`RUNE_WORDS`, `src/rules/charge.ts`).
+broadly*, with its exceptions by name): so no other thing may share the bed's 🛏️ (`notKeys`,
+`tests/unit/castSaid.test.ts`), and a rune's gesture keeps its glyph's word from the reads after it
+(`RUNE_WORDS`, `src/rules/charge.ts`).
 
 ## What a word does in battle (`content/phonics/effects.ts`)
 
@@ -128,10 +128,8 @@ round under way (`topUpBag`, `bagKnown`; saves older than `bagKnown` use
 
 `MOVE_WORDS` (`content/battle/roster/abilities.ts`) is every bank action and `both` word.
 Reading a pad casts it: a teammate whose ability `words` answer fires the styled move,
-else her hero fires the word's effect. POW and ICE (a thing) as ability flavour never go on a pad. The
-partner says move words at the choice by design; a taunt, a called-out move or a banner may hold
-one at any time before (none while a choice is open; a story fight's lines into a pad beat say
-none of its answers, `storyFight.test.ts`).
+else her hero fires the word's effect. POW and ICE (a thing) as ability flavour never go on a pad.
+A story fight's lines into a pad beat say none of its answers (`storyFight.test.ts`).
 
 The **gift word** (`drawGift`) is an action word from the move bag, the helper's
 own words double; for a helper in `CASTERS` the bank's
@@ -197,15 +195,13 @@ Nothing per word: any familiar short-vowel thing up to `BRIDGE.maxUnits` can be 
 its far bank drawn from the same words. It needs pictures that **share a start and differ
 later**: two sounds (MAP, MAT, MAN), else one (MAP, MOP, MUG), else the rime (CAT, HAT),
 which the first letter can win. So a familiar picture beside a CVC word starting with a
-held sound (M S F L N R V Z) is worth most. `LOOKALIKES` never stand together. A visit
-plays hold-sound CVC first, then stop-sound CVC, then blends and digraphs. Lines are the
+held sound (M S F L N R V Z) is worth most. `LOOKALIKES` never stand together. Lines are the
 narrator's `bridge_*` (none says a letter or a word).
 
 ## The home warm-up (`GRAB` in `src/config.ts`, `src/rules/grab.ts`)
 
 Any short pictured bank word (`GRAB.maxUnits`) can be asked for, by shakiness times
-coverage times need, never one of her last 6 grabs (`RECENT_GRABS`). `GRAB.startLevel` is where a new word starts
-and, at base `DIFFICULTY`, stays (1 and 2: sounds with the letters shown; 3: sounds
-only; no level says a letter's name or the word). `GRAB.helpAfter` is misses before the
-slow sound-out with letters; `GRAB.objects` how many pictures stand in the hall
-(`ENTRY_HALL.spots`, `content/house/house.ts`, has a place for each).
+coverage times need, never one of her last 6 grabs (`RECENT_GRABS`). Its clue levels:
+`docs/episode.md`, *The steps*; `GRAB.startLevel` is where a new word starts and, at base
+`DIFFICULTY`, stays. Each picture in the hall (`GRAB.objects`) has a place in `ENTRY_HALL.spots`
+(`content/house/house.ts`).
