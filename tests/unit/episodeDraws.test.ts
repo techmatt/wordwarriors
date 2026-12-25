@@ -8,10 +8,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { personOf } from '../../content/battle/roster';
-import { ACTIVE_CAST, EPISODE_DEFAULTS } from '../../src/config';
-import { castEpisode, chooseAlly, chooseVillain, forgetCast, rememberCast, remembered, resetEpisode, setCastOptions } from '../../src/episode/draws';
-import { choiceAllies, choiceVillains } from '../../src/rules/cast';
+import { PERSONS, personOf } from '../../content/battle/roster';
+import { ACTIVE_CAST, ALWAYS_VILLAIN, EPISODE_DEFAULTS } from '../../src/config';
+import { castEpisode, chooseAlly, chooseVillain, forgetCast, rememberCast, remembered, resetEpisode, seedRands, setCastOptions } from '../../src/episode/draws';
+import { choiceAllies, choiceVillains, mayBeVillain } from '../../src/rules/cast';
 import { episode } from '../../src/episode/state';
 import { seededRand } from '../../src/rules/random';
 import { progress } from '../../src/state/progress';
@@ -32,7 +32,7 @@ test('the default cast remembers no ally, form or variant; its fixed villain is 
 
 test('a drawn cast is remembered once: its villain, ally, the dads it meets and its variants', () => {
   progress.reset();
-  setCastOptions({ fixed: false, rand: seededRand(12) });
+  setCastOptions({ fixed: false, always: '', rand: seededRand(12) });
   resetEpisode();
   assert.equal(remembered.cast, false);
   rememberCast();
@@ -55,7 +55,7 @@ test('a drawn cast is remembered once: its villain, ally, the dads it meets and 
 
 test('item 194: a story fight forcing its villain draws the ally round him, never the same person in both roles', () => {
   progress.reset();
-  setCastOptions({ fixed: false, rand: seededRand(5), overrides: { ally: 'smaug' }, fight: 'smaug_story' });
+  setCastOptions({ fixed: false, always: '', rand: seededRand(5), overrides: { ally: 'smaug' }, fight: 'smaug_story' });
   assert.equal(episode.villain, 'smaug');
   assert.notEqual(episode.ally && personOf(episode.ally), 'smaug');
   setCastOptions({ overrides: {}, fight: null });
@@ -70,9 +70,51 @@ test('item 194: a story fight forcing its villain draws the ally round him, neve
   Object.assign(episode, { choice: false });
 });
 
+test('ALWAYS_VILLAIN (item 221): every drawn episode has that villain, the rest still varies, and the normal draw goes on where it was', () => {
+  assert.ok(ALWAYS_VILLAIN === '' || (PERSONS.some((c) => c.id === ALWAYS_VILLAIN) && mayBeVillain(ALWAYS_VILLAIN)), `ALWAYS_VILLAIN '${ALWAYS_VILLAIN}' is nobody who can be the villain`);
+  progress.reset();
+  const met = ['tiamat', 'smaug', 'elsa', 'scar'];
+  for (const v of met) progress.villainMet(v);
+  const play = (n: number) =>
+    Array.from({ length: n }, () => {
+      resetEpisode();
+      rememberCast();
+      return { villain: personOf(episode.villain), ally: personOf(episode.ally!), look: episode.look };
+    });
+  setCastOptions({ fixed: false, always: 'julia', ...seedRands(221), overrides: {} });
+  const eps = play(12);
+  assert.deepEqual([...new Set(eps.map((e) => e.villain))], ['julia']);
+  eps.forEach((e, i) => assert.ok(!i || (e.ally !== eps[i - 1]!.ally && e.look !== eps[i - 1]!.look), `episode ${i + 1}`));
+  assert.equal(new Set(eps.slice(0, 4).map((e) => e.look)).size, 4);
+  assert.deepEqual(progress.recentOf('villain'), met);
+
+  // Her card, `?villain=` and a fight written for one villain win over it; her ally is never also the villain.
+  episode.choice = true;
+  chooseAlly('ellie');
+  chooseVillain('smaug');
+  assert.equal(episode.villain, 'smaug');
+  setCastOptions({ always: 'elsa' });
+  chooseAlly('elsa');
+  assert.notEqual(episode.villain, 'elsa');
+  episode.choice = false;
+  setCastOptions({ always: 'julia', overrides: { villain: 'rilla' } });
+  assert.equal(episode.villain, 'rilla');
+  setCastOptions({ overrides: {}, fight: 'smaug_story' });
+  assert.equal(episode.villain, 'smaug');
+  // The fixed default episode is no draw.
+  setCastOptions({ fight: null, fixed: true });
+  assert.equal(episode.villain, EPISODE_DEFAULTS.villain);
+
+  // Emptied: the ones she met last still sit out, and everybody comes back.
+  setCastOptions({ fixed: false, always: '' });
+  const after = play(60).map((e) => e.villain);
+  assert.ok(!met.includes(after[0]!), after[0]);
+  assert.deepEqual([...new Set(after)].sort(), [...ACTIVE_CAST.villains].sort());
+});
+
 test('an overridden ally is not her rotation', () => {
   progress.reset();
-  setCastOptions({ fixed: false, rand: seededRand(5), overrides: { ally: 'ellie' } });
+  setCastOptions({ fixed: false, always: '', rand: seededRand(5), overrides: { ally: 'ellie' } });
   resetEpisode();
   rememberCast();
   assert.equal(personOf(episode.ally!), 'ellie');
@@ -83,7 +125,7 @@ test('an overridden ally is not her rotation', () => {
 
 test('choice mode (item 174): her picks stay out of her rotations; the rest of the cast is drawn round them', () => {
   progress.reset();
-  setCastOptions({ fixed: false, rand: seededRand(9) });
+  setCastOptions({ fixed: false, always: '', rand: seededRand(9) });
   resetEpisode();
   episode.choice = true;
   episode.stepIndex = 1;
@@ -104,7 +146,7 @@ test('choice mode (item 174): her picks stay out of her rotations; the rest of t
 
 test('choice mode (item 174): a dad she picks is the person, his form drawn from his rotation', () => {
   progress.reset();
-  setCastOptions({ fixed: false, rand: seededRand(2) });
+  setCastOptions({ fixed: false, always: '', rand: seededRand(2) });
   const forms = new Set<string>();
   for (let i = 0; i < 40; i++) {
     resetEpisode();
@@ -118,7 +160,7 @@ test('choice mode (item 174): a dad she picks is the person, his form drawn from
 
 test("choice mode (item 174): the form drawn for a dad she picks moves his rotation; the session's fixed form holds", () => {
   progress.reset();
-  setCastOptions({ fixed: false, rand: seededRand(8) });
+  setCastOptions({ fixed: false, always: '', rand: seededRand(8) });
   resetEpisode();
   episode.choice = true;
   chooseAlly('dada_jason');
@@ -135,7 +177,7 @@ test("choice mode (item 174): the form drawn for a dad she picks moves his rotat
 });
 
 test('choice mode (item 174): a style written for one villain still forces him over her pick (a dev URL)', () => {
-  setCastOptions({ fixed: false, rand: seededRand(8), fight: 'smaug_story' });
+  setCastOptions({ fixed: false, always: '', rand: seededRand(8), fight: 'smaug_story' });
   resetEpisode();
   episode.choice = true;
   chooseAlly('ellie');
@@ -147,7 +189,7 @@ test('choice mode (item 174): a style written for one villain still forces him o
 
 test('choice mode (item 174): a chosen villain may play his story fight, as a drawn one does', () => {
   progress.reset();
-  setCastOptions({ fixed: false, rand: seededRand(11) });
+  setCastOptions({ fixed: false, always: '', rand: seededRand(11) });
   const fights = new Set<string>();
   for (let i = 0; i < 30; i++) {
     resetEpisode();
@@ -172,7 +214,7 @@ test('the cards (item 174): every active character, from the cast list; nobody h
 
 test("Dad's 2 in the bedroom (item 174): the dropped episode's cast and plan go back out of her rotations", () => {
   progress.reset();
-  setCastOptions({ fixed: false, rand: seededRand(6) });
+  setCastOptions({ fixed: false, always: '', rand: seededRand(6) });
   resetEpisode();
   progress.remember('words', 'cat');
   const recent = () => progress.snapshot().recent;

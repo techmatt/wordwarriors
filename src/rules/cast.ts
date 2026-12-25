@@ -10,7 +10,8 @@
  *     in src/config.ts, item 028; each equally likely). Never
  *     one of her last few villains while another is left, and never one of
  *     her family (`NEVER_VILLAINS`, item 199). Evil Julia, her own mirror
- *     twin, is one like any other (item 219, `canFace`).
+ *     twin, is one like any other (item 219, `canFace`). While
+ *     `ALWAYS_VILLAIN` names one, it is always that one (item 221).
  *   - The ally: a person from the active cast's allies who is neither the
  *     hero nor the villain; a dad sometimes, in his episode form. Her last
  *     allies sit out while two are left to choose from, and each dad's last
@@ -70,6 +71,8 @@ export interface CastInput {
   recentAllies?: string[];
   /** Each dad's recent forms (roster ids), newest last (item 067): avoided the same way. */
   recentForms?: Partial<Record<string, string[]>>;
+  /** The villain (a person) every draw gives (`ALWAYS_VILLAIN`), unless he is her ally or cannot be the villain; '' or none is the normal draw. */
+  always?: string;
   overrides?: CastOverrides;
 }
 
@@ -134,7 +137,8 @@ export function drawCast(input: CastInput, rand: Rand = Math.random, active: { a
     // Her last few villains sit out, but always leaving two to choose from, and
     // never last episode's while another is left; one who has left the pool
     // (switched off in ACTIVE_CAST) no longer counts (item 078).
-    villain = pick(fresh(ok, input.recent ?? []), rand);
+    const always = PERSONS.find((c) => c.id === input.always && mayBeVillain(c.id) && can(c.id));
+    villain = always?.id ?? pick(fresh(ok, input.recent ?? []), rand);
   }
   const villainPerson = personOf(villain);
 

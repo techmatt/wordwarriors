@@ -114,7 +114,7 @@ const scenePool = helpers.flatMap((id) => scenesFor(id).map((_, i) => `${id}#${i
 const right = () => Math.random() < RIGHT;
 
 progress.reset();
-setCastOptions({ fixed: false, rand: Math.random, overrides: {} });
+setCastOptions({ fixed: false, always: '', rand: Math.random, overrides: {} });
 
 for (let e = 0; e < EPISODES; e++) {
   resetEpisode();

@@ -73,7 +73,8 @@ Drawn fresh each time (`src/rules/cast.ts`):
 - **Active cast:** `ACTIVE_CAST` in `src/config.ts`, as persons, allies and villains; adding a name
   switches it on, and anyone else plays by `?ally=` / `?villain=`. No family member (Ellie, the dads)
   is ever a villain (`NEVER_VILLAINS`) but Evil Julia, Julia's mirror twin.
-- **Villain:** equally likely, her last four sitting out, never last episode's.
+- **Villain:** while `ALWAYS_VILLAIN` (`src/config.ts`) names one, that one, her rotation left as it was;
+  emptied, equally likely, her last four sitting out, never last episode's.
 - **Costume:** Evil Julia's starting one of four (`drawLook`, `src/rules/looks.ts`), all four before any comes again.
 - **Ally:** an active ally who is not the villain.
 - **Dads:** the waker (narrator with no ally) is Dada Matt 60%, Dada Jason 40%
@@ -109,6 +110,7 @@ These hold for every episode that session.
 | `?seed=7` | Seeds the draws (`seedRands`, `src/episode/draws.ts`): `castRand` (cast, quest, variants, fight style), `planRand` (rooms, games, words, victory scene). Only a load's first episode replays exactly; in-scene randomness is unseeded; without it every draw is `Math.random` |
 | `?cast=default` | The fixed default episode (`cast=random` draws even with `randomCast: false`) |
 | `?hero=`, `?ally=dada_matt_lifter`, `?villain=dada_jason_warlock` | A role by roster id; a dad's bare id is his own form; `ally=none` |
+| `?villain=draw` | The normal villain draw, whatever `ALWAYS_VILLAIN` says (the tests' harness adds it) |
 | `?villain=julia&look=robot` | Evil Julia's starting costume: `shadow`, `robot`, `raven`, `midnight` |
 | `?form=cyber,warrior` | Dads' forms: `builder` `lifter` `cyber` `blade`; `chef` `warrior` `warlock` |
 | `?primary=dada_jason` / `none`, `?secondary=1` / `0` | Who wakes her; whether the other dad comes |

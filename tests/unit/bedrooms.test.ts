@@ -71,7 +71,7 @@ test('drawn episodes: all nine rooms in turn with every ally, each magic one in 
   for (const id of [OWN_ROOM, ...Object.keys(PICKED)]) assert.ok(live.includes(id), id);
   try {
     progress.reset();
-    setCastOptions({ fixed: false, rand: seededRand(7), planRand: seededRand(8), bedroomRand: seededRand(9), overrides: {} });
+    setCastOptions({ fixed: false, always: '', rand: seededRand(7), planRand: seededRand(8), bedroomRand: seededRand(9), overrides: {} });
     const had: string[] = [];
     const allies = new Map<string, Set<string>>();
     for (let e = 0; e < live.length * 14; e++) {
@@ -95,7 +95,7 @@ test('the default cast wakes in her own room and `?bedroom=` in any; neither is 
   progress.reset();
   setCastOptions({ fixed: true });
   assert.equal(episode.bedroom, OWN_ROOM);
-  setCastOptions({ fixed: false, bedroom: 'clock_tower', rand: seededRand(2) });
+  setCastOptions({ fixed: false, always: '', bedroom: 'clock_tower', rand: seededRand(2) });
   resetEpisode();
   assert.equal(episode.bedroom, 'clock_tower');
   rememberCast();

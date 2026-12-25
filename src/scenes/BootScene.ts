@@ -61,6 +61,7 @@ import { openParent } from './ParentScene';
  *                                style, rooms, games and words
  *   ?cast=default                the fixed default episode (EPISODE_DEFAULTS; the tests' default)
  *   ?hero= ?ally= ?villain=      roster ids; a dad's form by its id (ally=dada_matt_lifter); ally=none
+ *   ?villain=draw                the normal villain draw, whatever ALWAYS_VILLAIN says (the tests')
  *   ?form=lifter,warlock         the dads' forms by name (builder lifter cyber blade; chef warrior warlock)
  *   ?primary=dada_jason|none     who wakes her; ?secondary=1|0 whether the other dad comes in too
  *   ?place=forest_gym|home       the quest place, whoever the helper is (to look at a place)
@@ -98,6 +99,7 @@ function castOptions(q: URLSearchParams): Parameters<typeof setCastOptions>[0] {
     overrides,
     ...(seed !== null && Number.isFinite(Number(seed)) ? seedRands(Number(seed)) : {}),
     ...(q.get('cast') === 'default' ? { fixed: true } : q.get('cast') === 'random' ? { fixed: false } : {}),
+    ...(q.get('villain') === 'draw' ? { always: '' } : {}),
     ...(q.get('place') ? { place: q.get('place') } : {}),
     ...(q.get('fight') ? { fight: q.get('fight') } : {}),
     ...(q.get('bedroom') ? { bedroom: q.get('bedroom') } : {}),

@@ -57,6 +57,8 @@ Every browser test plays the fixed default episode (the harness adds `cast=defau
 its rooms play the sentence game (`games=sentence`) unless the URL asks otherwise (`seed=`
 for a draw, `game=word_machine`, `games=all` for the real pool). `FORCE_PHONICS_ROOM` and
 `SHIFTER_ROOM` follow the same rule: only `games=all` gets their rooms behind doors a and b.
+A drawn villain is the normal draw's whatever `ALWAYS_VILLAIN` says: the harness adds `villain=draw`
+(`villain=` empty plays the setting), node tests and simulations pass `always: ''` to `setCastOptions`.
 
 Drawn casts: `tests/entry.spec.ts` (two seeds, bedroom to hub; also the warm-up's clue
 levels, misses and F9), `tests/soak.spec.ts` (two whole episodes, seed 1 and the next draw,
