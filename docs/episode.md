@@ -73,8 +73,8 @@ Drawn fresh each time (`src/rules/cast.ts`):
 - **Active cast:** `ACTIVE_CAST` in `src/config.ts`, as persons, allies and villains; adding a name
   switches it on, and anyone else plays by `?ally=` / `?villain=`. No family member (Ellie, the dads)
   is ever a villain (`NEVER_VILLAINS`) but Evil Julia, Julia's mirror twin.
-- **Villain:** while `ALWAYS_VILLAIN` (`src/config.ts`) names one, that one, her rotation left as it was;
-  emptied, equally likely, her last four sitting out, never last episode's.
+- **Villain:** any active one, equally likely, her last four sitting out, never last episode's. If
+  `ALWAYS_VILLAIN` (`src/config.ts`; now empty) names one, always that one, her rotation left as it was.
 - **Costume:** Evil Julia's starting one of four (`drawLook`, `src/rules/looks.ts`), all four before any comes again.
 - **Ally:** an active ally who is not the villain.
 - **Dads:** the waker (narrator with no ally) is Dada Matt 60%, Dada Jason 40%

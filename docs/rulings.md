@@ -179,8 +179,8 @@ cite (an id in neither file was superseded); the open hunt's table is in `docs/q
   episode, each with its own move (`looks`); one, drawn with a rotation, is worn around the house, on
   her cards, as the battle opens and once she is good again. Good again she is **MIRROR JULIA**, in
   the same costume with rainbow in its black, beside Julia in the victory scene and never mistaken
-  for her. Sentences print EVIL JULIA, the one villain not named bare. Since 2026-12-24 (item 221)
-  she is every drawn episode's villain (`ALWAYS_VILLAIN`), until Matt changes it.
+  for her. Sentences print EVIL JULIA, the one villain not named bare. `ALWAYS_VILLAIN`, which
+  can make one villain every drawn episode's, is off (Matt, 2026-12-24).
 
 ## Grown-ups and dev
 

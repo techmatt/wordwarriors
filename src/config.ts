@@ -84,13 +84,13 @@ export const ACTIVE_CAST = {
 };
 
 /**
- * Every drawn episode's villain, a person's id (Matt, item 221: Evil Julia until
- * he changes it); '' is the normal draw from `ACTIVE_CAST`. The rest of the cast
- * is drawn as ever, and `recent.villain` is left alone, so the normal draw picks
+ * '' (now) is the normal villain draw from `ACTIVE_CAST`; a person's id makes
+ * that one every drawn episode's villain, for when Matt asks. The rest of the cast
+ * is then drawn as ever, and `recent.villain` is left alone, so the normal draw picks
  * up where it left off. Choice mode's pick, `?villain=<id>` and a `?fight=`
  * written for one villain win over it; `?villain=draw` is the normal draw (the tests').
  */
-export const ALWAYS_VILLAIN: string = 'julia';
+export const ALWAYS_VILLAIN: string = '';
 
 /**
  * Her family are never the villain (Matt, 2026-12-22, item 199): no draw, no
