@@ -14,7 +14,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { BANK_BY_WORD } from '../content/phonics/bank';
 import { canHold } from '../content/phonics/letters';
 import { letterSoundLine, wordLine } from '../content/voice/ids';
-import { BRIDGE_PICTURES, CROSS_WORDS, bridgeEase } from '../src/rules/bridge';
+import { BRIDGE_PICTURES, CROSS_WORDS, isLonger, lastSoundPictures } from '../src/rules/bridge';
 import { SLOW, bagged, boot, choose, collectErrors, expectNoErrors, playBridgeRoom, press, seedProgress, shotIn, slideAcross, state, stick, texts, toParentAndBack, until, type WWState } from './harness';
 
 const shot = shotIn('054');
@@ -55,9 +55,10 @@ test('Stretchy Bridge, level 1: the stones sound as she slides, held while she s
   expect(b0.level).toBe(1);
   expect(b0.voiced).toBe(true);
   expect(s0.episode.house.plan!.find((p) => p.slot === 'a')!.kind).toBe('bridge');
-  // A fresh store (item 067): any short word, every tier, the easier tier first.
+  // A fresh store (item 067): any short word, most of them the longer ones, one of them with a last-sound picture (item 224).
   for (const w of b0.words) expect(CROSS_WORDS).toContain(w);
-  expect(b0.words.map(bridgeEase)).toEqual([...b0.words.map(bridgeEase)].sort());
+  expect(b0.words.filter(isLonger).length).toBeGreaterThanOrEqual(2);
+  expect(b0.words.some((w) => lastSoundPictures(w).some((p) => !b0.words.includes(p)))).toBe(true);
   // The stones are the word's letters, upper case, one text each; the word is never one text.
   const shown = (await texts(page)).map((t) => t.text);
   for (const u of b0.units) expect(shown).toContain(u.toUpperCase());
@@ -69,7 +70,6 @@ test('Stretchy Bridge, level 1: the stones sound as she slides, held while she s
   await standOn(page, h);
   const first = soundLines(b0)[h]!;
   await until(page, (st) => bridge(st)?.holding === first, 10_000, 'first held stone held');
-  await shot(page, 'on_stone');
   // Item 085: one short natural stretch (BRIDGE.stretchMs, 0.6 s: 120 ms at
   // SPEED 5x, too short to time from here under load), then quiet; still
   // standing there, it does not sound again (it did after 2 s, item 058).
@@ -83,6 +83,8 @@ test('Stretchy Bridge, level 1: the stones sound as she slides, held while she s
   expect(count(still)).toBe(1);
   expect(bridge(still)!.holding).toBeNull();
   expect(bridge(still)!.stone).toBe(h);
+  // Only now: on a busy box a screenshot lasts long enough at 5x for the idle re-prompt, which sounds the stone again.
+  await shot(page, 'on_stone');
   // Across: every stone's sound, in order; the word itself not yet.
   await slideAcross(page);
   const far = await until(page, (st) => bridge(st)?.phase === 'pick' && !st.room!.locked, 60_000, 'far bank');

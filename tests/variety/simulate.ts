@@ -48,7 +48,7 @@ import { variantKeys } from '../../src/rules/story';
 import { progress } from '../../src/state/progress';
 import { seeded, spread } from '../unit/seeds';
 import { saidOnly, sentenceRounds } from '../../src/rules/rooms';
-import { answerFixed, answerSentences, answerPads, answerReads, answerThrows, modelCharge } from './answer';
+import { answerFixed, answerSentences, answerPads, answerReads, answerThrows, modelCharge, readTag } from './answer';
 
 const arg = (name: string, fallback: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const EPISODES = Number(arg('episodes', '300'));
@@ -226,7 +226,7 @@ for (let e = 0; e < EPISODES; e++) {
       }
     }
     const reads = p.kind === 'shifter' ? p.shifter.links.filter((l) => l.beat === 'read').map((l) => l.to) : p.fetches;
-    answerReads(reads, right);
+    answerReads(reads, right, readTag(p));
   }
   saw(e, 'words', 'every word read (rooms, counter, pads, gift)', read, LIVE.map((w) => w.word));
   saw(e, 'words', 'every word read or shown (+ warm-up, pictures)', [...read, ...grab.objects], LIVE.map((w) => w.word));

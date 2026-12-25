@@ -12,8 +12,9 @@
  * it under Node with a fake storage.
  */
 
-import { NEW_FIRST, SHAKINESS, VARIETY } from '../config';
-import { RECENT } from './saveFile';
+import { LITTLE, NEW_FIRST, SHAKINESS, VARIETY } from '../config';
+import { RECENT, day } from './saveFile';
+import { logTry, type GameTag, type TryLog } from './tries';
 
 export const STORE_KEY = 'wordwarriors.progress';
 export const STORE_VERSION = 1;
@@ -84,6 +85,10 @@ export interface ProgressData {
   episodes: number;
   /** The words she missed and has not read again (M93): the count of episodes by which each is due back (`dueWords`, src/rules/bank.ts). */
   due?: Record<string, number>;
+  /** The little words she missed: the count of episodes by which each is asked for again (item 224, `owedLittle` in src/rules/little.ts). A right first try takes it out. */
+  littleDue?: Record<string, number>;
+  /** Every first try since item 224, by day and the game it was in (src/state/tries.ts). An older try has no game and is not here. */
+  tries?: TryLog;
   /**
    * Rotations remembered across episodes (item 067), per kind, newest last:
    * `villain` (persons, the last VILLAINS_KEPT), `ally`, `form_<dad>`, `rooms`,
@@ -363,8 +368,10 @@ export class ProgressStore {
   /**
    * Record one answered item. `firstTry` is whether the very first answer was
    * right; `wrongTries` is how many wrong answers came before the right one.
+   * `game`: which game asked (item 224), once a try: a second record of the same
+   * answer (its frame, its rime) gives none.
    */
-  record(kind: ItemKind, id: string, firstTry: boolean, wrongTries: number): void {
+  record(kind: ItemKind, id: string, firstTry: boolean, wrongTries: number, game?: GameTag): void {
     for (const d of [this.data, this.session]) {
       const s = (d[kind][id] ??= emptyStat());
       s.seen++;
@@ -383,7 +390,17 @@ export class ProgressStore {
       if (!firstTry) (this.data.due ??= {})[id] = back;
       else if (this.data.due && this.data.due[id]! < back) delete this.data.due[id];
     }
+    if (kind === 'little') {
+      if (!firstTry) (this.data.littleDue ??= {})[id] = this.data.episodes + LITTLE.due;
+      else if (this.data.littleDue) delete this.data.littleDue[id];
+    }
+    if (game) logTry((this.data.tries ??= {}), day(this.now()), game, id, firstTry);
     this.save();
+  }
+
+  /** The little words' due counts (`littleDue`), and the count of episodes now. */
+  littleDues(): { due: Record<string, number>; now: number } {
+    return { due: { ...this.data.littleDue }, now: this.data.episodes };
   }
 
   /** The words she missed and has not read right since, each with the `episodes` count it is due back by, and that count now (M93). */

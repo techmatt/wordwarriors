@@ -16,14 +16,18 @@ import { NO_BAG_COPY } from '../../content/phonics/sentences';
 import { saidOnly, sentenceRounds, type RoomPlan, type SentencePlan } from '../../src/rules/rooms';
 import type { ShifterLink } from '../../src/rules/shifter';
 import { progress } from '../../src/state/progress';
+import type { GameTag } from '../../src/state/tries';
 
 type Right = (word: string) => boolean;
 
+/** The tag a room's reads carry in the try log. */
+export const readTag = (p: RoomPlan): GameTag => (p.kind === 'shifter' ? 'shifter_read' : p.kind === 'machine' ? 'machine' : p.kind === 'rhyme' ? 'rhyme' : 'bridge');
+
 /** Every word read in a room, as SideRoom's recordRead (of a Shape-Shifter, its read beats only). */
-export function answerReads(words: readonly string[], right: Right): void {
+export function answerReads(words: readonly string[], right: Right, game: GameTag): void {
   for (const w of words) {
     const ok = right(w);
-    recordRead(progress, w, ok, ok ? 0 : 1);
+    recordRead(progress, w, ok, ok ? 0 : 1, game);
   }
 }
 
@@ -36,13 +40,13 @@ export function answerSentences(p: SentencePlan, right: Right, frame: () => bool
   for (const r of sentenceRounds(p)) {
     if (r.gap) {
       const ok = right(r.gap.right);
-      progress.record('little', r.gap.right, ok, ok ? 0 : 1);
+      progress.record('little', r.gap.right, ok, ok ? 0 : 1, p.slot === 'counter' ? 'little_attic' : 'little_sentence');
     }
     if (saidOnly(p, r)) continue;
     reads.push(r.sentence.key);
     progress.record('frames', r.sentence.frame, frame(), 0);
   }
-  answerReads(reads, right);
+  answerReads(reads, right, p.slot === 'counter' ? 'attic' : 'sentence');
   return reads;
 }
 
@@ -57,7 +61,7 @@ export function answerFixed(links: readonly ShifterLink[], right: Right): void {
   for (const l of links) {
     if (l.beat !== 'fix') continue;
     const ok = right(l.to);
-    progress.record('spelling', l.to, ok, ok ? 0 : 1);
+    progress.record('spelling', l.to, ok, ok ? 0 : 1, 'shifter_fix');
     if (ok) progress.remember('words', l.to, VARIETY.words);
   }
 }
@@ -67,10 +71,10 @@ export function answerPads(choices: readonly MoveChoicePlan[], right: Right): vo
   for (const c of choices) {
     const ok = right(c.right);
     if (c.little) {
-      progress.record('little', c.right, ok, ok ? 0 : 1);
+      progress.record('little', c.right, ok, ok ? 0 : 1, 'little_battle');
       continue;
     }
-    recordRead(progress, c.right, ok, ok ? 0 : 1, 'moves');
+    recordRead(progress, c.right, ok, ok ? 0 : 1, 'move', 'moves');
     for (const w of c.words) if (w !== c.right) progress.takeFromBag(w, 'pads');
   }
 }
@@ -90,7 +94,7 @@ export function answerThrows(right: Right): string[] {
   return ([1, 2] as const).filter(opens).flatMap((part) => {
     // Drawn as each part opens, on what part 1 recorded.
     const words = throwPlan(part, bagBeats(part)).map((t) => t.right);
-    answerReads(words, right);
+    answerReads(words, right, 'throw');
     return words;
   });
 }

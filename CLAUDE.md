@@ -131,6 +131,8 @@ one): `docs/voice-art-pipeline.md`.
     every letter);
   - in the battle's move choice the partner says which word to pick or which thing to throw
     (she hears it and finds it written);
+  - the Shape-Shifter's fix-it says its picture's word, never printing it: she hears which sound
+    changed and finds its letter (read-it's word waits for her pick);
   - the rhyme room's miss says the rhyme whole ("Bug, tug... thumb? Listen: bug, tug, rug!");
   - little words (THEY) are heard, then found (`docs/rulings.md`).
 - **Move choice holds until she is right.** A wrong pad fires nothing: the fight stays

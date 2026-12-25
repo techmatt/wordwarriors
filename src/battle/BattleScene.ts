@@ -699,7 +699,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     const release = this.calls.hold();
     const { misses, first } = await this.frozenPick(words, right, `throw:${this.part}:${n}`, 'throw');
     this.stats.throwPicks++;
-    if (first) recordRead(progress, right, misses === 0, misses);
+    if (first) recordRead(progress, right, misses === 0, misses, 'throw');
     sfxRight();
     this.phase = phase;
     release();
@@ -765,10 +765,10 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     const { misses, shown, first } = await this.frozenPick(words, right, `move:${this.part}:${this.choicesOpened}`, little ? 'little' : 'move');
     this.stats.movePicks++;
     if (first) {
-      if (little) progress.record('little', right, misses === 0, misses);
+      if (little) progress.record('little', right, misses === 0, misses, 'little_battle');
       else {
         // Her move bag spends a word only when she picks it right first time; a missed one stays in.
-        recordRead(progress, right, misses === 0, misses, 'moves');
+        recordRead(progress, right, misses === 0, misses, 'move', 'moves');
         // The wrong pads have had their turn: others come up next time (item 038).
         for (const w of shown) if (w !== right) progress.takeFromBag(w, 'pads');
       }

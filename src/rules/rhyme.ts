@@ -10,14 +10,15 @@
  * the target's first sound (ROCK for RUG), one its vowel (SUN), and neither
  * rhymes with it, so only the end of the word (or the rhyme) gets it.
  *
- * Words: a family is a rime of the bank's short-vowel words with a one-letter
- * onset and three sound units (CAT, SOCK, KING: a digraph is one unit). The
+ * Words: a family is a rime of two sounds the bank's short-vowel words end in
+ * (CAT, SOCK, KING: a digraph is one unit). Since item 224 (Matt) its words may start with a
+ * blend or a digraph too (SLED, SHIP, PLUG), RHYME.maxUnits sound units at most, and one or two of a
+ * visit's printed words do (`RHYME.clusters`), after the plain ones; STAR and FLAME, no short
+ * vowel, are not here. The
  * printed word and the wrong pictures are pictured things only (`THINGS`: an
  * action word is never a picture she picks, item 137). The two shown words are
  * things where the family has them, else pictured action words (HUG, RUN, HOP:
- * shown and said, never picked; Matt's default, item 139). The bank in item
- * 139 makes these families: -AT -AN -OCK -ING (things only), and -UG -UN -OP
- * -IG -OT -AP with an action word shown; -OG and -ED have too few words.
+ * shown and said, never picked; Matt's default, item 139).
  *
  * About three rounds a visit (RHYME.rounds), each from a different family; the
  * printed words come out of her word bag (a word in the bag left is likelier,
@@ -31,11 +32,11 @@
  */
 
 import { BANK, BANK_BY_WORD, LIVE, THINGS, type BankWord } from '../../content/phonics/bank';
-import { rimeOf } from '../../content/phonics/families';
+import { isCluster, onsetOf, rimeOf } from '../../content/phonics/families';
 import { lookalikesOf } from '../../content/phonics/sentences';
 import { RHYME } from '../config';
 import type { ProgressStore } from '../state/ProgressStore';
-import { drawWords, firstSound } from './bank';
+import { drawWords, firstSound, metShakiness } from './bank';
 import { clampLevel, helpLevel, type HelpLevel } from './difficulty';
 import { shuffle, type Rand } from './random';
 import { lastRead } from './recent';
@@ -65,8 +66,8 @@ export interface RhymeFamily {
   actions: string[];
 }
 
-/** A family word: one short vowel, a one-letter onset, three sound units (CAT, SOCK, KING; not FROG, BELL's doubled L is one unit too). */
-const familyWord = (w: BankWord): boolean => w.onset.length === 1 && w.vowel !== null && w.units.length === 3 && !w.odd;
+/** A family word: one short vowel, something before it and one sound after, four sound units at most (CAT, SOCK, KING, FROG; BELL's doubled L is one unit too). */
+const familyWord = (w: BankWord): boolean => w.vowel !== null && w.sounds.indexOf(w.vowel) > 0 && w.sounds.indexOf(w.vowel) === w.units.length - 2 && w.units.length <= RHYME.maxUnits && !w.odd;
 
 const LIVE_SET = new Set(LIVE);
 const THING_SET = new Set(THINGS);
@@ -136,7 +137,7 @@ export function nasalNear(a: string, b: string): boolean {
  * with it, neither a look-alike of it or of the round's two cards (`shown`,
  * hunt 11: DAD beside the MAN card, a leg in a striped sock beside SOCK, read
  * as rhymes), neither in `avoid`. The vowel picture is a short word where it
- * can be (a three-unit word, as the target is), and no nasal near rhyme
+ * can be (no longer than the target is), and no nasal near rhyme
  * (`nasalNear`: ANT for CAT) where another is free. Null when the bank has no
  * such pair.
  */
@@ -146,8 +147,8 @@ export function wrongPictures(word: string, avoid: Iterable<string>, rand?: Rand
   if (!w?.vowel) return null;
   const pick = (ws: BankWord[]) => (rand ? shuffle(ws, rand) : ws);
   const free = unlikeRhymes(word).filter((t) => !skip.has(t.word));
-  // Short words first: a long one stands out from the three-unit target by its length alone.
-  const short = (ws: BankWord[]) => [...pick(ws.filter((t) => t.units.length <= 3)), ...pick(ws.filter((t) => t.units.length > 3))];
+  // Words as short as the target first: a long one stands out from it by its length alone.
+  const short = (ws: BankWord[]) => [...pick(ws.filter((t) => t.units.length <= w.units.length)), ...pick(ws.filter((t) => t.units.length > w.units.length))];
   const onset = short(free.filter((t) => firstSound(t.word) === firstSound(word)));
   const vowelFor = (a: BankWord) => short(free.filter((t) => t.vowel === w.vowel && firstSound(t.word) !== firstSound(word) && t.word !== a.word && !lookalikesOf(a.word).includes(t.word)));
   const pairs = onset.map((a) => [a, vowelFor(a)] as const);
@@ -182,8 +183,11 @@ export interface RhymeInput {
 export const LAST_RHYMES = 'last_rhyme_rimes';
 const lastRhymes = (store: ProgressStore): Set<string> => new Set((store.recentOf(LAST_RHYMES).at(-1) ?? '').split(' ').filter(Boolean));
 
-/** A word's ease in the visit's order: a plain CVC word (CAT) before a digraph-ended one (SOCK, KING). */
-const ease = (word: string): number => BANK_BY_WORD[word]?.level ?? 1;
+/** Does a word start with a blend or a digraph (SLED, SHIP)? */
+export const startsCluster = (word: string): boolean => isCluster(onsetOf(word));
+
+/** A word's ease in the visit's order: a plain CVC word (CAT), then a digraph-ended one (SOCK, KING), then one that starts with a blend or a digraph (SLED, SHIP). */
+const ease = (word: string): number => (startsCluster(word) ? 4 : (BANK_BY_WORD[word]?.level ?? 1));
 
 /**
  * A visit's rounds: RHYME.rounds (fewer where the episode leaves too few
@@ -223,10 +227,15 @@ function drawRhymeRounds(store: ProgressStore, input: RhymeInput, rand: Rand, n:
       const s = shownFor(w, busy);
       return Boolean(s && wrongPictures(w, [...busy, ...s], undefined, s));
     });
+    // One or two of the visit's words start with a blend or a digraph (item 224): that first, then room for no more.
+    const have = rounds.filter((r) => startsCluster(r.word)).length;
+    const [least, most] = RHYME.clusters;
+    const want = have < least ? open.filter(startsCluster) : have >= most ? open.filter((w) => !startsCluster(w)) : open;
+    const kinds = want.length ? want : open;
     // First from the families the last visit did not show (hunt 11: VAN CAN [FAN] came back as CAN FAN [VAN] the
     // next episode, last time's answer now a card), and from words the episode before did not have her read.
-    const newFamily = open.filter((w) => !lastFamilies.has(rimeOf(w)));
-    const wide = newFamily.length ? newFamily : open;
+    const newFamily = kinds.filter((w) => !lastFamilies.has(rimeOf(w)));
+    const wide = newFamily.length ? newFamily : kinds;
     const fresh = wide.filter((w) => !before.has(w));
     const pool = fresh.length ? fresh : wide;
     if (!pool.length) break;
@@ -256,7 +265,7 @@ export function rhymeLevel(store: ProgressStore, word: string): RhymeLevel {
   return helpLevel(recordedRhymeLevel(store, word), RHYME.startLevel);
 }
 
-/** How shaky her rhyme families are, on average (`rimes`, as the word machine records them): the room's lean in the minigame pool. */
+/** How shaky the rhyme families she has met are, on average (`rimes`, as the word machine records them): the room's lean in the minigame pool. */
 export function rhymeShakiness(store: ProgressStore): number {
-  return RHYME_FAMILIES.reduce((s, f) => s + store.shakiness('rimes', f.rime), 0) / Math.max(1, RHYME_FAMILIES.length);
+  return metShakiness(store, RHYME_FAMILIES.map((f) => f.rime));
 }

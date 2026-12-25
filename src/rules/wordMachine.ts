@@ -5,12 +5,14 @@
  *
  * A visit is `WORD_MACHINE.rounds` rounds: up to `perFamily` words of one
  * family (CAT, then HAT, then BAT: the rime stays, the first sound changes),
- * then a switch to a second family for the rest. The family is weighted
+ * then a switch to a second family for the rest. One or two of its words
+ * start with a blend or a digraph (`WORD_MACHINE.clusters`, item 224), each after its
+ * family's plain ones; FLAME, a family of one, is only ever the visit's last. The family is weighted
  * toward shaky rimes (ProgressStore `rimes`) and the word in it she most needs
  * (`need`, item 198: a new word leads its family's turn), each word by the one word
  * weighting (`wordWeight`, src/rules/bank.ts: shakiness × coverage ×
  * recency × need) times how shaky its first sound is (`onsets`). Only words of
- * WORD_MACHINE.maxUnits sound units or fewer (item 067: a decoding game).
+ * WORD_MACHINE.maxUnits sounds or fewer (item 067: a decoding game).
  *
  * The words come out of her word bag (item 015) like any key word: a word
  * still in the bag or missed lately (`inReach`), never one in `avoid` (the gift
@@ -29,8 +31,8 @@
  * a new `MachineMode`, a plan for it here, and its handler in the scene.
  */
 
-import { BANK_BY_WORD, unitsOf } from '../../content/phonics/bank';
-import { FAMILIES, FAMILY_BY_RIME, onsetOf, rimeOf, sillyWord, type Family } from '../../content/phonics/families';
+import { BANK_BY_WORD } from '../../content/phonics/bank';
+import { FAMILIES, FAMILY_BY_RIME, isCluster, partsOf, sillyWord, type Family } from '../../content/phonics/families';
 import { WORD_MACHINE } from '../config';
 import type { ProgressStore } from '../state/ProgressStore';
 import { BAG_WORDS, LEGACY_BAG_WORDS, inReach, met, need, recentWords, refill, wordWeight as bankWeight } from './bank';
@@ -40,7 +42,7 @@ import { unreadFirst } from './recent';
 export type MachineMode = 'make' | 'flip' | 'real_or_silly';
 
 export interface MachineTile {
-  /** Lower case. */
+  /** Lower case: one letter, or a blend or digraph (`fl`, `sh`), which is one tile. */
   letter: string;
   /** The word this tile makes with the rime, lower case: `bat` or the silly `zat`. */
   makes: string;
@@ -71,21 +73,28 @@ export interface MachineRules {
   rounds: number;
   perFamily: number;
   tiles: number;
-  /** The longest word it builds, in sound units (item 067); absent: no limit. */
+  /** The longest word it builds, in sounds (item 067); absent: no limit. */
   maxUnits?: number;
+  /** The fewest and most words of a visit that start with a blend or digraph (item 224). */
+  clusters: [number, number];
 }
+
+const starts = (w: string): boolean => isCluster(partsOf(w).onset);
+/** A word's sounds, FLAME's silent E none of them. */
+const soundsIn = (w: string): number => BANK_BY_WORD[w]!.sounds.filter(Boolean).length;
 
 /** The words of `fam` in `pool`. */
 function inFamily(fam: Family, pool: string[]): string[] {
   return fam.words.filter((w) => pool.includes(w));
 }
 
-/** The tiles for building `word`: its own onset and silly ones, shuffled. */
+/** The tiles for building `word`: its own onset and silly ones, shuffled; all single letters, or all blends and digraphs. */
 function tilesFor(word: string, n: number, rand: Rand): MachineTile[] {
-  const fam = FAMILY_BY_RIME[rimeOf(word)]!;
-  const silly = pickWeighted(fam.silly.map((s) => s.letter), () => 1, Math.max(1, n - 1), rand);
+  const { onset, rime } = partsOf(word);
+  const fam = FAMILY_BY_RIME[rime]!;
+  const silly = pickWeighted(fam.silly.map((s) => s.letter).filter((l) => isCluster(l) === isCluster(onset)), () => 1, Math.max(1, n - 1), rand);
   const tiles: MachineTile[] = [
-    { letter: onsetOf(word), makes: word, real: true },
+    { letter: onset, makes: word, real: true },
     ...silly.map((l) => ({ letter: l, makes: sillyWord(l, fam.rime), real: false })),
   ];
   return shuffle(tiles, rand);
@@ -97,8 +106,8 @@ function tilesFor(word: string, n: number, rand: Rand): MachineTile[] {
  */
 export function planMachine(store: ProgressStore, input: MachineInput, rand: Rand = Math.random, rules: MachineRules = WORD_MACHINE): MachinePlan {
   const avoid = new Set(input.avoid);
-  // Short words only (item 067: WORD_MACHINE.maxUnits sound units, a decoding game).
-  const eligible = BAG_WORDS.filter((w) => FAMILIES.some((f) => f.words.includes(w)) && (BANK_BY_WORD[w]?.units ?? unitsOf(w)).length <= (rules.maxUnits ?? Infinity) && !avoid.has(w));
+  // Short words only (item 067: WORD_MACHINE.maxUnits sounds, a decoding game).
+  const eligible = BAG_WORDS.filter((w) => FAMILIES.some((f) => f.words.includes(w)) && soundsIn(w) <= (rules.maxUnits ?? Infinity) && !avoid.has(w));
   const usable = (pool: string[]) => FAMILIES.filter((f) => inFamily(f, pool).length >= 2);
 
   // The bag is shared with the sentence rooms: it refills only once it is
@@ -118,31 +127,62 @@ export function planMachine(store: ProgressStore, input: MachineInput, rand: Ran
 
   const m = met(store);
   const recent = recentWords(store);
-  const wordWeight = (w: string) => bankWeight(store, w, m, recent) * store.shakiness('onsets', onsetOf(w));
+  const wordWeight = (w: string) => bankWeight(store, w, m, recent) * store.shakiness('onsets', partsOf(w).onset);
   const rimeWeight = (from: string[]) => (r: string) => store.shakiness('rimes', r) * Math.max(...inFamily(FAMILY_BY_RIME[r]!, from).map((w) => need(store, w)));
+  const [least, most] = rules.clusters;
+  const clusters = (ws: string[]) => ws.filter(starts).length;
   const words: string[] = [];
+  /** `n` words of a family by weight, the visit's blend and digraph words `most` at most, those after the family's plain ones. */
+  const take = (ws: string[], n: number) => {
+    const got: string[] = [];
+    while (got.length < n) {
+      const full = clusters([...words, ...got]) >= most;
+      const open = ws.filter((w) => !got.includes(w) && !(full && starts(w)));
+      if (!open.length) break;
+      got.push(pickWeighted(open, wordWeight, 1, rand)[0]!);
+    }
+    words.push(...got.filter((w) => !starts(w)), ...got.filter(starts));
+  };
 
   const first = usable(pool);
   if (first.length) {
     const rime = pickWeighted(first.map((f) => f.rime), rimeWeight(pool), 1, rand)[0]!;
-    words.push(...pickWeighted(inFamily(FAMILY_BY_RIME[rime]!, pool), wordWeight, Math.min(rules.perFamily, rules.rounds), rand));
+    take(inFamily(FAMILY_BY_RIME[rime]!, pool), Math.min(rules.perFamily, rules.rounds));
     // Then a new family for the rest of the visit, from the bag if it can.
     const left = rules.rounds - words.length;
     if (left > 0) {
-      const others = (p: string[]) => FAMILIES.filter((f) => f.rime !== rime && inFamily(f, p).length > 0);
+      const short = Math.max(0, least - clusters(words));
+      const room = most - clusters(words);
+      // The words a family can still give: no more blends than the visit has room for, and one of its own (FLAME) only as the last.
+      const gives = (f: Family, p: string[]) => {
+        const ws = inFamily(f, p);
+        const c = clusters(ws);
+        return { n: ws.length - Math.max(0, c - room), clusters: Math.min(c, room) };
+      };
+      const others = (p: string[], ok: (g: { n: number; clusters: number }) => boolean) =>
+        FAMILIES.filter((f) => f.rime !== rime && (!f.lone || left === 1) && ok(gives(f, p)));
       const rest = eligible.filter((w) => !words.includes(w));
-      const from = others(pool).length ? pool : unreadFirst(store, rest, (fresh) => others(fresh).length > 0);
-      const next = others(from);
-      if (next.length) {
-        // A family with enough words for the rest comes first.
-        const full = next.filter((f) => inFamily(f, from).length >= left);
-        const choice = pickWeighted((full.length ? full : next).map((f) => f.rime), rimeWeight(from), 1, rand)[0]!;
-        words.push(...pickWeighted(inFamily(FAMILY_BY_RIME[choice]!, from), wordWeight, left, rand));
+      // Best first: enough words for the rest of the visit and the blend it still needs; enough words; any. The bag before the rest.
+      const wants: ((g: { n: number; clusters: number }) => boolean)[] = [(g) => g.n >= left && g.clusters >= short, (g) => g.n >= left, (g) => g.n > 0];
+      for (const ok of wants) {
+        const from = others(pool, ok).length ? pool : unreadFirst(store, rest, (fresh) => others(fresh, ok).length > 0);
+        const next = others(from, ok);
+        if (!next.length) continue;
+        const choice = FAMILY_BY_RIME[pickWeighted(next.map((f) => f.rime), rimeWeight(from), 1, rand)[0]!]!;
+        const ws = inFamily(choice, from);
+        // The blend it still needs, then the rest around it.
+        const sure = short && ws.some(starts) ? pickWeighted(ws.filter(starts), wordWeight, Math.min(short, left), rand) : [];
+        const at = words.length;
+        words.push(...sure);
+        take(ws.filter((w) => !sure.includes(w)), left - sure.length);
+        const mine = words.splice(at);
+        words.push(...mine.filter((w) => !starts(w)), ...mine.filter(starts));
+        break;
       }
     }
   }
 
-  return { mode: 'make', rounds: words.map((word) => ({ rime: rimeOf(word), word, onset: onsetOf(word), tiles: tilesFor(word, rules.tiles, rand) })) };
+  return { mode: 'make', rounds: words.map((word) => ({ ...partsOf(word), word, tiles: tilesFor(word, rules.tiles, rand) })) };
 }
 
 /** A visit's words, in order: what she builds, fetches and reads there. */

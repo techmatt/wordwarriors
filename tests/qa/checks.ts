@@ -266,10 +266,10 @@ const wordIn = (text: string, w: string) => new RegExp(`\\b${w}\\b`, 'i').test(t
  */
 export function leakIssues(s: WWState, l: Layout, voiceSinceRound: Since['voice']): Issue[] {
   const out: Issue[] = [];
-  const check = (target: string, where: string, banner: number) => {
+  const check = (target: string, where: string, banner: number, unsaid = true) => {
     const T = target.toUpperCase();
     for (const v of voiceSinceRound) {
-      if (v.id.startsWith('letter_')) continue;
+      if (!unsaid || v.id.startsWith('letter_')) continue;
       if (v.id === wordLine(target) || wordIn(v.text, target)) {
         out.push({ kind: 'says-target', severity: 'bug', scene: s.scene, detail: `${where}: "${v.id}" says ${T} before she answered`, key: `says:${where}:${v.id}` });
       }
@@ -288,10 +288,10 @@ export function leakIssues(s: WWState, l: Layout, voiceSinceRound: Since['voice'
   // The bridge's word is its stones, a letter each, never printed whole or said before she picks its picture (item 054).
   const b = s.room?.bridge;
   if (b && b.phase !== 'check' && b.phase !== 'done') check(b.word, `bridge ${b.index}`, 0);
-  // The Shape-Shifter's new word (item 096): never said before she has it; read it shows it on the label (a letter
-  // a text, so never one whole text either way), fix it shows only its picture.
+  // The Shape-Shifter's new word (item 096): read it shows it on the label (a letter a text, so never one whole
+  // text either way) and never says it before she has it; fix it says it (item 224) and shows only its picture.
   const sh = s.room?.shifter;
-  if (sh && (sh.phase === 'intro' || sh.phase === 'pick')) check(sh.word, `shifter ${sh.index}`, 0);
+  if (sh && (sh.phase === 'intro' || sh.phase === 'pick')) check(sh.word, `shifter ${sh.index}`, 0, sh.beat === 'read');
   // The rhyme room's printed word (item 139): its plate is a text a sound unit, never the word whole, and it is
   // never said before she has it but in a miss's "Listen: bug, hug, rug!" (Matt's design), so only before a miss.
   const rh = s.room?.rhyme;

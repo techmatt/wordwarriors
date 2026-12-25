@@ -28,7 +28,7 @@ import * as plans from '../../src/episode/plans';
 import { progress } from '../../src/state/progress';
 import { seeded, spread } from '../unit/seeds';
 import { sentenceRounds } from '../../src/rules/rooms';
-import { answerFixed, answerSentences, answerPads, answerReads, answerThrows, modelCharge } from './answer';
+import { answerFixed, answerSentences, answerPads, answerReads, answerThrows, modelCharge, readTag } from './answer';
 
 const arg = (name: string, fallback: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const SAVE = arg('save', '');
@@ -103,7 +103,7 @@ function play(): Record<string, string[]> {
     if (p.kind === 'shifter') answerFixed(p.shifter.links, right);
     const reads = p.kind === 'shifter' ? p.shifter.links.filter((l) => l.beat === 'read').map((l) => l.to) : p.fetches;
     out['side games']!.push(...reads);
-    answerReads(reads, right);
+    answerReads(reads, right, readTag(p));
   }
   // The gift opens both parts.
   const choices = [...moves.part1, ...moves.part2];

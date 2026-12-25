@@ -39,8 +39,9 @@
 import { ACTIONS, BANK, BANK_BY_WORD, LEVELS, LIVE, THINGS, VOWEL_LIST, type BankWord } from '../../content/phonics/bank';
 import { onsetOf, rimeOf } from '../../content/phonics/families';
 import { heardAs } from '../../content/phonics/letters';
-import { BANK_DRAW, NEW_FIRST, VARIETY } from '../config';
+import { BANK_DRAW, NEW_FIRST, SHAKINESS, VARIETY } from '../config';
 import type { BagKind, ProgressStore } from '../state/ProgressStore';
+import type { GameTag } from '../state/tries';
 import { rampsAdvance } from './difficulty';
 import { pickWeighted, type Rand } from './random';
 
@@ -267,6 +268,12 @@ export function isFirm(store: ProgressStore, word: string, kind: 'words' | 'grab
   return s.recent.length >= 2 && s.recent[s.recent.length - 1]! && store.shakiness(kind, word) <= BANK_DRAW.firm;
 }
 
+/** How shaky those of `rimes` she has met are, on average; none met, as an unmet one is. */
+export function metShakiness(store: ProgressStore, rimes: string[]): number {
+  const met = rimes.filter((r) => store.stat('rimes', r).seen > 0);
+  return met.length ? met.reduce((s, r) => s + store.shakiness('rimes', r), 0) / met.length : SHAKINESS.unseen;
+}
+
 /** A word's first sound, by sound and not by letter: SHIP starts with SH, GIANT with J, CAT and KING alike (`heardAs`). */
 export function firstSound(word: string): string {
   return heardAs(BANK_BY_WORD[word]?.sounds[0] ?? word[0]!);
@@ -280,10 +287,10 @@ export function sharesSound(target: string, other: string): boolean {
 
 /**
  * A bank word read, in a room or on a battle's pads: recorded under `words`, and out of bag `which` when right
- * first time (else back in, so it comes round again soon).
+ * first time (else back in, so it comes round again soon). `game`: where she read it (src/state/tries.ts).
  */
-export function recordRead(store: ProgressStore, word: string, firstTry: boolean, wrongTries: number, which: BagKind = 'keys'): void {
-  store.record('words', word, firstTry, wrongTries);
+export function recordRead(store: ProgressStore, word: string, firstTry: boolean, wrongTries: number, game: GameTag, which: BagKind = 'keys'): void {
+  store.record('words', word, firstTry, wrongTries, game);
   if (firstTry) store.takeFromBag(word, which);
   else store.returnToBag(word, which);
 }

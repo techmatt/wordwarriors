@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { BANK, BANK_BY_WORD, unitsOf } from '../../content/phonics/bank';
-import { FAMILIES, onsetOf } from '../../content/phonics/families';
+import { FAMILIES, partsOf } from '../../content/phonics/families';
 import { SOUND_BY_UNIT } from '../../content/phonics/letters';
 import { letterSoundLine } from '../../content/voice/ids';
 import { CROSS_WORDS } from '../../src/rules/bridge';
@@ -106,7 +106,11 @@ test('the bridge, Charge the Spell and the word machine sound by the same units'
     const b = BANK_BY_WORD[w]!;
     assert.deepEqual(soundOut(w).map((s) => s.sound), b.sounds, w);
   }
-  // The word machine's tiles are one-letter onsets (the rime is its own line): no digraph is ever a tile's letters.
-  for (const f of FAMILIES) for (const w of f.all) assert.equal(onsetOf(w), BANK_BY_WORD[w]!.units[0], w);
-  for (const f of FAMILIES) for (const w of f.all) assert.equal(onsetOf(w).length, 1, w);
+  // The word machine's tile (the rime is its own line) says the word's own first sounds, a blend's in turn (item 224).
+  for (const f of FAMILIES) {
+    for (const w of f.all) {
+      const tile = soundOut(partsOf(w).onset);
+      assert.deepEqual(tile.map((s) => s.sound), BANK_BY_WORD[w]!.sounds.slice(0, tile.length), w);
+    }
+  }
 });

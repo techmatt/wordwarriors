@@ -20,6 +20,7 @@ import Phaser from 'phaser';
 import { OUTDOOR_ROOMS, SIDE_ROOM_BY_ID, type SideRoomSpec } from '../../content/house/house';
 import { NO_BAG_COPY } from '../../content/phonics/sentences';
 import { recordRead } from '../rules/bank';
+import type { GameTag } from '../state/tries';
 import { WORD_BY_ID, pictureFor } from '../../content/phonics/words';
 import { narratorLine } from '../../content/voice/ids';
 import { variant } from '../episode/lineVariants';
@@ -289,10 +290,10 @@ export abstract class HouseSideRoom extends SideRoom {
    * first time (else back in, so it comes round again soon), and learnt by the
    * episode now, so a skip mid-celebration loses nothing: read, fetched (a
    * battle item; not the attic's counter, `fetch: false`) and, on the visit's
-   * `last` word, this slot done. Each room records its own extras.
+   * `last` word, this slot done. Each room records its own extras. `game`: which game this is (src/state/tries.ts).
    */
-  protected recordRead(word: string, firstTry: boolean, wrongTries: number, { fetch = true, last = true } = {}): void {
-    recordRead(progress, word, firstTry, wrongTries);
+  protected recordRead(word: string, firstTry: boolean, wrongTries: number, game: GameTag, { fetch = true, last = true } = {}): void {
+    recordRead(progress, word, firstTry, wrongTries, game);
     this.recordDone(word, { fetch, last });
   }
 

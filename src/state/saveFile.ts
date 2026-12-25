@@ -9,6 +9,13 @@ import type { ProgressData } from './ProgressStore';
 export const SAVE_URL = '/__ww/progress';
 /** A PUT's header naming the file's stamp the page's copy builds on (`SaveFolder.write`'s `base`), lower case as Node reads it. */
 export const BASE_HEADER = 'x-ww-base';
+/** Local date as YYYY-MM-DD. */
+export function day(ms: number): string {
+  const d = new Date(ms);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
 /** How many of an item's latest tries a `Stat` keeps. */
 export const RECENT = 6;
 

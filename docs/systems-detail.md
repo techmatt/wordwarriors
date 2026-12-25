@@ -112,12 +112,12 @@ What each game does is in `docs/episode-rooms.md`; inside:
   (`mendedFlow`); hook `nth`, `of`, `smudged`. `listen` skipped on the second and when
   `skipsListening`. Records `words`, `frames`; a `gap` (`drawGaps`, `gapFlow`) `little`.
 - **Word machine:** `planMachine`: words from the bag, one family then another, leaning to
-  shaky `rimes` and `onsets`. Tiles say their sound near her (`onNear`); green →
-  `letter_<x>_sound`, `rime_<r>`. Wrong: `machine_makes` + `silly_<w>`. Hook `room.machine`.
+  shaky `rimes` and `onsets`, `clusters` of them blends. Tiles (`partsOf`, families.ts) say their sounds
+  near her (`onNear`); green → a `letter_<x>_sound` a sound, `rime_<r>`. Wrong: `machine_makes` + `silly_<w>`. Hook `room.machine`.
 - **Charge the Spell:** `planCharge` from `CHARGE_WORDS`; `sayAllSounds`, then per rune the
   gesture and the sound (`RUNE_BEATS`), then her green (`cast`). `episode.charged` keeps the
   words. Hooks `room.charge`, `battle.runesFired`.
-- **Stretchy Bridge:** `planBridge` from `CROSS_WORDS` by `bridgeEase`. Each stone's sound is
+- **Stretchy Bridge:** `planBridge` from `CROSS_WORDS`, mostly `isLonger`, with `lastSoundPictures`. Each stone's sound is
   held by `voiceBus.hold`; a wrong picture explained by `whereDiffers`. Hook `room.bridge`.
 - **Shape-Shifter:** `planShifter`: links through `SHIFT_WORDS`, fresh by `recent.chains`;
   `beatFor` makes each link read it (`wrongPictures`) or fix it (`stonesFor`); right: `morph`. Row,
@@ -178,7 +178,8 @@ How the bags draw: `docs/content-words.md`; inside:
 
 Kinds `sounds` (letters, SH CH TH CK), `words`, `spelling`, `frames`, `rimes`, `onsets`,
 `grabs`, `little`; bags `bag`, `moveBag`, `padBag`; levels `grabLevels`, `bridgeLevels`,
-`shifterLevels`, `rhymeLevels`; `recent`. A missing kind loads empty; a stale
+`shifterLevels`, `rhymeLevels`; `recent`; `littleDue` (the missed little words' due episodes) and
+`tries` (first tries by day and game: `src/state/tries.ts`). A missing kind loads empty; a stale
 `chargeLevels` is dropped. `topUpBag` adds new words mid-round, drops retired ones. A
 `storage` event (another tab) calls `reload()`; a newer build's blob stops this tab
 writing; under `hold` it replaces what `release` restores.

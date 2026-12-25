@@ -150,15 +150,16 @@ its panel, letter tiles on the floor; a tile says its sound, green slots it, and
 machine says sound and rime apart, never blended. A wrong tile makes a silly word. A
 visit is `WORD_MACHINE.rounds` words, up to `perFamily` from one family.
 
-- **Families come from the bank**: a rime with a `RIMES` entry and two or more bank words
-  with a single-letter onset. `Family.words` are its pictured words (the ones built);
-  `Family.all` every such word, for silly-word checks. Blend or digraph onsets are in no
-  family. A new word joins its family by itself; a new rime needs its `RIMES` entry.
+- **Families come from the bank**: a rime with a `RIMES` entry and two or more pictured bank
+  words (FLAME alone is `lone`: a visit's last word only). `Family.words` are the pictured ones (the
+  ones built); `Family.all` every such word, for silly-word checks. A word splits before its first
+  vowel sound (`partsOf`: ST + AR, FL + AME), so a blend or a digraph is one tile. A new word joins its family by itself; a new rime needs its `RIMES` entry.
 - **A rime** is `{ say, silly }`: `say` the edge-tts spelling of the rime alone (one
-  syllable, ~0.7 s; -ET is "Eht", "Ett" is read as letters); line `rime_<rime>`.
+  syllable, ~0.7 s; -ET is "Eht", "Ett" is read as letters: over a second in the manifest); line `rime_<rime>`.
 - **Silly onsets** must be nonsense: no word, name, slang, homophone or anything near a
   slur (no KAT, NAT, ZAP, YEN, JAN, NOX; never J or F before AP, N before IG, W before OP
-  or OG); at least `tiles - 1` per family where possible. Each is a `silly_<word>` line;
+  or OG); at least `tiles - 1` per family where possible, and as many two-letter ones (GL, SM) in a
+  family with a blend or digraph word, whose round lays only those. Each is a `silly_<word>` line;
   unit tests check them against the game's words and a block list.
 - **Later modes** (`flip`, `real_or_silly`): `MachineMode` in `src/rules/wordMachine.ts`,
   a plan there and a branch at `startRound`.

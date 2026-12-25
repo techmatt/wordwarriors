@@ -8,10 +8,15 @@
 
 import { test, expect } from '@playwright/test';
 
-import { SLOW, bagged, boot, choose, collectErrors, expectNoErrors, playWordMachine, press, shotIn, state, toParentAndBack, until } from './harness';
-import { letterSoundLine, rimeLine, sillyLine, wordLine } from '../content/voice/ids';
+import { SLOW, bagged, boot, choose, collectErrors, expectNoErrors, playWordMachine, press, shotIn, state, toParentAndBack, until, walkTo } from './harness';
+import { isCluster, partsOf } from '../content/phonics/families';
+import { rimeLine, sillyLine, wordLine } from '../content/voice/ids';
+import { soundOut } from '../src/rules/soundOut';
 
 const shot = shotIn('026');
+const rimeOf = (w: string) => partsOf(w).rime;
+/** A tile's sound lines: one, or a blend's in turn (item 224). */
+const tileLines = (letter: string) => soundOut(letter).map((s) => s.id);
 
 test('the word machine opens: a picture, a rime, a tile per onset, and no word said', async ({ page }) => {
   const errors = collectErrors(page);
@@ -37,8 +42,8 @@ test('the word machine: tiles say their sounds, a silly tile giggles and pops ou
   expect(m.mode).toBe('make');
   expect(m.rounds.length).toBeGreaterThanOrEqual(3);
   // Several rounds through one family, then another: the first two share a rime.
-  expect(m.rounds[1]!.slice(1)).toBe(m.rounds[0]!.slice(1));
-  expect(new Set(m.rounds.map((w) => w.slice(1))).size).toBeGreaterThan(1);
+  expect(rimeOf(m.rounds[1]!)).toBe(rimeOf(m.rounds[0]!));
+  expect(new Set(m.rounds.map(rimeOf)).size).toBeGreaterThan(1);
   // The tiles: the right one and silly ones, upper case letters on the floor.
   expect(m.tiles.filter((t) => t.makes === m.word)).toHaveLength(1);
   expect(m.tiles.filter((t) => !t.real).length).toBeGreaterThanOrEqual(1);
@@ -56,7 +61,7 @@ test('the word machine: tiles say their sounds, a silly tile giggles and pops ou
     for (const id of h) if (i < want.length && want[i]!(id)) i++;
     return i === want.length;
   };
-  expect(inOrder([(id) => id === letterSoundLine(silly.letter), (id) => id === rimeLine(m.rime), (id) => id.endsWith('_machine_makes'), (id) => id === sillyLine(silly.makes)]), h.join(' ')).toBe(true);
+  expect(inOrder([...tileLines(silly.letter).map((line) => (id: string) => id === line), (id) => id === rimeLine(m.rime), (id) => id.endsWith('_machine_makes'), (id) => id === sillyLine(silly.makes)]), h.join(' ')).toBe(true);
   expect(h).not.toContain(wordLine(m.word));
   expect(giggled.room!.spots.map((s) => s.id)).toContain(`tile_${silly.letter}`);
   expect(giggled.episode.fetched).toEqual([]);
@@ -66,7 +71,8 @@ test('the word machine: tiles say their sounds, a silly tile giggles and pops ou
   const before = (await state(page)).voice.history.length;
   await press(page, 'yellow');
   const hinted = await until(page, (s) => s.voice.history.slice(before).includes(rimeLine(m.rime)) && !s.room!.locked, 30_000, 'hint said');
-  expect(hinted.voice.history.slice(before).slice(-2)).toEqual([letterSoundLine(m.word[0]), rimeLine(m.rime)]);
+  const parts = [...tileLines(partsOf(m.word).onset), rimeLine(m.rime)];
+  expect(hinted.voice.history.slice(before).slice(-parts.length)).toEqual(parts);
 
   // The right tile, then the rest of the visit.
   const right = m.tiles.find((t) => t.makes === m.word)!;
@@ -82,20 +88,33 @@ test('the word machine: tiles say their sounds, a silly tile giggles and pops ou
   await shot(page, 'round2');
 
   // Every later word: said only after it is built.
+  let blends = isCluster(partsOf(m.word).onset) ? 1 : 0;
   for (let i = 1; i < m.rounds.length; i++) {
     const s = await until(page, (st) => st.room?.machine?.index === i && st.room.machine.phase === 'pick' && !st.room.locked, 60_000, `round ${i}`);
     expect(s.voice.history).not.toContain(wordLine(m.rounds[i]));
     const tile = s.room!.machine!.tiles.find((t) => t.makes === m.rounds[i])!;
+    if (isCluster(tile.letter)) {
+      // Item 224: a blend's tile says its sounds in turn, stood on and then in the slot, and the rime after them.
+      blends++;
+      const spot = s.room!.spots.find((sp) => sp.id === `tile_${tile.letter}`)!;
+      await walkTo(page, spot.x, spot.y + 12);
+      const from = s.voice.history.length;
+      const said = await until(page, (st) => tileLines(tile.letter).every((l) => st.voice.history.slice(from).includes(l)), 30_000, `${tile.letter} sounded`);
+      expect(said.voice.history.slice(from).filter((id) => tileLines(tile.letter).includes(id))).toEqual(tileLines(tile.letter));
+      await shot(page, `blend_${m.rounds[i]}`);
+    }
     await choose(page, `tile_${tile.letter}`);
     await until(page, (st) => st.episode.read.includes(m.rounds[i]!), 60_000, `${m.rounds[i]} built`);
   }
+  expect(blends, 'one or two words start with a blend or digraph').toBeGreaterThanOrEqual(1);
+  expect(blends).toBeLessThanOrEqual(2);
   const back = await until(page, (s) => s.scene === 'Hub', 60_000, 'back in the hub');
   expect(back.episode.fetched).toEqual(bagged(m.rounds));
   expect(back.episode.house.done).toContain('a');
   for (const w of m.rounds) expect(back.episode.read).toContain(w);
   // Progress per rime and per first sound; the first word missed once, the rest right first time.
   expect(back.progress.rimes?.[m.rime]?.seen).toBeGreaterThanOrEqual(1);
-  expect(back.progress.onsets?.[m.word[0]!]?.recent[0]).toBe(false);
+  expect(back.progress.onsets?.[partsOf(m.word).onset]?.recent[0]).toBe(false);
   expect(back.progress.bag?.left).toContain(m.word);
   for (const w of m.rounds.slice(1)) expect(back.progress.bag?.left).not.toContain(w);
   await shot(page, 'hub_badge');

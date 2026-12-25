@@ -1,6 +1,6 @@
 /**
  * The Stretchy Bridge's pure rules (item 054): the held-sound cuts, the word
- * draw (every short word in play, a visit's easier words first: `bridgeEase`), the far
+ * draw (every short word in play, most of a visit's the longer ones: `isLonger`), the far
  * bank's pictures (sharing the word's start, never only its first letter's
  * rime where the bank has better), the help-level ramp and its store field,
  * and the room's place in the episode.
@@ -20,7 +20,7 @@ import { PERSONS, VILLAIN_BY_ID } from '../../content/battle/roster';
 import { holdPlan, holdSamples } from '../../src/audio/holdSound';
 import { BRIDGE } from '../../src/config';
 import { stepLevel } from '../../src/rules/difficulty';
-import { BRIDGE_PICTURES, CROSS_WORDS, bridgeLevel, bridgePictures, bridgeEase, bridgeWords, planBridge, recordedBridgeLevel, sharedStart, whereDiffers } from '../../src/rules/bridge';
+import { BRIDGE_PICTURES, CROSS_WORDS, bridgeLevel, bridgePictures, bridgeWords, isLonger, lastSoundPictures, planBridge, recordedBridgeLevel, sharedStart, whereDiffers } from '../../src/rules/bridge';
 import { grabSays } from '../../src/rules/grab';
 import { firstSound } from '../../src/rules/bank';
 import { BRIDGE_GAME, MINIGAMES, MINIGAME_BY_ID, PHONICS_GAMES, drawGames } from '../../src/rules/minigames';
@@ -145,19 +145,15 @@ test('held sounds: the vowels, hums and hisses hold; stops, H, W, Y and X play o
 
 // ---- The word draw --------------------------------------------------------
 
-test('bridge words: pictured things with a short vowel; tiers are hold-sound CVC, stop CVC, blends and digraphs', () => {
+test('bridge words: pictured things with a short vowel; the longer ones have a blend or a digraph', () => {
   assert.ok(BRIDGE_PICTURES.length > 50);
   for (const w of BRIDGE_PICTURES) {
     const b = BANK_BY_WORD[w]!;
     assert.ok(THINGS.includes(b) && b.vowel, `${w} is a familiar short-vowel thing`);
   }
   assert.ok(!BRIDGE_PICTURES.includes('key'));
-  assert.equal(bridgeEase('map'), 1);
-  assert.equal(bridgeEase('sun'), 1);
-  assert.equal(bridgeEase('cat'), 2);
-  assert.equal(bridgeEase('hat'), 2);
-  assert.equal(bridgeEase('frog'), 3);
-  assert.equal(bridgeEase('ship'), 3);
+  for (const w of ['map', 'sun', 'cat', 'bell']) assert.ok(!isLonger(w), w);
+  for (const w of ['sled', 'ship', 'nest', 'duck']) assert.ok(isLonger(w), w);
   // Item 054's words are in.
   // MAT, stored by item 127 (the foam squares read as a puzzle), is live again (item 178).
   for (const w of ['man', 'lid', 'lock', 'mat']) assert.ok(BRIDGE_PICTURES.includes(w), w);
@@ -184,10 +180,11 @@ test("M78: no bridge word plays a whole sound (F's \"fuh\") anywhere but before 
   }
 });
 
-test('bridge draw (item 067): a fresh store crosses any short word, every tier, never one over BRIDGE.maxUnits; the easier tier first', () => {
+test('bridge draw (item 067): a fresh store crosses any short word, never one over BRIDGE.maxUnits; most of a visit the longer ones, in any order (item 224)', () => {
   for (const w of CROSS_WORDS) assert.ok(BANK_BY_WORD[w]!.units.length <= BRIDGE.maxUnits, w);
   assert.ok(CROSS_WORDS.length > 50);
-  const tiersSeen = new Set<number>();
+  const opens = new Set<boolean>();
+  const seen = new Set<string>();
   for (let seed = 1; seed <= 60; seed++) {
     const store = new ProgressStore(memory());
     const plan = planBridge(store, { avoid: [], taken: [] }, seeded(spread(seed)));
@@ -195,13 +192,36 @@ test('bridge draw (item 067): a fresh store crosses any short word, every tier, 
     assert.equal(new Set(bridgeWords(plan)).size, BRIDGE.words);
     for (const r of plan.rounds) {
       assert.ok(CROSS_WORDS.includes(r.word), `seed ${seed}: ${r.word} is short`);
-      tiersSeen.add(bridgeEase(r.word));
+      seen.add(r.word);
     }
-    // The easier tier first.
-    const tiers = plan.rounds.map((r) => bridgeEase(r.word));
-    assert.deepEqual(tiers, [...tiers].sort());
+    assert.ok(bridgeWords(plan).filter(isLonger).length >= BRIDGE.longer, `seed ${seed}: ${bridgeWords(plan)}`);
+    opens.add(isLonger(plan.rounds[0]!.word));
   }
-  assert.deepEqual([...tiersSeen].sort(), [1, 2, 3], 'stop-sound words and blends from the first visit');
+  assert.equal(opens.size, 2, 'a visit opens on either');
+  assert.ok([...seen].some((w) => !isLonger(w)) && seen.size > 40, `${seen.size} different words`);
+});
+
+test('bridge draw (item 224): a word that can has a picture differing only in its last sound, and every visit has such a word, a due word in it or not', () => {
+  assert.deepEqual(lastSoundPictures('plum'), ['plug']);
+  assert.deepEqual(lastSoundPictures('tent'), ['ten']);
+  assert.ok(!lastSoundPictures('ten').includes('tent'), 'never the word plus a sound');
+  for (const w of CROSS_WORDS) for (const p of lastSoundPictures(w)) assert.ok(!lookalikesOf(w).includes(p) && sharedStart(w, p) === BANK_BY_WORD[w]!.sounds.length - 1, `${w} ${p}`);
+  for (let seed = 1; seed <= 80; seed++) {
+    // MILK, NEST: a long word and an easy one due back, neither with a last-sound picture of its own.
+    const due = ([undefined, 'milk', 'nest', 'pig'] as const)[seed % 4];
+    const plan = planBridge(new ProgressStore(memory()), { avoid: [], taken: [], ...(due ? { due } : {}) }, seeded(spread(seed)));
+    const words = bridgeWords(plan);
+    if (due) assert.ok(words.includes(due), `seed ${seed}`);
+    assert.ok(words.filter(isLonger).length >= BRIDGE.longer, `seed ${seed}: ${words}`);
+    let shown = 0;
+    for (const r of plan.rounds) {
+      const could = lastSoundPictures(r.word).filter((p) => !words.includes(p));
+      const has = r.pictures.some((p) => could.includes(p));
+      assert.equal(has, could.length > 0, `seed ${seed}: ${r.word} beside ${r.pictures}`);
+      if (has) shown++;
+    }
+    assert.ok(shown > 0, `seed ${seed}: ${words}`);
+  }
 });
 
 test('bridge help (item 067): held at level 1 at base whatever she has reached; up to the knob above it', () => {
@@ -279,7 +299,7 @@ test("far bank: the pictures share the word's start and differ later, never only
     assert.ok(!pics.includes(w));
     for (const p of pics) assert.ok(!lookalikesOf(w).includes(p), `${w} beside its look-alike ${p}`);
     // Every hold-sound word has a picture that starts like it: the first letter is never enough.
-    if (bridgeEase(w) === 1) assert.ok(pics.some((p) => sharedStart(w, p) >= 1), `${w}: ${pics}`);
+    if (!isLonger(w) && canHold(BANK_BY_WORD[w]!.sounds[0]!)) assert.ok(pics.some((p) => sharedStart(w, p) >= 1), `${w}: ${pics}`);
   }
   // Never the word plus a sound (item 069): beside TEN, TENT had every one of TEN's stones, so a miss on it lit a stone they share.
   for (const w of BRIDGE_PICTURES) {

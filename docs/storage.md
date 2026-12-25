@@ -56,6 +56,7 @@ The main checkout's **dev server** (`npm run dev`, conductor's `game` target) no
   Nothing is dropped unseen.
 - `merged-from-*.json`: item 186's one-time merge inputs (:5174's 67 episodes, :5240's 3,
   read from Chrome on Nov 16).
+- The save's `tries` (item 224) holds every first try by day and game (`src/state/tries.ts`), some 250 bytes an episode.
 - Beside the folder, `readout/`: chart data made from it (`npm run progress:readout`, `docs/tools.md`),
   written afresh each run.
 

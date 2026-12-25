@@ -95,7 +95,8 @@ Run r is seeded `--seed` + r, so to compare over several seeds space them by `--
 200, 300): neighbours replay the same runs and a chance gap looks certain.
 
 **Her progress as chart data: `npm run progress:readout`** (`tests/progress/readout.ts`) reads her save
-and its dated backups (`docs/storage.md`) and writes `words.json`, `little.json` (the little words), `days.json` and `games.json`, each
+and its dated backups (`docs/storage.md`) and writes `words.json`, `little.json` (the little words), `days.json`, `games.json` and `tries.json` (first tries by day
+and by the game that asked, printed too; only tries since item 224 have a game), each
 `{ "rows": [...] }`, to `C:\Code\gdrive-sync\wordwarriors\readout`; `--from=` and `--out=` move either
 folder. It checks its totals against her save and writes nothing on a mismatch.
 

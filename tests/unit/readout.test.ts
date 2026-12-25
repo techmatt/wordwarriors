@@ -1,5 +1,5 @@
 /**
- * Her progress as chart data (item 205, tests/progress/readout.ts): the four tables from a run of saves
+ * Her progress as chart data (item 205, tests/progress/readout.ts): the five tables from a run of saves
  * the store itself made, and that they add up to the last one.
  * `npx tsx --test tests/unit/readout.test.ts`.
  */
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { LITTLE_WORDS } from '../../content/phonics/little';
-import { ProgressStore } from '../../src/state/ProgressStore';
+import { ProgressStore, STORE_KEY } from '../../src/state/ProgressStore';
 import { mismatches, readout, sinceErase, type Save } from '../progress/readout';
 import { memory } from './seeds';
 
@@ -78,6 +78,38 @@ test('readout: the games since the first save, and every total agrees with her s
   assert.deepEqual(mismatches(saves, r), []);
   r.words[0]!.reads++;
   assert.deepEqual(mismatches(saves, r), ['reads in words: 12, her save has 11']);
+});
+
+test('readout (item 224): first tries by game and day from the save\'s own log; an old try has no game, and its record is untouched', () => {
+  const saves = history();
+  assert.deepEqual(readout(saves, []).tries, [], 'a save from before the log');
+  const m = memory();
+  m.setItem(STORE_KEY, JSON.stringify(saves.at(-1)));
+  let t = new Date(2026, 10, 22, 9).getTime();
+  const store = new ProgressStore(m, () => t);
+  const was = saves.at(-1)!;
+  assert.deepEqual({ ...store.snapshot(), ...was }, store.snapshot(), 'her save loads with every field as it was');
+  store.record('words', 'cat', true, 0, 'bridge');
+  store.record('words', 'sled', false, 2, 'bridge');
+  store.record('spelling', 'pig', true, 0, 'shifter_fix');
+  store.record('little', 'they', false, 1, 'little_attic');
+  // The same answer's second record gives no game: one try, counted once.
+  store.record('rimes', 'at', true, 0);
+  t = new Date(2026, 10, 23, 9).getTime();
+  store.record('words', 'cat', true, 0, 'bridge');
+  store.episodeDone();
+  const now = new ProgressStore(m).snapshot();
+  assert.deepEqual(now.tries, { '2026-11-22': { bridge: 'cat+ sled-', shifter_fix: 'pig+', little_attic: 'they-' }, '2026-11-23': { bridge: 'cat+' } });
+  const all = [...saves, { ...now, savedAt: t }];
+  const r = readout(all, []);
+  assert.deepEqual(r.tries, [
+    { date: '2026-11-22', game: 'Stretchy Bridge', right: 1, tried: 2, percent: 50 },
+    { date: '2026-11-22', game: 'Shape-Shifter, fix it', right: 1, tried: 1, percent: 100 },
+    { date: '2026-11-22', game: "Little words, attic", right: 0, tried: 1, percent: 0 },
+    { date: '2026-11-23', game: 'Stretchy Bridge', right: 1, tried: 1, percent: 100 },
+  ]);
+  assert.deepEqual(mismatches(all, r), []);
+  for (const [w, s] of Object.entries(was.words)) assert.ok(now.words[w]!.seen >= s.seen, w);
 });
 
 test('readout: after an erase the tables start again from it', () => {

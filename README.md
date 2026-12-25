@@ -130,7 +130,7 @@ not `odd`, not stored, not actions), `COVERAGE` in `content/phonics/bank.ts` ask
   gives a lower target and why;
 - **a last sound** for the sounds words end on (3 each for B D G K L M N P S T X CK NG, fewer
   with reasons);
-- **8 per short vowel**; **2 pictures per word-machine family**, and the listed families must
+- **8 per short vowel**; **2 pictures per word-machine family** (FLAME's has one), and the listed families must
   stay families;
 - **the Stretchy Bridge:** 3 early words (levels 1–2, a short vowel) per first sound in
   `COVERAGE.bridgeStarts`, so the far bank can show two that start like the word;

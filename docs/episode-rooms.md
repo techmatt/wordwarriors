@@ -39,7 +39,10 @@ to those met least, then a frame that holds it.
 A picture and a rime (AT) on the machine; letter tiles on the floor say their sounds. Green
 slots one in and the machine says the two parts apart; the right one makes the picture's
 word, said only then, into her bag; a wrong one makes a silly word (ZAT). Several words of
-one family, then another (`WORD_MACHINE`: `rounds`, `perFamily`, `tiles`).
+one family, then another (`WORD_MACHINE`: `rounds`, `perFamily`, `tiles`). One or two words a visit
+(`clusters`) start with a blend or a digraph (STAR, SHIP), after their family's plain ones: one tile
+that says its sounds in turn, `SOUND_GAP_MS` apart, its wrong tiles two letters too. FLAME, a
+family of one, is only ever a visit's last word.
 
 ## Charge the Spell
 
@@ -87,8 +90,9 @@ On the far bank are `BRIDGE.pictures` (3) pictures sharing the word's start and 
 later (MAP, MAT, MAN; else MAP, MOP, MUG; only as a last resort the same rime). She walks to
 the one she read and presses green; only then is the word said, and its picture goes to her
 bag (not MOM or DAD: `NO_BAG_COPY`). Words: any short pictured word (`BRIDGE.maxUnits`, 4),
-three a visit, easier first: CVC words starting with a holdable sound, then stop-sound CVC
-words, then the bank's blends and digraphs. `?bridge=mom,dad` names door a's words.
+three a visit, at least two of them with a blend or a digraph (`BRIDGE.longer`), in no order of
+ease. Where the bank has one, a picture differs from the word only in its last sound (PLUM: PLUG; TENT:
+TEN; `lastSoundPictures`); every visit has a word with one. `?bridge=mom,dad` names door a's words.
 
 Help per word (`bridgeLevels`; shown in the word's dot on page 2 of the grown-ups page;
 base difficulty: always 1): **1** stones sound; **2**
@@ -129,15 +133,17 @@ two beats mixed through the chain:
   differing only at the changed letter stand in the room (BAT HAT RAT; where the bank has
   too few, a near one: CAP beside CAN and CUP). She walks to the one she read;
   the creature morphs (swell, squash, shrink, a poof, pop back) and the word is said.
-- **Fix it:** the creature morphs into a picture but its label keeps the old word (a bat
-  labelled CAT); three letter stones with different sounds stand in the room; she walks to
-  the one that fixes the label, it flies in and the word is said ("You made it match!").
+- **Fix it:** the creature morphs into a picture and its word is said ("BAT!"), but its label keeps
+  the old word (CAT); three letter stones with different sounds stand in the room; she hears
+  which sound changed and walks to its letter, it flies in and the word is said again ("You made
+  it match!"). The word is said again on yellow and after a miss, and never printed (`captionMode`).
 
 The first link of each beat says the whole instruction; later ones a short cue ("Read
 it!", "Make it match!"), the next spell striking under the last word's praise. Help per word
 (`shifterLevels`, page 1 of the grown-ups page; base: 1): **1** the changed letter lit and
 each stone sounds as she nears it; **2** lit, silent stones; **3** nothing lit. Yellow
-sounds the new letter (read it) or the stone in reach (fix it): its sound, never its name.
+sounds the new letter (read it) or the stone in reach (fix it), its sound, never its name, then
+(fix it) the word.
 A wrong picture is sounded out over itself, then "But the spell says..." and the new
 letter; a wrong stone bounces off the label and its sound is said ("This letter says...").
 No wrong letter ever makes a word (it could spell a word she reads later, or a rude one).
@@ -160,7 +166,8 @@ word's, one sharing its first sound (RING), one its vowel but not its first soun
 neither rhyming, so only the rhyme gets it. The printed word and the pictures are things
 (`THINGS`: an action word is never a picture she picks); the cards are the family's things
 first, then pictured action words (shown and said, never picked). `RHYME_FAMILIES` follows
-the bank: a family needs enough words, and a new word adds its family by itself.
+the bank: a family needs enough words, and a new word adds its family by itself. One or
+two of a visit's printed words start with a blend or a digraph (SLED, SHIP; `RHYME.clusters`), after the plain ones.
 
 Help per word (`rhymeLevels`; base: 1): **1** the helper sounds the printed word out
 unasked, each unit lit on the plate (never blended), then "Which thing is it?"; **2-3**

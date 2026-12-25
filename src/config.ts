@@ -237,9 +237,10 @@ export const SENTENCE_SOLID = { tries: 6, lastRight: 5 };
  * floor per word (the right one and silly ones). `weight` is its weight in
  * the rooms' minigame pool (a sentence frame is 1; 2 gives it about every
  * other episode), times how shaky her word families are. `maxUnits`: the
- * longest word it builds, in sound units (item 067; SH is one).
+ * longest word it builds, in sounds (item 067; SH is one, FLAME's E none). `clusters`: the fewest
+ * and most of a visit's words that start with a blend or a digraph (item 224: STAR, SHIP).
  */
-export const WORD_MACHINE = { rounds: 4, perFamily: 3, tiles: 3, weight: 2, maxUnits: 4 };
+export const WORD_MACHINE = { rounds: 4, perFamily: 3, tiles: 3, weight: 2, maxUnits: 4, clusters: [1, 2] as [number, number] };
 
 /**
  * Charge the Spell (item 053, src/scenes/ChargeRoom.ts): a visit spells
@@ -282,12 +283,13 @@ export const CHARGE = {
  * The pictures are there from the start at every level (item 207). `startLevel` is a word she has never
  * crossed (DIFFICULTY caps the ramp). `maxUnits`: the longest word she
  * crosses, in sound units (item 067: every short word is in play from the
- * start, no tiers; a visit still plays words starting with a sound you can
- * hold first). The far bank's other pictures may be longer: she does not
+ * start, no tiers). `longer`: how many of a visit's words are the longer ones at least, with a
+ * blend or a digraph (item 224). The far bank's other pictures may be longer: she does not
  * read them. `weight` is its weight in the rooms' pool.
  */
 export const BRIDGE = {
   words: 3,
+  longer: 2,
   pictures: 3,
   startLevel: 1 as 1 | 2 | 3,
   maxUnits: 4,
@@ -535,9 +537,11 @@ export const SHIFTER_ROOM = { afterOne: 0, afterNone: 0.75 };
  * has never met there (DIFFICULTY caps the ramp). `weight` is its weight in the
  * rooms' pool: drawn, it is behind door b in the episodes without the Shape-Shifter,
  * beside the fetch sentence frames and the word machine. `redraws`: how many
- * times a visit's draw is made again when it comes out short (item 155).
+ * times a visit's draw is made again when it comes out short (item 155). `maxUnits`: the longest
+ * word printed, in sound units; `clusters`: the fewest and most of a visit's printed words that
+ * start with a blend or a digraph (item 224: SLED, SHIP).
  */
-export const RHYME = { rounds: 3, minRounds: 2, startLevel: 1 as 1 | 2 | 3, weight: 2, redraws: 8 };
+export const RHYME = { rounds: 3, minRounds: 2, startLevel: 1 as 1 | 2 | 3, weight: 2, redraws: 8, maxUnits: 4, clusters: [1, 2] as [number, number] };
 
 /**
  * A villain's story fight (item 126, Matt's pick: Evil Smaug's in half his
@@ -554,9 +558,11 @@ export const STORY_FIGHT = { afterOne: 0.25, afterNone: 0.75 };
  * - `steady`: right first tries in a row before one wrong word is a look-alike, and before all
  *   are (the second only from DIFFICULTY 3);
  * - `rest`: the last few she was asked for weigh `VARIETY.wordWeight`;
+ * - `due`: the episodes within which a little word she missed is asked for again (item 224). It is asked at
+ *   the next chance whatever this says; `due` only orders the ones she has missed;
  * - `litMs`: how long a hint keeps the right word lit.
  */
-export const LITTLE = { sentence: 1 / 3, steady: [2, 4] as [number, number], rest: 4, litMs: 2600 };
+export const LITTLE = { sentence: 1 / 3, steady: [2, 4] as [number, number], rest: 4, due: 2, litMs: 2600 };
 
 /**
  * Power names said aloud in battle (item 206, src/battle/calls.ts). A call never talks over a

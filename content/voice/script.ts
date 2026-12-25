@@ -210,8 +210,8 @@ export const NARRATOR_LINES: Template[] = [
   { key: 'bridge_done_2', text: 'That was every bridge! Great job!', say: 'That was every bridge, great job!' },
   // The Shape-Shifter (item 096, src/scenes/ShifterRoom.ts). No line names a
   // letter, a sound or a word she reads: the sounds are letter_ lines (never a
-  // letter's name: item 137), and a new word is
-  // said (word_) only once she has it. `shifter_starts` trails off into the
+  // letter's name: item 137), and a read-it
+  // word is said (word_) only once she has it, a fix-it one as the creature changes (item 224). `shifter_starts` trails off into the
   // first creature's word, said (it is not read); `shifter_picked`,
   // `shifter_says` and `shifter_stone` into a sound.
   { key: 'shifter_intro', text: 'Oh no! A shape-shifting spell! It keeps changing one letter!', say: 'Oh no, a shape-shifting spell! It keeps changing one letter!' },

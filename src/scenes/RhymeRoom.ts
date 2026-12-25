@@ -49,6 +49,7 @@ import { progress } from '../state/progress';
 import type { RoomInfo } from '../hookState';
 import { Bag } from '../ui/Bag';
 import type { KeepOut } from '../ui/Caption';
+import { fitText } from '../ui/fitText';
 import { voiceBank } from '../voice/VoiceBank';
 import { entryOf, optionKeepOut, OPTIONS, PICTURE_SIZE, rowKeepClear } from '../world/optionRow';
 import { GIGGLE_BEAT_MS, type Spot } from '../world/RoomScene';
@@ -231,6 +232,8 @@ export class RhymeRoom extends HouseSideRoom {
     const box = pictureSize(this, this.wordArt(word), CARD.pic, CARD.pic);
     const pic = fitImage(this.add.image(0, CARD_PIC_DY, this.wordArt(word)), box.w, box.h);
     const text = this.add.text(0, PLATE.dy, word.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: '54px', color: INK, stroke: '#ffffff', strokeThickness: 6 }).setOrigin(0.5);
+    // BLOCK and CLOCK (item 224) are as wide as the card at full size.
+    fitText(text, CARD.w - 14);
     const card = this.add.container(x, y, [back, pic, text]).setDepth(DEPTH.sparkles - 20);
     this.cards[i] = card;
     this.cardWords[i] = text;
@@ -378,7 +381,7 @@ export class RhymeRoom extends HouseSideRoom {
     const unaided = firstTry && !this.aided;
     this.phase = 'check';
     this.locked = true;
-    this.recordRead(r.word, firstTry, this.wrongTries, { last });
+    this.recordRead(r.word, firstTry, this.wrongTries, 'rhyme', { last });
     progress.record('rimes', r.rime, firstTry, this.wrongTries);
     // The ramp: right first time with no yellow is one level less help; yellow or a miss, one more.
     progress.setRampLevel('rhyme', r.word, stepLevel(recordedRhymeLevel(progress, r.word), unaided));

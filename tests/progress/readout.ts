@@ -1,5 +1,5 @@
 /**
- * Her progress as chart data (item 205): four JSON files, each `{ "rows": [...] }`, from her save and
+ * Her progress as chart data (item 205): five JSON files, each `{ "rows": [...] }`, from her save and
  * its dated backups (docs/storage.md).
  *
  *   npm run progress:readout [-- --from=<save folder> --out=<folder>]
@@ -9,7 +9,9 @@
  * - `days.json`: a row per play day: `date`, `met` (words met so far), `right` and `missed` (first tries at
  *   reading a word that day), `episodes`, `new_words` and `missed_words` (the words, space between).
  * - `little.json`: the little words (item 206), as `words.json`: no bank words, so in neither table above.
- * - `games.json`: `game`, `right`, `tried`, `percent` of first tries since the first backup.
+ * - `games.json`: `game`, `right`, `tried`, `percent` of first tries since the first backup, by kind of record.
+ * - `tries.json` (item 224): the same four by the game that asked and by `date`, a row each game played that
+ *   day, from the store's own log (src/state/tries.ts): every try, none unjudged, but only since item 224.
  *
  * Reads the save folder and writes only to `readout` beside it. A read is right only by `recent`: a stat's
  * `right` and `wrong` count every press. A dated save is the file as that day found it, so the play between
@@ -28,11 +30,13 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { LIVE } from '../../content/phonics/bank';
 import { LITTLE_WORDS } from '../../content/phonics/little';
 import { STORE_VERSION, type ItemKind, type ProgressData, type Stat } from '../../src/state/ProgressStore';
-import { SAVE_FILE, day, saveDir } from '../../src/state/saveFileServer';
+import { day } from '../../src/state/saveFile';
+import { SAVE_FILE, saveDir } from '../../src/state/saveFileServer';
+import { GAME_NAMES, GAME_TAGS, readTries, type GameTag, type TryLog } from '../../src/state/tries';
 import { isMain } from '../../tools/shared';
 
 /** The parts of a save the readout uses. */
-export type Save = Pick<ProgressData, 'episodes' | 'words'> & Partial<Record<ItemKind, Record<string, Stat>>> & { savedAt?: number };
+export type Save = Pick<ProgressData, 'episodes' | 'words'> & Partial<Record<ItemKind, Record<string, Stat>>> & { savedAt?: number; tries?: TryLog };
 
 interface WordRow {
   word: string;
@@ -55,6 +59,10 @@ interface GameRow {
   right: number;
   tried: number;
   percent: number | null;
+}
+
+interface TryRow extends GameRow {
+  date: string;
 }
 
 /** What each kind of record is, as the page names it. */
@@ -84,6 +92,30 @@ export function sinceErase(saves: readonly Save[]): readonly Save[] {
   return saves;
 }
 
+const percent = (right: number, tried: number): number | null => (tried ? Math.round((100 * right) / tried) : null);
+
+/** Her first tries by day and game (the store's log), oldest day first. */
+export function tryRows(log: TryLog = {}): TryRow[] {
+  return Object.keys(log).sort().flatMap((date) => GAME_TAGS.filter((g) => log[date]![g]).map((g) => {
+    const tries = readTries(log[date]![g]!);
+    const right = tries.filter((t) => t.right).length;
+    return { date, game: GAME_NAMES[g], right, tried: tries.length, percent: percent(right, tries.length) };
+  }));
+}
+
+/** The record a game's tries are also counted in. */
+const kindOf = (g: GameTag): ItemKind => (g === 'warmup' ? 'grabs' : g === 'shifter_fix' ? 'spelling' : g.startsWith('little_') ? 'little' : 'words');
+
+/** The items the log has more tries of than her record has: none, unless one of the two is wrong. */
+function overLogged(now: Save): string[] {
+  const n = new Map<string, number>();
+  for (const day of Object.values(now.tries ?? {})) for (const g of GAME_TAGS) for (const { id } of readTries(day[g] ?? '')) n.set(`${kindOf(g)} ${id}`, (n.get(`${kindOf(g)} ${id}`) ?? 0) + 1);
+  return [...n].filter(([k, c]) => {
+    const [kind, id] = k.split(' ') as [ItemKind, string];
+    return c > (now[kind]?.[id]?.seen ?? 0);
+  }).map(([k]) => k);
+}
+
 const sum = (ns: number[]): number => ns.reduce((a, b) => a + b, 0);
 const reads = (s: Save): number => sum(Object.values(s.words).map((w) => w.seen));
 const metIn = (s: Save): string[] => Object.keys(s.words).filter((w) => s.words[w]!.seen > 0);
@@ -97,8 +129,8 @@ function wordRows(stats: Record<string, Stat>, live: readonly string[]): WordRow
   });
 }
 
-/** The four tables from her saves, oldest first, the last her save as it stands. `live`: every word in play. */
-export function readout(saves: readonly Save[], live: readonly string[]): { words: WordRow[]; little: WordRow[]; days: DayRow[]; games: GameRow[]; unjudged: string[] } {
+/** The five tables from her saves, oldest first, the last her save as it stands. `live`: every word in play. */
+export function readout(saves: readonly Save[], live: readonly string[]): { words: WordRow[]; little: WordRow[]; days: DayRow[]; games: GameRow[]; tries: TryRow[]; unjudged: string[] } {
   const now = saves.at(-1)!;
   const unjudged: string[] = [];
   const words = wordRows(now.words, live);
@@ -142,9 +174,9 @@ export function readout(saves: readonly Save[], live: readonly string[]): { word
 
   const games = GAMES.map(([kind, game]): GameRow => {
     const t = totals.get(kind)!;
-    return { game, right: t.right, tried: t.tried, percent: t.tried ? Math.round((100 * t.right) / t.tried) : null };
+    return { game, right: t.right, tried: t.tried, percent: percent(t.right, t.tried) };
   });
-  return { words, little, days, games, unjudged };
+  return { words, little, days, games, tries: tryRows(now.tries), unjudged };
 }
 
 /** What in the tables does not add up to her save: empty when all of it does. */
@@ -159,7 +191,7 @@ export function mismatches(saves: readonly Save[], r: ReturnType<typeof readout>
     ['new words in days', sum(r.days.map((d) => d.new_words.split(' ').filter(Boolean).length)), metIn(now).length - metIn(first).length],
     ['words tried in games', r.games[0]!.tried, sum(r.days.map((d) => d.right + d.missed))],
   ];
-  return checks.filter(([, got, want]) => got !== want).map(([what, got, want]) => `${what}: ${got}, her save has ${want}`);
+  return [...checks.filter(([, got, want]) => got !== want).map(([what, got, want]) => `${what}: ${got}, her save has ${want}`), ...overLogged(now).map((k) => `tries by game: more of ${k} than her save has`)];
 }
 
 /** The dated saves of `dir`, oldest first, then the save itself; not the `aside-` and `merged-` copies. */
@@ -188,10 +220,12 @@ function main(): void {
     return;
   }
   mkdirSync(out, { recursive: true });
-  for (const name of ['words', 'little', 'days', 'games'] as const) writeFileSync(join(out, `${name}.json`), `{ "rows": [\n${r[name].map((row) => JSON.stringify(row)).join(',\n')}\n] }\n`, 'utf8');
+  for (const name of ['words', 'little', 'days', 'games', 'tries'] as const) writeFileSync(join(out, `${name}.json`), `{ "rows": [\n${r[name].map((row) => JSON.stringify(row)).join(',\n')}\n] }\n`, 'utf8');
   const now = saves.at(-1)!;
   console.log(`${reads(now)} reads of ${metIn(now).length} words, ${r.words.length - metIn(now).length} live words not met; ${r.days.length} play days, ${now.episodes} episodes: agrees with her save`);
   for (const g of r.games) console.log(`${g.game}: ${g.right} of ${g.tried} right first time${g.percent === null ? '' : ` (${g.percent}%)`}`);
+  console.log(r.tries.length ? '\nBy game and day, right first time:' : '\nNo tries by game yet (kept since item 224).');
+  for (const date of new Set(r.tries.map((t) => t.date))) console.log(`${date}: ${r.tries.filter((t) => t.date === date).map((t) => `${t.game} ${t.right} of ${t.tried}`).join('; ')}`);
   if (r.unjudged.length) console.log(`more than six tries in one day, the earlier ones not judged: ${r.unjudged.join('; ')}`);
   console.log(`written to ${out}`);
 }

@@ -60,7 +60,7 @@ export function coverageRows(words: BankWord[] = THINGS): AuditRow[] {
     if (t) row(`last ${s}`, words.filter((w) => lastSound(w) === s), t);
   }
   for (const v of VOWEL_LIST) row(`vowel ${v}`, words.filter((w) => w.vowel === v), { target: COVERAGE.vowelTarget });
-  for (const f of FAMILIES) row(`family ${f.rime}`, words.filter((w) => f.words.includes(w.word)), { target: COVERAGE.familyTarget });
+  for (const f of FAMILIES) row(`family ${f.rime}`, words.filter((w) => f.words.includes(w.word)), f.lone ? { target: 1, why: "a visit's last word only (item 224)" } : { target: COVERAGE.familyTarget });
   for (const rime of COVERAGE.families) {
     if (!FAMILIES.some((f) => f.rime === rime)) row(`family ${rime}`, [], { target: COVERAGE.familyTarget, why: 'lost its family' });
   }

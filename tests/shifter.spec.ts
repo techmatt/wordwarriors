@@ -1,20 +1,21 @@
 /**
  * Item 096: the Shape-Shifter. Untagged (a whole visit, ~8 s): one room
  * played through both beats at base level, a wrong pick on each (sounded
- * out, no penalty), the new word said only once she has it, every word
- * fetched and the last creature with them.
+ * out, no penalty), a read-it word said only once she has it, a fix-it one as
+ * the creature changes, after a miss and on yellow, never printed (item 224);
+ * every word fetched and the last creature with them.
  */
 
 import { test, expect } from '@playwright/test';
 
-import { SLOW, SPEED, bagged, boot, choose, collectErrors, expectNoErrors, shotIn, until, type WWState } from './harness';
+import { SLOW, SPEED, bagged, boot, choose, collectErrors, expectNoErrors, press, shotIn, texts, until, type WWState } from './harness';
 import { letterSoundLine, wordLine } from '../content/voice/ids';
 
 const shifter = (s: WWState) => s.room?.shifter;
 /** Screenshots land in tests/screenshots/ (ignored). */
 const shot = shotIn('096');
 
-test('Shape-Shifter at base level: read it and fix it, a wrong pick on each sounded out, each word said only once she has it', async ({ page }) => {
+test('Shape-Shifter at base level: read it and fix it, a wrong pick on each sounded out, a read-it word said only once she has it, a fix-it one before she chooses', async ({ page }) => {
   test.setTimeout(150_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=room&slot=a&room=shifter');
@@ -30,8 +31,9 @@ test('Shape-Shifter at base level: read it and fix it, a wrong pick on each soun
     const l = shifter(s)!;
     expect(l.level).toBe(1);
     expect(l.lit).toBe(true);
-    // Never said before she has it.
-    expect(s.voice.history).not.toContain(wordLine(l.word));
+    // Read it: never said before she has it. Fix it: said once, as the creature changed.
+    const said = (st: WWState) => st.voice.history.filter((id) => id === wordLine(l.word)).length;
+    expect(said(s), `${l.beat} ${l.word}`).toBe(l.beat === 'fix' ? 1 : 0);
     if (!beats.has(l.beat)) await shot(page, l.beat);
     beats.add(l.beat);
     if (l.beat === 'read') {
@@ -49,6 +51,12 @@ test('Shape-Shifter at base level: read it and fix it, a wrong pick on each soun
       missed.add(l.beat);
       const wrong = s.room!.spots.find((sp) => sp.correct === false)!.id;
       await choose(page, wrong);
+      if (l.beat === 'fix') {
+        // Heard again, and never printed: the box would show her the letter.
+        await until(page, (st) => st.voice.speaking === wordLine(l.word), 60_000, 'the word again after a miss');
+        // Whole words: MAT is no part of DADA MATT.
+        expect((await texts(page)).filter((t) => new RegExp(`\\b${l.word}\\b`, 'i').test(t.text))).toEqual([]);
+      }
       const again = await until(page, (st) => shifter(st)!.phase === 'pick' && !st.room!.locked && shifter(st)!.misses === 1, 60_000, `${l.beat} miss sounded out`);
       const since = again.voice.history.slice(s.voice.history.length);
       if (l.beat === 'read') {
@@ -59,10 +67,13 @@ test('Shape-Shifter at base level: read it and fix it, a wrong pick on each soun
         // Her letter's sound alone (never its name: item 137), never a word made of it.
         expect(since.some((id) => id.endsWith('_shifter_stone'))).toBe(true);
         expect(since).toContain(letterSoundLine(wrong.slice('stone_'.length)));
-        expect(since.filter((id) => id.startsWith('word_'))).toEqual([]);
+        expect(since.filter((id) => id.startsWith('word_'))).toEqual([wordLine(l.word)]);
         expect(shifter(again)!.label).toBe(l.from);
+        // Yellow: the word again.
+        await press(page, 'yellow');
+        await until(page, (st) => said(st) === 3 && !st.room!.locked, 60_000, 'yellow says the word');
       }
-      expect(again.voice.history).not.toContain(wordLine(l.word));
+      if (l.beat === 'read') expect(said(again)).toBe(0);
     }
     await choose(page);
     const after = await until(page, (st) => st.scene !== 'ShifterRoom' || (shifter(st)?.index ?? 0) > i || shifter(st)?.phase === 'done', 60_000, `${l.word} read`);
@@ -78,7 +89,7 @@ test('Shape-Shifter at base level: read it and fix it, a wrong pick on each soun
   expectNoErrors(errors);
 });
 
-test('Shape-Shifter pacing (hunt 6, M26, M30): the full instruction once a beat, then its short cue; fix-it its own praise; a cued link under 6.8 s with instant answers', SLOW, async ({ page }) => {
+test('Shape-Shifter pacing (hunt 6, M26, M30): the full instruction once a beat, then its short cue; fix-it its own praise; a cued link under 7.8 s with instant answers', SLOW, async ({ page }) => {
   test.setTimeout(150_000);
   const errors = collectErrors(page);
   await boot(page, '?scene=room&slot=a&room=shifter&seed=601', SPEED, { voice: 'real' });
@@ -120,10 +131,11 @@ test('Shape-Shifter pacing (hunt 6, M26, M30): the full instruction once a beat,
   // A link into one with the short cue (was 12 to 15 s): into read it or fix it after fix it 4.6 to 5.4 s; fix it after
   // read it 5.4 to 6.2 s (item 108; was 6.6 to 7, two morphs back to back), its read word said as the creature pops back
   // and the next spell's swell under it. Its gate is the read-it praise ("Yes! You did it!", 1.7 s), longer than fix-it's.
+  // Fix it after read it 6.8 to 7.5 s since item 224: its word is said after the praise, before the cue.
   const links = ready.slice(1).map((t, i) => ({ ms: t - ready[i]!, cued: cued[i + 1]!, beats: `${order[i]}>${order[i + 1]}`, praise: praises[i + 1] }));
   console.log(`shifter links (game ms, pick-ready to pick-ready; * the short cue): ${links.map((x) => `${x.beats} ${Math.round(x.ms)}${x.cued ? '*' : ''} (${x.praise})`).join(', ')}`);
   const short = links.filter((x) => x.cued).map((x) => x.ms);
   expect(short.length).toBeGreaterThan(0);
-  for (const ms of short) expect(ms).toBeLessThan(6800);
+  for (const ms of short) expect(ms).toBeLessThan(7800);
   expectNoErrors(errors);
 });

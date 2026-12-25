@@ -14,7 +14,7 @@ import { narratorLine } from '../../content/voice/ids';
 import { RHYME } from '../../src/config';
 import { MINIGAMES, MINIGAME_BY_ID, RHYME_GAME, drawGames } from '../../src/rules/minigames';
 import { firstSound } from '../../src/rules/bank';
-import { LAST_RHYMES, RHYME_FAMILIES, RHYME_WORDS, nearRhyme, planRhyme, rhymeLevel, rhymeWords, rhymes, shownFor, wrongPictures } from '../../src/rules/rhyme';
+import { LAST_RHYMES, RHYME_FAMILIES, RHYME_WORDS, nearRhyme, planRhyme, rhymeLevel, rhymeWords, rhymes, shownFor, startsCluster, wrongPictures } from '../../src/rules/rhyme';
 import { episodePlans } from '../../src/rules/rooms';
 import { ProgressStore } from '../../src/state/ProgressStore';
 import { composeLines } from '../../tools/voice/compose';
@@ -25,7 +25,7 @@ import { memory, seeded, spread } from './seeds';
 const things = new Set(THINGS.map((w) => w.word));
 const actions = new Set(ACTIONS.map((w) => w.word));
 
-test('families: three words or more of one rime, a thing to print at least, one-letter onsets, three sound units', () => {
+test('families: three words or more of one rime, a thing to print at least, two sounds in the rime, four in the word at most', () => {
   // The bank at item 139: -AT -AN -OCK -ING with things only, the rest with an action word shown.
   for (const r of ['at', 'an', 'ock', 'ing', 'ug', 'un']) assert.ok(RHYME_FAMILIES.some((f) => f.rime === r), r);
   assert.ok(RHYME_FAMILIES.length >= 6, `${RHYME_FAMILIES.length}`);
@@ -34,14 +34,30 @@ test('families: three words or more of one rime, a thing to print at least, one-
     for (const w of [...f.things, ...f.actions]) {
       const b = BANK_BY_WORD[w]!;
       assert.equal(b.rime, f.rime, w);
-      assert.equal(b.onset.length, 1, w);
-      assert.equal(b.units.length, 3, w);
+      assert.ok(b.onset, w);
+      assert.equal(b.sounds.length - b.sounds.indexOf(b.vowel!), 2, w);
+      assert.ok(b.units.length <= RHYME.maxUnits, w);
       assert.ok(!b.odd && !b.stored, w);
     }
     for (const w of f.things) assert.ok(things.has(w), w);
     for (const w of f.actions) assert.ok(actions.has(w) && !things.has(w), w);
   }
   for (const w of RHYME_WORDS) assert.ok(things.has(w), w);
+  // Item 224: the blend and digraph words; no long vowel (amendment 7741).
+  for (const w of ['sled', 'ship', 'clock', 'plug']) assert.ok(RHYME_WORDS.includes(w), w);
+  for (const w of ['star', 'flame', 'train']) assert.ok(!RHYME_WORDS.includes(w), w);
+});
+
+test('planRhyme (item 224): one or two of a visit\'s printed words start with a blend or digraph, after the plain ones', () => {
+  const seen = new Set<string>();
+  for (let seed = 1; seed <= 60; seed++) {
+    const words = rhymeWords(planRhyme(new ProgressStore(memory()), { avoid: [], taken: [] }, seeded(spread(seed)))!);
+    const n = words.filter(startsCluster).length;
+    assert.ok(n >= RHYME.clusters[0] && n <= RHYME.clusters[1], `seed ${seed}: ${words}`);
+    assert.ok(words.slice(-n).every(startsCluster), `seed ${seed}: ${words}`);
+    for (const w of words.filter(startsCluster)) seen.add(w);
+  }
+  assert.ok(seen.size > 8, [...seen].join(' '));
 });
 
 test('wrong pictures: things, one sharing the first sound, one the vowel and not the first sound, neither rhyming nor a look-alike', () => {
@@ -94,7 +110,7 @@ test('planRhyme: three rounds, each a different family; no word or picture twice
       }
     }
     // Plain CVC words before digraph-ended ones.
-    const levels = p.rounds.map((r) => BANK_BY_WORD[r.word]!.level);
+    const levels = p.rounds.filter((r) => !startsCluster(r.word)).map((r) => BANK_BY_WORD[r.word]!.level);
     assert.deepEqual(levels, [...levels].sort(), `seed ${seed}`);
   }
 });

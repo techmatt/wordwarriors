@@ -7,19 +7,19 @@
  * it, and walks to the picture she read. Nothing here can be won from the
  * first letter: the other pictures share the word's start and differ later
  * (MAP beside MAT and MAN, or MOP and MUG), so she has to blend the whole
- * word. Only where the bank has no such picture do they share its rime
- * (CAT, HAT, BAT).
+ * word. Where the bank has one, a picture differs from the word only in its last
+ * sound (PLUM beside PLUG, TENT beside TEN: `lastSoundPictures`, item 224), so she
+ * reads to the end; every visit has a word with one. Only where the bank has no
+ * picture that starts like the word do they share its rime (CAT, HAT, BAT).
  *
  * The draw is the bank's (src/rules/bank.ts `drawWords`: `wordWeight`,
  * new words first) over every short word
  * (BRIDGE.maxUnits sound units at most; item 067: no tier or level gate, so
  * every one is in play from the start). Words still in her word bag lean
  * ahead, a word the episode before had her read is drawn only when no other
- * fits (`unreadFirst`, hunt 11, M77), and a visit plays its easier words first (`bridgeEase`):
- *   1. CVC words starting with a sound you can hold (M S L N R V Z; F is said
- *      whole since item 162, so an F word joins group 2);
- *   2. CVC words starting with a stop sound;
- *   3. blends and digraphs.
+ * fits (`unreadFirst`, hunt 11, M77). Most of a visit's words, BRIDGE.longer at
+ * least, are the longer ones (`isLonger`: a blend or a digraph, SLED, SHIP, NEST),
+ * and they come in no order of ease (item 224, Matt: the bridge had become easy).
  *
  * Each word has a help level on a ramp, like the warm-up's:
  *   1. the stones sound themselves as she slides;
@@ -32,7 +32,7 @@
  */
 
 import { BANK, BANK_BY_WORD, THINGS, type BankWord } from '../../content/phonics/bank';
-import { SOUND_BY_UNIT, canHold, heardAs } from '../../content/phonics/letters';
+import { SOUND_BY_UNIT, heardAs } from '../../content/phonics/letters';
 import { lookalikesOf } from '../../content/phonics/sentences';
 import { BRIDGE } from '../config';
 import type { ProgressStore } from '../state/ProgressStore';
@@ -42,7 +42,6 @@ import { unreadFirst } from './recent';
 import { clampLevel, helpLevel, type HelpLevel } from './difficulty';
 
 export type BridgeLevel = HelpLevel;
-export type BridgeEase = 1 | 2 | 3;
 
 export interface BridgeRound {
   word: string;
@@ -78,12 +77,8 @@ function wholeFits(sounds: readonly string[]): boolean {
 /** Every word she can cross: the short ones, BRIDGE.maxUnits sound units at most (item 067), each `whole` sound before a vowel (hunt 12, M78). */
 export const CROSS_WORDS: string[] = THINGS.filter((w) => bridgeable(w) && w.units.length <= BRIDGE.maxUnits && wholeFits(w.sounds)).map((w) => w.word);
 
-/** How easy a word is to stretch, which orders a visit (not a gate, item 067): 1 a CVC word starting with a sound you can hold, 2 a CVC word starting with a stop, 3 a blend or digraph. */
-export function bridgeEase(word: string): BridgeEase {
-  const w = BANK_BY_WORD[word];
-  if (!w || w.level > 1) return 3;
-  return canHold(w.sounds[0]!) ? 1 : 2;
-}
+/** Is it one of the longer words, with a blend or a digraph (SLED, SHIP, NEST), not a plain three-sound one (MAP)? */
+export const isLonger = (word: string): boolean => (BANK_BY_WORD[word]?.level ?? 1) > 1;
 
 /** The help level her crossings of a word have reached (the ramp, recorded for the grown-ups page). */
 export function recordedBridgeLevel(store: ProgressStore, word: string): BridgeLevel {
@@ -151,6 +146,18 @@ function startsLike(word: string): string[] {
   return ws;
 }
 
+/** The pictures that differ from `word` only in its last sound: another one there (PLUM: PLUG), or none (TENT: TEN). Never the word plus a sound, nor a look-alike. Worked out once a word. */
+const LASTS = new Map<string, string[]>();
+export function lastSoundPictures(word: string): string[] {
+  let ws = LASTS.get(word);
+  if (!ws) {
+    const len = heard(word).length;
+    ws = startsLike(word).filter((p) => sharedStart(word, p) === len - 1 && heard(p).length <= len);
+    LASTS.set(word, ws);
+  }
+  return ws;
+}
+
 /** Where `picked` first differs from `word`, by sound unit: the word's sound there and whether it is the start, the middle or the end. */
 export function whereDiffers(word: string, picked: string): { where: 'start' | 'middle' | 'end'; index: number; sound: string } {
   const w = BANK_BY_WORD[word]!;
@@ -172,7 +179,8 @@ export interface BridgeInput {
 /**
  * A visit's words: `n` short words (CROSS_WORDS) by the bank's weight (× 2
  * for a word still in her word bag), none of them the episode's other words,
- * the easier words first (`bridgeEase`); each with its far-bank pictures.
+ * BRIDGE.longer of them longer ones at least, in a drawn order; each with its
+ * far-bank pictures, one word's at least with a last-sound picture.
  */
 export function planBridge(store: ProgressStore, input: BridgeInput, rand: Rand = Math.random, n = BRIDGE.words): BridgePlan {
   const avoid = new Set([...input.avoid, ...input.taken]);
@@ -184,25 +192,37 @@ export function planBridge(store: ProgressStore, input: BridgeInput, rand: Rand 
   const inBag = new Set(store.bag().left);
   const boost = (w: string) => (inBag.has(w) ? 2 : 1);
   const words: string[] = input.words ? [...input.words] : input.due && eligible.includes(input.due) && sibling(input.due, []) ? [input.due] : [];
+  // Item 224: only the ones that pass, where any does.
+  const lean = (ws: string[], ok: (w: string) => boolean) => (ws.some(ok) ? ws.filter(ok) : ws);
+  /** Has one of a visit's words a last-sound picture that is not another of them? */
+  const toTheEnd = (visit: string[]) => visit.some((x) => lastSoundPictures(x).some((p) => !visit.includes(p)));
   for (let k = words.length; k < n; k++) {
     const open = eligible.filter((w) => !words.includes(w));
     const fits = open.filter((w) => sibling(w, words) && words.every((x) => sibling(x, [...words, w])));
+    // The longer words first, until the visit has its share; its last word sees that one can be read to the end.
+    const longer = words.filter(isLonger).length < BRIDGE.longer ? lean(fits.length ? fits : open, isLonger) : fits.length ? fits : open;
+    const far = k === n - 1 ? lean(longer, (w) => toTheEnd([...words, w])) : longer;
     // Hunt 11, M77: not a word the episode before had her read, where the pool allows.
-    const pool = unreadFirst(store, fits.length ? fits : open);
+    const pool = unreadFirst(store, far);
     if (!pool.length) break;
     words.push(drawWords(store, pool, 1, rand, boost)[0]!);
   }
-  const ordered = words.map((w, i) => ({ w, i })).sort((a, b) => bridgeEase(a.w) - bridgeEase(b.w) || a.i - b.i).map((x) => x.w);
+  // No easy word first: in any order, but a visit told its words keeps theirs.
+  const ordered = input.words ? words : shuffle(words, rand);
   // Hunt 10: nor a wrong picture an earlier crossing showed (SIX stood on all three of one visit), unless that
   // leaves none sharing the word's first sound.
   const shown: string[] = [];
   return {
     rounds: ordered.map((word) => {
       const b = BANK_BY_WORD[word]!;
-      // The other pictures keep clear of this visit's other words.
-      let others = bridgePictures(word, BRIDGE.pictures - 1, rand, [...ordered, ...shown]);
+      // The other pictures keep clear of this visit's other words. First one that differs only in the last sound
+      // (one an earlier crossing showed, if that is all there is), then the rest.
+      const lasts = lastSoundPictures(word).filter((p) => !ordered.includes(p));
+      const last = shuffle(lean(lasts, (p) => !shown.includes(p)), rand).slice(0, 1);
+      const rest = (clear: string[]) => [...last, ...bridgePictures(word, BRIDGE.pictures - 1 - last.length, rand, [...clear, ...last])];
+      let others = rest([...ordered, ...shown]);
       if (!others.some((p) => sharedStart(word, p) >= 1)) {
-        const again = bridgePictures(word, BRIDGE.pictures - 1, rand, ordered);
+        const again = rest(ordered);
         if (again.some((p) => sharedStart(word, p) >= 1)) others = again;
       }
       shown.push(...others);

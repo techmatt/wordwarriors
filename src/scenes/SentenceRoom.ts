@@ -830,12 +830,12 @@ export class SentenceRoom extends HouseSideRoom {
     // The attic's word is not fetched: it makes the counter.
     const counter = this.slot === 'counter';
     if (gap) {
-      progress.record('little', this.answer, firstTry, this.wrongTries);
+      progress.record('little', this.answer, firstTry, this.wrongTries, counter ? 'little_attic' : 'little_sentence');
       // The note's last word is hers to read next; a side room's was said to her, so it is only fetched.
       if (smudged) this.keepMisses(MENDED, 1);
       else this.recordDone(s.key, { fetch: true, last, read: false });
     } else {
-      this.recordRead(s.key, firstTry, this.wrongTries, { fetch: !counter, last });
+      this.recordRead(s.key, firstTry, this.wrongTries, counter ? 'attic' : 'sentence', { fetch: !counter, last });
       progress.record('frames', s.frame, firstTry, this.wrongTries);
       if (counter) episode.made.item = true;
     }

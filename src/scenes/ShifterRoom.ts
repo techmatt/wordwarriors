@@ -11,16 +11,17 @@
  *     stand in the room, differing only at the changed letter (BAT, HAT,
  *     RAT). She walks to the one she read and presses green; the creature
  *     morphs into it and the word is said as confirmation.
- *   - fix it: the creature morphs into the new picture, its label still the
- *     old word (a bat labelled CAT); three letter stones with different
- *     sounds stand in the room. She walks to the one that fixes the label; it
- *     flies in, and the word is said.
+ *   - fix it: the creature morphs into the new picture and its word is said
+ *     ("BAT!", item 224), its label still the old word (CAT); three letter
+ *     stones with different sounds stand in the room. She hears which sound
+ *     changed and walks to its letter; it flies in, and the word is said again.
  *
  * Help fades per word (`shifterLevel`, ProgressStore `shifterLevels`): 1 the
  * changed letter lit and each stone sounding as she comes near it; 2 lit,
  * silent stones; 3 nothing lit. Yellow sounds the new letter (read it) or
  * the stone in reach (fix it): its sound alone, never the letter's name (item
- * 137; `soundLines`). Right first time with no help
+ * 137; `soundLines`), and fix it then says its word again, as it does after a
+ * miss. Hearing the word is the task, not help. Right first time with no help
  * moves the word up a level; a hint or a miss, down one (recorded always;
  * DIFFICULTY caps what the room gives, so at base every word plays level 1).
  *
@@ -35,8 +36,8 @@
  *
  * Every word read is a battle item, a copy flying into her bag; the last creature flies in itself and
  * goes to the fight. MOM and DAD (NO_BAG_COPY, hunt 10, M45) are read but never battle items: no
- * copy, and as the last creature it waves and stays. Speech rule: a new word is never said before she has
- * it; the first creature is said (it is shown, not read), and sounds are
+ * copy, and as the last creature it waves and stays. Speech rule: a read-it word is never said before she has
+ * it; a fix-it word is said but never printed (`captionMode`); the first creature is said (it is shown, not read), and sounds are
  * letter_ lines, never captioned.
  */
 
@@ -44,7 +45,7 @@ import Phaser from 'phaser';
 
 import { letterSoundLine, narratorLine, wordLine } from '../../content/voice/ids';
 import { readPraise, variant } from '../episode/lineVariants';
-import { voiceBus } from '../voice/VoiceBus';
+import { voiceBus, type Utterance } from '../voice/VoiceBus';
 import { sfxPoof, sfxRight, sfxSelect, sfxStep, sfxSummon, sfxWhoosh } from '../audio/sfx';
 import { DEPTH, FONT_COMIC, GAME_WIDTH, REACH, VARIETY } from '../config';
 import { narrator, type Slot, type Step } from '../episode/Episode';
@@ -56,7 +57,7 @@ import { soundLines } from '../rules/soundOut';
 import { progress } from '../state/progress';
 import type { RoomInfo } from '../hookState';
 import { Bag } from '../ui/Bag';
-import type { KeepOut } from '../ui/Caption';
+import type { CaptionMode, KeepOut } from '../ui/Caption';
 import { voiceBank } from '../voice/VoiceBank';
 import { entryOf, optionKeepOut, OPTIONS, PICTURE_SIZE, rowKeepClear } from '../world/optionRow';
 import { GIGGLE_BEAT_MS, type Spot } from '../world/RoomScene';
@@ -142,6 +143,12 @@ export class ShifterRoom extends HouseSideRoom {
     out.push({ x: CREATURE.x - 170, y: CREATURE.y - CREATURE.size / 2 - 20, w: 340, h: LABEL.y - CREATURE.y + CREATURE.size / 2 + 70, weight: 8 });
     for (const s of this.spots) if (s.obj.active) out.push(optionKeepOut(s));
     return out;
+  }
+
+  /** A fix-it word is heard, never printed, until its label is right: the box would show her the letter (item 224). */
+  protected override captionMode(u: Utterance): CaptionMode | undefined {
+    const l = this.current;
+    return l.beat === 'fix' && this.label !== l.to && u.id === wordLine(l.to) ? 'portrait' : undefined;
   }
 
   protected build(): void {
@@ -270,7 +277,8 @@ export class ShifterRoom extends HouseSideRoom {
   /**
    * A link: the spell strikes, then its instruction. `praised`, a later link's: the last word's praise
    * and its trip to the bag, which the strike plays under (hunt 6, M26); the instruction waits for it.
-   * `said`, the last word's own line: a read-it strike waits for it, a fix-it strike's morph starts under it.
+   * `said`, the last word's own line: a read-it strike waits for it. A fix-it strike's morph starts under it,
+   * and the creature turns as the praise ends, so its new word is said as it appears (item 224).
    */
   private async startLink(first = false, praised: Promise<unknown> = Promise.resolve(), said: Promise<unknown> = Promise.resolve()): Promise<void> {
     const f = ++this.flow;
@@ -311,13 +319,14 @@ export class ShifterRoom extends HouseSideRoom {
       this.setLabel(l.to, this.lit ? l.pos : -1);
       popIn(this, this.letters[l.pos]!, 1);
     } else {
-      await this.morph(l.to, said);
+      await this.morph(l.to, praised);
       if (f !== this.flow) return;
       // The old label stays; the letter that is now wrong is lit.
       this.setLabel(l.from, this.lit ? l.pos : -1);
     }
     this.makeOptions(l);
-    await Promise.all([praised, this.wait(300)]);
+    // A fix-it's word: what it is now, as it appears, so she hears which sound changed.
+    await Promise.all([praised, this.wait(300), l.beat === 'fix' ? this.say(wordLine(l.to)) : undefined]);
     if (f !== this.flow) return;
     // The full instruction the first time each beat comes this visit; later, its short cue (hunt 6, M26:
     // every link locked her out 12 to 15 s). Yellow and an idle re-prompt still give the full one.
@@ -494,6 +503,9 @@ export class ShifterRoom extends HouseSideRoom {
       await this.soundStone(spot);
       if (f !== this.flow) return;
       await this.narrate('shifter_nope');
+      if (f !== this.flow) return;
+      this.locked = true;
+      await this.say(wordLine(l.to));
     }
     if (f !== this.flow) return;
     this.phase = 'pick';
@@ -503,7 +515,7 @@ export class ShifterRoom extends HouseSideRoom {
 
   /** A fix-it link done: recorded under `spelling`, then read and fetched by the episode like any word (`recordRead`). */
   private recordFixed(word: string, firstTry: boolean, last: boolean): void {
-    progress.record('spelling', word, firstTry, this.wrongTries);
+    progress.record('spelling', word, firstTry, this.wrongTries, 'shifter_fix');
     // Kept apart from her reading, but the word draws still lean away from it next episode, as from a word
     // read right (hunt 6: three links in four are fix it, so the same chains came back episode after episode).
     if (firstTry) progress.remember('words', word, VARIETY.words);
@@ -593,7 +605,7 @@ export class ShifterRoom extends HouseSideRoom {
     this.locked = true;
     // Read it is reading; fix it is finding a letter for a sound, spelling's kind of slip, so it is
     // recorded apart from reading (as Spell the Spell's are) and leaves her word bag alone.
-    if (l.beat === 'read') this.recordRead(l.to, firstTry, this.wrongTries, { last });
+    if (l.beat === 'read') this.recordRead(l.to, firstTry, this.wrongTries, 'shifter_read', { last });
     else this.recordFixed(l.to, firstTry, last);
     // The ramp: right first time with no help is one level less help; a hint or a miss, one more.
     progress.setRampLevel('shifter', l.to, stepLevel(recordedShifterLevel(progress, l.to), unaided));
@@ -701,8 +713,8 @@ export class ShifterRoom extends HouseSideRoom {
 
   /**
    * Yellow: read it, the new letter's sound; fix it, the stone in reach's
-   * (else the instruction again): the sound alone, never the letter's name
-   * (item 137). Help, so this word's ramp steps down.
+   * (else the instruction again), then the word again: the sound alone, never the letter's name
+   * (item 137). A sound is help, so this word's ramp steps down; the word is not.
    * An idle re-prompt is the instruction again.
    */
   protected override hint(idle = false): void {
@@ -716,9 +728,14 @@ export class ShifterRoom extends HouseSideRoom {
     // help, a stone 100 px off that showed no green dot; hunt 6).
     const near = l.beat === 'fix' ? this.nearestSpot() : undefined;
     if (idle || (l.beat === 'fix' && !near)) {
-      void this.narrateAgain(l.beat === 'read' ? 'shifter_read' : 'shifter_fix').then(() => {
+      void (async () => {
+        await this.narrateAgain(l.beat === 'read' ? 'shifter_read' : 'shifter_fix');
+        if (l.beat === 'fix' && f === this.flow) {
+          this.locked = true;
+          await this.say(wordLine(l.to));
+        }
         if (f === this.flow && this.phase === 'pick') this.locked = false;
-      });
+      })();
       return;
     }
     // Help, but not a level-1 fix-it stone's yellow (hunt 11): its sound played as she reached the stone, so since
@@ -735,6 +752,7 @@ export class ShifterRoom extends HouseSideRoom {
         if (f === this.flow) await this.flashNewLetter(l.pos);
       } else {
         await this.soundStone(near!);
+        if (f === this.flow) await this.say(wordLine(l.to));
       }
       if (f !== this.flow) return;
       this.hinting = false;

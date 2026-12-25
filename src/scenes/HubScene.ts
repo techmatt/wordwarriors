@@ -488,7 +488,7 @@ export class HubScene extends RoomScene {
     this.locked = true;
     const misses = episode.house.misses?.gift ?? 0;
     // A word found by its sound and read, as a pad's is; her move bag spends it in the battle, which opens on it.
-    progress.record('words', giftWord(), misses === 0, misses);
+    progress.record('words', giftWord(), misses === 0, misses, 'gift');
     // Hers from here: a trip to the grown-ups page as the word flies to her would ask, and record, it again.
     episode.house.taught = true;
     if (this.otherSpot) {

@@ -5,7 +5,8 @@
  * Mode 1, make the picture. The machine shows a picture (a bat) in its window
  * and a fixed rime (AT) on its panel, with an empty slot before it. Two or
  * three letter tiles lie on the floor. Walking onto a tile says its letter
- * SOUND; green puts it in the slot, and the machine says the onset's sound,
+ * SOUND (a blend or digraph is one tile, FL or SH, that says its sounds in turn:
+ * item 224); green puts it in the slot, and the machine says the onset's sound,
  * then the rime, apart, never blended. When the word is the picture's, the
  * machine plays its payoff, the word is said for the first time, and the
  * picture flies into her bag (each word built is a battle item; not MOM or
@@ -29,21 +30,21 @@
 import Phaser from 'phaser';
 
 import { FAMILY_BY_RIME } from '../../content/phonics/families';
-import { LETTER_BY_CHAR } from '../../content/phonics/letters';
-import { letterSoundLine, narratorLine, rimeLine, sillyLine, wordLine } from '../../content/voice/ids';
+import { narratorLine, rimeLine, sillyLine, wordLine } from '../../content/voice/ids';
 import { readPraise, variant } from '../episode/lineVariants';
 import { voiceBus, type Utterance } from '../voice/VoiceBus';
 import { sfxBoing, sfxPoof, sfxRight, sfxSelect, sfxSummon } from '../audio/sfx';
-import { DEPTH, FONT_COMIC, GAME_WIDTH, REACH } from '../config';
+import { DEPTH, FONT_COMIC, GAME_WIDTH, REACH, SOUND_GAP_MS } from '../config';
 import { narrator, type Slot, type Step } from '../episode/Episode';
 import { bob, burst, fitImage, floatText, popIn, pulse, shockwave, squash } from '../fx/juice';
+import { soundOut } from '../rules/soundOut';
 import type { MachineMode, MachinePlan, MachineRound, MachineTile } from '../rules/wordMachine';
 import { progress } from '../state/progress';
 import type { RoomInfo } from '../hookState';
 import { Bag } from '../ui/Bag';
 import { tagPanel } from '../ui/banner';
 import type { CaptionMode, KeepOut } from '../ui/Caption';
-import { fontPx } from '../ui/fitText';
+import { fitText, fontPx } from '../ui/fitText';
 import { voiceBank } from '../voice/VoiceBank';
 import { GIGGLE_BEAT_MS, type Spot } from '../world/RoomScene';
 import { ARRIVE_MS, HouseSideRoom, INK, LIT, sidePlan } from '../world/SideRoom';
@@ -91,6 +92,11 @@ export class WordMachine extends HouseSideRoom {
   private finished = false;
   /** A tile she reached while it could not speak (a line playing, the round opening): it speaks when it can. */
   private pendingTile: Spot | null = null;
+  /** Counts the tiles she sounded: a blend's next sound is not said once another tile, a pick or yellow has the voice. */
+  private tileSaid = 0;
+  /** The panel's own size, and the width of the slot: this round's widest tile. */
+  private panelSize = { w: 0, h: 0 };
+  private slotW = 0;
 
   constructor() {
     super('WordMachine' satisfies SceneKey);
@@ -193,6 +199,7 @@ export class WordMachine extends HouseSideRoom {
     const plate = this.add.graphics();
     plate.fillStyle(0xfff4d6, 1).fillRoundedRect(-w / 2, -h / 2, w, h, 16);
     plate.lineStyle(5, 0xe0782a, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, 16);
+    this.panelSize = { w, h };
     const style = { fontFamily: FONT_COMIC, fontSize: `${Math.round(h * 0.72)}px`, color: INK };
     this.slotBox = this.add.graphics();
     this.onsetText = this.add.text(-w * 0.2, 0, '', style).setOrigin(0.5);
@@ -203,21 +210,37 @@ export class WordMachine extends HouseSideRoom {
     this.drawSlot(false);
   }
 
-  /** The slot's side: a box round one capital, with a little room. */
+  /** The slot's height: a box round one capital, with a little room. */
   private slotSize(): number {
     return fontPx(this.onsetText) * 1.05;
   }
 
   /**
+   * The panel's letters for a round (item 224: SN + AKE is five of them): the size at which its widest tile
+   * and its rime fit the plate, and a slot that wide, whichever tile goes in.
+   */
+  private sizePanel(r: MachineRound): void {
+    let size = Math.round(this.panelSize.h * 0.72);
+    this.rimeText.setText(r.rime.toUpperCase());
+    for (; ; size -= 2) {
+      this.onsetText.setFontSize(size);
+      this.rimeText.setFontSize(size);
+      this.slotW = this.slotSize();
+      for (const t of r.tiles) this.slotW = Math.max(this.slotW, this.onsetText.setText(t.letter.toUpperCase()).width);
+      if (size <= 24 || this.slotW + this.slotSize() * 0.15 + this.rimeText.width <= this.panelSize.w - 16) break;
+    }
+    this.onsetText.setText('');
+  }
+
+  /**
    * The slot, a gap, then the rime, centred on the plate as one row (item 138,
    * Matt): the slot sits clear before the rime's first letter, the I of ING
-   * as well as the A of AT, and the letter she picks lands there. A digraph
-   * onset wider than the box pushes the rime along rather than over it.
+   * as well as the A of AT, and the letter she picks lands there.
    */
   private layoutPanel(): void {
     const s = this.slotSize();
     const gap = s * 0.15;
-    const on = Math.max(s, this.onsetText.width);
+    const on = Math.max(s, this.slotW);
     const start = -(on + gap + this.rimeText.width) / 2;
     this.onsetText.x = start + on / 2;
     this.rimeText.x = start + on + gap + this.rimeText.width / 2;
@@ -226,10 +249,11 @@ export class WordMachine extends HouseSideRoom {
   /** The onset's slot: an empty box (lit while the hint says its sound), or nothing behind a letter. */
   private drawSlot(filled: boolean, lit = false): void {
     const s = this.slotSize();
+    const w = Math.max(s, this.slotW);
     this.slotBox.clear();
     if (filled) return;
-    this.slotBox.fillStyle(lit ? 0xffd6e5 : 0xffffff, 1).fillRoundedRect(this.onsetText.x - s / 2, -s / 2, s, s, 10);
-    this.slotBox.lineStyle(lit ? 7 : 4, lit ? 0xff3d7a : 0x9b5de5, 1).strokeRoundedRect(this.onsetText.x - s / 2, -s / 2, s, s, 10);
+    this.slotBox.fillStyle(lit ? 0xffd6e5 : 0xffffff, 1).fillRoundedRect(this.onsetText.x - w / 2, -s / 2, w, s, 10);
+    this.slotBox.lineStyle(lit ? 7 : 4, lit ? 0xff3d7a : 0x9b5de5, 1).strokeRoundedRect(this.onsetText.x - w / 2, -s / 2, w, s, 10);
   }
 
   /** Where the slot is, in scene coordinates. */
@@ -248,8 +272,8 @@ export class WordMachine extends HouseSideRoom {
     this.pendingTile = null;
     this.slotted = null;
     this.clearSpots();
-    this.onsetText.setText('');
-    this.rimeText.setText(r.rime.toUpperCase()).setColor(INK);
+    this.sizePanel(r);
+    this.rimeText.setColor(INK);
     this.layoutPanel();
     this.drawSlot(false);
     if (!prev || prev.rime !== r.rime) {
@@ -300,6 +324,7 @@ export class WordMachine extends HouseSideRoom {
       const x = x0 + i * TILE_GAP;
       const block = this.art('prop_machine_tile', 130, 110);
       const letter = this.add.text(0, -62, t.letter.toUpperCase(), { fontFamily: FONT_COMIC, fontSize: '64px', color: INK }).setOrigin(0.5);
+      fitText(letter, 84);
       const spot: Spot = this.addSpot(`tile_${t.letter}`, x, TILE_Y, [block, letter], t.makes === this.current.word, () => this.sayTile(spot));
       // Over her, not under: standing on a tile must not hide its letter.
       spot.obj.setData('tile', t).setData('letter', letter).setDepth(TILE_DEPTH);
@@ -316,7 +341,19 @@ export class WordMachine extends HouseSideRoom {
       return;
     }
     this.pendingTile = null;
-    if (LETTER_BY_CHAR[t.letter]) void voiceBus.say(letterSoundLine(t.letter));
+    void this.sayTileSounds(t.letter);
+  }
+
+  /** A tile's sounds in turn, a beat apart (S, T; SH is one), until something else is said. */
+  private async sayTileSounds(letter: string): Promise<void> {
+    const n = ++this.tileSaid;
+    const steps = soundOut(letter);
+    for (let i = 0; i < steps.length; i++) {
+      if (i) await this.wait(SOUND_GAP_MS);
+      // Between its sounds the voice is free: whoever took it meanwhile keeps it.
+      if (n !== this.tileSaid || voiceBus.busy) return;
+      await this.say(steps[i]!.id);
+    }
   }
 
   protected choose(spot: Spot): void {
@@ -334,6 +371,7 @@ export class WordMachine extends HouseSideRoom {
     this.phase = 'check';
     this.locked = true;
     this.slotted = tile;
+    this.tileSaid++;
     voiceBus.hush();
     sfxSelect();
     spot.enabled = false;
@@ -366,7 +404,11 @@ export class WordMachine extends HouseSideRoom {
       this.onsetText.setColor(LIT);
       pulse(this, this.onsetText, 1, 1.3, 140);
     }
-    if (LETTER_BY_CHAR[letter]) await this.say(letterSoundLine(letter));
+    this.tileSaid++;
+    for (const [i, s] of soundOut(letter).entries()) {
+      if (i) await this.wait(SOUND_GAP_MS);
+      await this.say(s.id);
+    }
     await this.wait(PART_GAP_MS);
     if (empty) this.drawSlot(false);
     this.onsetText.setColor(INK);
@@ -410,7 +452,7 @@ export class WordMachine extends HouseSideRoom {
     const last = this.index === this.plan.rounds.length - 1;
     const firstTry = this.wrongTries === 0;
     // The slot is done with the last word.
-    this.recordRead(r.word, firstTry, this.wrongTries, { last });
+    this.recordRead(r.word, firstTry, this.wrongTries, 'machine', { last });
     progress.record('rimes', r.rime, firstTry, this.wrongTries);
     progress.record('onsets', r.onset, firstTry, this.wrongTries);
     for (const s of this.spots) s.enabled = false;

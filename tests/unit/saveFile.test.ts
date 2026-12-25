@@ -12,7 +12,8 @@ import { test } from 'node:test';
 
 import { ProgressStore, STORE_KEY, type ProgressData } from '../../src/state/ProgressStore';
 import { chooseProgress, staleReplaced } from '../../src/state/saveFile';
-import { SaveFolder, day, saveDir } from '../../src/state/saveFileServer';
+import { day } from '../../src/state/saveFile';
+import { SaveFolder, saveDir } from '../../src/state/saveFileServer';
 import { memory } from './seeds';
 
 const blob = (episodes: number, savedAt?: number) => JSON.stringify({ version: 1, episodes, ...(savedAt ? { savedAt } : {}) });

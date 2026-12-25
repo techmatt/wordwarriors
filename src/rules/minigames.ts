@@ -33,6 +33,7 @@ import { BRIDGE, CHARGE, RHYME, SHIFTER, VARIETY, WORD_MACHINE } from '../config
 import type { SceneKey } from '../scenes/keys';
 import type { ProgressStore } from '../state/ProgressStore';
 import { pickWeighted, type Rand } from './random';
+import { metShakiness } from './bank';
 import { bridgeShakiness } from './bridge';
 import { soundShakiness } from './charge';
 import { rhymeShakiness } from './rhyme';
@@ -115,9 +116,12 @@ export const MINIGAMES: Minigame[] = [...SENTENCE_GAMES, WORD_MACHINE_GAME, CHAR
 
 export const MINIGAME_BY_ID: Record<string, Minigame> = Object.fromEntries(MINIGAMES.map((g) => [g.id, g]));
 
-/** How shaky her word families are, on average: the machine's lean, as a frame's shakiness is the sentence game's. */
+/**
+ * How shaky the word families she has met are, on average: the machine's lean, as a frame's shakiness is the
+ * sentence game's. Not the unmet ones (item 224), or a new family in the bank would bring the machine up more.
+ */
 function familyShakiness(store: ProgressStore): number {
-  return FAMILIES.reduce((n, f) => n + store.shakiness('rimes', f.rime), 0) / Math.max(1, FAMILIES.length);
+  return metShakiness(store, FAMILIES.map((f) => f.rime));
 }
 
 /** Together the fetch frames weigh what five frames would, however many there are (item 206 made them ten). */

@@ -23,7 +23,7 @@ no file named is in `src/config.ts`.
 | "add a hub scene / quest line" | reference, "A hub scene", "A quest"; the three commands |
 | "X casts spells" / "X's gift should sound like a spell" | `CASTERS` in `content/house/scenes.ts`; `spell` on `BANK` entries marks spell-sounding words |
 | "make it harder / easier" / "let the help fade" / "back to base" | `DIFFICULTY` (1 to 3: `docs/episode.md`, *Difficulty and variety*) |
-| "longer / shorter words in X" | `GRAB.maxUnits`, `BRIDGE.maxUnits`, `WORD_MACHINE.maxUnits`, `CHARGE.units` (sound units: SH is one). No level gate otherwise |
+| "longer / shorter words in X" | `GRAB.maxUnits`, `BRIDGE.maxUnits`, `WORD_MACHINE.maxUnits`, `RHYME.maxUnits`, `CHARGE.units` (sound units: SH is one). No level gate otherwise |
 | "she sees X too often" / "repeats too soon" | `VARIETY` (`rotations`, `words`, `wordWeight`, `gameWeight`; `docs/episode.md`, *Variety across episodes*) |
 | "more / fewer new words" / "she keeps getting words she knows" / "bring the easy words back" | `NEW_FIRST` (`unread`, `barely`: how far new words lead; `least`, `refill`: how rare a well-read word gets; `missed`: the ones she still misses); judge it with `npm run variety:save` (`docs/tools.md`) |
 | "add a bedroom" / "for the ice palace I pick n" | `docs/bedrooms.md`, *Add a bedroom* / its step 6 |
@@ -54,6 +54,8 @@ no file named is in `src/config.ts`.
 | "the rhyme room more / less often" / "more / fewer rhymes" | `RHYME` (`weight` among door b's games; `rounds`, `minRounds`) |
 | "rhyme room: sound it out less" | `RHYME.startLevel` (2: only on yellow) |
 | "more / fewer bridge words" / "slower slide" | `BRIDGE` (`words`, `slide`, `maxUnits`, `startLevel`) |
+| "an easier / a harder bridge" | `BRIDGE.longer` (how many of a visit's words have a blend or digraph, at least) |
+| "more / fewer blends in the word machine / the rhyme room" | `clusters` in `WORD_MACHINE` / `RHYME` (fewest and most a visit) |
 | "the bridge needs pictures like X" | a familiar thing starting like X (words, "The Stretchy Bridge's pictures", "A word") |
 | "the warm-up is too hard / too easy" / "start new words at level N" | `GRAB.startLevel` (and `helpAfter`) |
 | "for X I pick n" / "keep Y" (from an `art_alts_*` sheet) | `npm run art:pick -- X n Y keep` (every pair in one run), commit what it lists (`docs/voice-art-pipeline.md`, *Candidates*) |

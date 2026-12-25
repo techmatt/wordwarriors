@@ -23,16 +23,9 @@ import { dirname, join, resolve } from 'node:path';
 
 import type { Plugin } from 'vite';
 
-import { BASE_HEADER, SAVE_URL } from './saveFile';
+import { BASE_HEADER, SAVE_URL, day } from './saveFile';
 
 export const SAVE_FILE = 'progress.json';
-
-/** Local date as YYYY-MM-DD. */
-export function day(ms: number): string {
-  const d = new Date(ms);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
 
 function savedAt(raw: string): number {
   try {

@@ -9,7 +9,7 @@ import { LITTLE, LITTLE_BY_WORD, LITTLE_WORDS } from '../../content/phonics/litt
 import { CHARACTER_BY_ID } from '../../content/battle/roster';
 import { LITTLE as RULES } from '../../src/config';
 import { difficulty, setDifficulty } from '../../src/rules/difficulty';
-import { drawLittle, littleAsk, littleLevel } from '../../src/rules/little';
+import { drawLittle, littleAsk, littleLevel, owedLittle } from '../../src/rules/little';
 import { littlePad, planMoves, rightPads } from '../../src/rules/moves';
 import { episodePlans, sentenceRounds } from '../../src/rules/rooms';
 import { ProgressStore } from '../../src/state/ProgressStore';
@@ -38,6 +38,60 @@ test('new words lead and a missed one comes back before a well-read one', () => 
   let was = 0;
   for (let i = 0; i < 400; i++) if (drawLittle(store, rand) === 'was') was++;
   assert.ok(was > 400 / 16 * 3, `WAS, missed four times, drawn ${was} of 400`);
+});
+
+test('a missed word is asked for again before any other (item 224), the soonest due first, until she gets it right first time', () => {
+  const store = new ProgressStore(memory());
+  const rand = seeded(5);
+  store.record('little', 'the', false, 1);
+  store.episodeDone();
+  store.record('little', 'said', false, 1);
+  assert.deepEqual(owedLittle(store), ['the', 'said']);
+  assert.deepEqual(store.littleDues().due, { the: RULES.due, said: 1 + RULES.due });
+  for (let i = 0; i < 20; i++) assert.equal(drawLittle(store, rand, LITTLE_WORDS, true), 'the');
+  assert.equal(drawLittle(store, rand, ['said', 'was']), 'said', 'of the words a place can ask for');
+  // Missed again: still owed. Right first time: owed no more.
+  store.record('little', 'the', false, 2);
+  assert.ok(owedLittle(store).includes('the'));
+  store.record('little', 'the', true, 0);
+  assert.deepEqual(owedLittle(store), ['said']);
+  store.record('little', 'said', true, 0);
+  assert.deepEqual([owedLittle(store), store.littleDues().due], [[], {}]);
+});
+
+test('a missed word comes back within LITTLE.due episodes (item 224): the attic and the battles ask in every one', () => {
+  // Two the attic could ask for are due now: one of them on the pad too, before ARE (no attic frame has it), due later.
+  const tight = new ProgressStore(memory());
+  for (const w of ['the', 'said']) tight.record('little', w, false, 1);
+  tight.episodeDone();
+  tight.record('little', 'are', false, 1);
+  assert.equal(drawLittle(tight, seeded(1)), 'are', 'while they can wait');
+  tight.episodeDone();
+  assert.equal(drawLittle(tight, seeded(1)), 'the');
+  for (let run = 0; run < 6; run++) {
+    const store = new ProgressStore(memory());
+    const rand = seeded(spread(run + 1));
+    const missed = new Map<string, number>();
+    let back = 0;
+    for (let e = 0; e < 25; e++) {
+      const moves = planMoves(store, { hero: 'julia', team: ['julia', 'ellie'], helper: 'ellie', gift: 'zap' }, rand);
+      const pads = [...moves.part1, ...moves.part2].filter((c) => c.little).map((c) => c.right);
+      const gaps = episodePlans(store, houseInput({ moveWords: rightPads(moves) }), rand).flatMap((p) => (p.kind === 'sentence' ? sentenceRounds(p).flatMap((r) => (r.gap ? [r.gap.right] : [])) : []));
+      for (const w of [...gaps, ...pads]) {
+        if (missed.has(w)) {
+          assert.ok(e - missed.get(w)! <= RULES.due, `run ${run}: ${w} missed in episode ${missed.get(w)}, asked again in ${e}`);
+          back++;
+          missed.delete(w);
+        }
+        const right = rand() < 0.6;
+        if (!right) missed.set(w, e);
+        store.record('little', w, right, right ? 0 : 1);
+      }
+      for (const [w, at] of missed) assert.ok(e - at < RULES.due || at === e, `run ${run}: ${w} still waiting in episode ${e}`);
+      store.episodeDone();
+    }
+    assert.ok(back > 5, `${back} came back`);
+  }
 });
 
 test('the wrong words: plainly different while a word is new or just missed, look-alikes as she gets steady, never past DIFFICULTY', (t) => {

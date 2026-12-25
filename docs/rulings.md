@@ -39,6 +39,10 @@ cite (an id in neither file was superseded); the open hunt's table is in `docs/q
   less often; the easy short words may be crowded out. A word she still misses, the short
   look-alikes (MAT CAT BAT MAP CAP) above all, keeps its full weight; a move word read right
   first time three times running counts as read well again (M94, `readWell`).
+- **A missed little word comes back within 2 episodes** (item 224, `LITTLE.due`), before any
+  other, until she gets it right first time. (Those missed before then have no due date and
+  follow the newer ones, so they take a few more.) How often little words are asked for, and how hard
+  their wrong answers are, stay as they were.
 - **A missed word is due back within 5 episodes** (M93, `due`): an episode has her read at most
   one word for that alone, the one due soonest, never one missed the episode before.
 - **A word waits for its picture by itself:** a word whose `pic_<word>` is missing, still the
@@ -74,6 +78,10 @@ cite (an id in neither file was superseded); the open hunt's table is in `docs/q
   three; all three, the vowel too, twice as likely in the draw, `THREE_PLACES_WEIGHT`); a
   read-it link at the vowel or last letter where it can; a chain sharing a link with the last
   six waits (`SHIFTER.recentChains`, `CHAINS_KEPT`).
+- **Fix-it says its picture's word** (item 224): as the creature changes, again on yellow and after
+  a miss, never printed; she hears which sound changed and finds its letter. Hearing it is no
+  help, so the word's level still rises. The letter's own sound stays hers to find at the levels
+  that keep it silent. Read-it's word is unsaid until she has picked.
 - **Rhyme room** (M71, M66): a nasal near rhyme (CAT... ANT) is a lean against
   (`nasalNear`), not a rule; BUSH is stored (its U is PUT's).
 
@@ -118,6 +126,9 @@ cite (an id in neither file was superseded); the open hunt's table is in `docs/q
   usual slide line (M95). The pictures are there from the start at every level; her pick is what counts.
 - **The attic's note:** two tasks on one counter sentence: a little word fallen out, then the last
   word, smudged and unsaid till then, which she reads and picks with no second listen.
+- **The bridge is hard on purpose** (item 224): at least two of a visit's three words have a blend
+  or a digraph (`BRIDGE.longer`), no easy word first; a word the bank can do it for has a picture
+  that differs only in its last sound (PLUM: PLUG), at least one such word a visit.
 - **Rhyme room keeps three rounds** (M64), dead time cut; long instructions on round 1 only.
 - **Shape-Shifter** (M26, M30, M42, M46): the full instruction the first time each beat
   comes, then "Read it!" / "Make it match!". Fix-it praise "You made it match!" / "You got the
@@ -137,8 +148,11 @@ cite (an id in neither file was superseded); the open hunt's table is in `docs/q
   his episodes (`STORY_FIGHT`); otherwise chef Dada Jason as ally brings a cook-off 70% of
   the time (`fightNudge`), but never against Evil Julia, whose costumes live in her mirror match.
   `?fight=<id>` fixes it.
-- **The word machine:** blend and digraph families wait until she reads blends. Later
-  modes Matt wants: flip it, and real or silly.
+- **The word machine and the rhyme room mix in blends** (item 224; they waited until she read
+  them): one or two words a visit start with a blend or a digraph (`clusters`), after the plain
+  ones. In the machine it is one tile that says its sounds in turn, among other two-letter tiles. FLAME
+  is a family of one, only ever the machine's last word; STAR goes with CAR; neither is in the rhyme
+  room (amendment 7741). Later modes Matt wants for the machine: flip it, and real or silly.
 - **Story-fight staging** is generalised only when a second story fight is written.
 - **The named-counter boost stays** at 6× (`NAMED_COUNTER_BOOST`).
 

@@ -341,7 +341,7 @@ function drawGaps(store: ProgressStore, games: Minigame[], seconds: (Minigame | 
     const asked = all.filter((w) => w === only);
     const words = only && (asked.length || slot === 'fetch') ? asked : all;
     if (!words.length) return [];
-    const word = drawLittle(store, rand, words);
+    const word = drawLittle(store, rand, words, slot === 'counter');
     const has = pool.filter((s) => littleIn(s.frame!).includes(word));
     const to = has.includes(own) ? own : pick(has, rand);
     // `?blank=`: the one frame with the word may be another sentence's already: they change places.
