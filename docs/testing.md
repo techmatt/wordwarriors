@@ -64,7 +64,7 @@ Charge behind door a), `tests/drawn.spec.ts` (seed 19, the word machine behind d
 the bridge behind door b, in a shared `beforeAll`), `tests/villains.spec.ts` (`EPISODE_VILLAINS`,
 `tests/episodeVillains.ts`: eleven villains, about 29 s each, six with a fixed ally).
 
-`bedrooms.spec` plays every magic bedroom (`?bedroom=<id>`).
+`bedrooms.spec` plays every magic bedroom (`?bedroom=<id>`), `mirror.spec` Evil Julia's match.
 
 Each room has its spec: `charge`, `bridge`, `shifter`, `rhyme`, `machine`, `sentenceread`, `little`;
 `digraphs.spec` (`?grab=<word>` picks the hall's word; each multi-letter unit said once, as its

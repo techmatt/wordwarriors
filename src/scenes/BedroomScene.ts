@@ -40,7 +40,7 @@ import { personOf } from '../../content/battle/roster';
 import { fighterId, tauntLine, wakeCastKey, wakeLine } from '../../content/voice/ids';
 import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoing, sfxBoom, sfxSelect, sfxSummon, sfxWhoosh } from '../audio/sfx';
-import { DEPTH, DOOR_SPARKLE_MS, GAME_WIDTH, WAKE_WAIT_MS } from '../config';
+import { DEPTH, DOOR_SPARKLE_MS, GAME_HEIGHT, GAME_WIDTH, WAKE_WAIT_MS } from '../config';
 import { bedroomTaunt, episode, helper, questSetupLine, startChoice, wakeKey, walkArt, waker as wakerId, type Step } from '../episode/Episode';
 import { tauntsSaid } from '../episode/lineVariants';
 import { burst, fitImage, flash, popIn, shake, squash } from '../fx/juice';
@@ -49,6 +49,7 @@ import { isLeaving, markLeaving } from '../sceneGen';
 import { openDadButtons, type DadAnswer } from '../input/dadButtons';
 import { OWN_ROOM } from '../rules/bedrooms';
 import { applyHouseMood } from '../world/houseMood';
+import type { KeepOut } from '../ui/Caption';
 import { RoomScene, type Spot } from '../world/RoomScene';
 import { SHOWPIECES } from '../world/showpieces';
 import { Actor, Toy, type Showpiece } from '../world/showpieces/show';
@@ -63,6 +64,8 @@ const CHOOSE_CUE = 'PRESS <b>2</b> TO CHOOSE';
 
 export class BedroomScene extends RoomScene {
   private asleep = true;
+  /** Where she last began to walk by herself, once the door is there: `setOff` measures from it. */
+  private walkedFrom = { x: 0, y: 0 };
   private newsDone = false;
   /** Her yellow's door line is being said. */
   private hinting = false;
@@ -279,12 +282,12 @@ export class BedroomScene extends RoomScene {
     this.stepAside(waker, places.wakerAside);
     if (friend) this.stepAside(friend, places.helperAside);
     this.time.delayedCall(DOOR_SPARKLE_MS, () => this.sparkleDoor());
-    const from = { x: this.player.x, y: this.player.y };
+    this.walkedFrom = { x: this.player.x, y: this.player.y };
     const quest = this.tellLines(questSetupLine());
     this.round = 'bedroom:door';
     const heard = await quest;
-    // Not told to find a door she is already walking to, or has just asked about.
-    if (heard && !this.leaving && !this.setOff(from)) await this.tellLines(wakeLine(w, wakeKey('door')));
+    // Not told to find a door she is already walking to, or has just asked about; carried off by a ride is not walking.
+    if (heard && !this.leaving && !this.setOff(this.walkedFrom)) await this.tellLines(wakeLine(w, wakeKey('door')));
   }
 
   /** Somebody comes into the room, standing at `at`; what they say shows by them. */
@@ -384,7 +387,10 @@ export class BedroomScene extends RoomScene {
     const dt = Math.min(0.05, deltaMs / 1000);
     for (const o of this.crowd()) o.update(dt);
     if (this.show) {
+      const rode = this.show.riding;
       this.show.update(dt);
+      // Where a ride puts her down is where her own walk starts.
+      if (rode || this.show.riding) this.walkedFrom = { x: this.player.x, y: this.player.y };
       for (const f of this.show.followers) f.update(dt);
       for (const s of this.showSpots) s.enabled = !this.asleep && !this.show.busy;
     }
@@ -417,6 +423,17 @@ export class BedroomScene extends RoomScene {
   protected override hasHint(): boolean {
     return this.newsDone && !this.hinting;
   }
+
+  /**
+   * In a magic room the news stays at the top, over the showpiece's head: weighed with the rest, a tall one
+   * (the clock) sent it down over the toys and the dad who was talking (hunt 16).
+   */
+  protected override keepOut(): KeepOut[] {
+    return this.room.show ? [{ x: 0, y: GAME_HEIGHT / 2, w: GAME_WIDTH, h: GAME_HEIGHT / 2 }] : super.keepOut();
+  }
+
+  /** Clear of three lines of news (hunt 16: at the egg, the globe and the door the dot was hidden behind them). */
+  protected override readonly dotTop = 224;
 
   /** On a ride she goes where it takes her, nothing else is in reach, and green is the ride's own. */
   protected override moveScale(): number {
@@ -516,6 +533,30 @@ export class BedroomScene extends RoomScene {
     return Object.values(this.places).every((p) => Math.abs(x - p.x) > 85 || y < p.y - 30 || y > p.y + 110);
   }
 
+  /** What is not as it stands at rest (hunt 16): once every show and toy is done, nothing should be. */
+  private loose(): string[] {
+    const { player } = this;
+    const off = (o: Actor) => [Math.abs(o.rise) > 1 ? `rise ${Math.round(o.rise)}` : '', o.rate === 1 ? '' : `rate ${o.rate}`];
+    const say = (id: string, what: string[]) => (what.some(Boolean) ? [`${id}: ${what.filter(Boolean).join(', ')}`] : []);
+    return [
+      ...this.toys.flatMap((t) => {
+        const { img, spot, home } = t;
+        return say(t.spec.id, [
+          ...off(t),
+          Math.hypot(home.x - spot.x, home.y - spot.y) > 2 ? `moved ${Math.round(home.x - spot.x)},${Math.round(home.y - spot.y)}` : '',
+          Math.hypot(img.x, img.y) > 2 ? `picture off ${Math.round(img.x)},${Math.round(img.y)}` : '',
+          Math.abs(img.angle) > 1 ? `turned ${Math.round(img.angle)}` : '',
+          Math.abs(img.scaleX / t.scale - 1) > 0.03 || Math.abs(img.scaleY / t.scale - 1) > 0.03 ? 'out of shape' : '',
+          img.isTinted ? 'tinted' : '',
+          t.dressed ? 'dressed' : '',
+        ]);
+      }),
+      ...this.people.flatMap((p, i) => say(`person ${i}`, off(p))),
+      ...(this.bed ? say('bed', off(this.bed)) : []),
+      ...say('hero', [Math.abs(player.rise) > 1 ? `rise ${Math.round(player.rise)}` : '', Math.abs(player.size - 1) > 0.02 ? `size ${player.size.toFixed(2)}` : '', player.over === null ? '' : `over ${player.over}`]),
+    ];
+  }
+
   protected override extraHooks(): Partial<NonNullable<typeof hookState.room>> {
     const { show, player } = this;
     return {
@@ -529,6 +570,8 @@ export class BedroomScene extends RoomScene {
         followers: show?.followers.length ?? 0,
         hero: { rise: player.rise, size: player.size },
         toys: this.toys.map((t) => ({ id: t.spec.id, busy: t.busy, dressed: t.dressed })),
+        people: this.people.map((p) => ({ id: p.obj instanceof Phaser.GameObjects.Image ? p.obj.texture.key : '', x: Math.round(p.obj.x), y: Math.round(p.obj.y), h: Math.round(p.tall) })),
+        loose: this.loose(),
       },
     };
   }

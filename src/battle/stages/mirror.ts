@@ -46,6 +46,8 @@ const MIRROR = { xs: [118, 430, 850, 1162], y: 436, h: 262, glass: 122, inside: 
 const CHANGE = { into: 210, out: 250 } as const;
 /** How long an answer takes, s, before the next beat: its last hit has landed. */
 const ANSWER_S = 1.45;
+/** A word that leaves something on her (a pig, a block of ice) is given this long to land, s: a slam's thing drops for 0.87. */
+const LANDS_S = 0.7;
 /** What her word did to her (a pig, a block of ice) is seen at most this much longer, s, before she answers. */
 const HELD_S = 1.1;
 const NOT_COPIED: ReadonlySet<AbilitySpec['kind']> = new Set(['shield', 'heal', 'summon', 'clones']);
@@ -162,7 +164,11 @@ export class MirrorStage extends SpotStage {
     if (can) {
       v.hop = me.hop;
       if (Math.abs(me.spin) > 0.3) v.spin = -me.spin;
-    } else if (v.hop && !h.choosing) v.hop = Math.max(0, v.hop - 12);
+    } else if (h.choosing) {
+      // Julia's own hop ends as a choice opens; her reflection hung in the air until the right word (hunt 16).
+      v.hop = 0;
+      v.lift = 0;
+    } else if (v.hop) v.hop = Math.max(0, v.hop - 12);
   }
 
   /** Julia's own move, thrown straight back in her colors. Never a shield: it would swallow the word Julia read. */
@@ -250,8 +256,18 @@ export class MirrorStage extends SpotStage {
     this.change();
   }
 
-  override answer(): number {
-    return this.signature() + ANSWER_S;
+  override answer(last?: AbilitySpec): number {
+    if (!last?.status || this.host.villain.status) return this.signature() + ANSWER_S;
+    // Still on its way to her: her move waits for it, or a pig called it (hunt 16).
+    const look = this.look;
+    const until = this.host.now + LANDS_S * 1000;
+    const check = () => {
+      if (!this.copying || look !== this.look || this.changing) return;
+      if (this.host.villain.status || this.host.now >= until) this.signature();
+      else this.later(80, check);
+    };
+    this.later(80, check);
+    return LANDS_S + HELD_S + ANSWER_S;
   }
 
   /** The costume's own move, once what her word did to her has been seen; how long that takes, s. */
@@ -546,7 +562,8 @@ export class MirrorStage extends SpotStage {
       const others = this.order.filter((l) => l !== this.look);
       const size = v.height * 0.92;
       others.forEach((look, i) => {
-        const g = this.glasses[[1, 2, 3][i]!]!;
+        // Out of the glass it is seen in, however many changes she has made (hunt 16).
+        const g = this.glasses[this.order.indexOf(look)]!;
         const img = s.add.image(g.x, MIRROR.y, look.art).setOrigin(0.5, 1);
         fitImage(img, size, size);
         const full = img.scale;
@@ -648,6 +665,6 @@ export class MirrorStage extends SpotStage {
 
   override info(): Record<string, unknown> {
     const r = (n: number) => Math.round(n * 100) / 100;
-    return { lead: r(this.lead), line: Math.round(this.line), look: this.look.id, worn: [...this.worn], moves: [...this.done] };
+    return { lead: r(this.lead), line: Math.round(this.line), look: this.look.id, worn: [...this.worn], moves: [...this.done], up: Math.round(this.host.villain.hop + this.host.villain.lift) };
   }
 }

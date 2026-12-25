@@ -108,17 +108,6 @@ Left as they are, each for its reason; a hunt does not re-report them.
 | W63 | Ultimate | The vignette's corners show a faint dotted diagonal, zoomed: a polish item (a gradient texture). |
 | W65, W66, W67 | Choice mode's picks | The instruction box on the second row's feet (49 px) while it plays; a card's name bubble over its neighbour, or over the PICK heading, as she walks past: green waits, nothing covered is read. W65 and W66 ruled in `ruledCover`. |
 
-## Hunt 13 (2026-11-16)
-
-`QA_SET=hunt13` (runs `h13a`, `h13b`, `h13c`; `h13r` at `WW_SPEED=1`): choice mode, Meryl and item 178's
-words. Ended early on Matt's word; its fixes are in git.
-
-Its calls (M86 to M92) stand in `docs/rulings.md`.
-
-Shots kept with the runs (a scenario and its numbers on one line, as `citesShot` reads them): `choice_bedroom` 006, 007;
-`choice_erase` 011; `choice_reload` 009; `choice_lock` 109; `meryl_cook` 133, 134; `words178_all` 194, 200, 210;
-`words178_charge` 064; `words178_machine` 255; `words178_rhyme` 177.
-
 ## Hunt 14 (2026-12-22 to 23)
 
 `QA_SET=hunt14` (`docs/tools.md`), then `lenses`, most of `hunt12` and two episodes at real speed: items 194 to 202. Its
@@ -149,9 +138,19 @@ touching a stone (`target-covered`, `hud-text`).
 
 Shots kept with the runs: `fight_rilla_bavmorda` 057; `fight_rilla_kronos` 012; `status_brawl` 153.
 
+## Hunt 16 (2026-12-24)
+
+`QA_SET=hunt16` (`docs/tools.md`), then `qa flags`, about twenty scenarios of hunts 8 to 11 and three runs at real speed:
+items 213 to 219. Its fixes are in git. Nothing for Matt to rule on.
+
+No bug, and not to report again: a word confirmed with no face beside it, when Dada Matt is not in the episode
+(`speakerOf`).
+
 ### Where the next hunt resumes
 
-- **Not run again:** hunts 8 to 11's batches.
+- **Not run again:** the rest of hunts 8 to 11's batches.
+- **Watch:** the journey map after the last battle froze once for 5.8 s at real speed, with the whole machine
+  lagging (`h16real`, `ej_kronos`); about 40 other maps had nothing over 75 ms. A second one is a bug to trace.
 - A stall under load (`hero could not reach`, `asked again after its right answer`) is the test driver's: run it again
   alone first.
 - **The sea tug's two pads** keep off the water where they can; with no dry floor between her reach and the

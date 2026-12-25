@@ -121,10 +121,10 @@ are listed below. It plays the built clips, so run `voice:build` after an import
 places, every fight style, the word machine, wrong answers, dad lock, seeded progress and
 episodes back to back (`SCENARIOS` in `tests/qa/scenarios.ts`). It records, it does not test:
 about 1.5 minutes an episode, 26 minutes the first batch. Batches: `QA_SET=quick` (three),
-`more`, `new`, `lenses`, `recent`, `cast`, `hunt8` … `hunt15`, `all`; what each plays:
+`more`, `new`, `lenses`, `recent`, `cast`, `hunt8` … `hunt16`, `all`; what each plays:
 the comment on `Scenario.batch`. A scenario outside the first batch needs
 its set (or `QA_SET=all`) even with `-g` (`QA_SET=recent -- -g "qa variants6$"`), else "No
-tests found"; a new hunt's batch is a new name in `BATCHES`. What a hunt does, its issue kinds, the
+tests found"; a new batch is a new name in `BATCHES`. What a hunt does, its issue kinds, the
 known issues and the open calls: `docs/qa-findings.md`, read first.
 
 **Hunt 14's batch** (`QA_SET=hunt14`) adds three probes and two kinds of progress:
@@ -142,6 +142,10 @@ known issues and the open calls: `docs/qa-findings.md`, read first.
 she presses green early, wanders, stands still 24 s (a prompt must come: `no-reprompt`), asks with yellow or
 picks wrong up to three times. Every run's JSON lists its battle choices (`choices`: when each opened and was answered).
 
+**Hunt 16's batch** (`QA_SET=hunt16`): Evil Julia's episodes (`ej_…`), `qa fight julia <ally>`, and each bedroom: `-g "qa
+bedroom"` presses showpiece and toys in turn, `"qa bedmash"` mashes. Kinds: `bed-loose` (not back in its place),
+`bed-dead` (a press not taken), `bed-hero-off`, `bed-face-covered` (look).
+
 **Running it**
 
 - Port 5195 (`QA_PORT`); in a conductor item `QA_PORT=$CONDUCTOR_PORT`, and a test run
@@ -155,7 +159,7 @@ picks wrong up to three times. Every run's JSON lists its battle choices (`choic
 - **Stopping a sweep part way** leaves its workers, browsers and `vite preview` on the port.
   Find the server with `Get-NetTCPConnection -LocalPort <port> -State Listen` and the workers
   by command line (`node_modules\playwright\lib\worker\workerProcess` under this worktree);
-  `taskkill /PID <pid> /T /F` those. Other items' browsers are not yours.
+  `taskkill /PID <pid> /T /F` those.
 - **A game controller plugged in** does not play along: `boot` hides every real pad from the
   page; a test's own stand-in pad stays. The mash scenarios' yellow waits while the driver answers
   (`driver.busy`).

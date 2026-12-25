@@ -120,6 +120,8 @@ test('store changes (item 092): named down to the field, and a restarted room\'s
 
 test('ruled covers (item 092): W12 and W5 are a look, anything past them still a bug', () => {
   assert.ok(ruledCover('Bedroom', 'door', 'dialogue', 36));
+  assert.ok(ruledCover('Bedroom', 'camel', 'dialogue', 47, 212), 'a toy up on the flying carpet');
+  assert.ok(!ruledCover('Bedroom', 'camel', 'dialogue', 47, 600), 'a toy on the floor');
   assert.ok(ruledCover('Hub', 'circle', 'dialogue', 27));
   assert.ok(!ruledCover('Hub', 'circle', 'dialogue', 60), 'the box over the circle itself (fix 1)');
   assert.ok(ruledCover('Battle', 'pad_zip', 'dialogue', 14));

@@ -50,6 +50,11 @@ const FLAGS = [
   'scene=room&room=bridge&bridge=frog,flag', 'scene=room&room=bridge&bridge=gift,elf&difficulty=3', 'scene=room&room=bridge&bridge=fig,bogus', 'scene=room&room=bridge&bridge=',
   'scene=room&room=bridge&bridge=fan,fox,fish,frog', 'scene=room&slot=b&room=bridge&bridge=fan', 'scene=room&room=shifter&words=pup,cub,cot,kid,dot',
   'scene=battle&villain=elsa&fight=brawl', 'scene=battle&villain=ozymandias&fight=brawl', 'scene=battle&part=2&villain=tiamat&fight=brawl', 'scene=battle&ally=tiamat&villain=smaug',
+  // Hunt 16 (item 220): the magic bedrooms' flag; Evil Julia at each step, beside every way to ask for her or against her.
+  'scene=bedroom&bedroom=bogus', 'scene=bedroom&bedroom=', 'scene=bedroom&bedroom=clock_tower&difficulty=3', 'bedroom=desert_palace&nojourney=1', 'scene=bedroom&bedroom=ice_palace&ally=none&villain=julia',
+  'villain=julia', 'ally=julia', 'ally=julia&villain=julia', 'hero=julia&villain=julia', 'scene=battle&villain=julia', 'scene=battle&part=2&villain=julia', 'scene=battle&villain=julia&ally=none',
+  'scene=battle&villain=julia&fight=brawl', 'scene=battle&villain=julia&fight=smaug_story', 'scene=battle&fight=mirror_match', 'scene=battle&fight=mirror_match&villain=smaug', 'scene=battle&part=2&villain=julia&room=charge',
+  'scene=battle&villain=julia&battle=short', 'scene=house&villain=julia&ally=rilla', 'scene=house&part=2&villain=julia', 'scene=room&slot=counter&villain=julia', 'scene=victory&villain=julia', 'scene=theend&villain=julia',
 ];
 for (const flag of flagSet ? FLAGS : []) {
   test(`qa flags ${flag}`, async ({ page }) => {

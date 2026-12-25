@@ -42,7 +42,9 @@ export interface Scenario {
    * `hunt13` the thirteenth's (item 181): choice mode (174), Meryl (171-175), item 178's words;
    * `hunt14` the fourteenth's (item 203): difficulty 2 and item 198's words, items 194-200's cast, with
    * `qa help <room>`, `qa fight <villain> <ally>` and `qa status <fight>` beside its scenarios;
-   * `hunt15` the fifteenth's (item 212): items 206-209's changes, most of it played by the slow child.
+   * `hunt15` the fifteenth's (item 212): items 206-209's changes, most of it played by the slow child;
+   * `hunt16` the sixteenth's (item 220): Evil Julia, the sentence game's turn, the recap, with `qa bedroom <room>`
+   * and `qa fight julia <ally>` beside its scenarios.
    */
   batch?: Batch;
   /** Item 080: reload the page at each of these points, one per episode started from the title. */
@@ -76,7 +78,7 @@ export interface Scenario {
 }
 
 /** A scenario batch past the first, named as `QA_SET` names it. */
-const BATCHES = ['more', 'new', 'lenses', 'recent', 'cast', 'hunt8', 'hunt9', 'hunt10', 'hunt11', 'hunt12', 'hunt13', 'hunt14', 'hunt15'] as const;
+const BATCHES = ['more', 'new', 'lenses', 'recent', 'cast', 'hunt8', 'hunt9', 'hunt10', 'hunt11', 'hunt12', 'hunt13', 'hunt14', 'hunt15', 'hunt16'] as const;
 type Batch = (typeof BATCHES)[number];
 
 /** Where in an episode the item-080 probes act (`episode` calls `at` at each); `pick` is choice mode's ally cards (hunt 13). */
@@ -335,6 +337,22 @@ export const SCENARIOS: Scenario[] = [
   { name: 'flow_lock', query: 'seed=1514&games=all', lockAll: true, batch: 'hunt15' },
   { name: 'pick_rilla', query: 'seed=1515&games=all', slow: true, choice: { via: 'title', ally: 'tiamat', villain: 'rilla', back: true }, batch: 'hunt15' },
   { name: 'pick_tiamat', query: 'seed=1516&games=all', choice: { via: 'bedroom', ally: 'rilla', villain: 'tiamat' }, wrong: true, batch: 'hunt15' },
+  // Hunt 16 (item 220): Evil Julia beside every kind of ally, picked, probed and mashed; the sentence game's turn
+  // that starts by itself; drawn episodes over the nine bedrooms.
+  { name: 'ej_ellie', query: 'seed=1601&villain=julia&ally=ellie&secondary=1&games=all', slow: true, batch: 'hunt16' },
+  { name: 'ej_kronos', query: 'seed=1602&villain=julia&ally=kronos&games=all', wrong: true, batch: 'hunt16' },
+  { name: 'ej_chef', query: 'seed=1603&villain=julia&ally=dada_jason&games=all', batch: 'hunt16' },
+  { name: 'ej_none', query: 'seed=1604&villain=julia&ally=none&secondary=1', batch: 'hunt16' },
+  { name: 'ej_mash', query: 'seed=1605&villain=julia&ally=tiamat&games=all', mash: true, keys: true, batch: 'hunt16' },
+  { name: 'ej_parent', query: 'seed=1606&villain=julia&ally=elsa&games=sentence', parentAll: true, batch: 'hunt16' },
+  { name: 'ej_lock', query: 'seed=1607&villain=julia&ally=dada_matt_lifter&games=sentence', lockAll: true, batch: 'hunt16' },
+  { name: 'ej_reload', query: 'seed=1608&villain=julia&ally=scar&games=all', reloadAt: ['bedroom', 'choice1', 'victory'], batch: 'hunt16' },
+  { name: 'ej_pick', query: 'seed=1609&games=all', choice: { via: 'title', ally: 'smaug', villain: 'julia', back: true }, episodes: 2, batch: 'hunt16' },
+  { name: 'ej_pick_bed', query: 'seed=1610&games=all', choice: { via: 'bedroom', ally: 'meryl', villain: 'julia' }, endMash: true, batch: 'hunt16' },
+  { name: 'sent_mash', query: 'seed=1611&games=sentence', mash: true, batch: 'hunt16' },
+  { name: 'sent_wrong_slow', query: 'seed=1612&games=sentence', wrong: true, slow: true, batch: 'hunt16' },
+  { name: 'sent_solid', query: 'seed=1613&games=sentence&difficulty=2', progress: 'level2', batch: 'hunt16' },
+  { name: 'drawn16', query: 'cast=random&games=all', episodes: 5, batch: 'hunt16' },
 ];
 
 /** What a scenario's store may start from (`Scenario.progress`). */
@@ -365,5 +383,7 @@ export const inSet = (x: Scenario) => (set === 'quick' ? Boolean(x.quick) : set 
 
 /** Whether this run plays hunt 14's own probes (`qa help`, `qa fight`, `qa status`: battles.pw.ts). */
 export const hunt14 = !LOOK && (set === 'hunt14' || set === 'all');
+/** Whether this run plays hunt 16's: `qa bedroom` (bedrooms.pw.ts) and Evil Julia's `qa fight`. */
+export const hunt16 = !LOOK && (set === 'hunt16' || set === 'all');
 /** Whether this run plays the flags and the dev keys (flags.pw.ts). */
 export const flagSet = !LOOK && (set === 'lenses' || set === 'all');

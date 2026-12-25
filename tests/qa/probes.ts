@@ -198,7 +198,7 @@ export function probes(page: Page, sc: Scenario, rec: Recorder, reloadAt: Point 
       // The bedroom's wake-up, the warm-up's intro and the victory scene run on by themselves (W10): a look there.
       // So does the fight up to its frozen move choice (hunt 10): the choice opening, nothing picked, is not a press.
       const opened = Boolean(before.battle && !before.battle.choice && after.battle?.choice?.misses === 0 && after.battle.movePicks === before.battle.movePicks);
-      const flows = p === 'bedroom' || p === 'entry' || p === 'ending' || opened;
+      const flows = p === 'bedroom' || p === 'entry' || p === 'victory' || p === 'ending' || opened;
       if (where(after) !== where(before)) rec.add([{ kind: flows ? 'dadlock-flow' : 'dadlock-leak', severity: flows ? 'look' : 'bug', scene: before.scene, detail: `${p}: ${where(before)} -> ${where(after)}`, key: `dadlock:${p}` }], rec.lastShot);
       if (!badge) rec.add([{ kind: 'dadlock-badge', severity: 'bug', scene: before.scene, detail: `${p}: no DAD LOCK badge while locked`, key: `dadbadge:${p}` }], rec.lastShot);
       await page.keyboard.press('Backquote');

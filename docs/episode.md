@@ -17,8 +17,8 @@ upper case. Yellow (Tab) says the last instruction again, or hints.
    silly things on green from the moment she is up, while the news is told. The room is the one she
    has gone longest without (`src/rules/bedrooms.ts`): her own, or a magic one with a big showpiece
    (snow globe, cauldron, robot, egg, jetpack, vine, carpet and lamp, clock), whoever the cast is. The door shows for the waker's entrance and again once the news is
-   told, hers at once as the helper names the **quest** ("Find the door!" only if she stands
-   still); it sparkles after `DOOR_SPARKLE_MS` (12 s).
+   told, hers at once as the helper names the **quest** ("Find the door!" only if she has
+   not walked off herself; a ride's landing starts that count again); it sparkles after `DOOR_SPARKLE_MS` (12 s).
 3. **Entry hall warm-up** (`src/scenes/EntryScene.ts`). `GRAB.objects` (9) pictures, no
    words. The helper asks for two, one after the other ("let's grab the..."), with a clue by
    the word's level, never the word nor a letter's name: levels 1-2 the sounds by unit as a board

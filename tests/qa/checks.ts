@@ -93,6 +93,9 @@ export function panelIssues(l: Pick<Layout, 'texts' | 'panels'>, scene: string):
   return out;
 }
 
+/** Feet above this and a bedroom's toy is flying: the floor they stand on starts below it. */
+const BEDROOM_FLOOR = 420;
+
 /**
  * Overlaps already ruled on in docs/qa-findings.md (Known issues), a look and not a bug
  * (item 092: every scenario of a sweep reported them): W12's bedroom door
@@ -100,12 +103,16 @@ export function panelIssues(l: Pick<Layout, 'texts' | 'panels'>, scene: string):
  * W5's entry door on the door line, and W21's move-choice pad ring grazed (up
  * to 15 px of its bottom edge) by the partner's face card.
  */
-export function ruledCover(scene: string, target: string, cover: string, overlapH: number): boolean {
+export function ruledCover(scene: string, target: string, cover: string, overlapH: number, feet = Infinity): boolean {
   // Hunt 13 (W66): choice mode's name bubble over a neighbouring card as she walks past: the card in reach
   // is said, nothing on the covered one is read, and the bubble goes as she moves on.
   if (scene === 'Pick' && cover === 'bubble') return true;
   if (cover !== 'dialogue') return false;
   if ((scene === 'Bedroom' || scene === 'Entry') && target === 'door') return true;
+  // Hunt 16: a bedroom's showpiece stands (the vine hangs, the carpet flies) up into the news; its green dot is kept clear (`dotTop`).
+  if (scene === 'Bedroom' && /^(vine|globe|egg|cauldron|robot|jetpack|carpet|clock)$/.test(target)) return true;
+  // Nor is a toy up in the air with a show: it comes down again.
+  if (scene === 'Bedroom' && feet < BEDROOM_FLOOR) return true;
   if (scene === 'Hub' && /^circle/.test(target)) return overlapH <= 30;
   // W44: under a two-row banner the find line's box can sit on a picture's foot (17 to 21 px), and goes as she walks.
   if (scene === 'SentenceRoom') return overlapH <= 22;
@@ -144,7 +151,7 @@ export function coverIssues(l: Pick<Layout, 'texts' | 'targets' | 'covers' | 'hu
       const w = Math.min(t.b[2], c.b[2]) - Math.max(t.b[0], c.b[0]);
       const h = Math.min(t.b[3], c.b[3]) - Math.max(t.b[1], c.b[1]);
       if (w <= 4 || h <= 4) continue;
-      const ruled = ruledCover(scene, t.id, c.kind, h);
+      const ruled = ruledCover(scene, t.id, c.kind, h, t.b[3]);
       out.push({
         kind: ruled ? 'target-covered-ruled' : 'target-covered',
         severity: ruled ? 'look' : 'bug',

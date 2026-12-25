@@ -295,7 +295,10 @@ async function steer(page: Page, x: number, y: number, close: number, at: (s: WW
  */
 export async function choose(page: Page, id?: string): Promise<string> {
   await driver.before?.('room');
-  const s = await until(page, (st) => Boolean(st.room && !st.room.locked && st.room.spots.some((sp) => (id ? sp.id === id : sp.correct === true))), 90_000, `spot ${id ?? 'correct'}`);
+  // A green of the slow child's own may have gone through the hub's door already.
+  const gone = (st: WWState) => Boolean(driver.before && id?.startsWith('door_') && (st.scene !== 'Hub' || st.room?.round?.endsWith(':leaving')));
+  const s = await until(page, (st) => gone(st) || Boolean(st.room && !st.room.locked && st.room.spots.some((sp) => (id ? sp.id === id : sp.correct === true))), 90_000, `spot ${id ?? 'correct'}`);
+  if (gone(s)) return id!;
   const spot = s.room!.spots.find((sp) => (id ? sp.id === id : sp.correct === true))!;
   driver.busy++;
   try {
@@ -358,7 +361,8 @@ export async function playBattle(page: Page, part: number, wrongFirst = false, a
     if (wrongFirst && first) {
       await pickPad(page, c.words.find((w) => w !== c.right)!);
       // A miss keeps the choice: it closes for the partner's line, then opens again.
-      await until(page, (st) => st.battle?.choice?.misses === 1, 10_000, 'the miss counted');
+      // At least one: the checker's slow child may have missed here already.
+      await until(page, (st) => (st.battle?.choice?.misses ?? 0) > c.misses, 10_000, 'the miss counted');
     }
     first = false;
     await pickPad(page, c.right);

@@ -653,7 +653,7 @@ export class SentenceRoom extends HouseSideRoom {
 
   /**
    * The key word is hers now: the pedestals wake as its sounds play, so she may answer over them (item 207);
-   * the find line comes after them only if she has not set off.
+   * the find line comes after them only if she has not set off and stands at no picture.
    */
   private async soundsAndFind(): Promise<void> {
     await this.startFind(false);
@@ -661,8 +661,9 @@ export class SentenceRoom extends HouseSideRoom {
     const from = { x: this.player.x, y: this.player.y };
     const n = this.sounding + 1;
     await this.soundOutAt(this.nearestSpot());
-    // Answered, a hint asked for, or on her way: nothing more to say.
-    if (this.pass !== 'find' || this.sounding !== n || this.setOff(from)) return;
+    // Answered, a hint asked for, on her way or already at a picture: nothing more to say. The line would lock out
+    // the green she is waiting to press there (hunt 16).
+    if (this.pass !== 'find' || this.sounding !== n || this.setOff(from) || this.nearestSpot()) return;
     await this.narrate('room_find');
   }
 

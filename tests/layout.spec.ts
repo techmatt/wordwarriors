@@ -56,6 +56,24 @@ test('hub: "find ZAP!" and the circle line keep the box off the two spots, their
   expectNoErrors(errors);
 });
 
+// Hunt 16: at three rows it hid both things and her between them.
+test('hub: the story\'s longest last line keeps the box off the gift\'s two things and off her', async ({ page }) => {
+  const errors = collectErrors(page);
+  await boot(page, '?scene=house&ally=seraphina&nojourney=1&qa=1');
+  await until(page, (st) => /^hub_seraphina_1_line2$/.test(st.voice.speaking ?? ''), 90_000, 'the line before');
+  await setSpeed(page, 1);
+  const s = await until(page, (st) => /^hub_seraphina_1_line3$/.test(st.voice.speaking ?? ''), 30_000, 'the last line');
+  await page.waitForTimeout(300);
+  const l = await layout(page);
+  expect(coverIssues(l, 'Hub')).toEqual([]);
+  const boxes = l.covers.filter((c) => c.scene === 'Hub' && c.kind === 'dialogue');
+  expect(boxes.length, 'the dialogue box').toBeGreaterThan(0);
+  const me = l.images.filter((i) => i.scene === 'Hub' && i.key === s.room!.player.art).sort((a, b) => b.b[3] - a.b[3])[0]!;
+  expect(boxes.reduce((n, c) => n + inter(c.b, me.b), 0), 'her under the box').toBe(0);
+  await shotIn('layout')(page, 'hub_last_line');
+  expectNoErrors(errors);
+});
+
 test('word machine: "walk on a letter" keeps the box off the tiles', async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=room&slot=a&game=word_machine&nojourney=1&qa=1');

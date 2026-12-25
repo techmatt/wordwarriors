@@ -431,6 +431,9 @@ export abstract class RoomScene extends Phaser.Scene {
       }
   }
 
+  /** The green dot goes no higher than this: a room with tall things keeps it out from under the dialogue box. */
+  protected readonly dotTop: number = 0;
+
   /** The nearest enabled spot within green's reach (`REACH`), the one green picks, or null. */
   protected nearestSpot(): Spot | null {
     let best: Spot | null = null;
@@ -473,7 +476,7 @@ export abstract class RoomScene extends Phaser.Scene {
     }
     if (best) {
       const top = best.dotAbove === undefined ? best.obj.getBounds().top : best.y - best.dotAbove * best.obj.scale;
-      this.dot.setPosition(best.x, top - 26).setVisible(!this.locked && this.takes(best));
+      this.dot.setPosition(best.x, Math.max(top - 26, this.dotTop)).setVisible(!this.locked && this.takes(best));
     } else this.dot.setVisible(false);
 
     // Free play: green jumps only when it means nothing else here, yellow casts

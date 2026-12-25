@@ -105,9 +105,10 @@ export class BattleVolleys {
       const ask = asks[i];
       if (ask) await this.b.throwChoice(ask, i + 1);
       this.b.show.volley();
-      await this.useFetched(ask ? [ask.right, ...words.filter((w) => w !== ask.right)] : words);
+      const thrown = ask ? [ask.right, ...words.filter((w) => w !== ask.right)] : words;
+      await this.useFetched(thrown);
       // The last beat's gap is short: the runes (or the move choice's own pause) come next (hunt 11, M62).
-      await this.b.wait(Math.max(this.b.show.answer(), i === beats.length - 1 ? gap * LAST_VOLLEY_SHARE : gap));
+      await this.b.wait(Math.max(this.b.show.answer(FETCH_BY_WORD[thrown.at(-1)!]?.ability), i === beats.length - 1 ? gap * LAST_VOLLEY_SHARE : gap));
     }
   }
 

@@ -33,7 +33,8 @@ export class Carpet extends Showpiece {
   private lamp!: Phaser.GameObjects.Image;
   private spout: Point = { x: 0, y: 0 };
   private flight: Flight | null = null;
-  private rider: { toy: Toy; x: number } | null = null;
+  /** Who rides with her: `x` how far beside her now, `side` the side it is making for (behind her as she flies). */
+  private rider: { toy: Toy; x: number; side: number } | null = null;
   private rides = 0;
   private rubs = 0;
   private gag: Gag | '' = '';
@@ -66,14 +67,17 @@ export class Carpet extends Showpiece {
     const ride = RIDES[this.rides % RIDES.length]!;
     // From the second ride on somebody comes too: the toy nearest the carpet, a different one each time.
     const near = [...r.toys].sort((a, b) => Math.hypot(a.home.x - this.spot.x, a.home.y - this.spot.y) - Math.hypot(b.home.x - this.spot.x, b.home.y - this.spot.y));
-    this.rider = this.rides ? { toy: near[(this.rides - 1) % near.length]!, x: 74 } : null;
+    this.rider = this.rides ? { toy: near[(this.rides - 1) % near.length]!, x: -74, side: -1 } : null;
     this.rides++;
     this.busy = true;
     this.riding = true;
     const { hero } = r;
     const from = { x: hero.x, y: hero.y };
+    const toy = this.rider?.toy;
+    const its = toy && { ...toy.home };
+    toy?.settle();
     sfxBoing();
-    // On she hops; up it wobbles.
+    // On she hops, and whoever comes too; up it wobbles.
     run(
       scene,
       300,
@@ -81,6 +85,10 @@ export class Carpet extends Showpiece {
         hero.place(lerp(from.x, this.spot.x, k), lerp(from.y, 500, k));
         hero.rise = lerp(0, 500 - (this.spot.y - 34), k) + Math.sin(k * Math.PI) * 60;
         hero.over = 431;
+        if (!toy || !its) return;
+        toy.home.x = lerp(its.x, this.spot.x - 74, k);
+        toy.home.y = lerp(its.y, 500, k);
+        toy.rise = hero.rise + Math.sin(k * Math.PI) * 50;
       },
       () => {
         sfxSummon();
@@ -114,8 +122,12 @@ export class Carpet extends Showpiece {
     this.spot.obj.setPosition(hero.x - (rx - 0.5) * this.rug.displayWidth, feet + (1 - ry) * this.rug.displayHeight + wave * 3).setDepth(430.8);
     this.rug.setAngle(tilt);
     if (this.rider) {
-      const { toy, x } = this.rider;
-      toy.home.x = hero.x - Math.sign(f.vx || 1) * x;
+      const { rider } = this;
+      const { toy } = rider;
+      // It scuttles round behind her when she turns; hovering, it stays where it is.
+      if (Math.abs(f.vx) > 40) rider.side = -Math.sign(f.vx);
+      rider.x += (rider.side * 74 - rider.x) * Math.min(1, dt * 8);
+      toy.home.x = hero.x + rider.x;
       toy.home.y = hero.y;
       toy.rise = hero.rise + wave * 3 - 6;
       toy.obj.setDepth(430.9);
@@ -310,15 +322,17 @@ export class Carpet extends Showpiece {
         sfxKnock(600);
         squash(scene, g, s, s, 0.35, 130);
         scene.tweens.add({ targets: g, y: STAGE.y - 60, duration: 230, yoyo: true, repeat: 2, ease: 'Quad.easeOut' });
+        // Not one that is in the middle of its own trick, then or as they turn back (hunt 16: it cut the trick short).
         r.toys.forEach((t, i) =>
           this.after(i * 70, () => {
             sfxNote(8 - i);
+            if (t.busy) return;
             const h = t.img.displayHeight;
             scene.tweens.add({ targets: t.img, angle: 180, y: -h, duration: 330, ease: 'Back.easeOut' });
             t.jump(46, 170);
           }),
         );
-        this.after(3000, () => { sfxBoing(); r.toys.forEach((t) => { scene.tweens.add({ targets: t.img, angle: 0, y: 0, duration: 300, ease: 'Back.easeOut', onComplete: () => t.rest() }); t.jump(40, 150); }); });
+        this.after(3000, () => { sfxBoing(); r.toys.filter((t) => !t.busy).forEach((t) => { scene.tweens.add({ targets: t.img, angle: 0, y: 0, duration: 300, ease: 'Back.easeOut', onComplete: () => { if (!t.busy) t.rest(); } }); t.jump(40, 150); }); });
         return 3500;
       case 'disco':
         this.beats(14, 220, (i) => {

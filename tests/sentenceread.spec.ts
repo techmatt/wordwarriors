@@ -9,7 +9,7 @@
 
 import { test, expect } from '@playwright/test';
 import { tokenWord } from '../content/phonics/sentences';
-import { boot, choose, collectErrors, expectNoErrors, press, seedSolidFrames, until } from './harness';
+import { boot, choose, collectErrors, expectNoErrors, place, press, seedSolidFrames, until } from './harness';
 import { wordLine } from '../content/voice/ids';
 
 test('sentence room: her turn reads the sentence by itself and sounds out the key word; her green on a picture answers', async ({ page }) => {
@@ -92,5 +92,27 @@ test('standing still in the sentence room, she hears the same find line again, n
   const s = await until(page, (st) => finds(st.voice.history).length === 2, 40_000, 'the find line twice');
   const [first, again] = finds(s.voice.history);
   expect(again).toBe(first);
+  expectNoErrors(errors);
+});
+
+// Hunt 16: she walked to a picture while the sentence was read and waited there; after the sounds the room locked again
+// to tell her to walk to it, and her green was refused.
+test('already at the right picture when the sounds end: her green answers, and she is not told to walk to it', async ({ page }) => {
+  const errors = collectErrors(page);
+  const url = '?scene=room&slot=a&nojourney=1&difficulty=2&seed=1621';
+  await seedSolidFrames(page);
+  await boot(page, url);
+  const first = await until(page, (st) => st.room?.sentence?.pass === 'find' && st.room.spots.length === 3, 30_000, 'where the pictures are');
+  const right = first.room!.spots.find((sp) => sp.correct)!;
+  await page.evaluate(() => localStorage.clear());
+  await seedSolidFrames(page);
+  await boot(page, url);
+  await until(page, (st) => st.room?.sentence?.pass === 'read', 30_000, 'the read');
+  await place(page, right.x, right.y + 30);
+  const dot = await until(page, (st) => st.room?.sentence?.pass === 'find' && st.room.dot === right.id, 30_000, 'the dot, the sounds done');
+  expect(dot.room!.locked).toBe(false);
+  await press(page, 'green');
+  const done = await until(page, (st) => st.room?.sentence?.pass !== 'find', 5000, 'answered at once');
+  expect(done.voice.history.filter((id) => /_room_find/.test(id))).toEqual([]);
   expectNoErrors(errors);
 });

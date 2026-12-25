@@ -62,8 +62,7 @@ export class SnowGlobe extends Showpiece {
     if (act === 'ball') {
       this.ballRolls(this.balls.length);
       this.hold(1250);
-    }
-    if (act === 'alive') this.wake();
+    } else if (act === 'alive') this.wake();
     else if (act === 'fight') this.fight();
     else if (act === 'ice') this.ice();
     else if (act === 'little') this.little();

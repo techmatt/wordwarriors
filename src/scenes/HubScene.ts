@@ -135,11 +135,12 @@ export class HubScene extends RoomScene {
    * went to the bottom over her, the cursor they tell her to walk, or (the
    * gift scene's last line, as the doors light) to the top over the door signs.
    * So does the line sending her to the circle (item 089): kept off the circle
-   * at the bottom, the full-width box went to the top over the gift's card.
+   * at the bottom, the full-width box went to the top over the gift's card. And the story's last line, as the
+   * gift's two things pop in: three full-width rows hid both, and her between them (hunt 16).
    */
   protected override narrowLine(u: Utterance): boolean {
     const ids = hubScene().ids;
-    return moveKeyWord(u.id, GIFT_LINES) !== undefined || isVariant(u.id, this.nar('house_doors')) || isVariant(u.id, this.nar('house_more')) || u.id === ids.done || u.id === ids.circle;
+    return moveKeyWord(u.id, GIFT_LINES) !== undefined || isVariant(u.id, this.nar('house_doors')) || isVariant(u.id, this.nar('house_more')) || u.id === ids.lines.at(-1) || u.id === ids.done || u.id === ids.circle;
   }
 
   /** The box never prints the gift's word ("FIND …!") until she has found it written, as at the move choice. */

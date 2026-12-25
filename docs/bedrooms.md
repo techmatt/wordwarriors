@@ -13,6 +13,9 @@ art:bedroom`) says which look each wears, where things are in it, and whether Ma
 it: only then do episodes draw it. A `BedroomObject` is `{ id, glyph, look, x, y,
 w, h, reaction, sound? }`, no words; art `obj_<id>`, ids unique.
 
+A magic room keeps the news at the top, over its showpiece's head (`keepOut`), and the green dot under three lines
+of it (`dotTop`). `room.bedroom.loose` (the test hook) names everything not back in its place, for tests and `npm run qa`.
+
 ## Add a bedroom
 
 One `magic({...})` entry in `BEDROOMS` plus its pictures; layout, draw, art ids and the news follow.

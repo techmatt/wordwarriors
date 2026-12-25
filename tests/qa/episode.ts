@@ -152,7 +152,10 @@ export async function episode(page: Page, sc: Scenario, rec: Recorder, at: (p: P
     await rec.capture('victory_end');
     await pastRecap(page);
   }
-  rec.endingId = (await until(page, (s) => s.scene === 'Ending' && Boolean(s.ending?.id), 60_000, 'the victory scene')).ending!.id;
+  // Under the dad lock's probe the recap and the ending run on by themselves: already at THE END is no stall.
+  const end = await until(page, (s) => (s.scene === 'Ending' && Boolean(s.ending?.id)) || s.scene === 'TheEnd', 60_000, 'the victory scene');
+  if (end.ending) rec.endingId = end.ending.id;
+  if (end.scene === 'TheEnd') return;
   await page.waitForTimeout(1500);
   if (probing(sc)) await at('ending');
   else await rec.capture('ending');

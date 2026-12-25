@@ -84,8 +84,8 @@ export interface FightStage {
   onCast(f: Fighter, ab: AbilitySpec): void;
   /** A volley of the bag, the runes or the combo is on its way (item 219: Evil Julia changes her costume). */
   volley(): void;
-  /** That has landed: the style's reply, and the least time it needs before the next beat, s (0: none). */
-  answer(): number;
+  /** That has been fired, `last` the last of it: the style's reply, and the least time it needs before the next beat, s (0: none). */
+  answer(last?: AbilitySpec): number;
   /** Her right pick fired `ab` from `f`: the style's own flourish on the super. */
   superMove(f: Fighter, ab: AbilitySpec, word: string): void;
   /** Where the combo's partner `b` goes to fire with `a`: side by side, unless the style keeps its own. */
@@ -215,7 +215,7 @@ export class BaseStage implements FightStage {
   onHit(_target: Fighter, _power: number): void {}
   onCast(_f: Fighter, _ab: AbilitySpec): void {}
   volley(): void {}
-  answer(): number {
+  answer(_last?: AbilitySpec): number {
     return 0;
   }
   superMove(_f: Fighter, _ab: AbilitySpec, _word: string): void {}

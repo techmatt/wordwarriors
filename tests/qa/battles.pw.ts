@@ -12,7 +12,7 @@ import { EFFECT_BY_WORD } from '../../content/phonics/effects';
 import { SPEED, boot, castLands, choose, collectErrors, inTheFight, place, playBattle, press, seedProgress, slideAcross, state, until, type WWState } from '../harness';
 import { qaSince } from './probe';
 import { OUT, Recorder } from './recorder';
-import { hunt14, seededProgress } from './scenarios';
+import { hunt14, hunt16, seededProgress } from './scenarios';
 
 /** The families of sound a hint may play: a letter's sound, or (the rhyme room's miss) a word she may hear. */
 const HELPS = /^(letter_|word_)|x_name/;
@@ -107,11 +107,12 @@ for (const [name, query] of Object.entries(HELP_ROOMS)) {
  * a giant, a big flyer, a rider, a broom, a snake, nobody. A shot every `BEAT_MS` besides the usual moments, since a
  * stage's beats are silent. Every other battle answers wrong first. `QA_SET=hunt14`, `-g "qa fight"`.
  */
-const FIGHT_VILLAINS = ['jasmine', 'seraphina', 'anna', 'meryl', 'scar', 'kronos', 'rilla'];
+const FIGHT_VILLAINS = ['jasmine', 'seraphina', 'anna', 'meryl', 'scar', 'kronos', 'rilla', 'julia'];
 const FIGHT_ALLIES = ['ellie', 'dada_matt_lifter', 'kronos', 'smaug', 'meryl', 'bavmorda', 'jormungandr', 'none'];
 const BEAT_MS = 700;
 FIGHT_VILLAINS.forEach((villain, v) => {
-  if (!hunt14) return;
+  // Evil Julia (item 219) is hunt 16's.
+  if (!(villain === 'julia' ? hunt16 : hunt14)) return;
   FIGHT_ALLIES.forEach((ally, a) => {
     if (ally === villain) return;
     test(`qa fight ${villain} ${ally}`, async ({ page }) => {

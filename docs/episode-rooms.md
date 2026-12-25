@@ -19,7 +19,7 @@ pulses in silence (skipped once the frame is solid, from `DIFFICULTY` 2, and alw
 second sentence). Pass 2 is hers and starts by itself ("Your turn to read!"): the
 sentence is read, each word lit as said, up to the key word, which lights in silence and is
 sounded out one sound at a time (SH one sound; never blended, never the word) as three things
-wake on pedestals (yellow sounds the word out again); she walks to the one it names and presses green, over the sounds if she likes. Right:
+wake on pedestals (yellow sounds the word out again); she walks to the one it names and presses green, over the sounds if she likes. The find line follows only if she is still where she began, at no picture. Right:
 the whole sentence is read back and the thing flies into her bag. Wrong: a funny retry.
 
 About one in three (`LITTLE.sentence`, item 206) has a **gap** instead: a little word fell out

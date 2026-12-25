@@ -635,4 +635,8 @@ export function react(r: ToyRoom, t: Toy): void {
     t.busy = false;
     t.rest();
   });
+  // A slow frame can end the trick's own motion after that, and leave it tipped over or off its place (hunt 16).
+  r.scene.time.delayedCall(ms + 200, () => {
+    if (!t.busy) t.rest();
+  });
 }
