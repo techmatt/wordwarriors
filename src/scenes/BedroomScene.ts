@@ -36,10 +36,11 @@ import { cardArt } from '../../content/art/assets';
 import { ABOUT, type BedroomAt } from '../../content/house/bedroomAt';
 import { BEDROOM_LOOKS } from '../../content/house/bedroomLooks';
 import { BEDROOM_BY_ID, bedroomArt, bedsetArt, setPieces, type BedroomSpec } from '../../content/house/bedrooms';
+import { hoHos } from '../../content/battle/cries';
 import { personOf } from '../../content/battle/roster';
 import { fighterId, tauntLine, wakeCastKey, wakeLine } from '../../content/voice/ids';
 import { voiceBus } from '../voice/VoiceBus';
-import { sfxBoing, sfxBoom, sfxSelect, sfxSummon, sfxWhoosh } from '../audio/sfx';
+import { sfxBoing, sfxBoom, sfxHoHo, sfxSelect, sfxSummon, sfxWhoosh } from '../audio/sfx';
 import { DEPTH, DOOR_SPARKLE_MS, GAME_HEIGHT, GAME_WIDTH, WAKE_WAIT_MS } from '../config';
 import { bedroomTaunt, episode, helper, questSetupLine, startChoice, wakeKey, walkArt, waker as wakerId, type Step } from '../episode/Episode';
 import { tauntsSaid } from '../episode/lineVariants';
@@ -239,6 +240,7 @@ export class BedroomScene extends RoomScene {
       popIn(this, f.obj, f.obj.scale);
       burst(this, hx, hy - 70, { count: 50, colors: [0xffffff, 0xff9ad5, 0x7ad9ff, 0xffd23f] });
       sfxSummon();
+      if (hoHos(h)) sfxHoHo();
       this.time.delayedCall(400, () => f.setBob(7, 650));
       await this.tellLines(wakeLine(w, wakeCastKey('helper', personOf(h))));
     }

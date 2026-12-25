@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test';
 
 import { personOf } from '../content/battle/roster';
-import { ALWAYS_VILLAIN } from '../src/config';
+import { ALWAYS_ALLY, ALWAYS_VILLAIN } from '../src/config';
 import { boot, collectErrors, expectNoErrors, press, until } from './harness';
 
 test('a drawn episode remembers its cast and variants as she walks into the bedroom, its rooms and games with the plan', async ({ page }) => {
@@ -31,15 +31,17 @@ test('a drawn episode remembers its cast and variants as she walks into the bedr
   expectNoErrors(errors);
 });
 
-test('started as she starts it: the villain ALWAYS_VILLAIN names, not met in her rotation; none named, a drawn one', async ({ page }) => {
+test('started as she starts it: the villain ALWAYS_VILLAIN names and the ally ALWAYS_ALLY does, not met in her rotations; none named, a drawn one', async ({ page }) => {
   const errors = collectErrors(page);
-  await boot(page, '?cast=random&games=all&villain=');
+  await boot(page, '?cast=random&games=all&villain=&ally=');
   await until(page, (st) => st.scene === 'Title', 30_000, 'title');
   await page.waitForTimeout(500);
   await press(page, 'green');
   const bed = await until(page, (st) => st.scene === 'Bedroom' && Boolean(st.progress.recent?.line_up), 30_000, 'bedroom');
   expect(bed.progress.recent.villain ?? []).toEqual(ALWAYS_VILLAIN ? [] : [bed.episode.villain]);
   if (ALWAYS_VILLAIN) expect(bed.episode.villain).toBe(ALWAYS_VILLAIN);
+  expect(bed.progress.recent.ally ?? []).toEqual(ALWAYS_ALLY ? [] : [personOf(bed.episode.ally!)]);
+  if (ALWAYS_ALLY) expect(personOf(bed.episode.ally!)).toBe(ALWAYS_ALLY);
   expectNoErrors(errors);
 });
 

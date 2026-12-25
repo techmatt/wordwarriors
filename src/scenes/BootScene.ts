@@ -35,10 +35,10 @@
 
 import Phaser from 'phaser';
 
-import { CHARACTER_BY_ID, formId } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, VILLAIN_BY_ID, formId } from '../../content/battle/roster';
 import { NO_BAG_COPY } from '../../content/phonics/sentences';
 import { group } from '../../content/voice/ids';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { ALWAYS_ALLY, ALWAYS_VILLAIN, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { enterRoom, episode, episodeGroups, giftWord, grabPlan, isStepKind, jumpTo, planFor, seedRands, setCastOptions, startStep, steps, type PrepGame, type Slot } from '../episode/Episode';
 import { DADS, isDad, type CastOverrides } from '../rules/cast';
 import { setDifficulty } from '../rules/difficulty';
@@ -61,7 +61,7 @@ import { openParent } from './ParentScene';
  *                                style, rooms, games and words
  *   ?cast=default                the fixed default episode (EPISODE_DEFAULTS; the tests' default)
  *   ?hero= ?ally= ?villain=      roster ids; a dad's form by its id (ally=dada_matt_lifter); ally=none
- *   ?villain=draw                the normal villain draw, whatever ALWAYS_VILLAIN says (the tests')
+ *   ?villain=draw ?ally=draw     the normal draw, whatever ALWAYS_VILLAIN / ALWAYS_ALLY says (the tests')
  *   ?form=lifter,warlock         the dads' forms by name (builder lifter cyber blade; chef warrior warlock)
  *   ?primary=dada_jason|none     who wakes her; ?secondary=1|0 whether the other dad comes in too
  *   ?place=forest_gym|home       the quest place, whoever the helper is (to look at a place)
@@ -80,7 +80,7 @@ function castOptions(q: URLSearchParams): Parameters<typeof setCastOptions>[0] {
   const ally = q.get('ally') === 'none' ? null : id('ally');
   if (ally !== undefined) overrides.ally = ally;
   const villain = id('villain');
-  if (villain) overrides.villain = villain;
+  if (villain && VILLAIN_BY_ID[villain]) overrides.villain = villain;
   const forms = q.get('form');
   if (forms) {
     overrides.forms = {};
@@ -99,7 +99,7 @@ function castOptions(q: URLSearchParams): Parameters<typeof setCastOptions>[0] {
     overrides,
     ...(seed !== null && Number.isFinite(Number(seed)) ? seedRands(Number(seed)) : {}),
     ...(q.get('cast') === 'default' ? { fixed: true } : q.get('cast') === 'random' ? { fixed: false } : {}),
-    ...(q.get('villain') === 'draw' ? { always: '' } : {}),
+    always: { villain: q.get('villain') === 'draw' ? '' : ALWAYS_VILLAIN, ally: q.get('ally') === 'draw' ? '' : ALWAYS_ALLY },
     ...(q.get('place') ? { place: q.get('place') } : {}),
     ...(q.get('fight') ? { fight: q.get('fight') } : {}),
     ...(q.get('bedroom') ? { bedroom: q.get('bedroom') } : {}),

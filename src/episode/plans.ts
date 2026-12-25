@@ -249,7 +249,7 @@ function grabWords(): string[] {
     const gift = giftWord();
     // Not a word she reads on either battle's pads (planned up front, the gift among them), nor the villain's named
     // counter word (HAT for Evil Tiamat): that would keep her named counter out this episode.
-    const named = CHARACTER_BY_ID[episode.villain]?.counter.word;
+    const named = CHARACTER_BY_ID[episode.villain]?.counter?.word;
     const avoid = [gift, ...rightPads(movePlan()), ...(named ? [named] : []), ...(episode.house.plan ? readingWords() : [])];
     // `level` is read when the hall opens, `misses` counted there: kept here so a trip to the parent page loses neither.
     // `?grab=king` (tests, item 085): that word first, when the hall can ask for it.

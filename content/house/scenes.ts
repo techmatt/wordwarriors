@@ -503,6 +503,24 @@ export const HUB_SCENES: Record<string, HubStory[]> = {
       'Now give a happy thump with me, and shout...',
     ], TRAINING('to do the happy thump'), 'That was the best shoulder ride ever, let\'s look around!'),
   ],
+  // Item 223: a present from his sack, a ride's magic word, and the elves' baking.
+  santa: [
+    S('prop_present', [
+      'I looked in my big sack, and there was one present left, just for you!',
+      'It wiggled and jiggled in there all night long.',
+      'Pull the ribbon, and out it comes...',
+    ], BLANKET('to open the present'), 'You are at the very top of my nice list, let\'s look around!'),
+    S('prop_sleigh', [
+      'The reindeer are ready, and the sleigh is all shiny and bright.',
+      'But a sleigh only flies when somebody shouts the flying word.',
+      'Hold on tight, and shout...',
+    ], LAUNCH('to fly the sleigh'), 'You are a real sleigh driver now, let\'s look around!'),
+    S('🍪', [
+      'My elves baked a giant cookie, just for you.',
+      'They hid a surprise in the middle, and they giggled all morning.',
+      'Take a big bite, and it goes...',
+    ], PLATE('to eat the cookie'), 'You left crumbs on your chin, just like me, let\'s look around!'),
+  ],
 };
 
 /**

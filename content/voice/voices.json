@@ -38,6 +38,7 @@
     "meryl": { "voice": "en-US-EmmaNeural", "rate": "-4%", "pitch": "+12Hz" },
     "meryl_evil": { "voice": "en-US-EmmaNeural", "rate": "-10%", "pitch": "-22Hz" },
     "kronos": { "voice": "en-US-EricNeural", "rate": "-12%", "pitch": "-15Hz" },
-    "kronos_evil": { "voice": "en-US-EricNeural", "rate": "-20%", "pitch": "-45Hz" }
+    "kronos_evil": { "voice": "en-US-EricNeural", "rate": "-20%", "pitch": "-45Hz" },
+    "santa": { "voice": "en-US-AndrewNeural", "rate": "-10%", "pitch": "-14Hz" }
   }
 }

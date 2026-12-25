@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { OUTFITS } from '../../content/battle/outfits';
-import { CHARACTER_BY_ID, DEFAULT_COMBO, PERSONS, ROSTER, comboFor, formsOf, personOf } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, DEFAULT_COMBO, PERSONS, ROSTER, VILLAINS, comboFor, formsOf, personOf } from '../../content/battle/roster';
 import { HOME, PLACES, PLACE_BY_ID, SIDE_ROOM_BY_ID, hubArt } from '../../content/house/house';
 import { HOME_QUEST, QUESTS, questFor, questSetup } from '../../content/house/quests';
 import { ANY_SCENES, CASTERS, HUB_SCENES, hubStory, type GiftSpot } from '../../content/house/scenes';
@@ -82,8 +82,11 @@ test('cast (items 199 and 219, Matt): Evil Julia is a villain, and no other fami
   for (const id of family) assert.ok(!mayBeVillain(id), id);
   for (const p of NEVER_VILLAINS) assert.ok(!ACTIVE_CAST.villains.includes(p), p);
   for (const v of ['seraphina', 'scar', 'meryl', 'jasmine', 'anna', 'rilla']) assert.ok(ACTIVE_CAST.villains.includes(v) && mayBeVillain(v), v);
-  // Item 208: everybody but the family is on both lists; she is always the hero, never an ally.
-  assert.deepEqual([...ACTIVE_CAST.allies.filter((p) => !NEVER_VILLAINS.includes(p)), 'julia'].sort(), [...ACTIVE_CAST.villains].sort());
+  // Item 208: everybody but the family is on both lists; she is always the hero, never an ally. Santa is the one
+  // exception, an ally only (item 223).
+  const both = ACTIVE_CAST.allies.filter((p) => !NEVER_VILLAINS.includes(p) && CHARACTER_BY_ID[p]!.evil);
+  assert.deepEqual(ROSTER.filter((c) => !c.evil).map((c) => c.id), ['santa']);
+  assert.deepEqual([...both, 'julia'].sort(), [...ACTIVE_CAST.villains].sort());
   // Choice mode's cards: all of the active villains but the ally, Evil Julia against every one.
   for (const ally of ACTIVE_CAST.allies.flatMap((p) => formsOf(p).map((f) => f.id))) {
     const cards = choiceVillains('julia', ally);
@@ -100,7 +103,7 @@ test('cast (items 199 and 219, Matt): Evil Julia is a villain, and no other fami
 test('cast: the active cast (item 028) draws only its allies and villains, every pair of them, dads in every form', () => {
   const rand = seededRand(11);
   const pairs = new Set<string>();
-  // Half as many again (item 208): 22 forms against 14 villains.
+  // Half as many again (item 208): 23 forms against 15 villains.
   for (let i = 0; i < N * 1.5; i++) {
     const c = drawCast({ hero: 'julia' }, rand);
     assert.ok(ACTIVE_CAST.villains.includes(personOf(c.villain)), `villain ${c.villain}`);
@@ -108,7 +111,7 @@ test('cast: the active cast (item 028) draws only its allies and villains, every
     pairs.add(`${c.ally}+${c.villain}`);
   }
   const allyForms = ACTIVE_CAST.allies.flatMap((p) => formsOf(p).map((f) => f.id));
-  assert.equal(allyForms.length, 22, 'four Dada Matts, three Dada Jasons, Scar, Ellie, Seraphina, Elsa, Anna, Jasmine, Ozymandias, Moriarty, Bluerilla, Meryl, Smaug, Jormungandr, Kronos, Bavmorda and Tiamat');
+  assert.equal(allyForms.length, 23, 'four Dada Matts, three Dada Jasons, Scar, Ellie, Seraphina, Elsa, Anna, Jasmine, Ozymandias, Moriarty, Bluerilla, Meryl, Smaug, Jormungandr, Kronos, Bavmorda, Tiamat and Santa');
   // Item 115: Elsa, Ozymandias and Moriarty are both (item 194: Smaug and Jormungandr too), and nobody is her own villain.
   for (const a of allyForms) for (const v of ACTIVE_CAST.villains) if (personOf(a) !== v) assert.ok(pairs.has(`${a}+${v}`), `${a} + ${v}`);
   for (const p of pairs) {
@@ -199,7 +202,7 @@ test('M2: the phonics voice shows Dada Matt only when he is in the episode on he
 });
 
 test('forms: every dad form has its good, evil and face art, and its outfits are drawn', () => {
-  for (const c of ROSTER.filter((x) => x.person)) {
+  for (const c of VILLAINS.filter((x) => x.person)) {
     for (const id of [`char_${c.id}_good`, `char_${c.id}_evil`, `face_${c.id}`, `item_${c.counter.id}`]) assert.ok(ART_BY_ID[id], id);
   }
   for (const list of Object.values(OUTFITS)) for (const o of list) assert.ok(ART_BY_ID[o.art] && ART_BY_ID[o.face], o.id);

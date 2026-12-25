@@ -57,8 +57,9 @@ Every browser test plays the fixed default episode (the harness adds `cast=defau
 its rooms play the sentence game (`games=sentence`) unless the URL asks otherwise (`seed=`
 for a draw, `game=word_machine`, `games=all` for the real pool). `FORCE_PHONICS_ROOM` and
 `SHIFTER_ROOM` follow the same rule: only `games=all` gets their rooms behind doors a and b.
-A drawn villain is the normal draw's whatever `ALWAYS_VILLAIN` says: the harness adds `villain=draw`
-(`villain=` empty plays the setting), node tests and simulations pass `always: ''` to `setCastOptions`.
+A drawn villain or ally is the normal draw's whatever `ALWAYS_VILLAIN` and `ALWAYS_ALLY` say: the harness adds
+`villain=draw` and `ally=draw` (`villain=`, `ally=` empty play the settings), node tests and simulations pass
+`always: {}` to `setCastOptions`.
 
 Drawn casts: `tests/entry.spec.ts` (two seeds, bedroom to hub; also the warm-up's clue
 levels, misses and F9), `tests/soak.spec.ts` (two whole episodes, seed 1 and the next draw,
@@ -98,7 +99,7 @@ Smaug (about 10 s a part, plus no ally and a dad ally); its walks are answered w
 `story_*` and `pairs_*` (ignored).
 
 **Every ally × villain pair:** `npm run test:pairs` (about 35 s a pair, one at a time without
-`--fully-parallel`: about 2.9 h for all 294). Off unless run by that script or with `WW_PAIRS` set, a
+`--fully-parallel`: about 3.2 h for all 331). Off unless run by that script or with `WW_PAIRS` set, a
 substring of `<ally>+<villain>` (`WW_PAIRS=scar+ npm run test:pairs` one ally, `+elsa` one villain).
 `WW_PAIRS_FROM=battle` plays only the battles and the victory: use it when the question is how a fight
 looks. A test's title is `<ally> + <villain>: …`, so several allies: `WW_PAIRS=+ npx playwright test

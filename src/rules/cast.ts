@@ -16,6 +16,7 @@
  *     hero nor the villain; a dad sometimes, in his episode form. Her last
  *     allies sit out while two are left to choose from, and each dad's last
  *     forms while one is (items 067 and 121, src/rules/recent.ts `fresh`).
+ *     While `ALWAYS_ALLY` names one, it is always that one (item 223).
  *   - The primary dad wakes her (and narrates when there is no ally): Dada
  *     Matt 60% of the time, Dada Jason 40%. In half the episodes the other dad
  *     comes into the bedroom too, as the secondary. A dad already playing the
@@ -26,7 +27,7 @@
  * `?primary=`, `?secondary=`, src/scenes/BootScene.ts); what is left is drawn.
  */
 
-import { DADS, PERSONS, canFace, formId, formsOf, personOf } from '../../content/battle/roster';
+import { DADS, PERSONS, VILLAIN_BY_ID, canFace, formId, formsOf, personOf } from '../../content/battle/roster';
 import { ACTIVE_CAST, CAST_ODDS, NEVER_VILLAINS } from '../config';
 import { pick, type Rand } from './random';
 import { fresh } from './recent';
@@ -63,6 +64,11 @@ export interface CastOverrides {
   chosen?: { ally?: string | undefined; villain?: string | undefined };
 }
 
+export interface AlwaysCast {
+  villain?: string;
+  ally?: string;
+}
+
 export interface CastInput {
   hero: string;
   /** Her recent villains (persons), newest last: avoided while any other is left. */
@@ -71,8 +77,11 @@ export interface CastInput {
   recentAllies?: string[];
   /** Each dad's recent forms (roster ids), newest last (item 067): avoided the same way. */
   recentForms?: Partial<Record<string, string[]>>;
-  /** The villain (a person) every draw gives (`ALWAYS_VILLAIN`), unless he is her ally or cannot be the villain; '' or none is the normal draw. */
-  always?: string;
+  /**
+   * The persons every draw gives (`ALWAYS_VILLAIN`, `ALWAYS_ALLY`); '' or none is the normal draw. The villain,
+   * unless he is her ally or cannot be one; the ally, unless she is the hero or the villain asked for.
+   */
+  always?: AlwaysCast;
   overrides?: CastOverrides;
 }
 
@@ -85,8 +94,8 @@ function activePersons(active: readonly string[]): string[] {
   return on.length ? on : all;
 }
 
-/** Whether a character (or a form of one) may be drawn or offered as the villain: never her family (Matt, item 199), but for Evil Julia (item 219). */
-export const mayBeVillain = (id: string): boolean => !NEVER_VILLAINS.includes(personOf(id));
+/** Whether a character (or a form of one) may be drawn or offered as the villain: never her family (Matt, item 199), but for Evil Julia (item 219), nor an ally only (Santa, item 223). */
+export const mayBeVillain = (id: string): boolean => Boolean(VILLAIN_BY_ID[id]) && !NEVER_VILLAINS.includes(personOf(id));
 
 /** The active villains, as persons, less her family; when that leaves nobody, everybody else in the roster. */
 function villainPersons(active: readonly string[]): string[] {
@@ -124,11 +133,16 @@ export function drawCast(input: CastInput, rand: Rand = Math.random, active: { a
   const fixedAlly = o.chosen?.ally ? inForm(o.chosen.ally) : o.ally;
   const fixedVillain = o.chosen?.villain ? inForm(o.chosen.villain) : o.villain;
 
+  // The ally every draw gives, when nobody else is asked for: not the hero, nor the villain asked for.
+  const alwaysAlly = fixedAlly === undefined
+    ? PERSONS.find((c) => c.id === input.always?.ally && c.id !== heroPerson && c.id !== (fixedVillain ? personOf(fixedVillain) : input.always?.villain))?.id
+    : undefined;
+
   // The villain. Never a dad in a draw (item 199), so one is always left to wake her.
   let villain: string;
   if (fixedVillain) villain = fixedVillain;
   else {
-    const allyPerson = fixedAlly ? personOf(fixedAlly) : null;
+    const allyPerson = fixedAlly ? personOf(fixedAlly) : (alwaysAlly ?? null);
     // When no active villain can play (a fixed ally or hero who is the only
     // one), the whole roster less her family is drawn from instead.
     const can = (p: string) => canFace(hero, p) && p !== allyPerson;
@@ -137,7 +151,7 @@ export function drawCast(input: CastInput, rand: Rand = Math.random, active: { a
     // Her last few villains sit out, but always leaving two to choose from, and
     // never last episode's while another is left; one who has left the pool
     // (switched off in ACTIVE_CAST) no longer counts (item 078).
-    const always = PERSONS.find((c) => c.id === input.always && mayBeVillain(c.id) && can(c.id));
+    const always = PERSONS.find((c) => c.id === input.always?.villain && mayBeVillain(c.id) && can(c.id));
     villain = always?.id ?? pick(fresh(ok, input.recent ?? []), rand);
   }
   const villainPerson = personOf(villain);
@@ -145,6 +159,7 @@ export function drawCast(input: CastInput, rand: Rand = Math.random, active: { a
   // The ally.
   let ally: string | null;
   if (fixedAlly !== undefined) ally = fixedAlly;
+  else if (alwaysAlly) ally = inForm(alwaysAlly);
   else {
     const pool = activePersons(active.allies).filter((p) => p !== heroPerson && p !== villainPerson);
     // Her last allies sit out like her villains (item 067), leaving two to choose from.

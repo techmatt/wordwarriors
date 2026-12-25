@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { WAITING_FOR_ART } from '../../content/art/waiting';
 import { ACTIONS, BANK, BANK_BY_WORD, DROPPED, LIVE, STORED, STORED_WHY, THINGS } from '../../content/phonics/bank';
-import { ROSTER } from '../../content/battle/roster';
+import { VILLAINS } from '../../content/battle/roster';
 import { FAMILY_WORDS } from '../../content/phonics/families';
 import { FETCH_ITEMS } from '../../content/phonics/sentences';
 import { PICTURE_WORDS } from '../../content/phonics/words';
@@ -33,7 +33,7 @@ test('familiar words: no odd word is a picture to match', () => {
   ] as const) {
     for (const w of ws) assert.ok(!odd(w), `${what}: ${w} is odd`);
   }
-  for (const c of ROSTER) assert.ok(!odd(c.counter.word), `${c.id}'s counter ${c.counter.word} is odd`);
+  for (const c of VILLAINS) assert.ok(!odd(c.counter.word), `${c.id}'s counter ${c.counter.word} is odd`);
 });
 
 test('familiar words: an odd word keeps its action role, or drops out of play; a stored word is out of play', () => {
@@ -77,7 +77,7 @@ test('line variants: every wake variant, taunt, sorry and victory line exists an
       assert.ok(ids.has(wakeLine(w, wakeVariant('good_julia', n))), `${w} good ${n}`);
     }
   }
-  for (const c of ROSTER) {
+  for (const c of VILLAINS) {
     assert.ok(c.evil.taunts.length >= BEDROOM_TAUNTS, c.id);
     for (const r of [...c.reformed.sorry, ...c.reformed.ending]) assert.ok(ids.has(reformedLine(c.id, r.key)), `${c.id} ${r.key}`);
   }

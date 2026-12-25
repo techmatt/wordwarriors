@@ -164,13 +164,16 @@ cite (an id in neither file was superseded); the open hunt's table is in `docs/q
   Elsa's snowmen are `minion_snow_grump`; MAT, PAN and ROCK (M9), the story props (M33),
   COT and DOT (M79) are Matt's picks. Ellie's sword word stays ZIP; Seraphina's pink
   dragon stays a Dragon Call summon. "Bough to your queen!" stays (M87: captioned BOW).
-- **Everyone but the family plays both sides** (`ACTIVE_CAST`), never both in one episode, but for
+- **Everyone but the family and Santa plays both sides** (`ACTIVE_CAST`), never both in one episode, but for
   Julia and Evil Julia, who always are:
   villains turned ally are drawn as their reformed selves (`char_<id>_good`, `face_<id>`);
   allies turned villain each have a fight of their own. EvilRilla's is the car chase, in a black sedan;
   he eats Dada Jason's bumper, never anybody.
 - **Meryl** (M91, M92): a rider off her spot (`riderOver`), and an archer's letter row always,
   draw above a contest's props and banners; her captions read KNIGHTS' CAMP.
+- **Santa is an ally only** (item 223, Matt): good Santa, with no evil side in the data at all, so no
+  draw, card or `?villain=` can make him one. `ALWAYS_ALLY` makes him every drawn episode's ally from
+  Christmas Day 2026 until Matt says "back to normal"; he stays in the normal draw then.
 - **No evil family members but Evil Julia:** Ellie and the dads in every form are never villains,
   drawn or on choice mode's cards (`NEVER_VILLAINS`). Their evil data and art stay for `?villain=`
   and the title's parade.

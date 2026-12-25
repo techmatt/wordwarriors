@@ -90,6 +90,12 @@ const COMBOS: ComboSpec[] = [
     ability: ab('royal_rainbow_roar', 'Royal Rainbow Roar', 'beam', 16, 0xffd23f, 3, { shout: true, color2: 0xff5ab4 }),
     second: ab('royal_rainbow_crowns', 'Royal Rainbow Roar', 'orbit', 16, 0xe0aaff, 3, { count: 8, glyph: '👑', upright: true, duration: 1.4, color2: 0xc77dff }),
   },
+  // Item 223: Julia hops in Santa's sleigh and they zoom through together, and gifts come tumbling down after them.
+  {
+    pair: ['julia', 'santa'],
+    ability: ab('sleigh_ride', 'Sleigh Ride', 'dash', 16, 0xffd23f, 3, { shout: true, color2: 0xff5a5a }),
+    second: ab('sleigh_ride_gifts', 'Sleigh Ride', 'rain', 16, 0xff5a5a, 3, { shout: true, count: 26, art: 'prop_present', upright: true, color2: 0xffd23f }),
+  },
 ];
 
 /** Any two heroes without a written combo still team up with this. */

@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import { BANK_BY_WORD } from '../../content/phonics/bank';
 import { heardAs } from '../../content/phonics/letters';
 import { lookalikesOf } from '../../content/phonics/sentences';
-import { CHARACTER_BY_ID } from '../../content/battle/roster';
+import { VILLAIN_BY_ID } from '../../content/battle/roster';
 import { letterSoundLine, narratorLine } from '../../content/voice/ids';
 import { SHIFTER } from '../../src/config';
 import { stepLevel } from '../../src/rules/difficulty';
@@ -170,7 +170,7 @@ test('episodePlans with the Shape-Shifter: its words are the fetches, its last t
     const words = shifterWords(s.shifter);
     assert.deepEqual(s.fetches, words);
     assert.equal(s.key, words.at(-1));
-    const named = CHARACTER_BY_ID.tiamat!.counter.word;
+    const named = VILLAIN_BY_ID.tiamat!.counter.word;
     assert.ok(!words.includes(named), `seed ${seed}: ${named} in the chain`);
     for (const p of [plans[0], plans[2]]) {
       for (const w of p.fetches) assert.ok(!words.includes(w), `seed ${seed}: ${p.slot} reads ${w} again`);

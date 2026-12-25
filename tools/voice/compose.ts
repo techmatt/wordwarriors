@@ -15,7 +15,7 @@
 
 import { writeFile } from 'node:fs/promises';
 
-import { CHARACTER_BY_ID, PERSONS, ROSTER, abilityCallout, personOf, reformedId, villainName } from '../../content/battle/roster.js';
+import { CHARACTER_BY_ID, PERSONS, ROSTER, VILLAINS, abilityCallout, personOf, reformedId, villainName } from '../../content/battle/roster.js';
 import { STORIES, storyLines } from '../../content/battle/stories/index.js';
 import { ENDINGS } from '../../content/house/endings.js';
 import { HOME_QUEST, QUESTS } from '../../content/house/quests.js';
@@ -120,7 +120,7 @@ function fill(t: Template, f: Fill): { text: string; say?: string } {
 function tokenForms(): Map<string, { show: string; say?: string }> {
   const forms = new Map<string, { show: string; say?: string }>();
   for (const c of ROSTER) {
-    for (const f of [c.good, c.evil, villainName(c)]) {
+    for (const f of c.evil ? [c.good, c.evil, villainName(c)] : [c.good]) {
       const shown = f.displayName.split(/\s+/);
       // sayName has the same word count as displayName, so words pair by index.
       const said = f.sayName?.split(/\s+/);
@@ -160,6 +160,7 @@ export function composeLines(): LineSpec[] {
   for (const c of ROSTER) {
     for (const evil of [false, true]) {
       const spec = evil ? c.evil : c.good;
+      if (!spec) continue;
       const fid = fighterId(c.id, evil);
       // A dad's form speaks in the dad's own voice (item 025).
       const speaker = fighterId(personOf(c.id), evil);
@@ -184,7 +185,7 @@ export function composeLines(): LineSpec[] {
     // The villain good again, in the good voice, but in the villain's group:
     // only an episode with this villain says them, and it has that group loaded.
     // Evil Julia's good self has a voice of her own (`reformedId`): Julia stands beside her.
-    for (const r of [...c.reformed.sorry, ...c.reformed.ending]) {
+    if (c.evil) for (const r of [...c.reformed.sorry, ...c.reformed.ending]) {
       lines.push({ id: reformedLine(c.id, r.key), speaker: personOf(reformedId(c.id)), group: group.fighter(fighterId(c.id, true)), ...spoken(r) });
     }
   }
@@ -234,7 +235,7 @@ export function composeLines(): LineSpec[] {
   for (const w of WORDS) wordLineWords.add(w.word);
   // Sentence key words: what the side rooms fetch, and each villain's counter word.
   for (const f of FETCH_ITEMS) wordLineWords.add(f.word);
-  for (const c of ROSTER) wordLineWords.add(c.counter.word);
+  for (const c of VILLAINS) wordLineWords.add(c.counter.word);
   // Every bank word (item 037): pictures, move pads and gift words alike (a
   // right move pick goes into the victory recap, which says it).
   for (const w of BANK) wordLineWords.add(w.word);
@@ -292,7 +293,7 @@ export function composeLines(): LineSpec[] {
       push(wakeCastKey('helper', c.id), wake('helper'), { helper: c.good });
     }
     // Per roster id: each villain form has its own threat.
-    for (const v of ROSTER) {
+    for (const v of VILLAINS) {
       push(wakeCastKey('bad', v.id), wake('bad'), { villain: v.evil, threat: v.house.threat, ...(v.house.threatSay ? { threatSay: v.house.threatSay } : {}) });
     }
   }
@@ -306,7 +307,7 @@ export function composeLines(): LineSpec[] {
       if (hero.id === n) continue;
       for (const t of HERO_LINES) lines.push({ id: narratorLine(n, heroKey(t.key, hero.id)), speaker: n, group: g, ...fill(t, { hero: hero.good }) });
     }
-    for (const villain of ROSTER) {
+    for (const villain of VILLAINS) {
       for (const t of VILLAIN_LINES) {
         // The bare name (item 038) once the villain is known; "Evil" only where it announces them.
         lines.push({

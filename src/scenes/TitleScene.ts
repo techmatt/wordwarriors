@@ -13,7 +13,7 @@ import Phaser from 'phaser';
 import { cardArt, charArt } from '../../content/art/assets';
 import { artBank } from '../art/ArtBank';
 import { castSet } from '../art/needs';
-import { PERSONS, ROSTER } from '../../content/battle/roster';
+import { PERSONS, ROSTER, VILLAINS } from '../../content/battle/roster';
 import { coreLine } from '../../content/voice/ids';
 import { getAudioContext, unlockAudio } from '../audio/context';
 import { voiceBus } from '../voice/VoiceBus';
@@ -68,7 +68,7 @@ export class TitleScene extends Phaser.Scene {
     // person: the dads' other forms turn up in the duel below).
     PERSONS.forEach((c, i) => {
       const x = 60 + i * ((GAME_WIDTH - 120) / (PERSONS.length - 1));
-      const img = fitImage(this.add.image(x, GAME_HEIGHT - 20, cardArt(c.id, i % 2 === 1)).setOrigin(0.5, 1), 100, 125);
+      const img = fitImage(this.add.image(x, GAME_HEIGHT - 20, cardArt(c.id, i % 2 === 1 && Boolean(c.evil))).setOrigin(0.5, 1), 100, 125);
       bob(this, img, 8, 600 + i * 40);
     });
 
@@ -128,9 +128,8 @@ export class TitleScene extends Phaser.Scene {
   private clash(): void {
     if (this.leaving) return;
     // From whoever has loaded (item 065: the rest of the roster loads in the background); the parade's persons always have.
-    const ready = (evil: boolean) => ROSTER.filter((c) => artBank.has(charArt(c.id, evil)));
-    const goods = ready(false);
-    const bads = ready(true);
+    const goods = ROSTER.filter((c) => artBank.has(charArt(c.id, false)));
+    const bads = VILLAINS.filter((c) => artBank.has(charArt(c.id, true)));
     if (!goods.length || !bads.length) return;
     const good = goods[Math.floor(Math.random() * goods.length)]!;
     const bad = bads[Math.floor(Math.random() * bads.length)]!;

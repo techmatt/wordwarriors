@@ -19,7 +19,7 @@ export function withDrawnCast(seed: number, overrides: Parameters<typeof setCast
   Math.random = seededRand(seed);
   try {
     progress.reset();
-    setCastOptions({ fixed: false, always: '', rand: Math.random, overrides });
+    setCastOptions({ fixed: false, always: {}, rand: Math.random, overrides });
     fn();
   } finally {
     Math.random = random;

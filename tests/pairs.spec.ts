@@ -5,7 +5,7 @@
  * victory scene up to the recap. Screenshots and each pair's voiced line ids
  * land in tests/screenshots/ (ignored) for a look.
  *
- * Off unless asked for (all 294 take about 2.9 hours): `npm run test:pairs` plays
+ * Off unless asked for (all 331 take about 3.2 hours): `npm run test:pairs` plays
  * them all, `WW_PAIRS=scar` (a substring of `ally+villain`) the pairs that
  * match, `WW_PAIRS=+` all; `WW_PAIRS_FROM=battle` plays only the battles and the
  * victory. Off, the spec shows one skipped test saying so.

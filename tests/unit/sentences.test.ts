@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { CHARACTER_BY_ID, ROSTER } from '../../content/battle/roster';
+import { ROSTER, VILLAINS, VILLAIN_BY_ID } from '../../content/battle/roster';
 import { ACTIONS, BANK_BY_WORD } from '../../content/phonics/bank';
 import { EPISODE_DEFAULTS } from '../../src/config';
 import { FETCH_ITEMS, FRAMES, FRAME_BY_ID, allFrameTokens, allPrefixes, lookalikesOf, sentence, slotOf, tokenWord } from '../../content/phonics/sentences';
@@ -53,7 +53,7 @@ test('sentence() is upper case, key word last, with the right prefix line', () =
 
 test('a villain is named bare in sentences, never EVIL (item 038), but for EVIL JULIA, who is not the hero (item 219)', () => {
   for (const frame of FRAMES.filter((f) => slotOf(f) === 'villain')) {
-    for (const c of ROSTER) {
+    for (const c of VILLAINS) {
       const s = sentence(frame.id, { ...FILL, villain: c.id }, 'fan');
       assert.equal(s.tokens.join(' ').includes('EVIL JULIA'), c.id === 'julia', `${frame.id} × ${c.id}: ${s.tokens.join(' ')}`);
       assert.equal(s.tokens.some((t) => t.startsWith('EVIL')), c.id === 'julia', `${frame.id} × ${c.id}: ${s.tokens.join(' ')}`);
@@ -109,7 +109,7 @@ test('KEY and YOYO can be the counter (item 048)', (t) => {
 test('the counter is random: any pictured, decodable word but an action word, one read elsewhere this episode, or one its own sentence prints', () => {
   // The attic offers its picture, and battle 2 uses it. A word somebody says or shows first is no matter (docs/rulings.md).
   const decodable = new Set(PICTURE_WORDS.filter((w) => w.decodable).map((w) => w.word));
-  for (const v of ROSTER) {
+  for (const v of VILLAINS) {
     for (const helper of ['elsa', 'ellie', v.id === 'jasmine' ? 'anna' : 'jasmine']) {
       if (helper === v.id) continue;
       // 4 seeds a pairing (12 until item 202).
@@ -291,7 +291,7 @@ test("the villain's named counter word still comes up, and is boosted", () => {
   // Evil Tiamat's HAT (the Magic Hat swallows her storm) is in the draw like
   // any word, more often than chance (a fresh store draws from the hundred-odd
   // pictures, every level since item 067).
-  const named = CHARACTER_BY_ID[VILLAIN]!.counter.word;
+  const named = VILLAIN_BY_ID[VILLAIN]!.counter.word;
   let n = 0;
   for (let seed = 1; seed <= 400; seed++) if (sentencePlans(new ProgressStore(memory()), input(), seeded(spread(seed)))[2].sentence.key === named) n++;
   // Chance is about one in 200 per picture (item 178's live pool is near two hundred things), so 2 in 400.
@@ -323,7 +323,7 @@ test("every frame token's word line is in allFrameTokens", () => {
   const tokens = new Set(allFrameTokens());
   for (const frame of FRAMES) {
     for (const c of ROSTER) {
-      const s = sentence(frame.id, { villain: c.id, helper: c.id, hero: c.id }, 'net');
+      const s = sentence(frame.id, { villain: c.evil ? c.id : 'tiamat', helper: c.id, hero: c.id }, 'net');
       for (const t of s.tokens.slice(0, -1)) {
         assert.ok(tokens.has(tokenWord(t)), `${frame.id}: ${wordLine(tokenWord(t))}`);
       }
@@ -342,7 +342,7 @@ test('room objects: no look-alike of the key, no word of the sentence', () => {
       assert.ok(!ws.includes(o), `${o} is a word of "${p.sentence.tokens.join(' ')}"`);
     }
   };
-  for (const c of ROSTER) {
+  for (const c of VILLAINS) {
     for (let seed = 1; seed <= 20; seed++) {
       const plans = sentencePlans(new ProgressStore(memory()), input(c.id, 'elsa', HERO, 'fan'), seeded(spread(seed)));
       for (const p of plans) check(p);

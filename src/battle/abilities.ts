@@ -15,6 +15,7 @@
 import Phaser from 'phaser';
 
 import type { AbilitySpec, MinionSpec, Status } from '../../content/battle/types';
+import { hoHos } from '../../content/battle/cries';
 import { MINIONS, abilityCallout } from '../../content/battle/roster';
 import {
   sfxBoom,
@@ -27,6 +28,7 @@ import {
   sfxPew,
   sfxPoof,
   sfxShield,
+  sfxHoHo,
   sfxShout,
   sfxStomp,
   sfxSummon,
@@ -1211,6 +1213,9 @@ export function cast(w: BattleWorld, f: Fighter, ab: AbilitySpec, target: Fighte
   if (!t && !['shield', 'heal', 'grow', 'summon', 'clones'].includes(ab.kind)) return;
   if (banner) w.banner(abilityCallout(ab).toUpperCase(), ab.color, mult > 1.5);
   // Every kind's shout, from here (a big fighter's is deeper).
-  if (ab.shout) sfxShout(f.init.size > 1.2 ? 0.7 : 1);
+  if (ab.shout) {
+    if (hoHos(f.init.id)) sfxHoHo();
+    else sfxShout(f.init.size > 1.2 ? 0.7 : 1);
+  }
   CASTS[ab.kind](w, f, ab, t ?? f, mult);
 }

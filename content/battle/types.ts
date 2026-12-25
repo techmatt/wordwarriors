@@ -152,9 +152,9 @@ export interface FighterSpec {
   glyph: string;
   style: MoveStyle;
   /**
-   * What it rides when airborne, drawn under the card.
+   * What it rides when airborne, drawn under the card (a sleigh in front of it: he stands in it).
    */
-  mount?: 'carpet' | 'broom';
+  mount?: 'carpet' | 'broom' | 'sleigh';
   /**
    * A signature trail of particles that follows the fighter: its colours and
    * shape. Defaults to sparks in the palette colours.
@@ -224,7 +224,7 @@ export interface VillainLook {
   goodLook: string;
 }
 
-export interface CharacterSpec {
+interface CharacterBase {
   id: string;
   /**
    * For a form (item 025): the person it is a form of (`dada_matt` for
@@ -244,6 +244,15 @@ export interface CharacterSpec {
   onFoot?: string;
   /** edge-tts speaker ids are `<id>` and `<id>_evil`. */
   good: FighterSpec;
+  /**
+   * As the ally, this one makes a showdown of its own likelier, whoever the
+   * villain is (chef Dada Jason makes a cook-off likely): `chance` of `fight`.
+   */
+  fightNudge?: { fight: string; chance: number };
+}
+
+/** A character with an evil side: everybody but an ally only (`AllyOnlySpec`). */
+export interface VillainSpec extends CharacterBase {
   evil: FighterSpec;
   /**
    * What the villain says, in the good version's voice, once beaten and good
@@ -274,11 +283,6 @@ export interface CharacterSpec {
    */
   fight?: string;
   /**
-   * As the ally, this one makes a showdown of its own likelier, whoever the
-   * villain is (chef Dada Jason makes a cook-off likely): `chance` of `fight`.
-   */
-  fightNudge?: { fight: string; chance: number };
-  /**
    * A story fight written for this villain (item 126: Evil Smaug's): about
    * half the episodes he is drawn as the villain play it in place of `fight`
    * (STORY_FIGHT in src/config.ts). `?villain=` keeps `fight`; `?fight=` picks.
@@ -287,6 +291,12 @@ export interface CharacterSpec {
   /** How the house looks and what the waking dad says when this one is the villain. */
   house: HouseMood;
 }
+
+/** A friend and never a villain (Santa, item 223): no evil side, so none of what a villain has. */
+export type AllyOnlySpec = CharacterBase & { [K in Exclude<keyof VillainSpec, keyof CharacterBase>]?: undefined };
+
+/** One roster character. `VILLAINS` (roster/index.ts) are those with an evil side. */
+export type CharacterSpec = VillainSpec | AllyOnlySpec;
 
 /**
  * The villain's mood laid over the house (bedroom after the bad news, hub,

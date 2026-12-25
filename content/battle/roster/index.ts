@@ -1,6 +1,6 @@
 /** ROSTER, assembled from its group files, and the lookups over it. */
 
-import type { CharacterSpec } from '../types.js';
+import type { CharacterSpec, VillainSpec } from '../types.js';
 import { DAD_FORMS } from './dadForms.js';
 import { DRAGONS } from './dragons.js';
 import { FAMILY } from './family.js';
@@ -16,19 +16,24 @@ export const ROSTER: CharacterSpec[] = [...FAMILY, ...ROYALS, ...DRAGONS, ...ODD
 
 export const CHARACTER_BY_ID: Record<string, CharacterSpec> = Object.fromEntries(ROSTER.map((c) => [c.id, c]));
 
+/** Everybody with an evil side, in ROSTER order: all but an ally only (Santa, item 223). */
+export const VILLAINS: VillainSpec[] = ROSTER.filter((c): c is VillainSpec => c.evil !== undefined);
+
+export const VILLAIN_BY_ID: Record<string, VillainSpec> = Object.fromEntries(VILLAINS.map((c) => [c.id, c]));
+
 /** The villain's bare name, once known (item 038): `evil.bareName` where set, else the good side's name. */
-export function villainName(c: CharacterSpec): { displayName: string; sayName?: string } {
+export function villainName(c: VillainSpec): { displayName: string; sayName?: string } {
   return c.evil.bareName ? { displayName: c.evil.bareName } : c.good;
 }
 
 /** The cast id a beaten villain has once good again: its own, or `<id>_reformed` for a mirror twin (`reformed.twin`, item 219). */
 export function reformedId(villain: string): string {
-  return CHARACTER_BY_ID[villain]?.reformed.twin ? `${villain}_reformed` : villain;
+  return VILLAIN_BY_ID[villain]?.reformed.twin ? `${villain}_reformed` : villain;
 }
 
 /** The villain `id` is the good-again twin of (`julia_reformed` → `julia`), or undefined for everybody else. */
-export function twinOf(id: string): CharacterSpec | undefined {
-  const c = id.endsWith('_reformed') ? CHARACTER_BY_ID[id.slice(0, -'_reformed'.length)] : undefined;
+export function twinOf(id: string): VillainSpec | undefined {
+  const c = id.endsWith('_reformed') ? VILLAIN_BY_ID[id.slice(0, -'_reformed'.length)] : undefined;
   return c?.reformed.twin ? c : undefined;
 }
 

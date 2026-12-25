@@ -76,7 +76,8 @@ Drawn fresh each time (`src/rules/cast.ts`):
 - **Villain:** any active one, equally likely, her last four sitting out, never last episode's. If
   `ALWAYS_VILLAIN` (`src/config.ts`; now empty) names one, always that one, her rotation left as it was.
 - **Costume:** Evil Julia's starting one of four (`drawLook`, `src/rules/looks.ts`), all four before any comes again.
-- **Ally:** an active ally who is not the villain.
+- **Ally:** an active ally who is not the villain. If `ALWAYS_ALLY` (`src/config.ts`; now Santa) names
+  one, always that one and never also the villain, the rotation left as it was; her card and `?ally=` win.
 - **Dads:** the waker (narrator with no ally) is Dada Matt 60%, Dada Jason 40%
   (`CAST_ODDS`, no memory); half the time the other comes too. A dad already ally or
   villain takes no other role; if both are busy the ally dad wakes her.
@@ -110,7 +111,7 @@ These hold for every episode that session.
 | `?seed=7` | Seeds the draws (`seedRands`, `src/episode/draws.ts`): `castRand` (cast, quest, variants, fight style), `planRand` (rooms, games, words, victory scene). Only a load's first episode replays exactly; in-scene randomness is unseeded; without it every draw is `Math.random` |
 | `?cast=default` | The fixed default episode (`cast=random` draws even with `randomCast: false`) |
 | `?hero=`, `?ally=dada_matt_lifter`, `?villain=dada_jason_warlock` | A role by roster id; a dad's bare id is his own form; `ally=none` |
-| `?villain=draw` | The normal villain draw, whatever `ALWAYS_VILLAIN` says (the tests' harness adds it) |
+| `?villain=draw` | The normal villain draw, whatever `ALWAYS_VILLAIN` says (the tests' harness adds it); `?ally=draw` the same for `ALWAYS_ALLY` |
 | `?villain=julia&look=robot` | Evil Julia's starting costume: `shadow`, `robot`, `raven`, `midnight` |
 | `?form=cyber,warrior` | Dads' forms: `builder` `lifter` `cyber` `blade`; `chef` `warrior` `warlock` |
 | `?primary=dada_jason` / `none`, `?secondary=1` / `0` | Who wakes her; whether the other dad comes |

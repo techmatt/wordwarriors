@@ -237,6 +237,16 @@ export const QUESTS: Record<string, Quest> = {
       { text: 'My jungle treetops have swings made of vines and bananas everywhere, so that is where we train!' },
     ],
   },
+  // Item 223: Santa's village.
+  santa: {
+    place: 'north_pole',
+    lines: [
+      { text: 'To get ready, we have to train at my home, all the way up at the North Pole!' },
+      { text: 'Hop in my sleigh, the reindeer know the quick way to the North Pole!' },
+      { text: 'My elves cannot wait to meet you, so off we fly to the North Pole!' },
+      { text: 'At the North Pole it is Christmas every single day, so bundle up, and off we go!' },
+    ],
+  },
 };
 
 /** Everybody else: the house, as before quests. Narrator lines, so they are composed in every narrator's voice. */

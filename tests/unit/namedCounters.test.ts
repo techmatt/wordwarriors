@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ART_BY_ID } from '../../content/art/assets';
-import { ROSTER } from '../../content/battle/roster';
+import { VILLAINS } from '../../content/battle/roster';
 import { BANK_BY_WORD } from '../../content/phonics/bank';
 import { ACTIVE_CAST } from '../../src/config';
 import { BAG_WORDS } from '../../src/rules/bank';
@@ -31,13 +31,13 @@ function neverDrawn(word: string): string | null {
 }
 
 test('named counter items (item 153; item 219: Evil Julia\'s is a teddy, no longer the Cozy Bed): every one can come up', () => {
-  const never = ROSTER.flatMap((c) => {
+  const never = VILLAINS.flatMap((c) => {
     const why = neverDrawn(c.counter.word);
     return why ? [`${c.id}: ${c.counter.word.toUpperCase()} (${why})`] : [];
   });
   assert.deepEqual(never, []);
   assert.equal(neverDrawn('bed'), 'its 🛏️ is her bed');
   // And no two villains share one.
-  const words = ROSTER.filter((c) => ACTIVE_CAST.villains.includes(c.id)).map((c) => c.counter.word);
+  const words = VILLAINS.filter((c) => ACTIVE_CAST.villains.includes(c.id)).map((c) => c.counter.word);
   assert.equal(new Set(words).size, words.length, words.join(' '));
 });

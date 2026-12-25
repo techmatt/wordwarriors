@@ -269,6 +269,18 @@ export const PLACES: PlaceSpec[] = [
     ],
     secret: HIDEOUT,
   },
+  {
+    // Item 223: Santa's own.
+    id: 'north_pole', name: 'North Pole', glyph: '🎄', palette: [0xe8f6ff, 0xc81d3a], gap: 'chasm',
+    outdoor: true,
+    look: "Santa's cosy village at the North Pole, seen side-on: a wide flat empty snowy square across the whole lower half, little wooden cottages with thick snowy roofs and warm glowing windows along the back, strings of colourful fairy lights between them, a tall twinkling Christmas tree at the far left edge, a shiny red sleigh parked at the far right edge, red-and-white striped lamp posts, snowy hills, a deep blue starry sky with a soft pink-and-violet aurora; cosy, bright and magical (no letters or numbers anywhere, no people, no animals)",
+    rooms: [
+      // Not a toy that is a bank word's picture (YOYO, TEDDY), nor GIFT's 🎁.
+      room('toy_workshop', 'Toy Workshop', '🎀', [0xc89a6a, 0xe63946], "The toy workshop at the North Pole: long wooden workbenches with half-painted wooden toys, shelves of wrapped presents and rolls of wrapping paper, big spools of ribbon, a little toy train track along the wall, snowy windows, fairy lights, a warm wooden floor (no letters or numbers anywhere)"),
+      room('reindeer_stable', 'Reindeer Stable', '🦌', [0xa0683a, 0xffd23f], "Santa's reindeer stable at the North Pole: a cosy wooden barn with empty stalls full of golden straw, red harnesses with round gold bells hanging on the wall, buckets of carrots and apples, warm lanterns, a big round window on a snowy starry night, a straw-dusted wooden floor (no animals, no letters or numbers anywhere)"),
+    ],
+    secret: HIDEOUT,
+  },
 ];
 
 export const PLACE_BY_ID: Record<string, PlaceSpec> = Object.fromEntries(PLACES.map((p) => [p.id, p]));

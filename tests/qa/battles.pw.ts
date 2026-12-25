@@ -108,7 +108,7 @@ for (const [name, query] of Object.entries(HELP_ROOMS)) {
  * stage's beats are silent. Every other battle answers wrong first. `QA_SET=hunt14`, `-g "qa fight"`.
  */
 const FIGHT_VILLAINS = ['jasmine', 'seraphina', 'anna', 'meryl', 'scar', 'kronos', 'rilla', 'julia'];
-const FIGHT_ALLIES = ['ellie', 'dada_matt_lifter', 'kronos', 'smaug', 'meryl', 'bavmorda', 'jormungandr', 'none'];
+const FIGHT_ALLIES = ['ellie', 'dada_matt_lifter', 'kronos', 'smaug', 'meryl', 'bavmorda', 'jormungandr', 'santa', 'none'];
 const BEAT_MS = 700;
 FIGHT_VILLAINS.forEach((villain, v) => {
   // Evil Julia (item 219) is hunt 16's.

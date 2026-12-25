@@ -99,7 +99,7 @@ export function endingScript(cast: EndingCast, sceneId: string, ending = 1): End
   const beats: EndingBeat[] = [say(h, 'open')];
 
   // The villain's own line: its `ending` line, variant `ending` (item 040; battle 2 ends on its sorry).
-  const lines = CHARACTER_BY_ID[cast.villain]?.reformed.ending ?? [];
+  const lines = CHARACTER_BY_ID[cast.villain]?.reformed?.ending ?? [];
   const own = lines[Math.min(ending, lines.length) - 1];
   if (own) beats.push({ who: villain, line: reformedLine(cast.villain, own.key) });
 

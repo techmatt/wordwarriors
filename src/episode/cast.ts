@@ -8,8 +8,8 @@
 
 import { cardArt, charArt } from '../../content/art/assets';
 import { outfitFor } from '../../content/battle/outfits';
-import { CHARACTER_BY_ID, ROSTER, canFace, personOf, twinOf } from '../../content/battle/roster';
-import type { CharacterSpec, Taunt } from '../../content/battle/types';
+import { CHARACTER_BY_ID, VILLAINS, VILLAIN_BY_ID, canFace, personOf, twinOf } from '../../content/battle/roster';
+import type { Taunt, VillainSpec } from '../../content/battle/types';
 import { HOME, PLACE_BY_ID } from '../../content/house/house';
 import { questSetup } from '../../content/house/quests';
 import { hubStory, type HubStory, type HubStoryIds } from '../../content/house/scenes';
@@ -172,22 +172,22 @@ export function wakeKey(key: 'up' | 'good' | 'door', state: EpisodeState = episo
 
 /** The villain's far-off bedroom taunt this episode: one of its first `BEDROOM_TAUNTS` (item 040). */
 export function bedroomTaunt(state: EpisodeState = episode): Taunt | undefined {
-  const t = CHARACTER_BY_ID[state.villain]?.evil.taunts ?? [];
+  const t = VILLAIN_BY_ID[state.villain]?.evil.taunts ?? [];
   return t[Math.min(state.lines.taunt, BEDROOM_TAUNTS, t.length) - 1];
 }
 
 /** The villain's sorry after battle 2 and its line in the victory scene, this episode's variants (item 040). */
 export function reformedOf(which: 'sorry' | 'ending', state: EpisodeState = episode): Taunt | undefined {
-  const r = CHARACTER_BY_ID[state.villain]?.reformed[which] ?? [];
+  const r = VILLAIN_BY_ID[state.villain]?.reformed[which] ?? [];
   return r[Math.min(state.lines[which], r.length) - 1];
 }
 
-export function villainSpec(): CharacterSpec {
-  return CHARACTER_BY_ID[episode.villain]!;
+export function villainSpec(): VillainSpec {
+  return VILLAIN_BY_ID[episode.villain]!;
 }
 
 /** Pick a random villain (any form) that is not the hero's (but her mirror twin, item 219) or ally's own person, nor her family (item 199): the pick screen's surprise. */
 export function randomVillain(rand = Math.random): string {
-  const pool = ROSTER.filter((c) => mayBeVillain(c.id) && canFace(episode.hero, c.id) && (!episode.ally || personOf(c.id) !== personOf(episode.ally)));
+  const pool = VILLAINS.filter((c) => mayBeVillain(c.id) && canFace(episode.hero, c.id) && (!episode.ally || personOf(c.id) !== personOf(episode.ally)));
   return pick(pool, rand).id;
 }

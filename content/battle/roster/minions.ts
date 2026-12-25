@@ -65,6 +65,12 @@ export const MINIONS: Record<string, MinionSpec> = {
     palette: [0xffffff, 0xd02040], style: 'march', speed: 95, size: 0.5, hp: 15,
     ability: ab('poke', 'Poke', 'dash', 2.0, 0xd02040, 1),
   },
+  // Santa's own (item 223): they gallop through the air beside his sleigh.
+  reindeer: {
+    id: 'reindeer', name: 'Reindeer', glyph: '🦌', look: 'a chubby cheerful little brown reindeer with a cream tummy, short fuzzy antlers with tiny round gold bells hanging on them, a cosy red scarf and a small brown nose, galloping happily through the air towards the right, seen from the side',
+    palette: [0xa0683a, 0xffd23f], style: 'fly', speed: 190, size: 0.65, hp: 30,
+    ability: ab('jingle_kick', 'Jingle Kick', 'dash', 2.0, 0xffd23f, 1),
+  },
   // Evil Kronos's marchers (item 195).
   ticktock: {
     id: 'ticktock', name: 'Ticktock', glyph: '⏰', look: 'a little round red alarm clock with two shiny bell ears, a silly cross face on its clock face and stubby running legs, more silly than scary',

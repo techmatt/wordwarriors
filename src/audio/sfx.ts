@@ -391,6 +391,12 @@ export function sfxCry(kind: 'roar' | 'cackle' | 'growl', pitch = 1): void {
   vocal(0, 0.6, 85 * pitch, 70 * pitch, 0.55, [300, 700], 22);
 }
 
+/** Santa's "Ho ho ho!" (item 223): three round, low, warm notes. An SFX by ruling, never a voice line. */
+export function sfxHoHo(): void {
+  if (!budget()) return;
+  for (let i = 0; i < 3; i++) vocal(i * 0.27, 0.21, 158 - i * 9, 118 - i * 7, 0.5 - i * 0.05, [430, 820]);
+}
+
 /** A small move's effort (item 206): a short grunt, or a rising "Hyah!". */
 export function sfxGrunt(pitch = 1): void {
   if (!budget()) return;

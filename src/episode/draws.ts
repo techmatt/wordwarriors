@@ -12,9 +12,9 @@ import { CHARACTER_BY_ID, personOf } from '../../content/battle/roster';
 import { BEDROOM_BY_ID } from '../../content/house/bedrooms';
 import { HOME, PLACE_BY_ID } from '../../content/house/house';
 import { questFor } from '../../content/house/quests';
-import { ALWAYS_VILLAIN, EPISODE_DEFAULTS } from '../config';
+import { ALWAYS_ALLY, ALWAYS_VILLAIN, EPISODE_DEFAULTS } from '../config';
 import { BEDROOMS_KEPT, BEDROOM_ROTATION, OWN_ROOM, drawBedroom } from '../rules/bedrooms';
-import { DADS, drawCast, type CastOverrides } from '../rules/cast';
+import { DADS, drawCast, type AlwaysCast, type CastOverrides } from '../rules/cast';
 import { LOOKS_KEPT, LOOK_ROTATION, DEFAULT_LOOK, drawLook, isLook } from '../rules/looks';
 import { seededRand, type Rand } from '../rules/random';
 import { drawLines, drawStory, variantKeys, type LineVariants } from '../rules/story';
@@ -38,8 +38,8 @@ let bedroomRand: Rand = () => Math.random();
 /** The villain's costume's draw (`?seed=`, a fourth stream, item 219). */
 let lookRand: Rand = () => Math.random();
 let castDefault = !EPISODE_DEFAULTS.randomCast;
-/** The villain every draw gives; `?villain=draw` and the tests of the normal draw empty it. */
-let alwaysVillain = ALWAYS_VILLAIN;
+/** The villain and the ally every draw gives; `?villain=draw`, `?ally=draw` and the tests of the normal draw (`{}`) empty them. */
+let always: AlwaysCast = { villain: ALWAYS_VILLAIN, ally: ALWAYS_ALLY };
 let placeOverride: string | null = null;
 /** `?bedroom=<id>`: any room, one still waiting for its promoted set included. */
 let bedroomOverride: string | null = null;
@@ -55,7 +55,7 @@ export let fightOverride: string | null = null;
  * both `rand` (the cast's) and `planRand` (the house's: `seedRands`).
  * Neither is ever put back to unseeded: a seed lasts the session.
  */
-export function setCastOptions(o: { overrides?: CastOverrides; rand?: Rand; planRand?: Rand; bedroomRand?: Rand; lookRand?: Rand; fixed?: boolean; always?: string; place?: string | null; fight?: string | null; bedroom?: string | null; look?: string | null }): void {
+export function setCastOptions(o: { overrides?: CastOverrides; rand?: Rand; planRand?: Rand; bedroomRand?: Rand; lookRand?: Rand; fixed?: boolean; always?: AlwaysCast; place?: string | null; fight?: string | null; bedroom?: string | null; look?: string | null }): void {
   if (o.overrides) castOverrides = o.overrides;
   if (o.fight !== undefined) fightOverride = o.fight;
   if (o.rand) castRand = o.rand;
@@ -63,7 +63,7 @@ export function setCastOptions(o: { overrides?: CastOverrides; rand?: Rand; plan
   if (o.bedroomRand) bedroomRand = o.bedroomRand;
   if (o.lookRand) lookRand = o.lookRand;
   if (o.fixed !== undefined) castDefault = o.fixed;
-  if (o.always !== undefined) alwaysVillain = o.always;
+  if (o.always) always = o.always;
   if (o.place !== undefined) placeOverride = o.place;
   if (o.bedroom !== undefined) bedroomOverride = o.bedroom;
   if (o.look !== undefined) lookOverride = o.look;
@@ -100,10 +100,10 @@ export function castEpisode(picked: CastOverrides = {}): void {
   if (forced && overrides.ally && personOf(overrides.ally) === personOf(forced)) delete overrides.ally;
   // Item 067: her recent allies and each dad's recent forms sit out, as her villains do.
   const recentForms = Object.fromEntries(DADS.map((d) => [d, progress.recentOf(`form_${d}`)]));
-  const c = drawCast({ hero: EPISODE_DEFAULTS.hero, recent: progress.recentOf('villain'), recentAllies: progress.recentOf('ally'), recentForms, always: alwaysVillain, overrides }, castRand);
+  const c = drawCast({ hero: EPISODE_DEFAULTS.hero, recent: progress.recentOf('villain'), recentAllies: progress.recentOf('ally'), recentForms, always, overrides }, castRand);
   const byRole = (d: string) => [overrides.ally, overrides.villain, overrides.hero].some((id) => id && personOf(id) === d);
   const villainDrawn = !overrides.villain && !overrides.chosen?.villain;
-  drawnFreely = { villain: villainDrawn && !alwaysVillain, ally: overrides.ally === undefined && !overrides.chosen?.ally, forms: DADS.filter((d) => !overrides.forms?.[d] && !byRole(d)), variants: !castDefault, bedroom: true, look: true };
+  drawnFreely = { villain: villainDrawn && !always.villain, ally: overrides.ally === undefined && !overrides.chosen?.ally && !always.ally, forms: DADS.filter((d) => !overrides.forms?.[d] && !byRole(d)), variants: !castDefault, bedroom: true, look: true };
   episode.hero = c.hero;
   episode.ally = c.ally;
   episode.villain = c.villain;
@@ -156,7 +156,7 @@ function recastChoice(chosen: NonNullable<CastOverrides['chosen']>): void {
   Object.assign(episode, freshProgress(), { choice: true, stepIndex });
 }
 
-/** What the last cast draw chose freely (item 067), so only that is remembered: an override, the default cast or `ALWAYS_VILLAIN` is not her rotation. */
+/** What the last cast draw chose freely (item 067), so only that is remembered: an override, the default cast, `ALWAYS_VILLAIN` or `ALWAYS_ALLY` is not her rotation. */
 let drawnFreely: { villain: boolean; ally: boolean; forms: string[]; variants: boolean; bedroom: boolean; look: boolean } = { villain: false, ally: false, forms: [], variants: false, bedroom: false, look: false };
 
 /** Whether this episode's cast and its house plan have been remembered (item 067): once each per episode (the plan's in `./plans.ts`). */

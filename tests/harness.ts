@@ -134,8 +134,8 @@ export async function setSpeed(page: Page, k: number): Promise<void> {
 /**
  * Load the game with test hooks on (`?hooks=1` works in a production build too), its clocks at `speed`.
  * The cast is the fixed default episode (`cast=default`) unless the query asks for a draw (`seed=`, `cast=random`),
- * and a drawn villain is the normal draw's, whatever `ALWAYS_VILLAIN` says (`villain=draw`), unless the query has a
- * `villain=` (an empty one is the game as she starts it).
+ * and a drawn villain and ally are the normal draw's, whatever `ALWAYS_VILLAIN` and `ALWAYS_ALLY` say (`villain=draw`,
+ * `ally=draw`), unless the query has a `villain=` or `ally=` (an empty one is the game as she starts it).
  */
 export async function boot(page: Page, query = '', speed = SPEED, opts: { voice?: 'real' } = {}): Promise<void> {
   await page.addInitScript(warpClocks, speed);
@@ -146,12 +146,13 @@ export async function boot(page: Page, query = '', speed = SPEED, opts: { voice?
   });
   const cast = /[?&](seed|cast)=/.test(query) ? '' : 'cast=default&';
   const villain = /[?&]villain=/.test(query) ? '' : 'villain=draw&';
+  const ally = /[?&]ally=/.test(query) ? '' : 'ally=draw&';
   // The rooms play the sentence game unless the query asks for a game (`game=word_machine`) or the whole pool (`games=all`).
   const games = /[?&]games?=/.test(query) ? '' : 'games=sentence&';
   // Instant voice (item 083) unless the test asks for the real thing: a line ends once `state()` has seen it.
   // The bug-hunt checker's probe (`qa=1`) checks the caption box against what its line points at: real voice there too.
   const voice = opts.voice === 'real' || VOICE.mode === 'real' || /[?&](voice|qa)=/.test(query) ? '' : 'voice=instant&';
-  await page.goto(`/${query ? `${query}&` : '?'}${cast}${villain}${games}${voice}hooks=1`);
+  await page.goto(`/${query ? `${query}&` : '?'}${cast}${villain}${ally}${games}${voice}hooks=1`);
   await page.waitForFunction(() => Boolean((window as unknown as { __ww?: unknown }).__ww));
   await page.mouse.click(20, 20);
 }

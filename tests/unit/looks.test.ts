@@ -32,7 +32,7 @@ test('her four costumes (Matt\'s and Julia\'s picks): each with its own art, evi
 test('one costume an episode, all four before any comes back, remembered only when she is the villain', () => {
   progress.reset();
   try {
-    setCastOptions({ fixed: false, always: '', ...seedRands(5), overrides: { villain: 'julia' } });
+    setCastOptions({ fixed: false, always: {}, ...seedRands(5), overrides: { villain: 'julia' } });
     const had: string[] = [];
     for (let i = 0; i < 12; i++) {
       resetEpisode();
@@ -59,7 +59,7 @@ test('one costume an episode, all four before any comes back, remembered only wh
 
 test('choice mode: the costume on her card is the one she wears', () => {
   try {
-    setCastOptions({ fixed: false, always: '', ...seedRands(9), overrides: {} });
+    setCastOptions({ fixed: false, always: {}, ...seedRands(9), overrides: {} });
     for (let i = 0; i < 12; i++) {
       resetEpisode();
       episode.choice = true;

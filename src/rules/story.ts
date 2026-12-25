@@ -11,7 +11,7 @@
  * src/rules/storyFight.ts and content/battle/stories/.
  */
 
-import { CHARACTER_BY_ID } from '../../content/battle/roster';
+import { VILLAIN_BY_ID } from '../../content/battle/roster';
 import { questFor } from '../../content/house/quests';
 import { WAKE_VARIANTS } from '../../content/voice/script';
 import { scenesFor } from '../../content/house/scenes';
@@ -79,7 +79,7 @@ export const BEDROOM_TAUNTS = 3;
 
 /** One episode's line variants, drawn after the story with the same rand; all 1 when `fixed`. */
 export function drawLines(villain: string, rand: Rand, fixed: boolean, recent: RecentVariants = none): LineVariants {
-  const v = CHARACTER_BY_ID[villain];
+  const v = VILLAIN_BY_ID[villain];
   const k = variantKeys('', villain);
   return {
     up: pickVariant(WAKE_VARIANTS, rand, fixed, recent(k.up)),

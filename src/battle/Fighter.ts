@@ -227,9 +227,9 @@ export class Fighter {
     const h = this.sprite.height * this.baseScale * this.scaleMul;
     return { x: this.x + m.x * w, y: this.y - this.lift - this.float - m.y * h };
   }
-  /** Half the drawn art's width: how far the body reaches either side of `x` (item 034). */
+  /** Half the drawn art's width: how far the body reaches either side of `x` (item 034), a sleigh's runners included. */
   get bodyHalf(): number {
-    return this.sprite.width * this.baseScale * 0.5 * this.scaleMul * 0.9;
+    return Math.max(this.sprite.width * this.baseScale * 0.5, this.sleighHalf) * this.scaleMul * 0.9;
   }
   get scaleMul(): number {
     return (this.growUntil > this.now ? 1.6 : 1) * (this.status?.kind === 'tiny' ? 0.4 : 1);
@@ -333,7 +333,7 @@ export class Fighter {
     }
     // Keep the whole card on screen, not just its centre.
     if (this.onStage || this.init.kind !== 'main') {
-      const half = this.height * 0.4 * this.scaleMul + 10;
+      const half = Math.max(this.height * 0.4 + 10 / this.scaleMul, this.sleighHalf) * this.scaleMul;
       this.x = Math.min(Math.max(this.x, half), GAME_WIDTH - half);
     }
     this.root.setPosition(this.x, this.y);
@@ -341,7 +341,7 @@ export class Fighter {
       const half = (this.overhead.getData('halfWidth') as number) + 8;
       this.overhead.setPosition(Math.min(Math.max(this.x, half), GAME_WIDTH - half), Math.max(OVERHEAD_TOP, this.top - OVERHEAD_GAP));
     }
-    const depth = this.depthOver ?? this.y;
+    const depth = this.depthOver ?? Math.min(this.y, this.behind?.active ? this.behind.y - 2 : this.y);
     this.root.setDepth(depth);
     if (this.trailFx) {
       this.trailFx.setPosition(this.x, this.cy);
@@ -377,16 +377,25 @@ export class Fighter {
     this.body.x = 0;
   }
 
+  /** Half the width of a `mount: 'sleigh'`, wider than its rider; 0 without one. */
+  private sleighHalf = 0;
+  /** Drawn behind this one wherever the two stand (`sim.ts`): a sleigh passing over her never hides her. */
+  behind: Fighter | null = null;
   /** The drawn carpet of a `mount: 'carpet'`: the carpet race hides it for its painted one. */
   drawnCarpet: Phaser.GameObjects.Graphics | null = null;
 
   /**
    * The thing it rides, under its feet, inside the body so it bobs and lifts
-   * with it: a drawn flying carpet with tassels, or a drawn broomstick.
+   * with it: a drawn flying carpet with tassels, or a drawn broomstick. A sleigh
+   * is its picture in front of him: he stands in it, his boots behind its side.
    */
-  private addMount(mount: 'carpet' | 'broom'): void {
+  private addMount(mount: NonNullable<FighterSpec['mount']>): void {
     const w = this.height * 0.95;
-    if (mount === 'carpet') {
+    if (mount === 'sleigh') {
+      const img = fitImage(this.scene.add.image(0, this.height * 0.14, 'prop_sleigh').setOrigin(0.5, 1), this.height * 1.15, this.height * 0.62);
+      this.body.add(img);
+      this.sleighHalf = img.displayWidth / 2;
+    } else if (mount === 'carpet') {
       const [main, accent] = this.init.palette;
       const g = this.scene.add.graphics();
       g.fillStyle(main, 1).fillRoundedRect(-w / 2, -8, w, 22, 8);

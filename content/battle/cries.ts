@@ -32,6 +32,9 @@ const CRIES: Record<string, Cry> = {
   anna: { kind: 'growl', pitch: 1.4 },
 };
 
+/** Whose shout is a jolly "Ho ho ho!" and not "Ha!" (`sfxHoHo`): Santa (item 223). */
+export const hoHos = (character: string): boolean => character === 'santa';
+
 export function cryOf(character: string): Cry {
   return CRIES[personOf(character)] ?? { kind: 'growl', pitch: 1 };
 }

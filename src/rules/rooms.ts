@@ -364,7 +364,7 @@ export function episodePlans(store: ProgressStore, input: EpisodeInput, rand: Ra
 
   // The words she reads outside the rooms: the gift, the right pads and the warm-up's.
   const avoid = new Set([gift, ...(input.moveWords ?? ACTION_WORDS), ...(input.warmup ?? [])]);
-  const named = CHARACTER_BY_ID[fill.villain]?.counter.word;
+  const named = CHARACTER_BY_ID[fill.villain]?.counter?.word;
   const ctx: PlanContext = { store, rand, fill, avoid, named: named ? [named] : [], taken: [], ...(input.due?.[0] ? { due: input.due[0] } : {}) };
   const notKeys = new Set(input.notKeys ?? []);
 

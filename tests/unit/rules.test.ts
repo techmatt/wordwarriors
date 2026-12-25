@@ -8,7 +8,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { ART_ASSETS } from '../../content/art/assets';
-import { CHARACTER_BY_ID, DAD_COLOURS, MINIONS, MOVE_WORDS, OWN_COLOURS, PERSONS, ROSTER, abilityWords, formId, formsOf } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, DAD_COLOURS, MINIONS, MOVE_WORDS, OWN_COLOURS, PERSONS, ROSTER, VILLAINS, VILLAIN_BY_ID, abilityWords, formId, formsOf } from '../../content/battle/roster';
 import { HOME_QUEST, QUESTS } from '../../content/house/quests';
 import { ANY_SCENES, HUB_SCENES, hubStoryIds } from '../../content/house/scenes';
 import { ALL_ACTIONS, BANK, BANK_BY_WORD } from '../../content/phonics/bank';
@@ -105,17 +105,18 @@ test('rounds offer three choices even while she is struggling (item 090: no auto
 });
 
 test('roster: every character is complete, good and evil', () => {
-  // 18 persons, and the dads' five other forms (item 025).
-  assert.equal(PERSONS.length, 18);
-  assert.equal(ROSTER.length, 23);
-  for (const c of ROSTER.filter((c) => c.person)) {
+  // 19 persons, and the dads' five other forms (item 025).
+  assert.equal(PERSONS.length, 19);
+  assert.equal(ROSTER.length, 24);
+  assert.equal(VILLAINS.length, 23, 'everybody but Santa, an ally only (item 223)');
+  for (const c of VILLAINS.filter((c) => c.person)) {
     assert.ok(CHARACTER_BY_ID[c.person!] && !CHARACTER_BY_ID[c.person!]!.person, `${c.id} is a form of a person`);
     assert.ok(c.form && formId(c.person!, c.form) === c.id, `${c.id} has a unique form name`);
     assert.equal(c.good.displayName, CHARACTER_BY_ID[c.person!]!.good.displayName, `${c.id} has its person's name`);
-    assert.equal(c.evil.displayName, CHARACTER_BY_ID[c.person!]!.evil.displayName, `${c.id} has its person's evil name`);
+    assert.equal(c.evil.displayName, VILLAIN_BY_ID[c.person!]!.evil.displayName, `${c.id} has its person's evil name`);
   }
   for (const c of ROSTER) {
-    for (const f of [c.good, c.evil]) {
+    for (const f of c.evil ? [c.good, c.evil] : [c.good]) {
       assert.ok(f.abilities.length >= 3, `${f.displayName} has 3+ abilities`);
       assert.ok(f.taunts.length >= 3, `${f.displayName} has taunts`);
       assert.ok(f.ultimate, `${f.displayName} has an ultimate`);
@@ -126,6 +127,7 @@ test('roster: every character is complete, good and evil', () => {
       }
     }
     assert.ok(c.good.abilities.filter((a) => abilityWords(a).length).length >= 2, `${c.id} has at least two abilities with words`);
+    if (!c.evil) continue;
     const spell = SPELL_WORDS[c.id];
     assert.ok(spell, `${c.id} has Spell the Spell words`);
     assert.equal(spell.length, 3);
@@ -134,7 +136,7 @@ test('roster: every character is complete, good and evil', () => {
 });
 
 test('roster: no move that fires every few seconds shouts (item 205, Matt)', () => {
-  for (const c of ROSTER) for (const f of [c.good, c.evil]) for (const a of f.abilities) if (a.shout) assert.ok(a.cooldown >= 3.5, `${c.id} ${a.id}: every ${a.cooldown} s`);
+  for (const c of ROSTER) for (const f of c.evil ? [c.good, c.evil] : [c.good]) for (const a of f.abilities) if (a.shout) assert.ok(a.cooldown >= 3.5, `${c.id} ${a.id}: every ${a.cooldown} s`);
 });
 
 test("roster: each dad's good forms wear his colour (item 078)", () => {
@@ -153,7 +155,7 @@ test('roster: named counter words are pictured, and neither a move word nor a se
   // counter item is flavour for when the draw lands on its word.
   const pictured = new Set(PICTURE_WORDS.map((w) => w.word));
   const frameTokens = new Set(allFrameTokens());
-  for (const c of ROSTER) {
+  for (const c of VILLAINS) {
     const w = c.counter.word;
     // Item 127: a stored counter word keeps its picture but is never drawn, so its named item waits
     // (none since item 153 made BAG, TUB and NUT live; which never come up: namedCounters.test.ts).
@@ -184,9 +186,10 @@ test('voice: every line id the game derives exists in lines.json and the manifes
   for (const d of [...DIGRAPH_SOUNDS, ...LONG_VOWEL_SOUNDS]) want.push(letterSoundLine(d.letter));
   for (const f of FAMILIES) want.push(rimeLine(f.rime), ...f.silly.map((x) => sillyLine(sillyWord(x.letter, f.rime))));
   for (const c of ROSTER) {
-    for (const w of spellWordsFor(c.id)) want.push(wordLine(w));
+    if (c.evil) for (const w of spellWordsFor(c.id)) want.push(wordLine(w));
     for (const evil of [false, true]) {
       const f = evil ? c.evil : c.good;
+      if (!f) continue;
       const id = evil ? `${c.id}_evil` : c.id;
       want.push(nameLine(id), ultimateLine(id), ...f.taunts.map((t) => tauntLine(id, t.key)));
       want.push(...f.abilities.filter((a) => a.power >= 2).map((a) => moveLine(id, a.id)));
@@ -197,7 +200,7 @@ test('voice: every line id the game derives exists in lines.json and the manifes
   // villain lines are per roster id (each villain form has its own counter).
   for (const c of PERSONS) {
     for (const t of NARRATOR_LINES) want.push(narratorLine(c.id, t.key));
-    for (const v of ROSTER) for (const k of ['alarm_villain', 'need_item', 'made_item', 'need_counter', 'got_counter'] as const) want.push(narratorLine(c.id, villainKey(k, v.id)));
+    for (const v of VILLAINS) for (const k of ['alarm_villain', 'need_item', 'made_item', 'need_counter', 'got_counter'] as const) want.push(narratorLine(c.id, villainKey(k, v.id)));
     for (const h of PERSONS) if (h.id !== c.id) want.push(narratorLine(c.id, heroKey('alarm_hero', h.id)));
     // Every move word (the bank's actions): its pad lines, and the hub's gift clip (item 037).
     for (const w of MOVE_WORDS) for (const k of ['use_move', 'gift_word', 'not_move', 'was_move', 'find_move'] as const) want.push(narratorLine(c.id, moveKey(k, w)));
@@ -217,7 +220,7 @@ test('voice: every line id the game derives exists in lines.json and the manifes
   for (const waker of WAKERS) {
     want.push(wakeLine(waker, 'up'), wakeLine(waker, 'door'), wakeLine(waker, 'hi'));
     for (const c of PERSONS) if (c.id !== waker) want.push(wakeLine(waker, wakeCastKey('good', c.id)), wakeLine(waker, wakeCastKey('helper', c.id)));
-    for (const c of ROSTER) want.push(wakeLine(waker, wakeCastKey('bad', c.id)));
+    for (const c of VILLAINS) want.push(wakeLine(waker, wakeCastKey('bad', c.id)));
   }
   // The quests' setup lines (item 025), every variant (item 037).
   for (const [owner, q] of Object.entries(QUESTS)) q.lines.forEach((_, i) => want.push(questLine(owner, i + 1)));
@@ -232,10 +235,10 @@ test('voice: every line id the game derives exists in lines.json and the manifes
   for (const p of allPrefixes()) want.push(p.id);
   for (const t of allFrameTokens()) want.push(wordLine(t));
   for (const f of FETCH_ITEMS) want.push(wordLine(f.word));
-  for (const c of ROSTER) want.push(wordLine(c.counter.word));
+  for (const c of VILLAINS) want.push(wordLine(c.counter.word));
   for (const c of ROSTER) {
     for (const f of FRAMES) {
-      const s = sentence(f.id, { villain: c.id, helper: c.id, hero: c.id }, 'net');
+      const s = sentence(f.id, { villain: c.evil ? c.id : 'tiamat', helper: c.id, hero: c.id }, 'net');
       want.push(s.prefixLine, wordLine(s.key), ...s.tokens.map((t) => wordLine(tokenWord(t))));
     }
   }
@@ -262,7 +265,7 @@ test('speech rule: a line said while she is asked for a word is never that word'
   // word waits are held to that game's words; `leakIssues` (tests/qa/checks.ts) watches the rest in play.
   const words = (s: string) => s.toLowerCase().split(/[^a-z]+/);
   const asked: [RegExp, readonly string[]][] = [
-    [/^room_/, [...BAG_WORDS, ...ROSTER.map((c) => c.counter.word)]],
+    [/^room_/, [...BAG_WORDS, ...VILLAINS.map((c) => c.counter.word)]],
     [/^grab_/, GRAB_WORDS],
     [/^machine_/, FAMILY_WORDS],
     [/^charge_/, CHARGE_WORDS],
@@ -297,8 +300,8 @@ test('speech rule: a line said while she is asked for a word is never that word'
     assert.ok(text, `prefix line ${s.prefixLine} exists`);
     assert.ok(!words(text).includes(s.key), `"${text}" says its key word "${s.key}"`);
   };
-  for (const c of ROSTER) {
-    for (const helper of ['elsa', 'ellie', c.id]) {
+  for (const c of VILLAINS) {
+    for (const helper of ['elsa', 'ellie', 'santa', c.id]) {
       const fill = { villain: c.id, helper, hero: 'julia' };
       // 6 seeds a pairing, about 500 episodes in all (25 until item 202).
       for (let seed = 1; seed <= 6; seed++) {

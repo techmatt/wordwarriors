@@ -20,7 +20,7 @@
  * unit tests read it under Node.
  */
 
-import { CHARACTER_BY_ID, PERSONS, ROSTER, personOf, villainName } from '../battle/roster.js';
+import { CHARACTER_BY_ID, PERSONS, ROSTER, VILLAIN_BY_ID, personOf, villainName } from '../battle/roster.js';
 import { sentenceLine } from '../voice/ids.js';
 import { THINGS } from './bank.js';
 import { EFFECT_BY_WORD, type WordEffect } from './effects.js';
@@ -349,10 +349,12 @@ function frameName(frame: Frame, fill: Fill): { slot: NameSlot; id: string } | n
  * for plain JULIA is the hero: item 219).
  */
 function nameFor(id: string, slot: NameSlot): { show: string; say: string } {
-  const c = CHARACTER_BY_ID[id]!;
-  const f = slot === 'villain' ? villainName(c) : c.good;
+  const f = slot === 'villain' ? villainName(VILLAIN_BY_ID[id]!) : CHARACTER_BY_ID[id]!.good;
   return { show: f.displayName, say: f.sayName ?? f.displayName };
 }
+
+/** Whether `id` can stand in a name slot: an ally only is no villain (Santa, item 223). */
+const holds = (id: string, slot: NameSlot): boolean => slot !== 'villain' || Boolean(VILLAIN_BY_ID[id]);
 
 export function sentence(frameId: string, fill: Fill, key: string): Sentence {
   const frame = FRAME_BY_ID[frameId]!;
@@ -375,7 +377,7 @@ export function allPrefixes(): { id: string; text: string; say?: string }[] {
   for (const frame of FRAMES) {
     const words = frame.text.replace(' {x}', '').split(/\s+/);
     const slot = slotOf(frame);
-    const ids = slot ? PERSONS.map((c) => c.id) : [null];
+    const ids = slot ? PERSONS.map((c) => c.id).filter((id) => holds(id, slot)) : [null];
     for (const id of ids) {
       const name = slot && id ? nameFor(id, slot) : null;
       // Spoken in sentence case, trailing off where the key word will go.
@@ -394,7 +396,7 @@ export function allFrameTokens(): string[] {
     for (const w of frame.text.split(/\s+/)) {
       if (w === '{x}') continue;
       if (SLOTS.some((s) => w === `{${s}}`)) {
-        for (const c of ROSTER) for (const s of SLOTS) for (const t of nameFor(c.id, s).show.split(/\s+/)) set.add(tokenWord(t));
+        for (const c of ROSTER) for (const s of SLOTS.filter((x) => holds(c.id, x))) for (const t of nameFor(c.id, s).show.split(/\s+/)) set.add(tokenWord(t));
       } else set.add(tokenWord(w));
     }
   }

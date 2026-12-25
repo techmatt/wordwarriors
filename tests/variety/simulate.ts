@@ -20,7 +20,7 @@ import './clock';
 
 import { writeFileSync } from 'node:fs';
 
-import { formsOf, personOf, ROSTER } from '../../content/battle/roster';
+import { formsOf, personOf, ROSTER, VILLAINS } from '../../content/battle/roster';
 import { FIGHTS } from '../../content/battle/fights';
 import { BEDROOM_LOOKS } from '../../content/house/bedroomLooks';
 import { ENDINGS } from '../../content/house/endings';
@@ -114,7 +114,7 @@ const scenePool = helpers.flatMap((id) => scenesFor(id).map((_, i) => `${id}#${i
 const right = () => Math.random() < RIGHT;
 
 progress.reset();
-setCastOptions({ fixed: false, always: '', rand: Math.random, overrides: {} });
+setCastOptions({ fixed: false, always: {}, rand: Math.random, overrides: {} });
 
 for (let e = 0; e < EPISODES; e++) {
   resetEpisode();
@@ -164,7 +164,7 @@ for (let e = 0; e < EPISODES; e++) {
   saw(e, 'words', 'move pads (wrong)', choices.flatMap((c) => c.words.filter((w) => w !== c.right)), ACTIONS.map((w) => w.word));
   saw(e, 'words', 'counter word', [house[2]!.key], THINGS.map((w) => w.word));
   const named = plans.namedCounter();
-  saw(e, 'items', 'named counter item', [named ? named.id : null], ROSTER.filter((c) => villains.includes(c.id)).map((c) => c.counter.id));
+  saw(e, 'items', 'named counter item', [named ? named.id : null], VILLAINS.filter((c) => villains.includes(c.id)).map((c) => c.counter.id));
   saw(e, 'items', 'fetched items', house.slice(0, 2).flatMap((p) => p.fetches), THINGS.map((w) => w.word));
   const read: string[] = [gift, ...choices.map((c) => c.right)];
   for (const p of house) {

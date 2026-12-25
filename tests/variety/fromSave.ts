@@ -145,7 +145,7 @@ const standing: Record<string, [number, number]> = Object.fromEntries(Object.key
 function playRun(run: number): void {
   Math.random = seeded(spread(SEED + run) % 2147483647 || 1);
   progress.replace(RAW);
-  setCastOptions({ fixed: false, always: '', rand: Math.random, overrides: {} });
+  setCastOptions({ fixed: false, always: {}, rand: Math.random, overrides: {} });
   const left = new Set(unread);
   const curve: number[] = [];
   let before: Set<string> | null = null;

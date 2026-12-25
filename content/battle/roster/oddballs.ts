@@ -1,4 +1,4 @@
-/** Roster characters, in ROSTER order (./index.ts): Scar the tiny robot, Moriarty, Bavmorda, Bluerilla, Meryl and Kronos. */
+/** Roster characters, in ROSTER order (./index.ts): Scar the tiny robot, Moriarty, Bavmorda, Bluerilla, Meryl, Kronos and Santa. */
 
 import type { CharacterSpec } from '../types.js';
 import { ab, ult } from './abilities.js';
@@ -464,6 +464,34 @@ export const ODDBALLS: CharacterSpec[] = [
         { id: 'kronos_clock', shows: ['clock'], glyph: '🕰️', look: 'a crooked wall clock with its hands running backwards', count: 1 },
       ],
       fx: 'sand',
+    },
+  },
+  {
+    // Item 223 (Matt, Christmas Day): the real, jolly Santa Claus, in an original storybook look. An ally
+    // only: he has no evil side. He fights from his flying sleigh and walks the rooms on foot.
+    id: 'santa',
+    description: 'The real, jolly Santa Claus, who flies in on his sleigh with his reindeer, tosses gifts from his sack and pops down chimneys.',
+    good: {
+      displayName: 'Santa',
+      trail: { tint: [0xffffff, 0xffd23f, 0xff5a5a], shape: 'star' },
+      look: 'the real, jolly Santa Claus as a storybook grandfather: a big round merry old man with rosy apple cheeks, kind twinkling blue eyes, small round gold spectacles and a huge fluffy curly white beard, in a long warm cranberry-red coat with thick cream fleece trim and big gold star-shaped buttons, a wide brown belt with a round gold buckle, a floppy cranberry-red hat with cream fleece and a little round gold bell on its tip, cream mittens and chunky brown boots, a bulging patched brown sack of wrapped presents over one shoulder, waving hello with his other hand, laughing kindly; nothing green anywhere',
+      palette: [0xc81d3a, 0xffd23f], glyph: '🎅', style: 'fly', mount: 'sleigh', speed: 190, size: 1.35, hp: 150,
+      abilities: [
+        ab('gift_toss', 'Gift Toss', 'bolt', 2.4, 0xff5a5a, 1, { count: 3, art: 'prop_present', upright: true, color2: 0xffd23f, words: ['pop', 'throw', 'zip'] }),
+        ab('chimney_pop', 'Chimney Pop', 'teleport', 6, 0xffd23f, 2, { shout: true, color2: 0xffffff, words: ['hop', 'plop', 'hide'] }),
+        ab('reindeer_dash', 'Reindeer Dash', 'summon', 10, 0xffd23f, 2, { minion: 'reindeer', count: 3, words: ['run', 'dash', 'fly', 'jump'] }),
+        ab('cookies_and_milk', 'Cookies and Milk', 'heal', 10, 0xfff1c0, 1, { words: ['yum', 'hug', 'eat'] }),
+      ],
+      ultimate: ult('merry_christmas', 'Merry Christmas', 'rain', 0xff5a5a, 3, { count: 30, art: 'prop_present', upright: true, color2: 0xffd23f }),
+      taunts: [
+        { key: 'delivery', text: 'Special delivery!' },
+        { key: 'nice', text: 'You are on my nice list!' },
+        { key: 'jingle', text: 'Jingle, jingle, here I come!' },
+        { key: 'reindeer', text: 'Up, up and away, my reindeer!' },
+        { key: 'chimney', text: 'Down the chimney I go!' },
+        { key: 'cookie', text: 'Did somebody say cookies?' },
+        { key: 'pole', text: 'All the way from the North Pole!' },
+      ],
     },
   },
 ];

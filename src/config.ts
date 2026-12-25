@@ -76,10 +76,11 @@ export const EPISODE_DEFAULTS = {
  * villains in item 199 (Matt), and stay allies the same way. Good Kronos and
  * good Bavmorda joined the allies in item 200 (Matt), and stay villains too.
  * Good Tiamat joined the allies and EvilRilla the villains in item 208 (Matt):
- * everybody but her family is on both lists now.
+ * everybody but her family is on both lists now, and Santa, an ally only: he
+ * has no evil side (Matt, item 223).
  */
 export const ACTIVE_CAST = {
-  allies: ['dada_matt', 'dada_jason', 'scar', 'ellie', 'seraphina', 'elsa', 'anna', 'jasmine', 'ozymandias', 'moriarty', 'rilla', 'meryl', 'smaug', 'jormungandr', 'kronos', 'bavmorda', 'tiamat'],
+  allies: ['dada_matt', 'dada_jason', 'scar', 'ellie', 'seraphina', 'elsa', 'anna', 'jasmine', 'ozymandias', 'moriarty', 'rilla', 'meryl', 'smaug', 'jormungandr', 'kronos', 'bavmorda', 'tiamat', 'santa'],
   villains: ['julia', 'jormungandr', 'smaug', 'bavmorda', 'tiamat', 'elsa', 'ozymandias', 'moriarty', 'kronos', 'seraphina', 'scar', 'meryl', 'jasmine', 'anna', 'rilla'],
 };
 
@@ -91,6 +92,15 @@ export const ACTIVE_CAST = {
  * written for one villain win over it; `?villain=draw` is the normal draw (the tests').
  */
 export const ALWAYS_VILLAIN: string = '';
+
+/**
+ * `ALWAYS_VILLAIN`'s twin for the ally (Matt, 2026-12-25, item 223: Santa, for Christmas): a person's
+ * id makes that one every drawn episode's ally; '' is the normal draw from `ACTIVE_CAST`. The
+ * rest of the cast is drawn as ever (that one is then never the villain) and `recent.ally` is left alone.
+ * Choice mode's pick and `?ally=<id>` win over it, as does a villain named by `?villain=`, choice mode or
+ * `ALWAYS_VILLAIN` who is the same one; `?ally=draw` is the normal draw (the tests').
+ */
+export const ALWAYS_ALLY: string = 'santa';
 
 /**
  * Her family are never the villain (Matt, 2026-12-22, item 199): no draw, no

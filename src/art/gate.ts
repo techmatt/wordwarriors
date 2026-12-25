@@ -40,7 +40,7 @@ function upcoming(key: SceneKey): string[] {
       add(sceneOf(next));
       add('Bedroom');
       // The duel under the logo picks from what has loaded (TitleScene): every form, in the background.
-      out.push(...ROSTER.flatMap((c) => [cardArt(c.id), charArt(c.id, false), charArt(c.id, true)]));
+      out.push(...ROSTER.flatMap((c) => [cardArt(c.id), charArt(c.id, false), ...(c.evil ? [charArt(c.id, true)] : [])]));
       break;
     case 'Bedroom':
       // The warm-up's words and pictures are drawn here, early: the bedroom has no

@@ -17,7 +17,7 @@
  */
 
 import { ART_ASSETS, ART_BY_ID, cardArt, charArt } from '../../content/art/assets';
-import { CHARACTER_BY_ID, ROSTER, personOf, reformedId } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, ROSTER, VILLAIN_BY_ID, personOf, reformedId } from '../../content/battle/roster';
 import { ACTIVE_CAST } from '../config';
 import { fightPropArt } from '../../content/battle/fights';
 import { STORY_BY_ID } from '../../content/battle/stories/index';
@@ -67,7 +67,7 @@ export function castSet(): string[] {
 
 /** What every scene inside an episode needs: the cast, the props (small, shared by every scene), the villain's mess and the bag. */
 function episodeSet(): string[] {
-  const v = CHARACTER_BY_ID[episode.villain];
+  const v = VILLAIN_BY_ID[episode.villain];
   return [
     ...castSet(),
     ...family('prop_'),

@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { FIGHTS } from '../../content/battle/fights';
-import { ARENAS, ROSTER } from '../../content/battle/roster';
+import { ARENAS, VILLAINS } from '../../content/battle/roster';
 
 test('arenas: every arena a battle uses is an ARENAS key with an ambience', () => {
-  const used = new Set([...ROSTER.map((c) => c.arena), ...FIGHTS.flatMap((f) => (f.arena ? [f.arena] : []))]);
+  const used = new Set([...VILLAINS.map((c) => c.arena), ...FIGHTS.flatMap((f) => (f.arena ? [f.arena] : []))]);
   for (const a of used) {
     assert.ok(ARENAS[a], `${a} is an ARENAS key`);
     assert.ok(ARENAS[a]!.ambience.tint.length, `${a}: its ambience has a tint`);

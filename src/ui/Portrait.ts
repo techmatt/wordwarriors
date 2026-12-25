@@ -55,7 +55,7 @@ function speakerName(s: Speaker): string {
   const twin = twinOf(s.id)?.reformed.twin;
   if (twin) return twin.displayName.toUpperCase();
   const c = CHARACTER_BY_ID[s.id]!;
-  return (s.evil ? c.evil : c.good).displayName.toUpperCase();
+  return ((s.evil && c.evil) || c.good).displayName.toUpperCase();
 }
 
 /** The speaker's frame colour: their own palette, so each character's card looks like theirs. */
@@ -66,7 +66,7 @@ function speakerColour(s: Speaker): number {
   if (look) return look.palette[1];
   // The form they play today: lifter Dada Matt's red, not the builder's orange.
   const c = CHARACTER_BY_ID[castId(s.id)] ?? CHARACTER_BY_ID[s.id]!;
-  return (s.evil ? c.evil : c.good).palette[0];
+  return ((s.evil && c.evil) || c.good).palette[0];
 }
 
 /** Same speaker, in the same clothes? */

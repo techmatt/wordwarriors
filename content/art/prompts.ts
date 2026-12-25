@@ -90,7 +90,9 @@ const NO_GREEN_OUTFITS_AND_MINIONS = OUTFITS.julia!
   .flatMap((o) => [o.art, o.face])
   .concat('minion_pink_dragon', 'minion_penguin', 'minion_penguin_trooper', 'minion_snow_bot', 'item_fish_bucket', 'char_ozymandias_good', 'char_ozymandias_evil', 'face_ozymandias', 'decal_ozymandias_penguin', 'decal_ozymandias_snowpile')
   // Item 195: Kronos's hourglass glass and his key's glow came out green-tinted.
-  .concat('char_kronos_good', 'char_kronos_evil', 'face_kronos', 'item_clockwork_key', 'minion_ticktock', 'decal_kronos_gear', 'decal_kronos_hourglass', 'decal_kronos_clock');
+  .concat('char_kronos_good', 'char_kronos_evil', 'face_kronos', 'item_clockwork_key', 'minion_ticktock', 'decal_kronos_gear', 'decal_kronos_hourglass', 'decal_kronos_clock')
+  // Item 223: Santa, cranberry red, cream and gold.
+  .concat('char_santa_good', 'face_santa', 'minion_reindeer', 'prop_present', 'prop_sleigh');
 
 /**
  * Sprites with no green of their own. Keying treats every green tint in them as
@@ -463,6 +465,7 @@ export const PICK_NOTES: Record<string, string> = {
   pic_green: "`current` is candidate 4 of art_alts_206 (brief mid-green), promoted by art:pick on 2026-12-23.",
   arena_city_street: "`current` is candidate 2 of art_alts_208 (brief 208_street_toytown), promoted by art:pick on 2026-12-23.",
   prop_fight_chase_car: "`current` is candidate 4 of art_alts_209 (brief 209_sedan_cream), promoted by art:pick on 2026-12-24.",
+  face_santa: "`current` is candidate 1 of art_alts_223_santa, promoted by art:pick on 2026-12-25.",
 };
 
 // Item 097: Charge's picture letters, one row per rune.

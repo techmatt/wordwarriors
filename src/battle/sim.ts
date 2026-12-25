@@ -251,6 +251,7 @@ export class BattleSim {
       // Only on stage (hunt 12): running in, Evil Tiamat stood at the edge from the first frame instead of
       // coming on from off the screen, and a giant ally's retreat stopped at the edge and faded there.
       if (f.active && f.giant && f.onStage) f.x = Phaser.Math.Clamp(f.x, ARENA_LEFT + f.height * 0.45, ARENA_RIGHT - f.height * 0.45);
+      if (f.init.mount === 'sleigh' && f !== this.b.heroes[0]) f.behind = this.b.heroes[0] ?? null;
       if (f.active) f.updateVisual(this.b.now, dt);
     }
   }

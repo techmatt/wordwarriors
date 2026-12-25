@@ -9,7 +9,7 @@ import { test } from 'node:test';
 
 import { ACTIONS, BANK_BY_WORD, THINGS } from '../../content/phonics/bank';
 import { lookalikesOf } from '../../content/phonics/sentences';
-import { CHARACTER_BY_ID } from '../../content/battle/roster';
+import { VILLAIN_BY_ID } from '../../content/battle/roster';
 import { narratorLine } from '../../content/voice/ids';
 import { RHYME } from '../../src/config';
 import { MINIGAMES, MINIGAME_BY_ID, RHYME_GAME, drawGames } from '../../src/rules/minigames';
@@ -164,7 +164,7 @@ test('episodePlans with the rhyme room: its words are the fetches, its last the 
     const words = rhymeWords(r.rhyme);
     assert.deepEqual(r.fetches, words);
     assert.equal(r.key, words.at(-1));
-    assert.ok(!words.includes(CHARACTER_BY_ID.tiamat!.counter.word), `seed ${seed}`);
+    assert.ok(!words.includes(VILLAIN_BY_ID.tiamat!.counter.word), `seed ${seed}`);
     assert.ok(!words.includes('zap'), `seed ${seed}: the gift`);
     for (const p of [plans[0], plans[2]]) for (const w of p.fetches) assert.ok(!words.includes(w), `seed ${seed}: ${p.slot} reads ${w} again`);
   }

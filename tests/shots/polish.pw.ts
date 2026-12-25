@@ -93,6 +93,13 @@ const CASTS: { name: string; query: string }[] = [
   { name: 'mirror_chef', query: 'villain=julia&ally=dada_jason&look=robot&warmup=1' },
   { name: 'mirror_alone', query: 'villain=julia&ally=none&look=robot&warmup=1' },
 ];
+// Item 223: Santa, on his sleigh, in every fight style: the big ones' fights, and the three they have none of.
+CASTS.push(
+  ...CASTS.filter((c) => c.name.startsWith('big_')).map((c) => ({ name: c.name.replace('big_', 'santa_'), query: c.query.replace('ally=tiamat', 'ally=santa') })),
+  { name: 'santa_tiamat', query: 'villain=tiamat&ally=santa' },
+  { name: 'santa_chase', query: 'villain=rilla&ally=santa' },
+  { name: 'santa_mirror', query: 'villain=julia&ally=santa&look=robot&warmup=1' },
+);
 
 /** Shoot every `every` ms and at each new phase until stopped. */
 function sampler(page: Page, prefix: string, every = 1500): { stop(): Promise<string[]> } {

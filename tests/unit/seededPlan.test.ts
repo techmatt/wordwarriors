@@ -16,7 +16,7 @@ import { progress } from '../../src/state/progress';
 /** One drawn episode from a fresh store, everything a seed should replay. */
 function drawEpisode(seed: number): string {
   progress.reset();
-  setCastOptions({ fixed: false, always: '', overrides: {}, ...seedRands(seed) });
+  setCastOptions({ fixed: false, always: {}, overrides: {}, ...seedRands(seed) });
   resetEpisode();
   const plan = housePlan();
   return JSON.stringify({
@@ -36,7 +36,7 @@ test('the same seed and store draw the same episode twice; another seed another'
   assert.notEqual(drawEpisode(8), a);
   // The house's stream on its own: the same cast stream, another house seed, another house.
   progress.reset();
-  setCastOptions({ fixed: false, always: '', overrides: {}, rand: seedRands(7).rand, planRand: seedRands(8).planRand });
+  setCastOptions({ fixed: false, always: {}, overrides: {}, rand: seedRands(7).rand, planRand: seedRands(8).planRand });
   resetEpisode();
   const rooms = (s: string) => JSON.stringify(JSON.parse(s).rooms);
   assert.notEqual(JSON.stringify(housePlan().map((p) => [p.room, p.game, p.key, p.fetches])), rooms(a));

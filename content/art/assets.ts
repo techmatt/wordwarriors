@@ -12,7 +12,7 @@
  * is generated from this list too, as the brief for AI image prompts.
  */
 
-import { ARENAS, CHARACTER_BY_ID, MINIONS, ROSTER } from '../battle/roster.js';
+import { ARENAS, CHARACTER_BY_ID, MINIONS, ROSTER, VILLAINS } from '../battle/roster.js';
 import { ENDINGS, endingArt, endingPropArt } from '../house/endings.js';
 import { FIGHTS, fightPropArt } from '../battle/fights.js';
 import { OUTFITS } from '../battle/outfits.js';
@@ -58,6 +58,7 @@ export function cardArt(character: string, evil = false): string {
 for (const c of ROSTER) {
   for (const evil of [false, true]) {
     const f = evil ? c.evil : c.good;
+    if (!f) continue;
     assets.push({
       id: charArt(c.id, evil),
       kind: 'character',
@@ -71,7 +72,7 @@ for (const c of ROSTER) {
     });
   }
   // A villain's costumes (item 219): the first evil one is `char_<id>_evil`, above.
-  for (const [i, l] of (c.looks ?? []).entries()) {
+  if (c.evil) for (const [i, l] of (c.looks ?? []).entries()) {
     const base = { kind: 'character' as const, w: 200, h: 250, glyph: c.evil.glyph, palette: l.palette };
     if (i > 0) assets.push({ ...base, id: l.art, content: `${c.evil.displayName}: ${l.look}. Full body, facing the viewer, cheerful cartoon style for a 4-year-old, villain version: darker palette, mischievous rather than frightening. Transparent background.`, label: l.name.toUpperCase(), evil: true });
     assets.push({ ...base, id: l.goodArt, content: `${c.evil.displayName}, good again: ${l.goodLook}. Full body, facing the viewer, cheerful cartoon style for a 4-year-old. Transparent background.`, label: `${l.name.toUpperCase()}, GOOD` });
@@ -211,8 +212,8 @@ for (const b of BEDROOMS) {
 
 // What each villain leaves lying about the house (CharacterSpec.house.decals).
 const decalSeen = new Set<string>();
-for (const c of ROSTER) {
-  for (const d of c.house?.decals ?? []) {
+for (const c of VILLAINS) {
+  for (const d of c.house.decals) {
     if (decalSeen.has(d.id)) continue;
     decalSeen.add(d.id);
     assets.push({ id: `decal_${d.id}`, kind: 'prop', w: 120, h: 120, content: `${d.look}: left lying about the house by ${c.evil.displayName}. Small, mischievous not scary, cartoon, transparent background, no text.`, label: '', glyph: d.glyph });
@@ -232,7 +233,7 @@ for (const w of picWords) {
   });
 }
 
-for (const c of ROSTER) {
+for (const c of VILLAINS) {
   assets.push({
     id: `item_${c.counter.id}`,
     kind: 'item',
@@ -293,6 +294,10 @@ const PROPS: [string, number, number, string, string, string?][] = [
   ['arrow_flame', 60, 240, 'A single magic arrow standing perfectly upright, point straight up at the top and the feathers at the bottom, seen flat side-on, long and slim: a bright flame-red and gold glowing crystal arrowhead with a thick dark outline, a straight golden shaft, three flame-orange feather fletchings. Friendly and magical like a storybook, flat cel shading, one solid outlined shape with no soft halo. Just the arrow, nothing else. No text, no letters.', '🏹'],
   ['arrow_sky', 60, 240, 'A single magic arrow standing perfectly upright, point straight up at the top and the feathers at the bottom, seen flat side-on, long and slim: a bright turquoise and white glowing crystal arrowhead with a thick dark outline, a straight wooden shaft with a thin turquoise vine wrapped round it, three sky-blue feather fletchings. Friendly and magical like a storybook, flat cel shading, one solid outlined shape with no soft halo. Just the arrow, nothing else. No text, no letters.', '🏹'],
   ['arrow_gold', 60, 240, 'A single magic arrow standing perfectly upright, point straight up at the top and the feathers at the bottom, seen flat side-on, long and slim: a shining white-gold star-shaped arrowhead with a thick dark outline, a straight golden shaft, three violet feather fletchings. Friendly and magical like a storybook, flat cel shading, one solid outlined shape with no soft halo. Just the arrow, nothing else. No text, no letters.', '🏹'],
+  // Santa's (item 223). The present is his thrown gifts and a hub gift (the word goes across it); the sleigh is drawn in
+  // front of him in a fight (`mount: 'sleigh'`), so its side is solid, and it faces right as the heroes do.
+  ['present', 160, 160, 'One big square wrapped Christmas present seen straight from the front: bright cranberry-red wrapping paper, plain and smooth across the front, a wide shiny gold ribbon running down its middle and a big puffy gold bow on top, a bold dark outline, two or three tiny sparkles. Just the present, nothing else. No green anywhere, no tag, no text.', '📦'],
+  ['sleigh', 340, 170, "Santa's empty flying sleigh seen exactly side-on, its curled front pointing to the right: a shiny cranberry-red wooden sleigh with a tall solid side panel, a high curved seat back at the left end, a swooping curled front at the right end, gold trim and three gold stars painted along the side, two long curly gold runners underneath, a bold dark outline. The side panel is solid, nothing see-through. Nobody in it, no reindeer, no presents, no sack, no snow. No green anywhere, no text.", '🛷'],
 ];
 for (const [id, w, h, content, glyph] of PROPS) {
   assets.push({ id: `prop_${id}`, kind: 'prop', w, h, content, label: '', glyph });

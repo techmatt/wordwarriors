@@ -1,8 +1,8 @@
 /**
  * The roster: every character, good and evil, as data.
  *
- * Each character has a good version (a hero or ally) and an evil version (a
- * villain), and each version has its own fighting style, three or more
+ * Each character has a good version (a hero or ally) and, but for an ally only
+ * (Santa), an evil version (a villain), and each version has its own fighting style, three or more
  * abilities, taunts and an ultimate. The evil version's ultimate is what floors
  * the heroes at the end of Part 1. What beats it in Part 2 is whatever the
  * attic's counter sentence draws from her word bag ("EVIL TIAMAT RUNS FROM THE
@@ -36,6 +36,6 @@
 export { MOVE_WORDS, abilityCallout, abilityWords } from './roster/abilities.js';
 export { MINIONS } from './roster/minions.js';
 export { DAD_COLOURS, DADS, OWN_COLOURS } from './roster/dads.js';
-export { ROSTER, CHARACTER_BY_ID, villainName, personOf, reformedId, twinOf, canFace, PERSONS, formsOf, formId } from './roster/index.js';
+export { ROSTER, CHARACTER_BY_ID, VILLAINS, VILLAIN_BY_ID, villainName, personOf, reformedId, twinOf, canFace, PERSONS, formsOf, formId } from './roster/index.js';
 export { DEFAULT_COMBO, comboFor, comboPart } from './roster/combos.js';
 export { ARENAS } from './roster/arenas.js';

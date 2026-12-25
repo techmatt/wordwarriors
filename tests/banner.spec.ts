@@ -14,7 +14,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 
-import { ROSTER, villainName } from '../content/battle/roster';
+import { ROSTER, VILLAIN_BY_ID, villainName } from '../content/battle/roster';
 import { THINGS } from '../content/phonics/bank';
 import { FRAMES, NO_ARTICLE, NUMBER_WORDS, type Frame } from '../content/phonics/sentences';
 import { FONT_COMIC } from '../src/config';
@@ -42,7 +42,7 @@ function keysFor(f: Frame): string[] {
 
 /** Each name slot: the URL key that casts it, and every character's name as that slot shows it. */
 const SLOTS = {
-  villain: { param: 'villain', name: (c: (typeof ROSTER)[number]) => villainName(c).displayName },
+  villain: { param: 'villain', name: (c: (typeof ROSTER)[number]) => (VILLAIN_BY_ID[c.id] ? villainName(VILLAIN_BY_ID[c.id]!).displayName : '') },
   helper: { param: 'ally', name: (c: (typeof ROSTER)[number]) => c.good.displayName },
   hero: { param: 'hero', name: (c: (typeof ROSTER)[number]) => c.good.displayName },
 } as const;
@@ -57,7 +57,7 @@ interface Widest {
 /** The widest sentence of a use (fetch or counter): every frame, name and key word. */
 async function widest(page: Page, use: Frame['use']): Promise<Widest> {
   const frames = FRAMES.filter((f) => f.use === use);
-  const names = ROSTER.flatMap((c) => Object.values(SLOTS).map((s) => s.name(c).toUpperCase()));
+  const names = ROSTER.flatMap((c) => Object.values(SLOTS).map((s) => s.name(c).toUpperCase())).filter(Boolean);
   const keys = [...new Set(frames.flatMap(keysFor))].map((k) => k.toUpperCase());
   const frameWords = frames.flatMap((f) => f.text.split(' ').filter((t) => !t.startsWith('{')));
   const w = await widths(page, [...new Set([...names, ...keys, ...frameWords])]);
@@ -65,7 +65,7 @@ async function widest(page: Page, use: Frame['use']): Promise<Widest> {
   for (const frame of frames) {
     const slot = (Object.keys(SLOTS) as (keyof typeof SLOTS)[]).find((s) => frame.text.includes(`{${s}}`));
     // The roster's widest name for the slot (any frame without one: no cast needed).
-    const pick = slot ? ROSTER.map((c) => ({ c, n: SLOTS[slot].name(c).toUpperCase() })).sort((a, b) => w[b.n]! - w[a.n]!)[0]! : null;
+    const pick = slot ? ROSTER.map((c) => ({ c, n: SLOTS[slot].name(c).toUpperCase() })).filter((x) => x.n).sort((a, b) => w[b.n]! - w[a.n]!)[0]! : null;
     const key = keysFor(frame).sort((a, b) => w[b.toUpperCase()]! - w[a.toUpperCase()]!)[0]!;
     const tokens = frame.text.replace(/\{(villain|helper|hero)\}/, pick?.n ?? '').replace('{x}', key.toUpperCase()).split(/\s+/).filter(Boolean);
     const width = tokens.reduce((n, t) => n + w[t]! + 40, 0);

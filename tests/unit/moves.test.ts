@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { ART_BY_ID } from '../../content/art/assets';
-import { CHARACTER_BY_ID, MOVE_WORDS, ROSTER, abilityWords, personOf } from '../../content/battle/roster';
+import { CHARACTER_BY_ID, MOVE_WORDS, ROSTER, VILLAINS, abilityWords, personOf } from '../../content/battle/roster';
 import { RUNES } from '../../content/phonics/runes';
 import { CASTERS, HUB_SCENES, storyTexts } from '../../content/house/scenes';
 import { ACTIONS, ALL_ACTIONS, BANK_BY_WORD } from '../../content/phonics/bank';
@@ -50,7 +50,7 @@ test('MOVE_WORDS are the bank\'s action words; roster move words are bank action
   assert.deepEqual([...MOVE_WORDS].sort(), ACTIONS.map((w) => w.word).sort());
   const moves = new Set<string>(ALL_ACTIONS.map((w) => w.word));
   for (const c of ROSTER) {
-    for (const f of [c.good, c.evil]) for (const ab of f.abilities) for (const w of abilityWords(ab)) assert.ok(moves.has(w) || ['pow', 'ice'].includes(w), `${c.id}.${ab.id}: ${w}`);
+    for (const f of c.evil ? [c.good, c.evil] : [c.good]) for (const ab of f.abilities) for (const w of abilityWords(ab)) assert.ok(moves.has(w) || ['pow', 'ice'].includes(w), `${c.id}.${ab.id}: ${w}`);
   }
   assert.ok(teamMoveWords([ALLY]).has(STYLED) && !teamMoveWords([HERO, ALLY]).has(PLAIN), 'the test words still mean what they say');
 });
@@ -64,7 +64,7 @@ test('every move word has a picture and a word line', () => {
 
 test('every word the recap can show has a picture: key words, move words, counter words', () => {
   const words = PICTURE_WORDS.map((w) => w.word);
-  for (const c of ROSTER) words.push(c.counter.word);
+  for (const c of VILLAINS) words.push(c.counter.word);
   for (const w of [...words, ...MOVE_WORDS]) assert.ok(ART_BY_ID[`pic_${w}`], `pic_${w}`);
 });
 
@@ -240,10 +240,10 @@ test("the counter word is never a right pad, and the counter still varies", () =
   assert.ok(counters.size >= 10, `only ${[...counters].join(', ')}`);
 });
 
-test('reformed: every character has two or more short lines, each voiced in its good voice', () => {
+test('reformed: every villain has two or more short lines, each voiced in its good voice', () => {
   const manifest = JSON.parse(readFileSync('public/voice-gen/manifest.json', 'utf8')) as VoiceManifest;
   const built = new Set(manifest.lines.map((l) => l.id));
-  for (const c of ROSTER) {
+  for (const c of VILLAINS) {
     assert.equal(c.reformed.sorry.length, 3, c.id);
     assert.equal(c.reformed.ending.length, 3, c.id);
     for (const r of [...c.reformed.sorry, ...c.reformed.ending]) {
@@ -260,7 +260,7 @@ test('reformed: every character has two or more short lines, each voiced in its 
 });
 
 test("a wave's glyph rides its front only where asked (hunt 12): Comet Crash's fireballs, never a rune's gesture glyph (S's snake, P's candle)", () => {
-  const all = ROSTER.flatMap((c) => [c.good, c.evil]).flatMap((f) => [...f.abilities, f.ultimate]);
+  const all = ROSTER.flatMap((c) => (c.evil ? [c.good, c.evil] : [c.good])).flatMap((f) => [...f.abilities, f.ultimate]);
   const riders = all.filter((a) => a.riders);
   assert.ok(riders.some((a) => a.id === 'comet_crash'));
   for (const a of riders) assert.ok(a.kind === 'wave' && a.glyph, a.id);

@@ -30,6 +30,7 @@ no file named is in `src/config.ts`.
 | "add a side room / villain mood" | `content/house/house.ts` or the villain's `house` in the roster, the three commands |
 | "turn the pick screens back on" / "always the same cast" | `EPISODE_DEFAULTS` (`pickScreens`, `randomCast: false`) |
 | "always villain X" / "back to normal" | `ALWAYS_VILLAIN` (X's roster id; `''` is the normal draw, which picks up where it left off) |
+| "always ally X" / "back to normal" | `ALWAYS_ALLY` (X's roster id; `''` is the normal draw, the same way). Now Santa's |
 | "Matt should wake her more / less often" | `CAST_ODDS` |
 | "switch X on / off" (in the random cast) | `ACTIVE_CAST` (allies, villains; persons, a dad in all his forms); her family (`NEVER_VILLAINS`) is never a villain but for Evil Julia (Matt) |
 | "add a dad form" / "add a quest" / "add a minigame" | "A dad's form" below / `QUESTS` + `PLACES` / `MINIGAMES` (reference) |
@@ -83,7 +84,7 @@ A `CharacterSpec`:
   - `look` (art brief), `palette` `[main, accent]`, `glyph` (placeholder emoji; no
     Emoji 13+, Windows 10 lacks them).
   - `style`: `hover | twirl | stomp | dodge | slither | blink | fly | march`; optional
-    `mount` (`'carpet'` or `'broom'`) and `trail`
+    `mount` (`'carpet'`, `'broom'` or `'sleigh'`, Santa's: `prop_sleigh`) and `trail`
     (`{ tint, shape: 'spark' | 'star' | 'smoke' | 'square' }`).
   - `speed` (px/s), `size` (1 person, 1.4 big, 1.8 giant), `hp` (cosmetic). An evil side
     of 2 or more is a battle giant (`Fighter.giant`). `box` changes only the picture's shape and
@@ -96,6 +97,8 @@ A `CharacterSpec`:
   - `taunts`: three or more `{ key, text }`, short, no interjections ("Ha!" is an SFX). A
     homograph edge-tts misreads gets a `say` respelling ("Bow" said "Bough"); watch bow,
     wind, tear, read (past tense: `say: '... red ...'`), live, lead.
+- **Ally only** (Santa, `AllyOnlySpec`): no `evil`, and so none of the five keys below nor `fight`; no evil
+  speaker, art or lines are made. What needs an evil side reads `VILLAINS`, never `ROSTER`.
 - `looks`, beside `evil`: costumes a villain changes between in the battle (Evil Julia; reference,
   "The mirror match").
 - `reformed`: `{ sorry, ending }`, three of each, ten words at most, kid-funny, in its good
