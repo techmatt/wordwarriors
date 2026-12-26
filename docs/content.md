@@ -30,7 +30,7 @@ no file named is in `src/config.ts`.
 | "add a side room / villain mood" | `content/house/house.ts` or the villain's `house` in the roster, the three commands |
 | "turn the pick screens back on" / "always the same cast" | `EPISODE_DEFAULTS` (`pickScreens`, `randomCast: false`) |
 | "always villain X" / "back to normal" | `ALWAYS_VILLAIN` (X's roster id; `''` is the normal draw, which picks up where it left off) |
-| "always ally X" / "back to normal" | `ALWAYS_ALLY` (X's roster id; `''` is the normal draw, the same way). Now Santa's |
+| "always ally X" / "back to normal" | `ALWAYS_ALLY` (X's roster id; `''` is the normal draw, the same way) |
 | "Matt should wake her more / less often" | `CAST_ODDS` |
 | "switch X on / off" (in the random cast) | `ACTIVE_CAST` (allies, villains; persons, a dad in all his forms); her family (`NEVER_VILLAINS`) is never a villain but for Evil Julia (Matt) |
 | "add a dad form" / "add a quest" / "add a minigame" | "A dad's form" below / `QUESTS` + `PLACES` / `MINIGAMES` (reference) |

@@ -186,8 +186,8 @@ cite (an id in neither file was superseded); the open hunt's table is in `docs/q
 - **Meryl** (M91, M92): a rider off her spot (`riderOver`), and an archer's letter row always,
   draw above a contest's props and banners; her captions read KNIGHTS' CAMP.
 - **Santa is an ally only** (item 223, Matt): good Santa, with no evil side in the data at all, so no
-  draw, card or `?villain=` can make him one. `ALWAYS_ALLY` makes him every drawn episode's ally from
-  Christmas Day 2026 until Matt says "back to normal"; he stays in the normal draw then.
+  draw, card or `?villain=` can make him one. He is drawn like any other ally. `ALWAYS_ALLY`, which can make
+  one ally every drawn episode's, is off (Matt, 2026-12-25).
 - **No evil family members but Evil Julia:** Ellie and the dads in every form are never villains,
   drawn or on choice mode's cards (`NEVER_VILLAINS`). Their evil data and art stay for `?villain=`
   and the title's parade.

@@ -76,7 +76,7 @@ Drawn fresh each time (`src/rules/cast.ts`):
 - **Villain:** any active one, equally likely, her last four sitting out, never last episode's. If
   `ALWAYS_VILLAIN` (`src/config.ts`; now empty) names one, always that one, her rotation left as it was.
 - **Costume:** Evil Julia's starting one of four (`drawLook`, `src/rules/looks.ts`), all four before any comes again.
-- **Ally:** an active ally who is not the villain. If `ALWAYS_ALLY` (`src/config.ts`; now Santa) names
+- **Ally:** an active ally who is not the villain. If `ALWAYS_ALLY` (`src/config.ts`; now empty) names
   one, always that one and never also the villain, the rotation left as it was; her card and `?ally=` win.
 - **Dads:** the waker (narrator with no ally) is Dada Matt 60%, Dada Jason 40%
   (`CAST_ODDS`, no memory); half the time the other comes too. A dad already ally or

@@ -94,13 +94,13 @@ export const ACTIVE_CAST = {
 export const ALWAYS_VILLAIN: string = '';
 
 /**
- * `ALWAYS_VILLAIN`'s twin for the ally (Matt, 2026-12-25, item 223: Santa, for Christmas): a person's
- * id makes that one every drawn episode's ally; '' is the normal draw from `ACTIVE_CAST`. The
- * rest of the cast is drawn as ever (that one is then never the villain) and `recent.ally` is left alone.
+ * `ALWAYS_VILLAIN`'s twin for the ally: '' (now) is the normal ally draw from `ACTIVE_CAST`; a person's
+ * id makes that one every drawn episode's ally, for when Matt asks. The rest of the cast is then
+ * drawn as ever (that one is never the villain) and `recent.ally` is left alone.
  * Choice mode's pick and `?ally=<id>` win over it, as does a villain named by `?villain=`, choice mode or
  * `ALWAYS_VILLAIN` who is the same one; `?ally=draw` is the normal draw (the tests').
  */
-export const ALWAYS_ALLY: string = 'santa';
+export const ALWAYS_ALLY: string = '';
 
 /**
  * Her family are never the villain (Matt, 2026-12-22, item 199): no draw, no
