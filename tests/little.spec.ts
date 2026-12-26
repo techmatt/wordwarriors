@@ -8,6 +8,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 
+import { readTries, type TryLog } from '../src/state/tries';
 import { BATTLE_SPEED, boot, choose, chooseWrong, collectErrors, expectNoErrors, hubGo, pickPad, playSentenceRoom, press, state, storedBlob, texts, toParentAndBack, until } from './harness';
 
 const SHOTS = process.env.WW_SHOTS;
@@ -92,6 +93,11 @@ test('a sentence with a little word missing: read whole, the word found among wr
   expect(after.episode.house.done).toContain('a');
   expect((await littleStat(page, 'have')).stat).toMatchObject({ seen: 1, recent: [false] });
   expect((await littleStat(page, key)).asBankWord).toBeUndefined();
+  // The try log (item 224) has it under the side room's little words, and the second sentence's key word under sentences.
+  const { tries } = JSON.parse((await storedBlob(page))!) as { tries: TryLog };
+  const [day] = Object.values(tries);
+  expect(day!.little_sentence).toBe('have-');
+  expect(readTries(day!.sentence!).map((t) => t.id)).toEqual([second.room!.sentence!.key]);
   expectNoErrors(errors);
 });
 

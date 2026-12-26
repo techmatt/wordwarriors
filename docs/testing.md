@@ -195,7 +195,8 @@ findstr <port>`), check they are this worktree's, and stop them.
 
 **"Timed out waiting 360s for the test suite to run"** (120 s in `npm test`) is the lane's own cap,
 not a failing test: a loaded machine. Run the lane without it: `WW_WORKERS=2 npx playwright test
---grep-invert @slow`.
+--grep-invert @slow`. One worker does not fit `test:browser`'s cap (item 224: 78 of 102 tests in
+the 6 minutes, 23 "did not run"), so with `WW_WORKERS=1` always use that command.
 
 **A timeout "waiting for title" with `scene=` empty** never got past boot loading: usually a
 loaded machine (`(Get-CimInstance Win32_Processor).LoadPercentage`). Rerun those tests alone
@@ -203,7 +204,8 @@ first. On the dev server, "Execution context was destroyed" is a reload
 under edits. On the GPU, vite's terminal shows `voice: could not decode ... Failed to fetch`
 when a test ends mid-decode: harmless.
 
-**Known flakes:** none. Two causes to look for in a new one: a silence she hears belongs on
+**Known flakes:** one, `abilities.spec`'s breath on the far side of a brawl: it waits 1.5 s of wall clock for the smoke at speed 1,
+too short on a loaded machine (rerun it alone). Two causes to look for in a new one: a silence she hears belongs on
 `waitHeard` (the page clock), not `wait`; and two things that move are read in one
 `page.evaluate`, frame by frame, never one look by the wall clock (M81's coil). In a battle a choice, a throw
 or the end can cut into anything: cast inside `inTheFight`, at full length (`battle=short` has too few stretches

@@ -19,7 +19,8 @@ test('Evil Tiamat runs in from off the screen, then stands wholly on it (hunt 12
   console.log(`Evil Tiamat in the intro: x ${left} to ${right}`);
   // Most of her past the right edge as the versus cards show: the clamp put her middle about 230 px inside it.
   expect(left!).toBeGreaterThan(GAME_WIDTH - (right! - left!) / 2);
-  const fight = await until(page, (st) => st.battle?.phase === 'fight', 30_000, 'the fight');
+  // A choice counts too: the first opens straight after the intro and holds till answered, so a loaded machine can miss the fight before it.
+  const fight = await until(page, (st) => st.battle?.phase === 'fight' || st.battle?.phase === 'choice', 30_000, 'the fight, or its first choice');
   const [l2, , r2] = fight.battle!.villains[0]!.box;
   expect(l2!).toBeGreaterThanOrEqual(0);
   expect(r2!).toBeLessThanOrEqual(GAME_WIDTH + 10);

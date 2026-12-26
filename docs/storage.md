@@ -79,7 +79,10 @@ from it, its own copy kept aside like a boot's (Matt, 2026-11-17, `docs/rulings.
 `vite build` / `preview` and every server a test or tool starts (`tests/servers.ts` sets
 `WW_PROGRESS_MIRROR=0`) never read or write it, and their page never asks.
 `WW_PROGRESS_MIRROR=1` forces it on, `=0` off; `WW_DATA_DIR` moves the folder (a test against a
-copy: both set, a spare port). The folder is the `art-originals` junction's Drive folder +
+copy: both set, a spare port, the copy named `progress.json` in that folder; a throwaway Playwright config
+with that server as its `baseURL` then plays it through `tests/harness.ts`). A sped-up test clock stamps that
+copy minutes ahead, so a second run's saves are refused as older (409) and its first tries look lost: set the
+copy's `savedAt` back to now between runs. The folder is the `art-originals` junction's Drive folder +
 `progress`, so it syncs off the machine with the rest of Drive.
 
 The main checkout holds the junctions; conductor links each worktree's to the same Drive

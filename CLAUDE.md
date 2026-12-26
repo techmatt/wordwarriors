@@ -114,8 +114,9 @@ one): `docs/voice-art-pipeline.md`.
   helpful and goes no further than `DIFFICULTY`, which only Matt raises (now 2): a word she
   struggles with keeps its help, and a miss brings help back. The ramps: warm-up, bridge,
   Shape-Shifter, rhyme room, a solid frame's skipped listening pass, sound-alike distractors;
-  Charge has none. Each game picks words by length in sound units, never by level: decoding
-  games short, recognition roles any.
+  Charge has none. Each game picks words by length in sound units, never by level (but the
+  bridge, which leans to blends and digraphs, `BRIDGE.longer`): decoding games short,
+  recognition roles any.
 - **Every rotation** (cast, forms, rooms, games, variants, scenes, words) remembers across
   episodes through the store's `recent` (`src/rules/recent.ts`).
 - **No fail states.** A wrong answer gets a gentle, funny retry (fizzle-and-giggle SFX, a

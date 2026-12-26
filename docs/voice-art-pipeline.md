@@ -64,7 +64,8 @@ imports by ear on `listen.html` (`docs/tools.md`).
   so `voice:build` rejects it. A two-word name timed as one boundary is split by `align.ts`.
 - A rime said alone (`rime_at`) should time about 0.7 s. Spellings that read as letters run
   long ("Ett" 1.39 s, so "Eht"; "En" risks N's name, so "Ehn"; "Ihg", "Uhn", "Utt", "Hihg"
-  ~0.6 s). Check a new rime's span in `public/voice-gen/manifest.json` after `voice:build`.
+  ~0.6 s; -ELL, -EST and -IP ran over 1 s until spelled "Elle", "Esst", "Ihp"). Check a new rime's span in
+  `public/voice-gen/manifest.json` after `voice:build`.
 - `en-AU-WilliamMultilingualNeural` returns "No audio was received" for most lines;
   Jormungandr uses `en-NZ-MitchellNeural`.
 - About 4.6 lines a second on 4 workers.

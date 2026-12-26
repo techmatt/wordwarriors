@@ -238,7 +238,9 @@ unit test uses `withDifficulty` (`tests/unit/difficulty.ts`); browser specs pass
 **Words by length, not level.** Every familiar bank word plays from the first episode.
 Recognition roles (key words, counter, pads, gift, fetches, recap) take any word; sound-out
 games keep to short words in sound units: `GRAB.maxUnits`, `BRIDGE.maxUnits`,
-`WORD_MACHINE.maxUnits`, `RHYME.maxUnits`, `CHARGE.units`, `SHIFT_WORDS` (CVC).
+`WORD_MACHINE.maxUnits`, `RHYME.maxUnits`, `CHARGE.units`, `SHIFT_WORDS` (CVC). Within that length three
+rooms ask for blends and digraphs (item 224): `BRIDGE.longer` a visit at least, `WORD_MACHINE.clusters` and
+`RHYME.clusters` a visit from and to.
 
 ### Variety across episodes
 
