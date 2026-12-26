@@ -39,6 +39,7 @@ import { makeStickHint, placeStickHint } from '../ui/stickHint';
 import { PLAYER_HEIGHT, Player } from './Player';
 import { openParent } from '../scenes/ParentScene';
 import { keyOf } from '../scenes/keys';
+import { gameNow } from '../menu/pause';
 
 /** The giggle's words on a miss, in turn (`giggle`). */
 const GIGGLES = ['OOPS!', 'HEE HEE!', 'SILLY!', 'BOING!'];
@@ -380,6 +381,11 @@ export abstract class RoomScene extends Phaser.Scene {
   /** Fading out to leave (`fadeOutThen`): F2, F9 and key 0 wait for the next room. */
   private fading = false;
 
+  /** `fadingOut`, for the menu, which waits for the next room. */
+  get onItsWay(): boolean {
+    return this.fadingOut;
+  }
+
   /** On its way out (`fadeOutThen`): key 0 leaves it be (item 092). */
   get fadingOut(): boolean {
     return this.fading;
@@ -491,10 +497,10 @@ export abstract class RoomScene extends Phaser.Scene {
         } else greenFree = true;
       }
     } else if (this.controls.pressed('green') && this.locked && open) greenFree = true;
-    else if (this.controls.pressed('green') && this.locked && this.walking && this.time.now >= this.ignoredHopAt) {
+    else if (this.controls.pressed('green') && this.locked && this.walking && gameNow() >= this.ignoredHopAt) {
       // Buttons always answer: a little hop while an instruction plays. It
       // never chooses or skips anything; throttled so mashing does not stack.
-      this.ignoredHopAt = this.time.now + 300;
+      this.ignoredHopAt = gameNow() + 300;
       this.player.hop();
     }
     const yellowHints = !this.locked && this.hasHint();

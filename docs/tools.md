@@ -23,7 +23,8 @@ builds into another folder. Baselines: `docs/engineering.md`.
 episodes at real speed with a bot answering right (about 8 min each, three at a time) and prints the
 total, the idle time, every idle stretch with its lines, and the answers she gives.
 `PROBE_QUERIES='?seed=1 ?seed=2'`, `PROBE_SAVE=<a copy of progress.json>`, `PROBE_OUT=<file.json>`;
-`PERF_DIST=<dir> PERF_NOBUILD=1` plays an older build.
+`PERF_DIST=<dir> PERF_NOBUILD=1` plays an older build. `PROBE_MENU=1` opens and closes the escape menu about every
+15 s on the way: a line with `!!` is something that moved under it, or a voice line begun again or said twice.
 
 ## A server's voice for a cast
 
@@ -96,7 +97,7 @@ Run r is seeded `--seed` + r, so to compare over several seeds space them by `--
 
 **Her progress as chart data: `npm run progress:readout`** (`tests/progress/readout.ts`) reads her save
 and its dated backups (`docs/storage.md`) and writes `words.json`, `little.json` (the little words), `days.json`, `games.json` and `tries.json` (first tries by day
-and by the game that asked, printed too; only tries since item 224 have a game), each
+and by the game that asked, printed too; only tries since item 224 have a game; `side_trip` of them in a game picked from the menu), each
 `{ "rows": [...] }`, to `C:\Code\gdrive-sync\wordwarriors\readout`; `--from=` and `--out=` move either
 folder. It checks its totals against her save and writes nothing on a mismatch.
 

@@ -26,11 +26,18 @@ import { hookState } from '../hookState';
 import { Bubbles, type BubbleAnchor } from '../ui/Bubbles';
 import type { SceneKey } from './keys';
 import { openParent } from './ParentScene';
+import { gameNow } from '../menu/pause';
 
 export class EndingScene extends Phaser.Scene {
   private controls!: Controls;
   private runs = new SceneGen(this);
   private leaving = false;
+
+  /** Fading out to the next screen: the menu waits for it. */
+  get onItsWay(): boolean {
+    return this.leaving;
+  }
+
 
   constructor() {
     super('Ending' satisfies SceneKey);
@@ -108,11 +115,11 @@ export class EndingScene extends Phaser.Scene {
   /** A line in a bubble over its speaker. A bark the bus drops (another just ended) is tried again: the scene's lines all play. */
   private async speak(id: string, at: BubbleAnchor | null, gone: () => boolean): Promise<boolean> {
     for (let tries = 0; tries < 20 && !gone(); tries++) {
-      const t0 = performance.now();
+      const t0 = gameNow();
       const said = await voiceBus.say(id, 'bark', at ?? undefined);
       if (said) return true;
       // Dropped at once: the voice was busy, or the bark gap has not passed yet.
-      if (performance.now() - t0 > 100) return false;
+      if (gameNow() - t0 > 100) return false;
       await this.wait(250);
     }
     return false;

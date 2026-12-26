@@ -35,6 +35,8 @@ export type Phase = 'intro' | 'fight' | 'choice' | 'combo' | 'ultimate' | 'count
 /** What the battle lends a stage. */
 export interface StageHost extends BattleWorld {
   readonly part: 1 | 2;
+  /** The fight's first round to her, versus cards first: part 1, or part 2 played by itself (item 225). */
+  readonly opens: boolean;
   readonly phase: Phase;
   readonly heroes: readonly Fighter[];
   readonly villain: Fighter;

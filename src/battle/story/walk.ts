@@ -23,6 +23,7 @@ import { dadLock } from '../../input/dadLock';
 import { makeButtonDot } from '../../ui/ButtonDot';
 import { FLOOR_BOTTOM, FLOOR_TOP, type Fighter } from '../Fighter';
 import { ARENA_LEFT, ARENA_RIGHT, stickWalk } from '../movement';
+import { gameNow } from '../../menu/pause';
 
 /** A dodge ends this long after she reaches the spot (s). */
 const REACHED_HOLD = 0.7;
@@ -127,7 +128,7 @@ export class StoryWalk {
     this.holdHero();
     const near = this.near;
     if (near && !this.reached && this.kind === 'dodge') sfxSelect();
-    const pulse = 1 + 0.08 * Math.sin(performance.now() / 160);
+    const pulse = 1 + 0.08 * Math.sin(gameNow() / 160);
     this.ring.setScale(near ? 1.15 : pulse);
     if (!dadLock.locked) this.clock += realDt;
     if (c.dev('F4')) {

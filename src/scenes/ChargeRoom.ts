@@ -52,6 +52,7 @@ import { voiceBank } from '../voice/VoiceBank';
 import type { Spot } from '../world/RoomScene';
 import { ARRIVE_MS, HouseSideRoom, INK, LIT, sidePlan } from '../world/SideRoom';
 import type { SceneKey } from './keys';
+import { gameNow } from '../menu/pause';
 
 /**
  * `sounds`: the helper says all the round's sounds first (item 140).
@@ -639,7 +640,7 @@ export class ChargeRoom extends HouseSideRoom {
   /** The timed beats run on scene time and stand still under dad lock. */
   override update(time: number, deltaMs: number): void {
     super.update(time, deltaMs);
-    if (this.startedAt < 0) this.startedAt = this.time.now;
+    if (this.startedAt < 0) this.startedAt = gameNow();
     if (this.beat && !dadLock.locked) {
       this.beat.left -= deltaMs;
       if (this.beat.left <= 0) {
@@ -693,7 +694,7 @@ export class ChargeRoom extends HouseSideRoom {
         sound: this.rune,
         phase: this.phase,
         charged: this.plan.rounds.flatMap((r, i) => (i < this.wordIndex || this.phase === 'done' ? r.runes : i === this.wordIndex ? r.runes.slice(0, this.index) : [])),
-        elapsedMs: this.time.now - this.startedAt,
+        elapsedMs: gameNow() - this.startedAt,
         sizes: this.barSlots.map((r, i) => ({ slot: r.scaleX, letter: this.barTexts[i]!.scaleX })),
       },
     };

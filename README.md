@@ -25,7 +25,7 @@ npm run dev
 
 Then open **http://localhost:5174** in Chrome or Edge and press F11. Plug the Xbox 360 pad in
 first; press green (A) on the title. Keyboard: arrows walk, Space/Enter green, Tab yellow
-(say it again / hint), Esc red, 3 blue; the grown-up's keys (dad lock, Dad's 1 and 2, debug mode)
+(say it again / hint), Q red, 3 blue; Esc or the gear opens the grown-up's menu; the grown-up's keys (dad lock, Dad's 1 and 2, debug mode)
 and free play: `docs/episode.md`, *Grown-up controls*.
 
 - **`npm ci`** installs exactly what `package-lock.json` pins (about a minute). A fresh

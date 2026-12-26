@@ -8,6 +8,7 @@
 import Phaser from 'phaser';
 
 import { DEPTH } from '../config';
+import { gameNow } from '../menu/pause';
 
 /** Where the hint sits from her feet: up and to her right. */
 const STICK_HINT_OFFSET = { x: 90, y: -70 } as const;
@@ -26,7 +27,7 @@ export function makeStickHint(scene: Phaser.Scene, x: number, y: number): Phaser
   placeStickHint(hint, x, y);
   // The nub sways on the wall clock, 450 ms each way: in the battle's move choice the scene's
   // tweens run at the frozen fight's 0.04x, and a tween took 11 s a sway (item 092).
-  const sway = () => nub.setX(-14 * Math.cos((performance.now() / 900) * Math.PI * 2));
+  const sway = () => nub.setX(-14 * Math.cos((gameNow() / 900) * Math.PI * 2));
   sway();
   scene.events.on(Phaser.Scenes.Events.UPDATE, sway);
   hint.once(Phaser.GameObjects.Events.DESTROY, () => scene.events.off(Phaser.Scenes.Events.UPDATE, sway));

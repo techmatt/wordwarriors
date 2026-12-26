@@ -25,6 +25,7 @@ import { CALLS } from '../config';
 import { voiceBank } from '../voice/VoiceBank';
 import { voiceBus } from '../voice/VoiceBus';
 import type { Fighter, Team } from './Fighter';
+import { gameNow } from '../menu/pause';
 
 export interface CallHost {
   readonly stats: { cries: number };
@@ -65,7 +66,7 @@ export class BattleCalls {
   }
 
   private say(id: string, f: Fighter): void {
-    this.saidAt.set(id, performance.now());
+    this.saidAt.set(id, gameNow());
     this.lastTeam = f.team;
     this.lastBy[f.team] = f;
     void voiceBus.say(id, 'bark', f);
@@ -74,7 +75,7 @@ export class BattleCalls {
   /** The director says her super's name itself: not said again until CALLS.repeat has passed. */
   said(id: string): void {
     this.lastTeam = 'hero';
-    this.saidAt.set(id, performance.now());
+    this.saidAt.set(id, gameNow());
   }
 
   /** `f` has cast `ab` by itself in the fight. */
@@ -85,8 +86,8 @@ export class BattleCalls {
       return;
     }
     const id = moveLine(f.init.id, ab.id);
-    const due = voiceBank.has(id) && performance.now() - (this.saidAt.get(id) ?? -Infinity) > CALLS.repeat;
-    const now = performance.now();
+    const due = voiceBank.has(id) && gameNow() - (this.saidAt.get(id) ?? -Infinity) > CALLS.repeat;
+    const now = gameNow();
     const kept = this.next[f.team];
     if (kept && now < kept.until && kept.f !== f && this.lastBy[f.team] === f) return;
     if (due) this.next[f.team] = { id, f, from: now, until: now + CALLS.moveWait };
@@ -105,12 +106,12 @@ export class BattleCalls {
 
   /** No move's name begins for `ms`: the villain's ultimate is about to have its own. */
   hush(ms: number): void {
-    this.hushUntil = performance.now() + ms;
+    this.hushUntil = gameNow() + ms;
   }
 
   /** A name that waits for its gap: said when one comes, or let go. */
   soon(id: string, f: Fighter): void {
-    const now = performance.now();
+    const now = gameNow();
     if (voiceBank.has(id)) this.waiting.push({ id, f, from: now, until: now + CALLS.superWait * (this.waiting.length + 1) });
   }
 
@@ -122,7 +123,7 @@ export class BattleCalls {
   }
 
   private cry(f: Fighter, last: Record<Team, number>, play: () => void): boolean {
-    const now = performance.now();
+    const now = gameNow();
     if (this.held || now - last[f.team] < CALLS.cryGap) return false;
     last[f.team] = now;
     this.b.stats.cries++;
@@ -133,7 +134,7 @@ export class BattleCalls {
   /** Every frame. */
   update(): void {
     if (!this.open) return;
-    const now = performance.now();
+    const now = gameNow();
     this.waiting = this.waiting.filter((w) => w.until > now && w.f.active);
     const sup = this.waiting.shift();
     if (sup) return this.say(sup.id, sup.f);

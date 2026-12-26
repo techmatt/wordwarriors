@@ -1,5 +1,5 @@
 /**
- * A small DOM tag over one corner of the canvas (item 088): the dad-lock
+ * A small DOM tag over one corner of the canvas (item 088): the menu's gear and, beside it, the dad-lock
  * badge (bottom-left), Dad's 1 / 2 cue (bottom-right) and the DEBUG tag
  * (top-left). DOM, not game text: they are for the grown-ups, survive scene
  * changes, and never show up in the game's text.
@@ -11,7 +11,6 @@ type Corner = 'top-left' | 'bottom-left' | 'bottom-right';
 const INSET = 8;
 
 const tags = new Set<CornerTag>();
-let listening = false;
 
 export class CornerTag {
   private el: HTMLElement | null = null;
@@ -46,7 +45,6 @@ export class CornerTag {
   show(): void {
     document.body.appendChild(this.element);
     tags.add(this);
-    listen();
     this.place();
   }
 
@@ -66,16 +64,7 @@ export class CornerTag {
   }
 }
 
-/** One resize listener for every tag, added the first time one shows. */
-function listen(): void {
-  if (listening) return;
-  listening = true;
-  const placeAll = () => {
-    for (const t of tags) t.place();
-  };
-  // Phaser refits the canvas on its next frame, not on the event (item 080): place again after it.
-  window.addEventListener('resize', () => {
-    placeAll();
-    requestAnimationFrame(() => requestAnimationFrame(placeAll));
-  });
+/** Every tag in its corner again: once Phaser has refitted the canvas (src/main.ts), a frame after the window's own event, or as the menu closes. */
+export function placeTags(): void {
+  for (const t of tags) t.place();
 }

@@ -26,6 +26,12 @@ export class JourneyScene extends Phaser.Scene {
   private controls!: Controls;
   private leaving = false;
 
+  /** Fading out to the next screen: the menu waits for it. */
+  get onItsWay(): boolean {
+    return this.leaving;
+  }
+
+
   constructor() {
     super('Journey' satisfies SceneKey);
   }

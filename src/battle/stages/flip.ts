@@ -108,8 +108,8 @@ export class FlipStage extends SpotStage {
       this.items.forEach((it, i) => {
         it.owner = 'hero';
         it.lit = 1;
-        // Part 1 opens on the versus cards (2.3 s); part 2 straight on the run-in.
-        this.later((this.host.part === 1 ? 2700 : 700) + (N - 1 - i) * 130, () => this.flip(it, 'villain'));
+        // A fight opens on the versus cards (2.3 s); its second part straight on the run-in.
+        this.later((this.host.opens ? 2700 : 700) + (N - 1 - i) * 130, () => this.flip(it, 'villain'));
       });
     }
   }

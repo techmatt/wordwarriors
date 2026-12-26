@@ -21,6 +21,8 @@ const badge = new CornerTag(
   'dad-lock',
   'bottom-left',
   {
+    // Beside the menu's gear.
+    marginLeft: '32px',
     padding: '4px 10px',
     borderRadius: '10px',
     background: 'rgba(20, 14, 40, 0.8)',

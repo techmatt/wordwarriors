@@ -96,17 +96,20 @@ test('readout (item 224): first tries by game and day from the save\'s own log; 
   // The same answer's second record gives no game: one try, counted once.
   store.record('rimes', 'at', true, 0);
   t = new Date(2026, 10, 23, 9).getTime();
+  // In a game picked by itself from the escape menu (item 225): marked, and counted all the same.
+  store.aside(true);
   store.record('words', 'cat', true, 0, 'bridge');
+  store.aside(false);
   store.episodeDone();
   const now = new ProgressStore(m).snapshot();
-  assert.deepEqual(now.tries, { '2026-11-22': { bridge: 'cat+ sled-', shifter_fix: 'pig+', little_attic: 'they-' }, '2026-11-23': { bridge: 'cat+' } });
+  assert.deepEqual(now.tries, { '2026-11-22': { bridge: 'cat+ sled-', shifter_fix: 'pig+', little_attic: 'they-' }, '2026-11-23': { bridge: 'cat~+' } });
   const all = [...saves, { ...now, savedAt: t }];
   const r = readout(all, []);
   assert.deepEqual(r.tries, [
-    { date: '2026-11-22', game: 'Stretchy Bridge', right: 1, tried: 2, percent: 50 },
-    { date: '2026-11-22', game: 'Shape-Shifter, fix it', right: 1, tried: 1, percent: 100 },
-    { date: '2026-11-22', game: "Little words, attic", right: 0, tried: 1, percent: 0 },
-    { date: '2026-11-23', game: 'Stretchy Bridge', right: 1, tried: 1, percent: 100 },
+    { date: '2026-11-22', game: 'Stretchy Bridge', right: 1, tried: 2, percent: 50, side_trip: 0 },
+    { date: '2026-11-22', game: 'Shape-Shifter, fix it', right: 1, tried: 1, percent: 100, side_trip: 0 },
+    { date: '2026-11-22', game: "Little words, attic", right: 0, tried: 1, percent: 0, side_trip: 0 },
+    { date: '2026-11-23', game: 'Stretchy Bridge', right: 1, tried: 1, percent: 100, side_trip: 1 },
   ]);
   assert.deepEqual(mismatches(all, r), []);
   for (const [w, s] of Object.entries(was.words)) assert.ok(now.words[w]!.seen >= s.seen, w);

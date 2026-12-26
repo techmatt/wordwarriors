@@ -113,6 +113,13 @@ export interface ProgressData {
    * file the dev server mirrors (src/state/mirror.ts). Absent in a blob from before item 186.
    */
   savedAt?: number;
+  /**
+   * Side trips (item 225): the record without them of each item one asked for. The draws go by it (`stat`), so a
+   * trip changes none of her next episodes; the grown-ups page and the readout read the whole record above.
+   */
+  apart?: Partial<Record<ItemKind, Record<string, Stat>>>;
+  /** Her episode while a side trip is on (item 225, src/episode/keep.ts), so that a reload does not lose it. */
+  waiting?: unknown;
 }
 
 /**
@@ -187,6 +194,13 @@ export class ProgressStore {
    * saves nothing, and `release()` puts lifetime and session back as they were.
    */
   private held: { data: ProgressData; session: ProgressData } | null = null;
+  /**
+   * A side trip (item 225, src/episode/sideTrip.ts): a copy for its game to read, draw from and record in, dropped at its
+   * end. Her answers go in `data` too (`record`), and nothing else does: no rotation, bag, due word or level.
+   */
+  private away: ProgressData | null = null;
+  /** The grown-ups page is reading: her whole record, side trips and all (`outsideHold`). */
+  private whole = false;
   /** Set once another tab wrote a blob this build cannot read (`reload`): this tab stops writing over it. */
   private readOnly = false;
 
@@ -303,18 +317,46 @@ export class ProgressStore {
     this.held = null;
   }
 
-  /** Read the store as it was before `hold()` (the grown-ups page opened during a debug game shows none of it). */
+  /**
+   * Read the store for the grown-ups page: as it was before `hold()` (opened during a debug game, it shows none of
+   * it), and outside a side trip, with every answer she ever gave.
+   */
   outsideHold<T>(f: () => T): T {
-    if (!this.held) return f();
-    const now = { data: this.data, session: this.session };
-    this.data = this.held.data;
-    this.session = this.held.session;
+    const now = { data: this.data, session: this.session, away: this.away };
+    this.data = this.held?.data ?? this.data;
+    this.session = this.held?.session ?? this.session;
+    this.away = null;
+    this.whole = true;
     try {
       return f();
     } finally {
       this.data = now.data;
       this.session = now.session;
+      this.away = now.away;
+      this.whole = false;
     }
+  }
+
+  /** A side trip begins, or ends and leaves only her answers. */
+  aside(on: boolean): void {
+    this.away = on ? this.snapshot() : null;
+  }
+
+  /** What the game reads and draws from: a side trip's own copy, else her store. */
+  private get here(): ProgressData {
+    return this.away ?? this.data;
+  }
+
+  /** Her waiting episode, as `keepWaiting` was given it (src/episode/keep.ts looks it over), or null. */
+  get waiting(): unknown {
+    return structuredClone(this.data.waiting ?? null);
+  }
+
+  keepWaiting(episode: unknown): void {
+    if (episode === null && this.data.waiting === undefined) return;
+    if (episode === null) delete this.data.waiting;
+    else this.data.waiting = structuredClone(episode);
+    this.save();
   }
 
   private save(): void {
@@ -372,40 +414,52 @@ export class ProgressStore {
    * answer (its frame, its rime) gives none.
    */
   record(kind: ItemKind, id: string, firstTry: boolean, wrongTries: number, game?: GameTag): void {
-    for (const d of [this.data, this.session]) {
-      const s = (d[kind][id] ??= emptyStat());
+    const count = (s: Stat) => {
       s.seen++;
       s.right++;
       s.wrong += wrongTries;
       s.recent = [...s.recent, firstTry].slice(-RECENT);
       s.last = this.now();
+    };
+    if (this.away) {
+      // On a side trip: what the draws know of this item stays as it is now.
+      const apart = ((this.data.apart ??= {})[kind] ??= {});
+      apart[id] ??= structuredClone(this.data[kind][id] ?? emptyStat());
+      const its = this.away.apart?.[kind]?.[id];
+      count((this.away[kind][id] ??= emptyStat()));
+      if (its) count(its);
+    } else {
+      const apart = this.data.apart?.[kind]?.[id];
+      if (apart) count(apart);
     }
+    for (const d of [this.data, this.session]) count((d[kind][id] ??= emptyStat()));
+    const d = this.here;
     // Item 067: a word read right first time joins her latest reads, which the draws lean away
     // from; a missed one leaves them, so it keeps its full weight.
     if (kind === 'words') {
-      const was = (this.data.recent.words ?? []).filter((w) => w !== id);
-      this.data.recent.words = firstTry ? [...was, id].slice(-VARIETY.words) : was;
+      const was = (d.recent.words ?? []).filter((w) => w !== id);
+      d.recent.words = firstTry ? [...was, id].slice(-VARIETY.words) : was;
       // M93: a miss is due back; read again, right, in a later episode (not thrown minutes after), it is not.
-      const back = this.data.episodes + NEW_FIRST.due;
-      if (!firstTry) (this.data.due ??= {})[id] = back;
-      else if (this.data.due && this.data.due[id]! < back) delete this.data.due[id];
+      const back = d.episodes + NEW_FIRST.due;
+      if (!firstTry) (d.due ??= {})[id] = back;
+      else if (d.due && d.due[id]! < back) delete d.due[id];
     }
     if (kind === 'little') {
-      if (!firstTry) (this.data.littleDue ??= {})[id] = this.data.episodes + LITTLE.due;
-      else if (this.data.littleDue) delete this.data.littleDue[id];
+      if (!firstTry) (d.littleDue ??= {})[id] = d.episodes + LITTLE.due;
+      else if (d.littleDue) delete d.littleDue[id];
     }
-    if (game) logTry((this.data.tries ??= {}), day(this.now()), game, id, firstTry);
+    if (game) logTry((this.data.tries ??= {}), day(this.now()), game, id, firstTry, this.away !== null);
     this.save();
   }
 
   /** The little words' due counts (`littleDue`), and the count of episodes now. */
   littleDues(): { due: Record<string, number>; now: number } {
-    return { due: { ...this.data.littleDue }, now: this.data.episodes };
+    return { due: { ...this.here.littleDue }, now: this.here.episodes };
   }
 
   /** The words she missed and has not read right since, each with the `episodes` count it is due back by, and that count now (M93). */
   dues(): { due: Record<string, number>; now: number } {
-    return { due: { ...this.data.due }, now: this.data.episodes };
+    return { due: { ...this.here.due }, now: this.here.episodes };
   }
 
   /** She said an item along with the helper (item 106): counted as modelled, never as a read. */
@@ -419,25 +473,25 @@ export class ProgressStore {
 
   /** A rotation's recent picks, newest last (item 067; `recent` in ProgressData). */
   recentOf(kind: string): string[] {
-    return [...(this.data.recent[kind] ?? [])];
+    return [...(this.here.recent[kind] ?? [])];
   }
 
   /** Every rotation as it stands, for `restoreRecent`. */
   recentCopy(): { recent: Record<string, string[]>; swaps: number } {
-    return { recent: structuredClone(this.data.recent), swaps: this.swaps };
+    return { recent: structuredClone(this.here.recent), swaps: this.swaps };
   }
 
   /** Put every rotation back as `recentCopy` found it (item 174: an episode dropped in the bedroom), unless the store was replaced since. */
   restoreRecent(copy: { recent: Record<string, string[]>; swaps: number }): void {
     if (copy.swaps !== this.swaps) return;
-    this.data.recent = structuredClone(copy.recent);
+    this.here.recent = structuredClone(copy.recent);
     this.save();
   }
 
   /** An episode used `id` for rotation `kind`: kept (the latest `keep`) so the next episodes differ. */
   remember(kind: string, id: string, keep: number = VARIETY.rotations): void {
-    const was = (this.data.recent[kind] ?? []).filter((x) => x !== id);
-    this.data.recent[kind] = [...was, id].slice(-Math.max(1, keep));
+    const was = (this.here.recent[kind] ?? []).filter((x) => x !== id);
+    this.here.recent[kind] = [...was, id].slice(-Math.max(1, keep));
     this.save();
   }
 
@@ -458,11 +512,11 @@ export class ProgressStore {
    * if she has never met it there.
    */
   rampLevel(kind: RampKind, word: string, fallback: number): number {
-    return this.data[levelsField(kind)]?.[word] ?? fallback;
+    return this.here[levelsField(kind)]?.[word] ?? fallback;
   }
 
   setRampLevel(kind: RampKind, word: string, level: number): void {
-    (this.data[levelsField(kind)] ??= {})[word] = level;
+    (this.here[levelsField(kind)] ??= {})[word] = level;
     this.save();
   }
 
@@ -472,13 +526,13 @@ export class ProgressStore {
 
   /** A word bag, as stored (a copy). */
   bag(which: BagKind = 'keys'): WordBag {
-    const b = this.data[this.bagField(which)];
+    const b = this.here[this.bagField(which)];
     return { left: [...b.left], round: b.round };
   }
 
   /** She read a word right first time: it leaves the bag until the next round. */
   takeFromBag(word: string, which: BagKind = 'keys'): void {
-    const b = this.data[this.bagField(which)];
+    const b = this.here[this.bagField(which)];
     b.left = b.left.filter((w) => w !== word);
     this.save();
   }
@@ -486,7 +540,7 @@ export class ProgressStore {
   /** A new round: the bag holds `words` again. */
   refillBag(words: string[], which: BagKind = 'keys'): void {
     const f = this.bagField(which);
-    this.data[f] = { left: [...new Set(words)], round: this.data[f].round + 1 };
+    this.here[f] = { left: [...new Set(words)], round: this.here[f].round + 1 };
     this.save();
   }
 
@@ -501,26 +555,29 @@ export class ProgressStore {
    * empty and refills.
    */
   topUpBag(catalogue: string[], legacy: string[]): void {
-    const was = this.data.bagKnown;
+    const was = this.here.bagKnown;
     const known = was === 'legacy' ? legacy : (was ?? catalogue);
-    const b = this.data.bag;
+    const b = this.here.bag;
     const add = b.round ? catalogue.filter((w) => !known.includes(w) && !b.left.includes(w)) : [];
     const gone = b.left.filter((w) => !catalogue.includes(w));
     b.left = [...b.left.filter((w) => catalogue.includes(w)), ...add];
     const changed = add.length > 0 || gone.length > 0 || !was || was === 'legacy' || catalogue.some((w) => !was.includes(w));
-    this.data.bagKnown = [...catalogue];
+    this.here.bagKnown = [...catalogue];
     if (changed) this.save();
   }
 
   /** A word she missed goes back in, so it can come round again before the bag empties. */
   returnToBag(word: string, which: BagKind = 'keys'): void {
-    const b = this.data[this.bagField(which)];
+    const b = this.here[this.bagField(which)];
     if (!b.left.includes(word)) b.left.push(word);
     this.save();
   }
 
+  /** One item's record: as the draws go by it, side trips left out (`apart`), but on the grown-ups page (`whole`) and in the session column. */
   stat(kind: ItemKind, id: string, horizon: 'lifetime' | 'session' = 'lifetime'): Stat {
-    return (horizon === 'lifetime' ? this.data : this.session)[kind][id] ?? emptyStat();
+    if (horizon === 'session') return this.session[kind][id] ?? emptyStat();
+    const d = this.here;
+    return (this.whole ? undefined : d.apart?.[kind]?.[id]) ?? d[kind][id] ?? emptyStat();
   }
 
   /**
@@ -552,6 +609,7 @@ export class ProgressStore {
     this.session = empty();
     // Erased during a debug game (item 086): erased for good, not put back on release.
     if (this.held) this.held = { data: empty(), session: empty() };
+    if (this.away) this.away = empty();
     // An erase is meant: it writes even over a blob another tab's newer build left (item 144).
     this.readOnly = false;
     this.write();

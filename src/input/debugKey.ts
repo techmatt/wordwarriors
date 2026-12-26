@@ -16,7 +16,7 @@ import Phaser from 'phaser';
 import { startScene } from '../art/gate';
 import { FONT_HEAVY } from '../config';
 import { DEBUG_ROOMS, debugMode, onDebugChange, startDebug, stopDebug } from '../episode/debug';
-import { debugBack } from '../episode/Episode';
+import { debugBack, onSideTrip } from '../episode/Episode';
 import { isLeaving } from '../sceneGen';
 import { keyOf, type SceneKey } from '../scenes/keys';
 import { CornerTag } from '../ui/cornerTag';
@@ -46,7 +46,8 @@ export function toggleDebug(game: Phaser.Game): boolean {
   // A press while the last one's scene change is still landing (the old room still runs for a frame) is ignored.
   if (switching) return true;
   const scene = game.scene.getScenes(true).find((s) => s instanceof RoomScene && (keyOf(s) === 'Debug' || DEBUG_ROOMS.includes(keyOf(s)))) as RoomScene | undefined;
-  if (!scene) return false;
+  // Nor in a game played by itself from the escape menu (item 225).
+  if (!scene || onSideTrip()) return false;
   // A room already on its way out (its fade, or a change queued for Phaser's next step) is left be,
   // as F2 and F9 leave it (item 092): acting on it ran two scene changes, or took the wrong room as the origin.
   if (scene.fadingOut || isLeaving(scene)) return true;

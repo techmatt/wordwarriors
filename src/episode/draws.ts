@@ -37,6 +37,7 @@ export let planRand: Rand = () => Math.random();
 let bedroomRand: Rand = () => Math.random();
 /** The villain's costume's draw (`?seed=`, a fourth stream, item 219). */
 let lookRand: Rand = () => Math.random();
+let seeded = false;
 let castDefault = !EPISODE_DEFAULTS.randomCast;
 /** The villain and the ally every draw gives; `?villain=draw`, `?ally=draw` and the tests of the normal draw (`{}`) empty them. */
 let always: AlwaysCast = { villain: ALWAYS_VILLAIN, ally: ALWAYS_ALLY };
@@ -58,7 +59,10 @@ export let fightOverride: string | null = null;
 export function setCastOptions(o: { overrides?: CastOverrides; rand?: Rand; planRand?: Rand; bedroomRand?: Rand; lookRand?: Rand; fixed?: boolean; always?: AlwaysCast; place?: string | null; fight?: string | null; bedroom?: string | null; look?: string | null }): void {
   if (o.overrides) castOverrides = o.overrides;
   if (o.fight !== undefined) fightOverride = o.fight;
-  if (o.rand) castRand = o.rand;
+  if (o.rand) {
+    castRand = o.rand;
+    seeded = true;
+  }
   if (o.planRand) planRand = o.planRand;
   if (o.bedroomRand) bedroomRand = o.bedroomRand;
   if (o.lookRand) lookRand = o.lookRand;
@@ -162,6 +166,32 @@ let drawnFreely: { villain: boolean; ally: boolean; forms: string[]; variants: b
 /** Whether this episode's cast and its house plan have been remembered (item 067): once each per episode (the plan's in `./plans.ts`). */
 export const remembered = { cast: false, plan: false };
 
+/** What the draws know of the episode beside `episode` itself: what of it is remembered, and what was drawn freely. */
+export type DrawsMemory = typeof remembered & { free: typeof drawnFreely };
+export const drawsMemory = (): DrawsMemory => structuredClone({ ...remembered, free: drawnFreely });
+export function restoreDraws({ free, ...was }: DrawsMemory): void {
+  Object.assign(remembered, was);
+  drawnFreely = structuredClone(free);
+}
+
+/** The streams `?seed=` set, while a side trip draws with none of them. */
+let streams: { castRand: Rand; planRand: Rand; bedroomRand: Rand; lookRand: Rand } | null = null;
+
+/** A side trip's draws (item 225) take nothing from the seeded streams: the next episodes are those they would have been. */
+export function drawAside(on: boolean): void {
+  if (on === (streams !== null)) return;
+  if (on) {
+    streams = { castRand, planRand, bedroomRand, lookRand };
+    castRand = planRand = bedroomRand = lookRand = () => Math.random();
+  } else {
+    ({ castRand, planRand, bedroomRand, lookRand } = streams!);
+    streams = null;
+  }
+}
+
+/** Does the URL name the episode's cast, place or seed? Then an episode she left waiting is not brought back over it. */
+export const episodeNamed = (): boolean => Object.keys(castOverrides).length > 0 || seeded || [placeOverride, bedroomOverride, lookOverride, fightOverride].some(Boolean);
+
 /**
  * Remember this episode's cast and story picks across episodes (item 067),
  * as she walks into the bedroom: the cast is drawn more often than episodes
@@ -200,6 +230,10 @@ let beforeCast: ReturnType<typeof progress.recentCopy> | null = null;
 export function forgetCast(): void {
   if (remembered.cast && beforeCast) progress.restoreRecent(beforeCast);
 }
+
+/** Those rotations for an episode kept across a reload in the bedroom (item 225, ./keep.ts), and back. */
+export const castBefore = (): Record<string, string[]> | undefined => beforeCast?.recent;
+export const bringCastBefore = (recent: Record<string, string[]> | undefined): void => void (beforeCast = recent ? { ...progress.recentCopy(), recent } : null);
 
 /** A new episode: a fresh cast and start state, nothing remembered yet. */
 export function resetEpisode(): void {

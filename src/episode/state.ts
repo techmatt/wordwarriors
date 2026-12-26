@@ -154,9 +154,12 @@ export const episode: EpisodeState = {
   ...freshProgress(),
 };
 
-export function steps(): Step[] {
+/** Is one game being played by itself (item 225, ./sideTrip.ts)? Then `episode` is that game's, and hers waits. */
+export const tripOn = { now: false };
+
+export function steps(e: Pick<EpisodeState, 'choice'> = episode): Step[] {
   // Choice mode (item 174) comes first: she is the hero, so it never picks one.
-  const picks: Step[] = episode.choice
+  const picks: Step[] = e.choice
     ? [
         { kind: 'pick', what: 'ally' },
         { kind: 'pick', what: 'villain' },
@@ -181,8 +184,8 @@ export function steps(): Step[] {
   ];
 }
 
-export function currentStep(): Step {
-  return steps()[episode.stepIndex] ?? { kind: 'title' };
+export function currentStep(e: Pick<EpisodeState, 'choice' | 'stepIndex'> = episode): Step {
+  return steps(e)[e.stepIndex] ?? { kind: 'title' };
 }
 
 // A prep step has no scene of its own: it opens its game's (`sceneForStep`).

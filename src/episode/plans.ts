@@ -44,7 +44,7 @@ import { pickEnding } from '../rules/endings';
 import { ENDING_BY_ID } from '../../content/house/endings';
 import { episodePlans, gapIn, saidOnly, sentenceRounds, type EpisodeInput, type RoomPlan } from '../rules/rooms';
 import { CROSS_WORDS, bridgeWords, planBridge } from '../rules/bridge';
-import { BRIDGE_GAME, CHARGE_GAME, LAST_GAMES, MINIGAMES, MINIGAME_BY_ID, PHONICS_GAMES, RHYME_GAME, SENTENCE_GAMES, SHIFTER_GAME, drawGames, lastGames, repeatsLast, type Minigame } from '../rules/minigames';
+import { BRIDGE_GAME, CHARGE_GAME, LAST_GAMES, MINIGAMES, MINIGAME_BY_ID, PHONICS_GAMES, RHYME_GAME, SENTENCE_GAMES, SHIFTER_GAME, drawGames, lastGames, repeatsLast, type Minigame, type MinigameKind } from '../rules/minigames';
 import { drawGift, littlePad, planMoves, rightPads, type MovePlan } from '../rules/moves';
 import { planStoryMoves, storyAnswers } from '../rules/storyFight';
 import { STORY_BY_ID } from '../../content/battle/stories/index';
@@ -52,10 +52,10 @@ import { GRAB_WORDS, hallObjects, pickGrabs } from '../rules/grab';
 import { progress } from '../state/progress';
 import { BAG_WORDS, distractorsFor, dueWords } from '../rules/bank';
 import { fetchBeats, planThrows, type ThrowAsk } from '../rules/volleys';
-import { pickWeighted, shuffle } from '../rules/random';
+import { pick, pickWeighted, shuffle } from '../rules/random';
 import { away, helper, villainSpec } from './cast';
 import { castRand, fightOverride, planRand, remembered } from './draws';
-import { episode, steps, type Slot, type Step } from './state';
+import { episode, steps, tripOn, type Slot, type Step } from './state';
 
 /**
  * Remember the house plan's side rooms and games (item 067), once per
@@ -236,6 +236,8 @@ function littleGaps(): Pick<EpisodeInput, 'little'> {
   const battle = littlePad(movePlan());
   const only = urlQuery().get('blank') ?? '';
   if (LITTLE_WORDS.includes(only)) return { little: { avoid: [], only } };
+  // The sentence game by itself (item 225) shows both of its kinds: a whole sentence, then one with a word missing.
+  if (tripOn.now) return { little: { avoid: battle ? [battle] : [], second: true } };
   return { little: { avoid: battle ? [battle] : [], sides: !urlPicksGames(urlQuery()) } };
 }
 
@@ -393,7 +395,7 @@ export function movePlan(): MovePlan {
     // `?little=was` (tests, item 206): that little word in the battles' choice.
     const little = urlQuery().get('little') ?? '';
     const due = padsDue();
-    const input = { hero: episode.hero, team, helper: helper(), gift, ...(LITTLE_WORDS.includes(little) ? { little } : {}), ...(due ? { due } : {}) };
+    const input = { hero: episode.hero, team, helper: helper(), gift, ...(LITTLE_WORDS.includes(little) ? { little } : {}), ...(due ? { due } : {}), ...(tripOn.now ? { littlePart: 2 as const } : {}) };
     // A story fight (item 107) plans its own choices, one per pad beat, in the same shape.
     const story = STORY_BY_ID[fightStyle().story ?? ''];
     episode.moves = story ? planStoryMoves(progress, story, input, planRand) : planMoves(progress, input, planRand);
@@ -443,6 +445,21 @@ export function debugPlan(game: Minigame, slot: Slot): RoomPlan {
   games[i] = game;
   const input = planInput(giftWord(), [plan[0]!.room, plan[1]!.room], plan[2]!.room);
   return episodePlans(progress, { ...input, games }, planRand)[i]!;
+}
+
+/**
+ * One game by itself (item 225, ./sideTrip.ts): its plan as debug mode draws one, but always of the game asked for
+ * (a game that finds no words plays a sentence instead: rare, and drawn again), a sentence visit with its gap.
+ */
+export function asidePlan(kind: MinigameKind, slot: Slot): RoomPlan {
+  const use = slot === 'counter' ? 'counter' : 'fetch';
+  const games = MINIGAMES.filter((g) => g.kind === kind && g.slots.includes(use));
+  let plan: RoomPlan;
+  let tries = 0;
+  do {
+    plan = debugPlan(pick(games, planRand), slot);
+  } while (++tries < 20 && (plan.kind !== kind || (plan.kind === 'sentence' && slot !== 'counter' && !plan.more?.gap)));
+  return plan;
 }
 
 /** The word the attic's counter sentence ends in: whatever beats the villain this episode. */

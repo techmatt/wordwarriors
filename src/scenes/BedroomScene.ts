@@ -56,6 +56,7 @@ import { SHOWPIECES } from '../world/showpieces';
 import { Actor, Toy, type Showpiece } from '../world/showpieces/show';
 import { react, type ToyRoom } from '../world/toys';
 import type { SceneKey } from './keys';
+import { gameNow } from '../menu/pause';
 
 /** Where the other dad stands: at the foot of her bed, clear of the toys and the door. */
 const SECOND_SPOT = { x: 140, y: 690 };
@@ -402,8 +403,8 @@ export class BedroomScene extends RoomScene {
     // Any button while asleep: a puff of 💤 and a little boing (green on the
     // bed while "Wake up!" waits is the wake-up itself, not a puff).
     const waking = this.wakeResolve && !this.locked && this.controls.pressed('green');
-    if (this.controls.anyFace() && !waking && this.time.now >= this.puffAt) {
-      this.puffAt = this.time.now + 250;
+    if (this.controls.anyFace() && !waking && gameNow() >= this.puffAt) {
+      this.puffAt = gameNow() + 250;
       for (let i = 0; i < 3; i++) this.time.delayedCall(i * 120, () => this.floatZ());
       sfxBoing();
     }

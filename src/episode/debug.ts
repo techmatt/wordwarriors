@@ -21,7 +21,8 @@ import { MINIGAMES, SENTENCE_GAMES, type Minigame } from '../rules/minigames';
 import { pick } from '../rules/random';
 import type { SceneKey } from '../scenes/keys';
 import { progress } from '../state/progress';
-import { planRand, remembered } from './draws';
+import { planRand } from './draws';
+import { keepState, putBack, type KeptState } from './kept';
 import { debugPlan } from './plans';
 import { currentStep, episode, type Slot } from './state';
 
@@ -56,8 +57,7 @@ export const DEBUG_ROOMS: SceneKey[] = ['Hub', 'Entry', ...new Set(MINIGAMES.map
 
 interface DebugRun {
   game: string;
-  episode: string;
-  remembered: string;
+  was: KeptState;
 }
 
 export const debugMode = {
@@ -115,7 +115,7 @@ export function beginRun(id: string, rand: () => number = planRand): { scene: Sc
     game = pick(frames, rand);
   } else game = MINIGAMES.find((g) => g.id === id)!;
   const slot: Slot = game.slots.includes('fetch') ? 'a' : 'counter';
-  debugMode.run = { game: id, episode: JSON.stringify(episode), remembered: JSON.stringify(remembered) };
+  debugMode.run = { game: id, was: keepState() };
   progress.hold();
   const plan = debugPlan(game, slot);
   // The game actually planned gets the check mark (a machine with no family to build falls back to a sentence game).
@@ -135,11 +135,7 @@ export function endRun(finished: boolean): void {
   const run = debugMode.run;
   if (!run) return;
   debugMode.run = null;
-  const saved = JSON.parse(run.episode) as Record<string, unknown>;
-  const ep = episode as unknown as Record<string, unknown>;
-  for (const k of Object.keys(ep)) if (!(k in saved)) delete ep[k];
-  Object.assign(ep, saved);
-  Object.assign(remembered, JSON.parse(run.remembered));
+  putBack(run.was);
   progress.release();
   if (finished && !debugMode.done.includes(run.game)) debugMode.done.push(run.game);
 }

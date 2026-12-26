@@ -121,13 +121,42 @@ These hold for every episode that session.
 
 ## Grown-up controls
 
-**Grown-ups page:** F9, or hold LB + RB 2 s on the title. There, F8 twice erases all
-progress.
+**Grown-ups page:** F9, the menu, or hold LB + RB 2 s on the title. There, F8 twice erases all
+progress; Esc, Q or F9 goes back.
+
+### The menu
+
+Esc, or a click on the small faint gear in the bottom left corner, over any screen but the grown-ups
+page, dad lock or not (`src/menu/`; Math Warriors has the same one). Only the mouse presses anything in
+it; no key or button of hers opens it, and in a full-screen browser Esc may only leave full screen.
+Everything behind it stands still, voices and music too, and goes on exactly where it was
+(`src/menu/pause.ts`): what has to wait too and is not on a scene's clock goes by its `gameNow` and
+`gameTimeout`, not `performance.now` and `setTimeout`.
+
+1. **Keep playing**; Esc too.
+2. **Back to her episode**, only in a game picked below: out of it at once; **Back to the title** where
+   no episode waits. What she finished stays recorded, the question she was in does not.
+3. **New game:** another episode from the title, with a new cast (`ALWAYS_ALLY`, `ALWAYS_VILLAIN` hold).
+4. **Pick a game:** one learning game or fight style at one level, any level it has whatever `DIFFICULTY`
+   says (`ASIDE_GAMES`, `src/episode/asideGames.ts`); then her own screen again, the menu open.
+5. **Pick characters:** choice mode (above), from any screen, and straight into that episode.
+6. **Grown-ups page.**
+
+New game and Pick characters ask "Leave this episode?" when one is under way; it does not come back.
+
+**Pick a game is a side trip** (`src/episode/sideTrip.ts`): her episode waits as it stood, and goes on at the
+start of the step or room she was in (a battle from its start). A game is played as its room plays it, with
+today's cast; a fight is the second battle by itself, the one she wins, with the warm-up's two words in
+her bag, and a style that belongs to somebody brings them in. What she answers is recorded as ever, marked in
+`tries` (`src/state/tries.ts`), and nothing she is asked in her next episodes changes for it: rotations, word bags,
+due words and help levels are put back, and the draws leave its answers out (`apart`, `docs/storage.md`).
+Her episode is in her save meanwhile (`src/episode/keep.ts`): after a reload the title has its cast, and
+green goes on with it. Any other reload starts a new episode, as ever.
 
 ### Dad lock
 
 Backquote / tilde toggles it anywhere (`src/input/dadLock.ts`); a 🔒 badge, no words,
-bottom-left. She can walk, but no button or key does anything (F-keys still work) and
+bottom-left beside the gear. She can walk, but no button or key does anything (F-keys still work) and
 timed re-prompts hold; off again, play carries on.
 
 ### Dad buttons
@@ -143,11 +172,11 @@ lock or not. The Debug scene (`src/scenes/DebugRoom.ts`) has one pedestal per po
 frames share one): green plays it on a fresh plan; finishing returns with a ✔ (0 or F2 in the game
 returns without). The open door, or F2, leaves debug and moves on (that is not sandboxed); 0 in the
 debug room turns it off and restarts the room. Nothing played counts (`src/episode/debug.ts`): the
-store is held, and the episode and the draws' memory restored.
+store is held, and the episode and the draws' memory restored. In a game picked in the menu 0 does nothing.
 
 ### Free play
 
-Wherever she can move and no answer is open, green jumps and blue (3), red (Esc) and
+Wherever she can move and no answer is open, green jumps and blue (3), red (Q) and
 yellow (Tab) cast; a button that means something there keeps its meaning. Dad
 lock silences it; knobs `FREE_PLAY` (`src/fx/freePlay.ts`).
 

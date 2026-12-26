@@ -201,6 +201,12 @@ cite (an id in neither file was superseded); the open hunt's table is in `docs/q
 
 ## Grown-ups and dev
 
+- **The escape menu** (Matt, 2026-12-25; `docs/episode.md`, *The menu*) is the same as Math Warriors': names, order,
+  look and behavior stay as they are in both. Esc or the gear, mouse only; everything behind it stands still. It
+  erases nothing. *New game* and *Pick characters* ask before they leave an episode under way.
+- **A game picked in the menu changes nothing of what comes next:** her answers there are recorded like any
+  others, marked as a side trip, but her next episodes are drawn as if she had not been away.
+- **Her red key is Q**, as Esc is the menu's.
 - A `?scene=victory` jump records the victory rotation and counts an episode (M15, kept).
 - Page 2's grid lists the action words grey until met; page 1's first sounds have one VOWEL
   row (M69). Two tabs: a `storage` listener (M72).

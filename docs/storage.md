@@ -57,6 +57,10 @@ The main checkout's **dev server** (`npm run dev`, conductor's `game` target) no
 - `merged-from-*.json`: item 186's one-time merge inputs (:5174's 67 episodes, :5240's 3,
   read from Chrome on Nov 16).
 - The save's `tries` (item 224) holds every first try by day and game (`src/state/tries.ts`), some 250 bytes an episode.
+  A try in a game picked by itself from the menu (item 225) has a `~` before its mark.
+- `apart` (item 225): for each item she answered in such a game, its record without those answers. The next episodes
+  are drawn by it, so a side trip changes nothing of them; the grown-ups page shows the whole record.
+- `waiting`: her own episode while such a game is played, for a reload; gone once she is back in it.
 - Beside the folder, `readout/`: chart data made from it (`npm run progress:readout`, `docs/tools.md`),
   written afresh each run.
 

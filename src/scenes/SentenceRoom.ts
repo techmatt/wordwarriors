@@ -60,6 +60,7 @@ import { voiceBank } from '../voice/VoiceBank';
 import { NEAR_SCALE, type Spot } from '../world/RoomScene';
 import { ARRIVE_MS, HouseSideRoom, INK, LIT, sidePlan } from '../world/SideRoom';
 import type { SceneKey } from './keys';
+import { gameNow } from '../menu/pause';
 
 type Pass = 'listen' | 'read' | 'find' | 'done';
 
@@ -634,7 +635,7 @@ export class SentenceRoom extends HouseSideRoom {
   private async findWord(...before: string[]): Promise<void> {
     // The same words again, not the next variant.
     await this.narrateAgain(...before, `find_move_${this.answer}`);
-    if (this.pass === 'find') this.litUntil = this.time.now + LITTLE.litMs;
+    if (this.pass === 'find') this.litUntil = gameNow() + LITTLE.litMs;
   }
 
   /** Her turn's read is over (or F4 skipped it): wake the pedestals. */
@@ -937,6 +938,6 @@ export class SentenceRoom extends HouseSideRoom {
 
   protected override extraHooks(): Partial<RoomInfo> {
     const { sentence: s, gap } = this.task;
-    return { sentence: { nth: this.nth, of: this.tasks.length, smudged: this.smudge !== null, tokens: [...s.tokens], key: s.key, frame: s.frame, pass: this.pass, index: this.index, gap: gap ? { word: this.answer, at: gap.at, words: [...gap.words], open: this.blank !== null, lit: this.time.now < this.litUntil } : null, skipped: this.skipped, readLit: [...this.readLit] } };
+    return { sentence: { nth: this.nth, of: this.tasks.length, smudged: this.smudge !== null, tokens: [...s.tokens], key: s.key, frame: s.frame, pass: this.pass, index: this.index, gap: gap ? { word: this.answer, at: gap.at, words: [...gap.words], open: this.blank !== null, lit: gameNow() < this.litUntil } : null, skipped: this.skipped, readLit: [...this.readLit] } };
   }
 }

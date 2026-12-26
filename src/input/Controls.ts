@@ -16,13 +16,13 @@
  *   `create()`, and its first frame records what is already held without
  *   reporting it as a press. Word Warriors changes scene constantly; without
  *   this, Space held on the victory screen started an episode and then
- *   skipped its title.
+ *   skipped its title. The same when the escape menu closes.
  *
  * Buttons are colours, never A/B: `pressed('green')`. Keyboard: arrows move,
- * Space/Enter green, Escape red, Tab yellow (its browser focus move is
+ * Space/Enter green, Q red (Escape too on the grown-ups page; elsewhere it is the menu's, src/menu/), Tab yellow (its browser focus move is
  * stopped once for the whole game, in src/input/browserKeys.ts), 3 blue (the digit row or the
- * numpad; 1 and 2 are Dad's, `dadButtons.ts`). Letters are left alone
- * entirely, because the spelling game owns A–Z (see TextEntry). Dev keys are
+ * numpad; 1 and 2 are Dad's, `dadButtons.ts`). No other letter is a button, and in the parked spelling
+ * game, which owns A–Z (see TextEntry), Q is not one either. Dev keys are
  * F-keys only. Backquote is dad lock (`dadLock.ts`): while it is on, only the
  * directions report presses (except on the grown-ups page, item 080).
  *
@@ -36,6 +36,7 @@ import Phaser from 'phaser';
 import { unlockAudio } from '../audio/context';
 import { dadLock } from './dadLock';
 import type { PadColorName } from '../config';
+import { clockStarts } from '../menu/pause';
 import { keyOf } from '../scenes/keys';
 
 export type Button = PadColorName | 'lb' | 'rb' | 'lt' | 'rt' | 'start' | 'back' | 'up' | 'down' | 'left' | 'right';
@@ -133,6 +134,8 @@ export class Controls {
   private seeded = false;
   /** Key codes already held when this scene's controls started (see `physicallyHeld`). */
   private readonly carried = new Set<number>();
+  /** The last closing of the menu it knows of. */
+  private starts = clockStarts();
   /** Pad buttons held since before this scene, as the browser's own pads report them; held, never pressed, until let go. */
   private readonly carriedPad = new Set<Button>();
   private padIndex = -1;
@@ -149,7 +152,7 @@ export class Controls {
       const add = (...codes: number[]) => codes.map((c) => kb.addKey(c, false));
       this.keys = {
         green: add(K.SPACE, K.ENTER),
-        red: add(K.ESC),
+        red: keyOf(scene) === 'Parent' ? add(K.Q, K.ESC) : keyOf(scene) === 'Spelling' ? [] : add(K.Q),
         yellow: add(K.TAB),
         // Not Shift: five Shift presses open Windows' Sticky Keys dialog (amendment 1579).
         blue: add(K.THREE, K.NUMPAD_THREE),
@@ -173,6 +176,11 @@ export class Controls {
 
   /** Call first thing in the scene's update(). */
   update(): void {
+    // The menu has closed: what is held now was pressed there, or before it.
+    if (this.starts !== clockStarts()) {
+      this.starts = clockStarts();
+      this.seeded = false;
+    }
     // Keys held since before this scene stay held (never a press) until let go.
     if (!this.seeded) for (const c of physicallyHeld) this.carried.add(c);
     for (const c of this.carried) if (!physicallyHeld.has(c)) this.carried.delete(c);

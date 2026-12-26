@@ -32,6 +32,7 @@ Spell, the alarm and the camp retreat.
 | `src/scenes/` | One scene per episode step, the live side rooms, Wait, DebugRoom, Parent, Pick; parked ones in `parked/`. "Minigame" means only a pool entry (`src/rules/minigames.ts`) |
 | `src/battle/` | `BattleScene` (the director), `sim`, `abilities`, `moveChoice`; `stages/` fight styles; `story/` the story fight |
 | `src/episode/` | `Episode.ts` the flow (scenes call `advance()`; nothing else decides flow); the rest is Phaser-free |
+| `src/menu/` | The escape menu: `Menu.ts` pages and gear, `pause.ts` the game held still, `gameMenu.ts` the buttons (`docs/episode.md`, *The menu*) |
 | `src/input/` | `Controls` (pad, keys, virtual pad), `TextEntry` (A–Z), dad lock, Dad's buttons, debug key |
 | `src/audio/`, `src/voice/`, `src/listen/` | Synthesised sfx and music; `VoiceBus` (the one voice arbiter), `VoiceBank` (loads clips); `listen.html`'s code |
 | `src/art/` | `ArtBank`, `needs` (`artFor`), `gate` (`startScene`: every scene starts through it), `pictureBox` |
@@ -181,8 +182,8 @@ one): `docs/voice-art-pipeline.md`.
 - **A door she cannot use yet is not there at all.**
 - **No family member is ever drawn as a villain** (`NEVER_VILLAINS`) but Evil Julia, Julia's mirror twin.
 - **Sprites move only by bob and squash/scale**; in the bedrooms things (not people) may also turn.
-- **Keyboard:** A–Z belongs to spelling. Arrows move, Space/Enter green, Esc red, Tab
-  yellow, 3 blue (never Shift: five presses open Sticky Keys). **1 / 2 are Dad's no / yes**,
+- **Keyboard:** A–Z belongs to spelling. Arrows move, Space/Enter green, Q red, Tab
+  yellow, 3 blue (never Shift: five presses open Sticky Keys). Esc, or the gear, is Matt's menu: mouse only. **1 / 2 are Dad's no / yes**,
   live even under **dad lock** (backquote / tilde: she walks, no press does anything), only in
   the bedroom and at THE END. **0** toggles **minigame debug mode**; nothing played there
   counts. Dev keys are F-keys only. Free play and the rest: `docs/episode.md`, *Grown-up controls*.

@@ -9,7 +9,7 @@ import { SENTENCE_SOLID } from '../config';
 import type { ProgressStore } from '../state/ProgressStore';
 import { BAG_WORDS, distractorsFor } from './bank';
 import type { Rand } from './random';
-import { rampsAdvance } from './difficulty';
+import { pickedLevel, rampsAdvance } from './difficulty';
 
 /**
  * Two picture words for the room's other objects: not the key word, not a
@@ -29,7 +29,7 @@ export function distractors(store: ProgressStore, key: string, rand: Rand = Math
  * (item 067: no ramp steps up by itself), and only once it is solid.
  */
 export function skipsListening(store: ProgressStore, frameId: string): boolean {
-  return rampsAdvance() && frameIsSolid(store, frameId);
+  return rampsAdvance() && (pickedLevel() !== null || frameIsSolid(store, frameId));
 }
 
 /** Is a frame solid (SENTENCE_SOLID in config)? Recorded for the grown-ups page; `skipsListening` is what the room asks. */

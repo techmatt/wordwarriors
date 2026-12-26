@@ -14,6 +14,7 @@ import { burst, shake, shockwave, squash } from '../../fx/juice';
 import { TEX } from '../../fx/textures';
 import type { Spot } from '../RoomScene';
 import { Follower, Showpiece, lerp, rnd, run, smooth, type Point } from './show';
+import { gameNow } from '../../menu/pause';
 
 const TRICKS = ['hearts', 'fly', 'toast', 'treasure'] as const;
 type Trick = (typeof TRICKS)[number];
@@ -203,7 +204,7 @@ export class Egg extends Showpiece {
     d.x = x;
     d.y = ground;
     d.rise = rise;
-    const flap = Math.sin(this.scene.time.now / 45);
+    const flap = Math.sin(gameNow() / 45);
     d.img.setScale(d.scale * d.face * (1 + flap * 0.08), d.scale * (1 - flap * 0.05));
   }
 

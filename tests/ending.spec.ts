@@ -121,7 +121,7 @@ test('the recap goes on to THE END by itself, her green no part of it, and only 
   await stick(page, 1, 0);
   await page.waitForTimeout(300);
   await stick(page, 0, 0);
-  for (const k of ['Space', 'Enter', 'Escape', 'Tab', 'Digit3', 'ArrowLeft', 'KeyA', 'Digit1']) await page.keyboard.press(k);
+  for (const k of ['Space', 'Enter', 'KeyQ', 'Tab', 'Digit3', 'ArrowLeft', 'KeyA', 'Digit1']) await page.keyboard.press(k);
   await page.waitForTimeout(1500);
   const still = await state(page);
   expect(still.scene).toBe('TheEnd');

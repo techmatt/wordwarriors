@@ -31,7 +31,7 @@ import `Episode.ts` or Phaser, so draws run in node (`tests/unit/episodeDraws.te
 Per sound, word and frame: tries, first-try-right rate, tries since opened, `+n` said
 with the helper; colour is the draws' shakiness. Green / Space steps pages: 1 sounds (first sounds
 by `firstSoundTag`, one `vowel` row), warm-up, frames, bag, coverage; 2 every word in
-play, grey until met, bridge levels; 3 stored words with reasons, `odd` things. Red / Esc /
+play, grey until met, bridge levels; 3 stored words with reasons, `odd` things. Red / Q / Esc /
 F9 returns to the scene it came from with its data.
 
 ## Voice data

@@ -31,6 +31,7 @@ import { DEPTH, FONT_ROUNDED, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { voiceBus, type Utterance } from '../voice/VoiceBus';
 import { TEX } from '../fx/textures';
 import { dressed, makePortrait, sameSpeaker, speakerOf, type Portrait, type Speaker } from './Portrait';
+import { gameNow, gameTimeout } from '../menu/pause';
 
 const INK = '#24163a';
 const BOX_FILL = 0xfffaf0;
@@ -180,7 +181,7 @@ export class Caption {
       // Unless a new line has taken the box by then (a bark in a bubble has not).
       const ended = this.current;
       // Not the scene's clock: the battle's move choice runs it at 0.04x, and the box stayed up 10 s (item 092).
-      window.setTimeout(() => {
+      gameTimeout(() => {
         if (this.root.active && this.current === ended && voiceBus.speaking !== ended) this.hide();
       }, 250);
       return;
@@ -503,7 +504,7 @@ export class Caption {
     // The talking bob: the face squashes and the card bounces while the voice plays.
     const p = this.portrait;
     if (p?.root.active) {
-      const t = this.scene.time.now / 1000;
+      const t = gameNow() / 1000;
       const k = talking ? Math.abs(Math.sin(t * 9)) : 0;
       p.face.setScale(1 + 0.05 * k, 1 - 0.04 * k);
       p.root.y = p.baseY - (talking ? 5 * Math.abs(Math.sin(t * 4.5)) : 0);

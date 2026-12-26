@@ -98,7 +98,7 @@ export const BRIDGE_GAME: Minigame = { id: 'bridge', kind: 'bridge', scene: 'Bri
  * behind door b of 3 episodes in 7, never two running (SHIFTER_ROOM,
  * items 126 and 137, src/episode/plans.ts `roomGames`).
  */
-export const SHIFTER_GAME: Minigame = { id: 'shifter', kind: 'shifter', scene: 'ShifterRoom', glyph: '🪄', name: 'SHIFTER', weight: SHIFTER.weight, slots: ['fetch'] };
+export const SHIFTER_GAME: Minigame = { id: 'shifter', kind: 'shifter', scene: 'ShifterRoom', glyph: '🦎', name: 'SHIFTER', weight: SHIFTER.weight, slots: ['fetch'] };
 
 /**
  * The rhyme room (item 139): a fetch room only. Two rhyming words shown and

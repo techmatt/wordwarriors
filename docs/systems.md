@@ -12,8 +12,10 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Scene keys | `src/scenes/keys.ts` | `SceneKey`; each constructor passes its key `satisfies SceneKey`; `keyOf(scene)`. A new scene adds its key here. |
 | Art on demand | `src/art/ArtBank.ts`, `needs.ts`, `gate.ts`, `src/scenes/WaitScene.ts` | Art loads per scene; every scene starts through `startScene(from, key, data)`. |
 | Title | `src/scenes/TitleScene.ts` | Logo, roster parade; green / Start / Space / Enter unlocks audio and starts. LB+RB held 2 s or F9: grown-ups page. |
-| Grown-ups page | `src/scenes/ParentScene.ts` | F9 anywhere. Three pages of tries and shakiness; F8 twice erases progress. |
+| Grown-ups page | `src/scenes/ParentScene.ts` | F9 anywhere, or the menu. Three pages of tries and shakiness; F8 twice erases progress. |
 | Episode flow | `src/episode/Episode.ts` (+ `state.ts`, `draws.ts`, `cast.ts`, `plans.ts`) | `advance(scene)`, `enterRoom`, `backToHub`. Scenes import from `Episode.ts` alone. |
+| The menu | `src/menu/gameMenu.ts` (its buttons), `Menu.ts` (pages, gear), `pause.ts` (the game held still) | Esc or the gear, mouse only. `docs/episode.md`, *The menu*. Tests: `tests/menu.spec.ts`. |
+| One game by itself | `src/episode/sideTrip.ts`, `asideGames.ts`, `keep.ts`, `kept.ts` | `playAside`, `leaveTrip` in `Episode.ts`; a scene that ends calls `advance` / `backToHub` as ever. Tests: `tests/sideTrip.spec.ts`, `tests/unit/sideTrip.test.ts`. |
 | Journey map | `src/scenes/JourneyScene.ts` | Before battle and victory steps (`JOURNEY_BEFORE`) and house part 2; `?nojourney` skips it. |
 | Pick (choice mode) | `src/scenes/PickScene.ts` | The `pick` steps: her ally and villain cards (`startChoice`, `chooseAlly`, `chooseVillain`). `docs/episode.md`, *Choice mode*. |
 | Victory scene | `src/scenes/EndingScene.ts`, `src/rules/endings.ts`, `content/house/endings.ts` | After `Victory`; then `TheEnd`. |
@@ -38,7 +40,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Voice data | `src/voice/VoiceBank.ts` | `voiceBank.loadGroups([...])`, `ensure`; reads `public/voice-gen/manifest.json`. |
 | Voice arbiter | `src/voice/VoiceBus.ts` | `voiceBus.say(id, 'instruction' \| 'bark', anchor?)`: the only way to speak. Caption and Bubbles listen to it. |
 | Wall-clock timeouts | `src/realTime.ts` | `realTimeout(fn, ms)`: waits on real work that the tests' fast clocks (`warpClocks`) do not stretch. Plain `setTimeout` in the game. |
-| Audio context | `src/audio/context.ts` | The one `AudioContext` (`getAudioContext`, `unlockAudio`, `holdAudio` / `releaseAudio`, `whenAudible()`); its `currentTime` drives the word highlight. |
+| Audio context | `src/audio/context.ts` | The one `AudioContext` (`getAudioContext`, `unlockAudio`, `holdAudio(by)` / `releaseAudio(by)` for a hidden tab and the menu, `whenAudible()`); its `currentTime` drives the word highlight. |
 | SFX | `src/audio/sfx.ts` | Synthesised; one master gain, ducked under voice. |
 | Music | `src/audio/music.ts` | Step sequencer: `startMusic('title' \| 'room' \| 'battle')`, ducked under speech. |
 | Held sounds | `src/audio/holdSound.ts` | Pure: cuts a letter-sound clip to its steady part and stretches it once (`BRIDGE.stretchMs`) for a bridge stone; no loop. Unit test `tests/unit/holdSound.test.ts`. |
@@ -55,7 +57,7 @@ knobs, hooks): `docs/systems-detail.md`, under the same name.
 | Text fitting | `src/ui/fitText.ts` | `fitText(text, w, h?)`: wrap between words, then shrink. Banner: `src/ui/banner.ts`. |
 | Emoji text metrics | `src/ui/glyphMetrics.ts` | `installGlyphMetrics` (from `main.ts`): a Text with an emoji is measured with that emoji (`testStringFor`) so its glyph is not cut. |
 | Stick hint, button dot | `src/ui/stickHint.ts`, `src/ui/ButtonDot.ts` | The pulsing stick that says she may walk; `makeButtonDot`, the only way the game asks for a press. |
-| Corner tags | `src/ui/cornerTag.ts` | `CornerTag`: the DOM badges for debug mode, dad lock and Dad's buttons. |
+| Corner tags | `src/ui/cornerTag.ts` | `CornerTag`: the DOM badges for the menu's gear, dad lock (beside it), debug mode and Dad's buttons. `placeTags` as Phaser refits the canvas. |
 | Bag | `src/ui/Bag.ts` | The backpack, top left: `contents()`, `receive(art, x, y)`. Draws only; the caller updates `episode`. |
 | Juice | `src/fx/juice.ts` | `burst`, `shockwave`, `shake`, `flash`, `hitstop`, `slowmo`, `fitImage`, `FpsMeter`. A grow-and-shrink on something she keeps looking at is `pulse`, never a `yoyo` tween (`docs/engineering.md`, *Phaser facts that bit*); `settle` stops one at its true size. Colours: `src/fx/colour.ts`. |
 | Word pictures' fit | `src/art/pictureBox.ts` | `fitPicture` / `pictureSize`, Phaser-free. |

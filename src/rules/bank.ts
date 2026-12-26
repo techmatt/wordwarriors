@@ -42,7 +42,7 @@ import { heardAs } from '../../content/phonics/letters';
 import { BANK_DRAW, NEW_FIRST, SHAKINESS, VARIETY } from '../config';
 import type { BagKind, ProgressStore } from '../state/ProgressStore';
 import type { GameTag } from '../state/tries';
-import { rampsAdvance } from './difficulty';
+import { pickedLevel, rampsAdvance } from './difficulty';
 import { pickWeighted, type Rand } from './random';
 
 /** How many reads she has had of each vowel, first sound and level: every recorded read of a bank word counts. */
@@ -264,6 +264,7 @@ export function drawWords(store: ProgressStore, pool: string[], n: number, rand:
  */
 export function isFirm(store: ProgressStore, word: string, kind: 'words' | 'grabs' = 'words'): boolean {
   if (!rampsAdvance()) return false;
+  if (pickedLevel()) return true;
   const s = store.stat(kind, word);
   return s.recent.length >= 2 && s.recent[s.recent.length - 1]! && store.shakiness(kind, word) <= BANK_DRAW.firm;
 }

@@ -123,7 +123,7 @@ async function debugProbe(page: Page, rec: Recorder, p: Point, game: (typeof DEB
 export async function endMash(page: Page, rec: Recorder, log: Record<string, unknown>[]): Promise<void> {
   await until(page, (s) => s.scene === 'Victory' || s.scene === 'Ending', 60_000, 'the recap');
   // During the recap: Dad's buttons and her own, which must not cut it short or skip THE END.
-  for (const k of ['Digit2', 'Digit1', 'Digit0', 'Escape', 'Tab', 'Digit3']) {
+  for (const k of ['Digit2', 'Digit1', 'Digit0', 'KeyQ', 'Tab', 'Digit3']) {
     await page.keyboard.press(k);
     await page.waitForTimeout(250);
   }
@@ -133,7 +133,7 @@ export async function endMash(page: Page, rec: Recorder, log: Record<string, unk
   await until(page, (s) => s.scene === 'TheEnd', 30_000, 'THE END');
   await rec.capture('theend');
   const was = await store(page);
-  for (const k of ['Space', 'Enter', 'Tab', 'Escape', 'Digit3', 'Digit1', 'Digit0', 'ArrowLeft', 'ArrowUp', 'Backquote', 'Backquote', 'KeyA']) {
+  for (const k of ['Space', 'Enter', 'Tab', 'KeyQ', 'Digit3', 'Digit1', 'Digit0', 'ArrowLeft', 'ArrowUp', 'Backquote', 'Backquote', 'KeyA']) {
     await page.keyboard.press(k);
     await page.waitForTimeout(300);
     const s = await state(page);

@@ -6,7 +6,7 @@
  * tries since the page opened (a reload starts it again, item 080), and `+n`
  * for times said along with the helper in Charge the Spell (modelled, not
  * her reads; shakiness ignores them). Colour is the shakiness the game uses to pick targets: red
- * items come up more often. Red / Esc / F9 goes back to the scene it came
+ * items come up more often. Red (Q) / Esc / F9 goes back to the scene it came
  * from, restarted with the data it was given (`{ back, data }`), so a side
  * room comes back as the same room. With no back, or back 'Title', it goes to the title.
  *
@@ -111,7 +111,7 @@ export class ParentScene extends Phaser.Scene {
     // Clear of the DEBUG corner tag while debug mode is on (hunt 10: it covered the title's first word).
     const titleX = debugMode.on ? 110 : 30;
     fitText(this.add.text(titleX, 18, `Grown-ups: Julia's progress  ·  episodes finished: ${snap.episodes}  ·  difficulty ${difficulty()}${difficulty() === 1 ? ' (base: help stays at its start)' : ''}`, { fontFamily: 'Segoe UI, sans-serif', fontSize: '26px', color: '#222' }), GAME_WIDTH - 30 - titleX, 34);
-    this.help = fitText(this.add.text(30, 54, `tries · first-try right (recent) · since the page opened; +n: said with the helper (not counted as reads).  Red = shaky (comes up more often), green = solid. Green / Space: ${PAGE_NEXT[this.page]}. Red button / Esc / F9: back. F8 twice: erase. \` / ~ (below Esc), anywhere: dad lock.`, {
+    this.help = fitText(this.add.text(30, 54, `tries · first-try right (recent) · since the page opened; +n: said with the helper (not counted as reads).  Red = shaky (comes up more often), green = solid. Green / Space: ${PAGE_NEXT[this.page]}. Red button / Q / Esc / F9: back. F8 twice: erase. \` / ~ (below Esc), anywhere: dad lock. Esc elsewhere, or the gear: the menu.`, {
       fontFamily: 'Segoe UI, sans-serif',
       fontSize: '15px',
       color: '#555',

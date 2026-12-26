@@ -20,7 +20,7 @@ import { voiceBus } from '../voice/VoiceBus';
 import { startMusic } from '../audio/music';
 import { sfxHit, sfxSelect } from '../audio/sfx';
 import { DEPTH, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { advance, resetEpisode, startChoice } from '../episode/Episode';
+import { advance, backAtTitle, resetEpisode, resumeWaiting, startChoice } from '../episode/Episode';
 import { backdrop, bob, burst, fitImage } from '../fx/juice';
 import { TEX } from '../fx/textures';
 import { Controls } from '../input/Controls';
@@ -36,6 +36,12 @@ export class TitleScene extends Phaser.Scene {
   private shoulderHeld = 0;
   private leaving = false;
 
+  /** Fading out to the next screen: the menu waits for it. */
+  get onItsWay(): boolean {
+    return this.leaving;
+  }
+
+
   constructor() {
     super('Title' satisfies SceneKey);
   }
@@ -46,7 +52,8 @@ export class TitleScene extends Phaser.Scene {
     hookState.battle = null;
     this.leaving = false;
     this.shoulderHeld = 0;
-    resetEpisode();
+    // Back from a game played by itself, or a reload during one (item 225): the episode there is, still.
+    if (!backAtTitle() && !resumeWaiting()) resetEpisode();
     startMusic('title');
     this.controls = new Controls(this);
     backdrop(this, 'room_title', 0);

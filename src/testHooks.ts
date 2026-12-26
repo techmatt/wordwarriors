@@ -19,7 +19,8 @@ import { typeLetter } from './input/TextEntry';
 import { artBank } from './art/ArtBank';
 import { voiceBank } from './voice/VoiceBank';
 import { voiceBus, type Priority, type VoiceWait } from './voice/VoiceBus';
-import { episode, currentStep, type EpisodeState } from './episode/Episode';
+import { episode, currentStep, onSideTrip, type EpisodeState } from './episode/Episode';
+import type { EscapeMenu } from './menu/Menu';
 import { progress } from './state/progress';
 import type { ProgressData } from './state/ProgressStore';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
@@ -91,7 +92,7 @@ export interface WWState {
   room: RoomInfo | null;
   battle: BattleInfo | null;
   /** `waits`: lines that came up before their clip was decoded (item 150, VoiceBus `VoiceWait`). */
-  voice: { speaking: string | null; busy: boolean; history: string[]; waits: VoiceWait[] };
+  voice: { speaking: string | null; /** How far into it, s. */ at: number | null; busy: boolean; history: string[]; waits: VoiceWait[] };
   /** Every Wait screen so far (item 150, src/scenes/WaitScene.ts): the scene it held, the art it waited for, how long (wall clock). */
   waits: WaitShown[];
   fx: Record<string, number>;
@@ -99,10 +100,14 @@ export interface WWState {
   play: { jumps: number; shots: number; big: number; live: number; maxLive: number };
   /** The progress store's snapshot (src/state/ProgressStore.ts). */
   progress: ProgressData;
+  /** The escape menu's page (item 225), or null while it is closed. */
+  menu: string | null;
+  /** One game is being played by itself. */
+  sideTrip: boolean;
 }
 
 /** What `__ww.state()` reports. */
-function snapshot(): WWState {
+function snapshot(menu: EscapeMenu): WWState {
   return {
     scene: hookState.scene,
     step: currentStep(),
@@ -113,16 +118,18 @@ function snapshot(): WWState {
     recapDone: hookState.recapDone,
     ending: hookState.ending,
     theEnd: hookState.theEnd,
-    voice: { speaking: voiceBus.speaking?.id ?? null, busy: voiceBus.busy, history: [...voiceBus.history], waits: [...voiceBus.waits] },
+    voice: { speaking: voiceBus.speaking?.id ?? null, at: voiceBus.speaking?.time?.() ?? null, busy: voiceBus.busy, history: [...voiceBus.history], waits: [...voiceBus.waits] },
     waits: [...hookState.waits],
     fx: { ...fxStats },
     play: { ...playStats },
     music: musicPlaying(),
     progress: progress.snapshot(),
+    menu: menu.page,
+    sideTrip: onSideTrip(),
   };
 }
 
-export function installTestHooks(game: Phaser.Game): void {
+export function installTestHooks(game: Phaser.Game, menu: EscapeMenu): void {
   if (!hooksEnabled()) return;
   // The bug-hunt checker's probe (item 039, tests/qa/): `?qa=1` only.
   if (new URLSearchParams(location.search).has('qa')) installProbe(game);
@@ -130,7 +137,7 @@ export function installTestHooks(game: Phaser.Game): void {
   voiceBus.instant = new URLSearchParams(location.search).get('voice') === 'instant';
   voiceBank.skipGroups = voiceBus.instant;
   warmLoop(game);
-  (window as unknown as { __ww: WWHooks }).__ww = makeHooks(game);
+  (window as unknown as { __ww: WWHooks }).__ww = makeHooks(game, menu);
 }
 
 /**
@@ -149,10 +156,10 @@ function warmLoop(game: Phaser.Game): void {
 /** `window.__ww`'s shape: tests/harness.ts imports it as a type, so a renamed or retyped hook fails typecheck there. */
 export type WWHooks = ReturnType<typeof makeHooks>;
 
-function makeHooks(game: Phaser.Game) {
+function makeHooks(game: Phaser.Game, menu: EscapeMenu) {
   return {
     state: (): WWState => {
-      const s = snapshot();
+      const s = snapshot(menu);
       voiceBus.seen();
       return s;
     },

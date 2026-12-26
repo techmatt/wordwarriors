@@ -23,6 +23,7 @@ import { setMusicDuck } from '../audio/music';
 import { setSfxLevel } from '../audio/sfx';
 import { realNow, realTimeout } from '../realTime';
 import { voiceBank, WORD_S, type VoiceLine, type VoicePlayback } from './VoiceBank';
+import { gameNow, gameTimeout, isStopped } from '../menu/pause';
 
 export type Priority = 'instruction' | 'bark';
 
@@ -135,7 +136,7 @@ class Bus {
 
   /** Nobody is talking or queued, and has not been for `ms`: a bark now would be said (item 206). */
   quietFor(ms: number): boolean {
-    const now = performance.now();
+    const now = gameNow();
     return !this.busy && now - this.lastEnd >= ms && now - this.lastBarkEnd >= BARK_GAP_MS;
   }
 
@@ -157,7 +158,7 @@ class Bus {
   say(id: string, priority: Priority = 'instruction', anchor?: unknown): Promise<boolean> {
     if (priority === 'bark') {
       if (this.current || this.queue.length) return Promise.resolve(false);
-      if (performance.now() - this.lastBarkEnd < BARK_GAP_MS) return Promise.resolve(false);
+      if (gameNow() - this.lastBarkEnd < BARK_GAP_MS) return Promise.resolve(false);
       return this.start(id, priority, anchor);
     }
     if (this.current?.u.priority === 'bark') this.cut();
@@ -226,7 +227,7 @@ class Bus {
       };
     }
     const line = voiceBank.get(id);
-    const startedAt = performance.now();
+    const startedAt = gameNow();
     // With no audio a held sound is as long, silent, as it would have sounded.
     const length = clip ? clip.duration : mode === 'hold' ? heldMs / 1000 : 0.15;
     const u: Utterance = {
@@ -236,7 +237,7 @@ class Bus {
       speaker: line?.speaker ?? '',
       priority: 'instruction',
       duration: length,
-      time: () => (performance.now() - startedAt) / 1000,
+      time: () => (gameNow() - startedAt) / 1000,
     };
     let released = false;
     const release = () => {
@@ -251,7 +252,7 @@ class Bus {
     // the context (item 092): the clip cannot end then, and the backstop cut it as she came back.
     if (ended) void ended.then(release);
     const backstop = (ms: number) =>
-      setTimeout(() => {
+      gameTimeout(() => {
         if (released) return;
         if (ended && (audioHeld() || ctx?.state === 'suspended')) backstop(500);
         else release();
@@ -264,8 +265,8 @@ class Bus {
   seen(): void {
     const c = this.current;
     // Only a started line (a claim still decoding has no clock yet), never a held sound (it ends on release).
-    if (!this.instant || !c || c.playback || !c.u.time) return;
-    setTimeout(() => {
+    if (!this.instant || !c || c.playback || !c.u.time || isStopped()) return;
+    gameTimeout(() => {
       if (this.current === c) this.finish();
     }, 0);
   }
@@ -302,7 +303,7 @@ class Bus {
       if (decoded === 'late') console.warn(`voice: ${id} not decoded after ${ENSURE_TIMEOUT_MS} ms; it plays without audio`);
       waited = { id, ms: Math.round(realNow() - asked), outcome: decoded === 'late' ? 'late' : voiceBank.ready(id) ? 'ready' : 'silent' };
     }
-    // A tab hidden as the line comes up (item 080): it starts once she is back.
+    // A tab hidden (item 080), or the menu open, as the line comes up: it starts once she is back.
     if (audioHeld()) await whenAudible();
     // hush() or a newer line may have taken the voice while this one decoded;
     // then this line is dropped rather than talking over (and orphaning) it.
@@ -323,7 +324,7 @@ class Bus {
     const words = text.split(/\s+/).length;
     const duration = playback ? playback.length : line ? Math.max(0.8, line.duration + 0.3) : Math.max(0.6, words * WORD_S);
     // A line with no clip runs on this clock; a hidden tab starts it again (below).
-    let clock = performance.now();
+    let clock = gameNow();
     const u: Utterance = {
       id,
       line,
@@ -332,7 +333,7 @@ class Bus {
       priority,
       anchor,
       duration,
-      time: () => (playback ? playback.time : (performance.now() - clock) / 1000),
+      time: () => (playback ? playback.time : (gameNow() - clock) / 1000),
     };
 
     return new Promise((resolve) => {
@@ -345,7 +346,7 @@ class Bus {
       // waits for it and then for what is left of the clip.
       let held = false;
       const backstop = (ms: number) =>
-        setTimeout(() => {
+        gameTimeout(() => {
           if (this.current?.u !== u) return;
           const state = getAudioContext()?.state;
           if (playback && state === 'suspended') {
@@ -367,7 +368,7 @@ class Bus {
               return;
             }
             held = false;
-            clock = performance.now();
+            clock = gameNow();
             backstop(duration * 1000);
             return;
           }
@@ -391,7 +392,7 @@ class Bus {
     const c = this.current;
     if (!c) return;
     this.current = null;
-    this.lastEnd = performance.now();
+    this.lastEnd = gameNow();
     if (c.u.priority === 'bark') this.lastBarkEnd = this.lastEnd;
     for (const fn of this.listeners) fn(null);
     setSfxLevel(1);

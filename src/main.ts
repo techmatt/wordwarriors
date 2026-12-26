@@ -33,6 +33,8 @@ import { installBrowserKeys } from './input/browserKeys';
 import { installDadButtons } from './input/dadButtons';
 import { installDadLock } from './input/dadLock';
 import { installDebugKey, toggleDebug } from './input/debugKey';
+import { installMenu } from './menu/gameMenu';
+import { placeTags } from './ui/cornerTag';
 import { installGlyphMetrics } from './ui/glyphMetrics';
 import { holdAudio, releaseAudio } from './audio/context';
 import { syncSaveFile } from './state/mirror';
@@ -111,19 +113,23 @@ function startGame(): void {
   // Art loads on demand (item 065, src/art/): before any scene asks for a texture.
   artBank.install(game);
 
+  // Before the rest: while it is open their keys do nothing.
+  const menu = installMenu(game);
   installDadLock();
   installDadButtons();
+  // The grown-ups' badges keep to the canvas's corners.
+  game.scale.on(Phaser.Scale.Events.RESIZE, placeTags);
   // Key 0: minigame debug mode (item 086), in real play too.
   installDebugKey(() => toggleDebug(game));
   // A hidden tab (item 080): Phaser sleeps its loop, so the voice, chimes and music
   // sleep with it; a story told by lines alone no longer plays on unseen.
-  game.events.on(Phaser.Core.Events.HIDDEN, holdAudio);
-  game.events.on(Phaser.Core.Events.VISIBLE, releaseAudio);
+  game.events.on(Phaser.Core.Events.HIDDEN, () => holdAudio('tab'));
+  game.events.on(Phaser.Core.Events.VISIBLE, () => void releaseAudio('tab'));
   // The browser's own keys (F1, F3, Tab...), kept from the page: src/input/browserKeys.ts.
   installBrowserKeys(game);
 
   // After the game exists: the hooks read its scenes (texts).
-  installTestHooks(game);
+  installTestHooks(game, menu);
 }
 
 // Item 186: under a dev server that keeps her save file, boot reads it first (src/state/mirror.ts);

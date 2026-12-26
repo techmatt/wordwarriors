@@ -53,6 +53,12 @@ export class VictoryScene extends Phaser.Scene {
   private controls!: Controls;
   /** The recap is fading out. */
   private leaving = false;
+
+  /** Fading out to the next screen: the menu waits for it. */
+  get onItsWay(): boolean {
+    return this.leaving;
+  }
+
   private confetti: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
   private fireworks: Phaser.Time.TimerEvent | null = null;
   private runs = new SceneGen(this);

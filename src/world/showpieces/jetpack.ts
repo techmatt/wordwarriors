@@ -14,6 +14,7 @@ import { TEX } from '../../fx/textures';
 import { Flight } from './flight';
 import type { Spot } from '../RoomScene';
 import { Showpiece, lerp, rnd, run } from './show';
+import { gameNow } from '../../menu/pause';
 
 interface Trail {
   id: string;
@@ -128,7 +129,7 @@ export class Jetpack extends Showpiece {
   override update(dt: number): void {
     const { hero } = this.r;
     // Worn: it moves with her body, and buzzes.
-    this.worn?.setY(-hero.up - 18 + Math.sin(this.scene.time.now / 25) * (this.flight ? 1.6 : 0.5));
+    this.worn?.setY(-hero.up - 18 + Math.sin(gameNow() / 25) * (this.flight ? 1.6 : 0.5));
     if (!this.flight) return;
     this.hueT += dt;
     if (this.hueT > 0.028) {

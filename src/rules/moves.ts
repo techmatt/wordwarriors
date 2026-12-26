@@ -201,6 +201,8 @@ export interface MoveInput {
   gift: string | null;
   /** The little word to ask for, in part 1, for tests and `?little=`; else both are drawn. */
   little?: string;
+  /** The part the little word is asked for in; else drawn (a battle played by itself is part 2 alone, item 225). */
+  littlePart?: 1 | 2;
   /** A move word she missed that is due back (M93, `dueWords`): the first choice after the gift's that can ask for it does. */
   due?: string;
 }
@@ -235,7 +237,7 @@ export function planMoves(store: ProgressStore, input: MoveInput, rand: Rand = M
     return padChoice(store, right, MOVE_WORDS, shown, padWeight, input, rand);
   };
   // The little word's part: its last choice, so the gift still opens both.
-  const littlePart = input.little || rand() < 0.5 ? 1 : 2;
+  const littlePart = input.littlePart ?? (input.little || rand() < 0.5 ? 1 : 2);
   const part = (n: 1 | 2): MoveChoicePlan[] =>
     Array.from({ length: CHOICES_PER_PART }, (_, i) => (i === CHOICES_PER_PART - 1 && n === littlePart ? littleChoice(store, input, rand) : choice(i === 0))).filter(
       (c): c is MoveChoicePlan => !!c && c.words.length >= 2,

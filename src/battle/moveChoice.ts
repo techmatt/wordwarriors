@@ -32,6 +32,7 @@ import { FLOOR_BOTTOM, FLOOR_TOP, NO_AFTERIMAGES, type Fighter } from './Fighter
 import { ARENA_LEFT, ARENA_RIGHT, stickWalk } from './movement';
 import { RING_H, RING_W, SIGN_H, SIGN_RISE, SIGN_W, clearSpot, dotBeside, dotSide, placeContestPads, placePads, standingWords, stepOutX, type Box, type PlaceBody, type PlaceInput } from './padPlace';
 import { HIT_FLOAT } from './sim';
+import { gameNow, gameTimeout } from '../menu/pause';
 
 /** A fighter as pad placement sees it. */
 const placeBody = (f: Fighter): PlaceBody => ({ x: f.x, y: f.y, cx: f.cx, cy: f.cy, half: f.bodyHalf, top: f.top });
@@ -195,11 +196,11 @@ export class MoveChoice {
     // round where she will stand, and pop in once she is there.
     const v = this.host.villain;
     const outX = !this.host.anchored && v?.active ? stepOutX({ x: at.x, half: me.bodyHalf }, placeBody(v), ARENA_LEFT, ARENA_RIGHT) : null;
-    const heroStep = outX === null ? null : { from: at.x, to: outX, at: performance.now() };
+    const heroStep = outX === null ? null : { from: at.x, to: outX, at: gameNow() };
     const stand = { x: outX ?? at.x, y: at.y };
     const spots = this.padSpots(words.length, me, stand);
     const shown = standingWords(words, right, spots.length);
-    const popAt = performance.now() + 120 + (heroStep ? STEP_BACK_MS : 0);
+    const popAt = gameNow() + 120 + (heroStep ? STEP_BACK_MS : 0);
     const pads = spots.map((p, i) => this.makePad(shown[i]!, p.x, p.y, popAt + i * 140, KINDS[kind].glow));
     for (const p of pads) objs.push(p.ring, p.sign);
     // A minion still standing on a ring poofs, as her clones do (hunt 12: the rings keep off minions only where
@@ -247,7 +248,7 @@ export class MoveChoice {
     }
 
     return new Promise<{ misses: number; shown: string[] }>((resolve) => {
-      const c: Choice = { words: shown, right, kind, litUntil: 0, key, objs, veiled, paused, pads, near: null, dot, here, open: false, idle: 0, at, from: { x: Math.round(stand.x), y: Math.round(stand.y) }, heroStep, misses: episode.house.misses?.[key] ?? 0, still: 0, stickHint: null, stepBack: this.teamStepBack(stand, pads), stepAt: performance.now(), pinned: this.pinContest(me), resolve: () => resolve({ misses: c.misses, shown }) };
+      const c: Choice = { words: shown, right, kind, litUntil: 0, key, objs, veiled, paused, pads, near: null, dot, here, open: false, idle: 0, at, from: { x: Math.round(stand.x), y: Math.round(stand.y) }, heroStep, misses: episode.house.misses?.[key] ?? 0, still: 0, stickHint: null, stepBack: this.teamStepBack(stand, pads), stepAt: gameNow(), pinned: this.pinContest(me), resolve: () => resolve({ misses: c.misses, shown }) };
       this.current = c;
       // No charge, jump or shot in flight carries into the choice (holdHero zeroes the hop).
       this.host.stopPlay();
@@ -284,7 +285,7 @@ export class MoveChoice {
           words: c.words,
           right: c.right,
           kind: c.kind,
-          lit: performance.now() < c.litUntil,
+          lit: gameNow() < c.litUntil,
           open: c.open,
           misses: c.misses,
           from: c.from,
@@ -409,7 +410,7 @@ export class MoveChoice {
   private villainStepBack(c: Choice, me: Fighter): void {
     const v = this.host.villain;
     if (this.host.anchored || c.stepBack.some((s) => s.f === v) || !v?.active) return;
-    const wall = performance.now();
+    const wall = gameNow();
     const seen = c.villainSeen;
     if (!seen || Math.abs(seen.x - v.x) > 1 || Math.abs(seen.y - v.y) > 1 || Math.abs(seen.lift - v.lift) > 1) {
       c.villainSeen = { x: v.x, y: v.y, lift: v.lift, at: wall };
@@ -449,11 +450,11 @@ export class MoveChoice {
     (episode.house.misses ??= {})[c.key] = c.misses;
     sfxWrong();
     const pad = c.pads.find((p) => p.word === word);
-    if (pad) pad.wiggleAt = performance.now();
+    if (pad) pad.wiggleAt = gameNow();
     const n = narrator();
     // A beat for the giggle before the partner's line, on the page's clock (the fight's is frozen; hunt 11: under
     // the voice the giggle was ducked to under half).
-    await this.host.guard(new Promise<void>((r) => setTimeout(r, 350)));
+    await this.host.guard(new Promise<void>((r) => gameTimeout(r, 350)));
     if (this.current !== c) return;
     // "That's the... VET! Throw the FLAG!", or "That wasn't ICE, that was HUG! Find ICE!".
     const lines =
@@ -468,7 +469,7 @@ export class MoveChoice {
 
   /** A little word cannot be sounded out: its hint lights the right pad (item 206). */
   private light(c: Choice): void {
-    if (c.kind === 'little') c.litUntil = performance.now() + LITTLE.litMs;
+    if (c.kind === 'little') c.litUntil = gameNow() + LITTLE.litMs;
   }
 
   /** The pads open again once a line has been said, the idle re-prompt's count from zero. */
@@ -479,7 +480,7 @@ export class MoveChoice {
 
   /** Everyone stepping back, where the step has them now: written before the fighters move and again after. */
   private holdStepBack(c: Choice): void {
-    const wall = performance.now();
+    const wall = gameNow();
     for (const s of c.stepBack) {
       if (!s.f.active) continue;
       const k = Phaser.Math.Easing.Sine.Out(Math.min(1, (wall - (s.at ?? c.stepAt)) / STEP_BACK_MS));
@@ -518,7 +519,7 @@ export class MoveChoice {
     // below one, her head hid its last letter (TOP read TO, item 039). Her
     // white ring shows where she is. (updateVisual sets depth by y, so this runs after it.)
     me.root.setDepth(DEPTH.prompt - 12);
-    c.here.setPosition(me.x, me.y).setScale(1 + 0.1 * Math.sin(performance.now() / 180));
+    c.here.setPosition(me.x, me.y).setScale(1 + 0.1 * Math.sin(gameNow() / 180));
   }
 
   /**
@@ -532,8 +533,8 @@ export class MoveChoice {
     const controls = this.host.controls;
     // Stepping out from behind the villain (M75): the stick waits until she is out.
     const step = c.heroStep;
-    const stepping = step !== null && performance.now() - step.at < STEP_BACK_MS;
-    if (step) c.at.x = Phaser.Math.Linear(step.from, step.to, Phaser.Math.Easing.Sine.Out(Math.min(1, (performance.now() - step.at) / STEP_BACK_MS)));
+    const stepping = step !== null && gameNow() - step.at < STEP_BACK_MS;
+    if (step) c.at.x = Phaser.Math.Linear(step.from, step.to, Phaser.Math.Easing.Sine.Out(Math.min(1, (gameNow() - step.at) / STEP_BACK_MS)));
     if (step && !stepping) c.heroStep = null;
     const walking = !stepping && stickWalk(me, c.at, controls.move, realDt);
     this.holdHero();
@@ -555,7 +556,7 @@ export class MoveChoice {
       c.near = near;
       if (near) sfxSelect();
     }
-    const wall = performance.now();
+    const wall = gameNow();
     const pulse = 1 + 0.06 * Math.sin(wall / 160);
     for (const p of c.pads) {
       const k = Phaser.Math.Clamp((wall - p.bornAt) / 260, 0, 1);

@@ -35,6 +35,11 @@ export function stepLevel(recorded: HelpLevel, up: boolean): HelpLevel {
 
 let current: Difficulty = DIFFICULTY;
 
+/** The level a grown-up picked for one game played by itself (item 225), or null: then every ramp gives it, whatever is recorded and whatever the knob says. */
+let picked: HelpLevel | null = null;
+export const pickedLevel = (): HelpLevel | null => picked;
+export const pickLevel = (level: HelpLevel | null): void => void (picked = level);
+
 /** The knob now: DIFFICULTY, or this session's `?difficulty=`. */
 export function difficulty(): Difficulty {
   return current;
@@ -46,7 +51,7 @@ export function setDifficulty(n: number): void {
 }
 
 /** May the success ramps advance at all (above base)? */
-export function rampsAdvance(d: Difficulty = current): boolean {
+export function rampsAdvance(d: Difficulty = picked ?? current): boolean {
   return d > 1;
 }
 
@@ -56,6 +61,7 @@ export function rampsAdvance(d: Difficulty = current): boolean {
  * nothing, so its recorded level is `start`.
  */
 export function helpLevel(recorded: number, start: number, d: Difficulty = current): HelpLevel {
+  if (picked) return picked;
   if (!rampsAdvance(d)) return clampLevel(start);
   return clampLevel(Math.min(recorded, d));
 }

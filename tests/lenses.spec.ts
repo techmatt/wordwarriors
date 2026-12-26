@@ -27,12 +27,12 @@ test('a held F8 on the grown-ups page is one press: the record is not erased', a
   expectNoErrors(errors);
 });
 
-test('under dad lock the grown-ups page still takes red (Esc)', async ({ page }) => {
+test('under dad lock the grown-ups page still takes red (Q, Esc)', async ({ page }) => {
   const errors = collectErrors(page);
   await boot(page, '?scene=parent');
   await until(page, (s) => s.scene === 'Parent', 30_000, 'parent page');
   await page.keyboard.press('Backquote');
-  // Red (Esc, the pad's B) through the virtual pad: a keyboard press can fall between two frames.
+  // Red (Q or Esc there, the pad's B) through the virtual pad: a keyboard press can fall between two frames.
   await press(page, 'red');
   await until(page, (s) => s.scene === 'Title', 10_000, 'back to the title under dad lock');
   await page.keyboard.press('Backquote');

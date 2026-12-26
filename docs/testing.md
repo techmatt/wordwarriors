@@ -69,6 +69,12 @@ the bridge behind door b, in a shared `beforeAll`), `tests/villains.spec.ts` (`E
 
 `bedrooms.spec` plays every magic bedroom (`?bedroom=<id>`), `mirror.spec` Evil Julia's match.
 
+`menu.spec` opens the escape menu on every screen with real voice, in the middle of a line and of a question,
+and compares everything before, under and after it; `sideTrip.spec` plays every game at every level from it, a share from each
+place in the house (`WW_EVERY=1`: every fight style at each level too, 1.8 minutes), and starts a new episode from
+every screen. `WW_SAVE=<a copy of her progress.json> npx tsx --test tests/unit/sideTrip.test.ts` checks on her
+own save that the next episodes are the same with a side trip and without.
+
 Each room has its spec: `charge`, `bridge`, `shifter`, `rhyme`, `machine`, `sentenceread`, `little`;
 `digraphs.spec` (`?grab=<word>` picks the hall's word; each multi-letter unit said once, as its
 sound), `keys.spec` (the browser's own keys, Tab), `ending.spec` (recap → THE END → only Dad's 2). The battle's move choice is

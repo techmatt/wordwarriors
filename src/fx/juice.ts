@@ -16,6 +16,7 @@ import { pictureBox } from '../art/pictureBox';
 import { DEPTH, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { fitText } from '../ui/fitText';
 import { TEX } from './textures';
+import { gameNow } from '../menu/pause';
 
 /**
  * Effects quality, 0.35..1. The battle lowers it when the frame rate sags
@@ -253,7 +254,7 @@ export function flash(scene: Phaser.Scene, color = 0xffffff, ms = 140): void {
   // Never more than about two full-screen flashes a second, whatever asks
   // (item 039: a busy battle asked for twelve in one second; three is the
   // photosensitivity line, WCAG 2.3.1). The rest are simply skipped.
-  const now = performance.now();
+  const now = gameNow();
   if (now - lastFlash < FLASH_GAP_MS) return;
   lastFlash = now;
   fxStats.flashes++;
@@ -290,7 +291,7 @@ function state(scene: Phaser.Scene) {
 export function hitstop(scene: Phaser.Scene, ms = 70): void {
   fxStats.hitstops++;
   const s = state(scene);
-  s.hitstopUntil = Math.max(s.hitstopUntil, performance.now() + ms);
+  s.hitstopUntil = Math.max(s.hitstopUntil, gameNow() + ms);
 }
 
 /** Slow everything for a big moment. */
@@ -298,13 +299,13 @@ export function slowmo(scene: Phaser.Scene, factor = 0.3, ms = 900): void {
   fxStats.slowmos++;
   const s = state(scene);
   s.slow = factor;
-  s.slowUntil = performance.now() + ms;
+  s.slowUntil = gameNow() + ms;
 }
 
 /** The current time scale (0.02 during hit-stop, never 0). The caller applies it to its tweens, clock and particles. */
 export function timeScale(scene: Phaser.Scene): number {
   const s = state(scene);
-  const now = performance.now();
+  const now = gameNow();
   let t = 1;
   if (now < s.hitstopUntil) t = 0.02;
   else if (now < s.slowUntil) t = s.slow;

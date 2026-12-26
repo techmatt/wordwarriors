@@ -11,7 +11,8 @@
  * - `little.json`: the little words (item 206), as `words.json`: no bank words, so in neither table above.
  * - `games.json`: `game`, `right`, `tried`, `percent` of first tries since the first backup, by kind of record.
  * - `tries.json` (item 224): the same four by the game that asked and by `date`, a row each game played that
- *   day, from the store's own log (src/state/tries.ts): every try, none unjudged, but only since item 224.
+ *   day, from the store's own log (src/state/tries.ts): every try, none unjudged, but only since item 224;
+ *   `side_trip`: how many of them came in a game picked by itself from the escape menu (item 225).
  *
  * Reads the save folder and writes only to `readout` beside it. A read is right only by `recent`: a stat's
  * `right` and `wrong` count every press. A dated save is the file as that day found it, so the play between
@@ -63,6 +64,7 @@ interface GameRow {
 
 interface TryRow extends GameRow {
   date: string;
+  side_trip: number;
 }
 
 /** What each kind of record is, as the page names it. */
@@ -99,7 +101,7 @@ export function tryRows(log: TryLog = {}): TryRow[] {
   return Object.keys(log).sort().flatMap((date) => GAME_TAGS.filter((g) => log[date]![g]).map((g) => {
     const tries = readTries(log[date]![g]!);
     const right = tries.filter((t) => t.right).length;
-    return { date, game: GAME_NAMES[g], right, tried: tries.length, percent: percent(right, tries.length) };
+    return { date, game: GAME_NAMES[g], right, tried: tries.length, percent: percent(right, tries.length), side_trip: tries.filter((t) => t.trip).length };
   }));
 }
 

@@ -168,9 +168,10 @@ export interface EpisodeInput {
   /**
    * The sentences' gaps (item 206): never one of `avoid` (the battles'). The attic always has one (item 207);
    * with `sides`, LITTLE.sentence of the side rooms' sentence games have one, in one of their two sentences.
-   * `only`: this word wherever a frame has it, the side rooms' included (`?blank=`).
+   * `only`: this word wherever a frame has it, the side rooms' included (`?blank=`). `second`: every side
+   * room's second sentence has one (a sentence game played by itself, item 225).
    */
-  little?: { avoid: string[]; sides?: boolean; only?: string };
+  little?: { avoid: string[]; sides?: boolean; only?: string; second?: boolean };
   /**
    * Words she missed that are due back, first first (M93, `dueWords`): one of them, at most, is read here for that
    * alone, on the bridge, else as a side room's key word, else as the attic's counter.
@@ -326,14 +327,14 @@ type Gaps = [first?: string, second?: string][];
  * else another in its place (`games` or `seconds` changes), so each word comes round whatever frame was
  * drawn; in the attic never last episode's (`repeatsLast`). The attic always has one (item 207).
  */
-function drawGaps(store: ProgressStore, games: Minigame[], seconds: (Minigame | undefined)[], { avoid, sides, only }: NonNullable<EpisodeInput['little']>, rand: Rand): Gaps {
+function drawGaps(store: ProgressStore, games: Minigame[], seconds: (Minigame | undefined)[], { avoid, sides, only, second }: NonNullable<EpisodeInput['little']>, rand: Rand): Gaps {
   const used = [...avoid];
   const last = only ? [] : lastGames(store);
   return games.map((g, i): Gaps[number] => {
     const slot = i === 2 ? 'counter' : 'fetch';
-    if (g.kind !== 'sentence' || (slot === 'fetch' && !only && (!sides || rand() >= LITTLE.sentence))) return [];
+    if (g.kind !== 'sentence' || (slot === 'fetch' && !only && !second && (!sides || rand() >= LITTLE.sentence))) return [];
     // A side room's gap is in one of its two sentences.
-    const nth = slot === 'fetch' && !only && rand() < 0.5 ? 1 : 0;
+    const nth = slot === 'fetch' && !only && (second || rand() < 0.5) ? 1 : 0;
     const list = nth ? seconds : games;
     const own = list[i]!;
     const pool = SENTENCE_GAMES.filter((s) => s.slots.includes(slot) && (s === own || only || (!games.includes(s) && !seconds.includes(s) && (slot === 'fetch' || !repeatsLast(last, slot, s.id)))));

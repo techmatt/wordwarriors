@@ -51,7 +51,7 @@ import { voiceBus } from '../voice/VoiceBus';
 import { sfxBoom, sfxFanfare, sfxRight, sfxWhoosh } from '../audio/sfx';
 import { BATTLE_PACE, CALLS, DEPTH, FONT_COMIC, FONT_HEAVY, GAME_HEIGHT, GAME_WIDTH, RUNE_GAP } from '../config';
 import { outfitFor } from '../../content/battle/outfits';
-import { advance, castArt, episode, fightStyle, movePlan, narrator, villainSpec, type Step } from '../episode/Episode';
+import { advance, castArt, episode, fightStyle, movePlan, narrator, onSideTrip, villainSpec, type Step } from '../episode/Episode';
 import { pickTaunt, variant } from '../episode/lineVariants';
 import { fightLineKey, type FightSpec } from '../../content/battle/fights';
 import { hex } from '../fx/colour';
@@ -89,6 +89,7 @@ import type { FightStage, Phase, StageHost } from './stages/stage';
 import { BattleVolleys } from './volleys';
 import { keyOf, type SceneKey } from '../scenes/keys';
 import { openParent } from '../scenes/ParentScene';
+import { gameNow } from '../menu/pause';
 
 /** The top band where the health bars and a contest's meter (the race's track) are drawn: bubbles keep below it. */
 const HUD_BAND = new Phaser.Geom.Rectangle(0, 0, GAME_WIDTH, 128);
@@ -107,12 +108,18 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   now = 0;
   /** The closing fade has started (`closeFade`). */
   private closing = false;
+
+  /** For the menu, which waits for the next step. */
+  get onItsWay(): boolean {
+    return this.closing;
+  }
+
   /** The simulation (sim.ts), the volleys from her bag (volleys.ts) and the big beats (beats.ts): new each run (`init`). */
   sim!: BattleSim;
   private volleys!: BattleVolleys;
   private beats!: BattleBeats;
   private waits: { until: number; resolve: () => void }[] = [];
-  /** `waitHeard`'s waits: page-clock ms (`performance.now`), not simulation time. */
+  /** `waitHeard`'s waits: the page's clock, ms (`gameNow`), not simulation time. */
   private heardWaits: { until: number; resolve: () => void }[] = [];
   phase: Phase = 'intro';
   heroes: Fighter[] = [];
@@ -474,7 +481,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
    * from a clock running behind; the 250 ms beat came out 185 to 225 ms (item 197).
    */
   waitHeard(ms: number): Promise<void> {
-    return this.guard(new Promise((resolve) => this.heardWaits.push({ until: performance.now() + ms, resolve })));
+    return this.guard(new Promise((resolve) => this.heardWaits.push({ until: gameNow() + ms, resolve })));
   }
 
   say(key: string): Promise<boolean> {
@@ -513,6 +520,11 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
   /** Her own drawn height, the outfit's extra taken off (hunt 6, M32: an outfit's picture is drawn taller, by its hat). */
   heroHeight(): number {
     return this.heroes[0] ? this.heroes[0].height / outfitTall(this.heroes[0].init.art) : 150;
+  }
+
+  /** It is the fight's first round to her: part 1, or part 2 played by itself (item 225), which opens as a fight does. */
+  get opens(): boolean {
+    return this.part === 1 || onSideTrip();
   }
 
   /** The fighting-game "VS" splash before Part 1. */
@@ -559,21 +571,21 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
    */
   private async runIn(lift: boolean): Promise<void> {
     this.phase = 'intro';
-    if (this.part === 1) await this.versus();
+    if (this.opens) await this.versus();
     this.heroes.forEach((h, i) => {
       const to = this.show.home(h, i) ?? { x: BRAWL.intro.x + i * BRAWL.intro.dx, y: h.y };
       this.tweens.add({ targets: h, x: to.x, y: to.y, ...(lift ? { lift: restLift(h) } : {}), duration: 900, ease: 'Quad.easeOut' });
     });
     const vto = this.show.home(this.villain, 0) ?? { x: BRAWL.intro.villainX, y: this.villain.y };
     this.tweens.add({ targets: this.villain, x: vto.x, y: vto.y, duration: 1100, ease: 'Quad.easeOut' });
-    this.banner(this.fight.banner[this.part - 1]!, 0xff3d7a, true);
+    this.banner(this.fight.banner[this.opens ? 0 : 1], 0xff3d7a, true);
     sfxFanfare();
   }
 
   private async intro(): Promise<void> {
     await this.runIn(false);
-    await this.say(fightLineKey(this.fight, this.part === 1 ? 'start' : 'start2'));
-    if (this.part === 2) await this.villainSays();
+    await this.say(fightLineKey(this.fight, this.opens ? 'start' : 'start2'));
+    if (!this.opens) await this.villainSays();
     for (const f of this.fighters) f.onStage = true;
     this.phase = 'fight';
   }
@@ -870,8 +882,8 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
 
   /** A name or a taunt being said ends before a choice opens over it, CALLS.choiceWait at most. */
   private async nameDone(): Promise<void> {
-    const until = performance.now() + CALLS.choiceWait;
-    while (voiceBus.speaking?.priority === 'bark' && performance.now() < until) await this.waitHeard(40);
+    const until = gameNow() + CALLS.choiceWait;
+    while (voiceBus.speaking?.priority === 'bark' && gameNow() < until) await this.waitHeard(40);
   }
 
   /** The little word she found, big in the middle of the screen, then into the villain (item 206). */
@@ -947,7 +959,7 @@ export class BattleScene extends Phaser.Scene implements StageHost, ChoiceHost, 
     const due = this.waits.filter((w) => w.until <= this.now);
     this.waits = this.waits.filter((w) => w.until > this.now);
     for (const w of due) w.resolve();
-    const clock = performance.now();
+    const clock = gameNow();
     const heard = this.heardWaits.filter((w) => w.until <= clock);
     this.heardWaits = this.heardWaits.filter((w) => w.until > clock);
     for (const w of heard) w.resolve();

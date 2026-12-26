@@ -111,7 +111,8 @@ export class StoryDirector {
 
   async run(): Promise<void> {
     const b = this.b;
-    const beats = b.part === 1 ? this.story.part1 : this.story.part2;
+    // Part 2 by itself (item 225) leaves out its opening talk: "You came back?" follows on part 1.
+    const beats = b.part === 1 ? this.story.part1 : this.story.part2.filter((x) => !b.opens || x.kind !== 'talk');
     await b.storyIntro();
     for (const beat of beats) {
       if (!b.stage.scene.isActive()) return;

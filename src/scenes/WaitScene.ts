@@ -12,7 +12,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { castFace, episode } from '../episode/Episode';
 import { TEX } from '../fx/textures';
 import { bob, fitImage } from '../fx/juice';
-import { SceneGen } from '../sceneGen';
+import { SceneGen, markLeaving } from '../sceneGen';
 import { hookState } from '../hookState';
 import { realNow } from '../realTime';
 import type { SceneKey } from './keys';
@@ -68,7 +68,10 @@ export class WaitScene extends Phaser.Scene {
     const at = realNow();
     void artBank.ensure(w.ids).then(() => {
       shown.ms = Math.round(realNow() - at);
-      if (!gone()) this.scene.start(w.key, w.data);
+      if (gone()) return;
+      // The menu may be open over it: what is picked there waits for the scene behind.
+      markLeaving(this);
+      this.scene.start(w.key, w.data);
     });
   }
 }

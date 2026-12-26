@@ -14,17 +14,23 @@
  * - `idle`: none of these. Lines are playing, or she can steer with nothing to steer for.
  *
  * It works on `window.__ww` alone, so the same bot plays an older build (`PERF_DIST`, `PERF_NOBUILD`).
+ *
+ * `PROBE_MENU=1` (item 225): the escape menu opened and closed about every 15 s, over whatever is on. It prints
+ * `!!` for anything that moved under it, or a line that began again, was cut or was said twice after it. The
+ * JSON's `said` has every line in order and how far into it the last look was (s), to compare with a run without.
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
-import { test } from '@playwright/test';
+import { test, type Page } from '@playwright/test';
 
-import { boot, collectErrors, seedProgress, type WW } from '../harness';
+import { boot, collectErrors, seedProgress, state, type WW } from '../harness';
+import { keepOn, open, still } from '../menu';
 
 const QUERIES = (process.env.PROBE_QUERIES ?? '?seed=1').split(/\s+/).filter(Boolean);
 const OUT = process.env.PROBE_OUT ?? '';
 const SAVE = process.env.PROBE_SAVE ?? '';
+const MENU = Boolean(process.env.PROBE_MENU);
 
 interface Stretch {
   /** Seconds into the episode, and how long. */
@@ -46,13 +52,32 @@ interface Probe {
   stretches: Stretch[];
   who: string;
   error: string;
+  said: { id: string; at: number; scene: string }[];
+}
+
+/** The escape menu, now and then: all as it was under it and after it. What it was over, counted. */
+async function menuNowAndThen(page: Page, over: Record<string, number>): Promise<void> {
+  const seen = await state(page);
+  if (!seen.scene || seen.scene === 'TheEnd') return;
+  const wrong = (what: string) => console.log(`  !! ${seen.scene}: ${what}`);
+  const was = await open(page);
+  await page.waitForTimeout(300 + Math.random() * 2000);
+  const then = await state(page);
+  if (JSON.stringify(still(then)) !== JSON.stringify(still(was))) wrong(`moved under the menu: ${JSON.stringify(still(was))} | ${JSON.stringify(still(then))}`);
+  const now = await keepOn(page);
+  const { speaking, at } = was.voice;
+  const what = `${was.scene}${speaking ? ', a line' : ''}${was.battle?.choice?.open || was.room?.spots.some((x) => x.correct === true) ? ', a question' : ''}`;
+  over[what] = (over[what] ?? 0) + 1;
+  if (!speaking) return;
+  if (now.voice.speaking === speaking && (now.voice.at ?? 0) < (at ?? 0)) wrong(`${speaking} began again after the menu`);
+  if (now.voice.history.slice(was.voice.history.length).includes(speaking)) wrong(`${speaking} said twice after the menu`);
 }
 
 /** The bot and its clock, run inside the page. */
 function install(): void {
   const THINK_MS = 1500;
   const w = window as unknown as WW & { __probe: Probe };
-  const p: Probe = { done: false, t0: 0, t1: 0, ms: {}, scenes: {}, answers: [], stretches: [], who: '', error: '' };
+  const p: Probe = { done: false, t0: 0, t1: 0, ms: {}, scenes: {}, answers: [], stretches: [], who: '', error: '', said: [] };
   w.__probe = p;
   const seen = new Set<string>();
   const lines: string[] = [];
@@ -93,7 +118,19 @@ function install(): void {
       p.who = `${s.episode.hero}+${s.episode.ally ?? '-'} v ${s.episode.villain}, fight ${s.episode.fight}`;
     }
     const speaking = s.voice.speaking ?? '';
-    if (speaking && speaking !== lastLine) lines.push(speaking);
+    // Nothing goes on under the escape menu, and none of its time is hers.
+    if (s.menu) {
+      since.at += dt;
+      if (idleFrom) idleFrom.at += dt;
+      p.t0 += dt;
+      return;
+    }
+    const at = s.voice.at ?? 0;
+    // The same line again is another one: it is less far in than it was.
+    if (speaking && (speaking !== lastLine || at < p.said.at(-1)!.at)) {
+      lines.push(speaking);
+      p.said.push({ id: speaking, at, scene: s.scene });
+    } else if (speaking) p.said.at(-1)!.at = at;
     lastLine = speaking;
 
     let kind = 'idle';
@@ -231,10 +268,13 @@ for (const query of QUERIES)
     const read = () => page.evaluate(() => (window as unknown as { __probe: Probe }).__probe);
     const start = Date.now();
     let p = await read();
+    const over: Record<string, number> = {};
     while (!p.done && Date.now() - start < 1_500_000) {
-      await page.waitForTimeout(2000);
+      await page.waitForTimeout(MENU ? 5_000 + Math.random() * 15_000 : 2000);
+      if (MENU) await menuNowAndThen(page, over);
       p = await read();
     }
+    if (MENU) console.log(`the menu, over: ${JSON.stringify(over)}`);
     const s = (ms = 0) => Math.round(ms / 100) / 10;
     const total = (p.done ? p.t1 : p.t0) - p.t0;
     const report = {
@@ -252,11 +292,12 @@ for (const query of QUERIES)
       scenes: Object.fromEntries(Object.entries(p.scenes).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([a, ms]) => [a, s(ms)]))])),
       answered: p.answers,
       stretches: p.stretches,
+      said: p.said,
       error: p.error,
       errors: errors.slice(0, 10),
     };
     if (OUT) writeFileSync(OUT.replace('.json', `_${query.replace(/[^a-z0-9]+/gi, '_')}.json`), JSON.stringify(report, null, 1));
-    const { stretches, answered: _a, scenes: _s, ...head } = report;
+    const { stretches, said: _l, answered: _a, scenes: _s, ...head } = report;
     console.log(`IDLE ${JSON.stringify(head)}`);
     for (const x of stretches.filter((y) => y.s > 10)) console.log(`  ${x.at}s +${x.s}s ${x.from} -> ${x.to}: ${x.lines.join(' ')}`);
   });

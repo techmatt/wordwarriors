@@ -23,6 +23,7 @@ import { GAME_WIDTH } from '../config';
 import { adultHeight, isGrownUp, outfitTall } from '../rules/heights';
 import { burst, fitImage } from '../fx/juice';
 import { WORN_NOW } from '../ui/Portrait';
+import { gameNow, gameTimeout } from '../menu/pause';
 
 export type Team = 'hero' | 'villain';
 
@@ -485,13 +486,13 @@ export class Fighter {
   flashWhite(): void {
     // At most one flash per 280 ms: a villain hit by a whole team every frame
     // otherwise spends the fight as a white silhouette (seen 2026-10-18).
-    const now = performance.now();
+    const now = gameNow();
     if (now - this.lastFlash < 280) return;
     this.lastFlash = now;
     this.sprite.setTintFill(0xffffff);
     // Wall-clock, not the scene clock: under hit-stop the scene clock nearly
     // stops, and a flash timed on it would leave the card white for seconds.
-    window.setTimeout(() => {
+    gameTimeout(() => {
       if (!this.sprite.active) return;
       if (this.status?.kind === 'freeze') this.sprite.setTint(0x9ad8ff);
       else this.restoreTint();

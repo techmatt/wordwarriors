@@ -13,7 +13,7 @@ import Phaser from 'phaser';
 
 import { ROSTER } from '../../content/battle/roster';
 import { cardArt, charArt } from '../../content/art/assets';
-import { currentStep, episode, planFor, sceneForStep, steps, type Slot, type Step } from '../episode/Episode';
+import { currentStep, episode, onSideTrip, planFor, sceneForStep, steps, type Slot, type Step } from '../episode/Episode';
 import { markLeaving } from '../sceneGen';
 import type { SceneKey } from '../scenes/keys';
 import type { WaitData } from '../scenes/WaitScene';
@@ -30,6 +30,8 @@ function sceneOf(step: Step | undefined): SceneKey | null {
 
 /** The art of the scenes that may come after `key`, for the background queue. */
 function upcoming(key: SceneKey): string[] {
+  // One game by itself (item 225): after it she is back where she was, and that art is loaded.
+  if (onSideTrip()) return [];
   const next = steps()[episode.stepIndex + 1];
   const out: string[] = [];
   const add = (scene: SceneKey | null, draw = false) => {

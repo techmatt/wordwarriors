@@ -149,7 +149,7 @@ export class ChaseStage extends SpotStage {
     this.cropFront();
     this.shade = s.add.ellipse(this.carX, SHADE_Y, CAR.w * 0.96, 30, 0x000000, 0.3).setDepth(CAR.depth - 2.2);
     this.wheelG = s.add.graphics().setDepth(CAR.depth + 2.1);
-    if (this.host.part === 2) {
+    if (!this.host.opens) {
       this.plaster = fitImage(s.add.image(0, 0, fightPropArt('car_plaster')), 78, 34).setDepth(CAR.depth + 2.2);
     }
     this.exhaust = s.add
